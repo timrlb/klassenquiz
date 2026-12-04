@@ -1,0 +1,1860 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Classroom Quiz" />
+<meta name="theme-color" content="#f6faf9" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>Classroom Quiz</title>
+<style>
+:root{color-scheme:light;--vh:100vh;--bg:#f6faf9;--line:#d4e2e0;--ink:#1f3740;--muted:#647985;--teal:#187982;--teal-d:#126b72;--teal-l:#edf7f5;--gold:#b66b35;--red:#b44755;--f:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+@supports(height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--f);background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f5faf9 53%,#f0f6f4 100%);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.38;cursor:not-allowed}
+.hidden{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+.ico{display:inline-flex;width:1.25em;height:1.25em;flex:none}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Main layout ---------- */
+.app{height:var(--vh);display:flex;flex-direction:column;max-width:1700px;margin:auto;padding:clamp(10px,1.6vh,18px) clamp(14px,2vw,28px) max(env(safe-area-inset-bottom),10px);gap:clamp(9px,1.3vh,14px);opacity:0;transition:opacity .2s}
+body.ready .app{opacity:1}
+.top{position:relative;flex:none;min-height:69px;display:flex;align-items:center;justify-content:center;text-align:center}
+.menubtn{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;border:1px solid #d6e5e2;background:rgba(255,255,255,.8);color:#58767d;display:grid;place-items:center;font-size:22px;box-shadow:0 1px 5px rgba(30,76,75,.04);transition:background .15s,color .15s,border-color .15s}
+.menubtn:hover{color:var(--teal);border-color:#8fcac6;background:#fff}
+.wordmark{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 58px;min-width:0;max-width:100%}
+.wordmark h1{margin:0;color:#225e67;font-size:clamp(25px,3.25vw,48px);font-weight:850;letter-spacing:.035em;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.strap{letter-spacing:.24em;color:#739095;font-size:clamp(11px,1.08vw,15px);font-weight:750;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(6px,1vw,14px);min-height:83px;max-height:104px}
+.team{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.95);border:1px solid #d5e5e2;border-radius:16px;padding:9px 14px;box-shadow:0 2px 12px rgba(30,82,80,.045)}
+.team-name{border:0;background:transparent;color:#526a72;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:clamp(13px,1.25vw,18px);font-weight:720;padding:2px 4px;border-radius:5px}
+.team-name:hover{color:#146f78}
+.team-score{border:0;background:transparent;padding:0 12px;margin:0;color:#245c65;line-height:1.08;font-size:clamp(28px,3vw,43px);font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.team-score:hover{color:#126a73}
+.scorebar.many .team{padding:7px 8px}
+.scorebar.many .team-score{font-size:clamp(22px,2.4vw,34px)}
+.scorebar.many .team-name{font-size:clamp(11px,1.05vw,15px)}
+
+.board{flex:1;min-height:0;display:grid;gap:clamp(5px,.9vw,12px)}
+.category{display:flex;align-items:center;justify-content:center;text-align:center;background:#dceeea;color:#245c64;border:1px solid #c7e2de;border-radius:12px;padding:6px 8px;font-weight:800;letter-spacing:-.02em;line-height:1.17;font-size:clamp(10px,calc((100vw - 60px) / var(--cols,6) * .082),21px);overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;min-width:0}
+.tile{min-width:0;min-height:0;padding:0;background:#fff;color:#157681;border:1px solid #d4e5e3;border-radius:12px;box-shadow:0 2px 10px rgba(25,76,74,.042);font-weight:820;letter-spacing:-.05em;font-variant-numeric:tabular-nums;font-size:min(62px,calc((100vw - 60px) / var(--cols,6) / (var(--digits,3) * .62 + .55)),calc((var(--vh) - 300px) / var(--rows,5) * .52));transition:background .13s ease,transform .1s ease}
+.tile:hover{background:#edf7f5;border-color:#8fcac6}
+.tile:active{transform:scale(.97)}
+.tile.used{background:#ebf1f0;border-color:#e2eae8;color:#abbab8;box-shadow:none}
+.tile.used:hover{background:#e5efec}
+.tile.empty{background:rgba(255,255,255,.45);border-style:dashed;border-color:#c5d9d6;color:#a2bbb9;box-shadow:none}
+
+.footer{flex:none;min-height:44px;display:flex;justify-content:space-between;align-items:center;color:#798f94;font-size:clamp(11px,1.06vw,14px);gap:10px}
+.footer strong{color:var(--teal)}
+.footer-actions{display:flex;align-items:center;gap:8px}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfdedb;border-radius:10px;background:#fff;color:#365e66;padding:8px 12px;min-height:38px;font-size:12px;font-weight:730;box-shadow:0 1px 5px rgba(30,76,75,.04)}
+.iconbtn:hover{border-color:#7bbab6;background:#edf7f5;color:#146e74}
+.iconbtn .ico{width:16px;height:16px}
+
+/* ---------- Question dialog ---------- */
+.overlay{position:fixed;inset:0;background:rgba(25,52,60,.57);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:none;z-index:10;align-items:center;justify-content:center;padding:clamp(10px,2vw,26px)}
+.overlay.active{display:flex}
+.dialog{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #d8e8e4;border-radius:20px;width:min(100%,1320px);max-height:calc(var(--vh) - 25px);padding:clamp(18px,3.2vw,40px);gap:clamp(11px,1.8vh,19px);box-shadow:0 23px 100px rgba(18,45,55,.24);overflow:auto;-webkit-overflow-scrolling:touch;color:#253c46}
+.dialoghead{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.dialoghead-actions{display:flex;gap:8px;flex-shrink:0}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:clamp(10px,1.1vw,14px);font-weight:850;color:#137981}
+.valuebadge{font-size:clamp(16px,1.9vw,25px);color:#b5743d;font-weight:850;letter-spacing:-.01em;text-transform:uppercase}
+.close{background:#f8fbfa;border:1px solid #d2e1de;border-radius:11px;color:#728488;font-weight:800;font-size:22px;width:44px;height:42px;flex-shrink:0;display:grid;place-items:center}
+.close:hover{color:#145e66;background:#edf6f4}
+.close .ico{width:19px;height:19px}
+.subtle-edit{opacity:.55}
+.subtle-edit:hover{opacity:1}
+.qtext{font-size:clamp(24px,3.05vw,44px);line-height:1.24;letter-spacing:-.03em;font-weight:750;margin:0;max-width:1150px;color:#233e48;white-space:pre-line;overflow-wrap:anywhere}
+.qtext.placeholder{color:#9fb4b6;font-style:italic;font-weight:600}
+.qimage{display:block;max-width:100%;max-height:44vh;max-height:calc(var(--vh) * .44);object-fit:contain;align-self:flex-start;border-radius:14px;border:1px solid #dbe9e6;background:#f7fbfa;cursor:zoom-in}
+.joker{align-self:flex-start;background:#fff5e7;border:1px solid #eac991;color:#95601f;padding:10px 15px;border-radius:10px;font-size:clamp(14px,1.45vw,20px);font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.answer{padding:clamp(14px,2vw,22px);background:#eaf7f4;border:1px solid #b9ddd6;border-radius:14px;display:none;line-height:1.48;white-space:pre-line;font-size:clamp(18px,1.75vw,27px);color:#26494a;overflow-wrap:anywhere}
+.answer.show{display:block}
+.answer small{display:block;color:#19787c;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:850;margin-bottom:10px}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #cfe1dd;background:#f1f7f5;color:#355f65;border-radius:11px;padding:11px 16px;font-size:clamp(14px,1.25vw,17px);font-weight:750;min-height:44px;text-align:center}
+.btn:hover{border-color:#8cc5bc;background:#e6f3ef}
+.btn.primary{border-color:#1a7980;background:#187982;color:#fff}
+.btn.primary:hover{background:#126b72}
+.btn.good{background:#dff3e9;border-color:#b8dece;color:#1c6b51}
+.btn.bad{background:#fcf1f0;border-color:#f0d4d1;color:#a44c50}
+.btn.danger{background:#b44755;border-color:#a33f4c;color:#fff}
+.btn.split{background:#edf3ff;border-color:#b6c9e9;color:#365f93}
+.btn .ico{width:18px;height:18px}
+.award{display:flex;flex-wrap:wrap;gap:9px;border-top:1px solid #e1ebe8;padding-top:13px;align-items:stretch}
+.award .btn{flex:1 1 150px;min-width:130px}
+.custom-award{background:#f6faf9;border:1px solid #d6e7e3;border-radius:13px;padding:15px;display:flex;flex-direction:column;gap:11px}
+.custom-award h3{font-size:17px;margin:0;font-weight:750;color:#245d66}
+.custom-award p{font-size:13px;color:#647985;margin:0;line-height:1.4}
+.custom-award-grid{display:flex;flex-wrap:wrap;gap:13px}
+.custom-field{display:flex;flex-direction:column;gap:5px;flex:1 1 150px;color:#526f73;font-size:13px;font-weight:650}
+.custom-field input{width:100%;border:1px solid #bdd6d2;border-radius:9px;background:#fff;color:#204951;font-size:18px;font-weight:750;padding:9px 11px}
+.statusline{min-height:20px;color:#6b8085;font-size:13px}
+.subtle{color:#6b8085;font-size:13px}
+
+/* ---------- Teacher key ---------- */
+.teacher-title{font-size:clamp(26px,3vw,40px);margin:0;color:#225e67}
+.hintpill{background:#edf7f4;border-radius:8px;padding:8px 11px;color:#486e6c;font-size:13px}
+.keylist{display:grid;grid-template-columns:1fr;gap:12px}
+.keylist h3{margin:10px 0 0;color:#225e67}
+.keycard{padding:13px 14px;border:1px solid #dae8e4;background:#f8fbfa;border-radius:10px}
+.keycard h4{margin:0 0 8px;color:#97612f;font-size:14px}
+.keycard p{margin:0 0 7px;font-size:15px;line-height:1.4;white-space:pre-line}
+.keycard .keyanswer{color:#285860;font-size:14px}
+.keycard img{max-width:220px;max-height:140px;border-radius:8px;border:1px solid #dbe9e6;display:block;margin:4px 0 8px}
+
+/* ---------- Celebration & results ---------- */
+.celebration-overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(35,65,73,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:18px;cursor:pointer}
+.celebration-overlay.visible{display:flex;animation:celebration-in .18s ease-out both}
+.celebration-panel{position:relative;z-index:2;width:min(610px,94vw);padding:clamp(25px,4vw,46px) clamp(22px,4vw,42px);border:1px solid #cde5df;border-radius:25px;background:linear-gradient(145deg,#fff 0%,#f1fcf8 100%);box-shadow:0 35px 110px rgba(14,45,51,.26);text-align:center;animation:celebration-pop .52s cubic-bezier(.19,1.3,.45,1) both}
+.celebration-symbol{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 14px;border-radius:50%;background:#e1f3eb;color:#188274;font-size:35px;box-shadow:0 4px 18px rgba(32,134,116,.14)}
+.celebration-overlay.is-joker .celebration-symbol{background:#fff0d2;color:#c07b18}
+.celebration-kicker{font-size:12px;letter-spacing:.23em;color:#648383;font-weight:800;margin-bottom:6px;text-transform:uppercase}
+.celebration-heading{margin:0 0 24px;color:#195e66;font-size:clamp(27px,3.8vw,46px);letter-spacing:.03em;line-height:1.08;text-transform:uppercase}
+.celebration-overlay.is-joker .celebration-heading{color:#ae711c}
+.celebration-teams{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:11px}
+.celebration-team{background:#f2faf7;border:1px solid #d0e7df;border-radius:14px;padding:13px 21px;flex:1 1 160px;max-width:270px;min-width:130px}
+.celebration-team-name{color:#456d72;font-size:clamp(13px,1.7vw,18px);font-weight:750;overflow-wrap:anywhere}
+.celebration-team-gain{color:#18816f;font-size:clamp(29px,4.5vw,53px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1.2}
+.celebration-team-gain.negative{color:#b85955}
+.celebration-team-total{font-size:12px;color:#738d8c;margin-top:4px}
+.celebration-tip{font-size:12px;color:#8aa2a0;margin:24px 0 0}
+.celebration-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti-piece{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:2px;background:var(--piece-color);opacity:0;animation:piece-flight 1.55s cubic-bezier(.13,.58,.28,1) both;animation-delay:var(--delay)}
+@keyframes celebration-pop{0%{opacity:0;transform:translateY(22px) scale(.87)}65%{opacity:1;transform:translateY(-3px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes celebration-in{from{opacity:0}to{opacity:1}}
+@keyframes piece-flight{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.65)}15%{opacity:1}84%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rotation)) scale(.78)}}
+
+.results-overlay{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(35,65,73,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:18px}
+.results-overlay.visible{display:flex;animation:celebration-in .2s ease-out both}
+.results-panel{position:relative;z-index:2;width:min(780px,96vw);max-height:calc(var(--vh) - 36px);overflow:auto;padding:clamp(22px,3.5vw,40px);border-radius:26px;background:linear-gradient(160deg,#fff 0%,#f1fcf8 100%);border:1px solid #cde5df;box-shadow:0 35px 110px rgba(14,45,51,.28);text-align:center;animation:celebration-pop .55s cubic-bezier(.19,1.3,.45,1) both}
+.results-kicker{font-size:12px;letter-spacing:.23em;color:#648383;font-weight:800;text-transform:uppercase}
+.results-heading{margin:8px 0 26px;color:#195e66;font-size:clamp(26px,3.6vw,44px);line-height:1.12;letter-spacing:.01em;overflow-wrap:anywhere}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,1.5vw,16px)}
+.pod{flex:0 1 190px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;animation:pod-rise .6s cubic-bezier(.2,1.2,.4,1) both}
+.pod-name{font-weight:780;color:#3e6268;font-size:clamp(13px,1.6vw,19px);overflow-wrap:anywhere;line-height:1.2;padding:0 4px}
+.pod-score{font-weight:900;color:#18816f;font-size:clamp(24px,3.2vw,40px);font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.1}
+.pod-block{width:100%;border-radius:14px 14px 6px 6px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:clamp(26px,3.6vw,46px);text-shadow:0 2px 6px rgba(0,0,0,.15);margin-top:6px}
+.pod.r1 .pod-block{height:clamp(90px,17vh,150px);background:linear-gradient(180deg,#eac15d,#c9952f)}
+.pod.r2 .pod-block{height:clamp(64px,12vh,108px);background:linear-gradient(180deg,#b5c8cc,#8ca5ab)}
+.pod.r3 .pod-block{height:clamp(46px,8.5vh,78px);background:linear-gradient(180deg,#dba57a,#b97a4b)}
+.pod.r1{animation-delay:.25s}.pod.r2{animation-delay:.1s}
+@keyframes pod-rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.results-rest{list-style:none;padding:0;margin:20px auto 0;max-width:440px;text-align:left}
+.results-rest:empty{display:none}
+.results-rest li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid #e1ece9;font-weight:650;color:#3e5d63;font-size:16px}
+.results-rest li b{font-variant-numeric:tabular-nums;color:#245c65}
+.results-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+@media(prefers-reduced-motion:reduce){.celebration-overlay.visible,.celebration-panel,.results-overlay.visible,.results-panel,.pod{animation:none}.confetti-piece{display:none}.drawer,.scrim{transition:none}}
+
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(10,24,30,.88);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.lightbox.active{display:flex}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}
+
+/* ---------- Drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(25,52,60,.3);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(540px,100vw);background:#f9fcfb;border-right:1px solid #d8e8e4;box-shadow:12px 0 60px rgba(18,45,55,.18);transform:translateX(-105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .22s ease,visibility 0s linear .28s;z-index:51;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left)}
+.drawer.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .22s ease,visibility 0s}
+.drawer.wide{width:min(720px,100vw)}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 12px;border-bottom:1px solid #e3eeeb;min-height:66px;background:#fff}
+.drawer-head h2{flex:1;margin:0;font-size:20px;font-weight:800;color:#225e67;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbtn{width:42px;height:42px;border-radius:11px;border:1px solid #d6e5e2;background:#fff;color:#4f6d74;display:grid;place-items:center;flex:none}
+.dbtn:hover{color:var(--teal);border-color:#8fcac6}
+.dbtn .ico{width:21px;height:21px}
+.drawer-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+
+.langrow{display:flex;gap:8px;margin:0 0 20px}
+.langbtn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border:1px solid #dce9e6;border-radius:12px;background:#fff;font-size:12px;font-weight:700;color:#58737a}
+.langbtn svg{width:36px;height:24px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.langbtn:hover{border-color:#8fcac6}
+.langbtn.active{border-color:var(--teal);background:#edf7f5;color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+
+.msec{margin:0 0 20px}
+.msec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 8px}
+.msec-title{font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:#6d8a8e}
+.msec-note{font-size:12.5px;color:#8aa0a2;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mlist{background:#fff;border:1px solid #dce9e6;border-radius:14px;overflow:hidden}
+.mitem{display:flex;align-items:center;gap:13px;width:100%;border:0;border-top:1px solid #e8f0ee;background:transparent;padding:12px 14px;text-align:left;font-size:16px;font-weight:650;color:#29474f;min-height:52px}
+.mitem:first-child{border-top:0}
+.mitem:hover{background:#f2f8f7}
+.mitem>.ico{color:var(--teal);width:22px;height:22px}
+.mlabel{flex:1;min-width:0}
+.mdetail{color:#7d9497;font-weight:600;font-size:14px;white-space:nowrap}
+.mitem .chev{color:#a9bcbc;width:18px;height:18px}
+.switch{position:relative;width:50px;height:30px;border-radius:99px;background:#cfdcda;transition:background .2s;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .2s}
+.switch.on{background:var(--teal)}
+.switch.on::after{transform:translateX(20px)}
+.foot-note{font-size:12.5px;color:#8aa0a2;text-align:center;margin:6px 0 0;line-height:1.5}
+.warn{background:#fff4e6;border:1px solid #efd2a8;color:#8a5a1c;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:0 0 16px}
+
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
+.field>span{font-size:13px;font-weight:750;color:#58737a}
+.inp{width:100%;border:1px solid #c9dcd8;border-radius:10px;background:#fff;color:#204951;font-size:17px;font-weight:600;padding:10px 12px;min-height:44px;-webkit-appearance:none;appearance:none}
+textarea.inp{resize:vertical;min-height:70px;line-height:1.42;font-weight:500;display:block}
+textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;min-height:190px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.inp:focus{outline:2px solid #4aa7a7;outline-offset:1px;border-color:#4aa7a7}
+.inp::placeholder{color:#a4b8b9;font-weight:500}
+.hint{font-size:13.5px;color:#66808a;line-height:1.5;margin:0 0 16px}
+.hint b{color:#3f6068}
+.card{background:#fff;border:1px solid #dce9e6;border-radius:14px;overflow:hidden}
+.rowedit{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #e8f0ee}
+.rowedit:first-child{border-top:0}
+.rowedit .inp{flex:1;min-width:0;padding:8px 10px;min-height:42px;font-size:16px}
+.rownum{width:22px;text-align:center;color:#94a9ab;font-weight:750;font-size:13px;flex:none}
+.sbtn{width:40px;height:40px;border-radius:10px;border:1px solid #d6e5e2;background:#fff;color:#58737a;display:grid;place-items:center;flex:none}
+.sbtn:hover:not(:disabled){color:var(--teal);border-color:#8fcac6}
+.sbtn.danger:hover:not(:disabled){color:var(--red);border-color:#efc4c8;background:#fff8f8}
+.sbtn .ico{width:19px;height:19px}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 0;padding:12px;border:1px dashed #b4cfcb;border-radius:12px;background:rgba(255,255,255,.6);color:var(--teal);font-weight:750;font-size:15px}
+.addbtn:hover:not(:disabled){background:#fff;border-color:var(--teal)}
+.addbtn .ico{width:18px;height:18px}
+.nextbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:22px 0 0;padding:14px 16px;border-radius:13px;border:1px solid #b9dcd7;background:#e9f6f3;color:#17656d;font-weight:780;font-size:16px}
+.nextbtn:hover{background:#dff1ed}
+.sublabel{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px}
+.gap{height:22px}
+.stepper-row{display:flex;align-items:center;gap:14px}
+.stepper-val{min-width:56px;text-align:center;font-size:30px;font-weight:850;color:#245c65;font-variant-numeric:tabular-nums}
+.sbtn.big{width:48px;height:48px;border-radius:12px}
+.seg{display:flex;background:#eaf2f0;border-radius:12px;padding:4px;gap:4px}
+.segbtn{flex:1;border:0;background:transparent;border-radius:9px;padding:10px 8px;font-weight:750;color:#5a777d;font-size:15px;min-height:42px}
+.segbtn.active{background:#fff;color:var(--teal);box-shadow:0 1px 4px rgba(20,60,60,.12)}
+.btnline{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.btnline .btn{flex:1 1 200px;font-size:14.5px;min-height:46px}
+.parse-status{font-size:14px;line-height:1.5;margin:10px 2px 14px;color:#66808a;min-height:21px}
+.parse-status .ok{color:#1c7a5c;font-weight:750}
+.parse-status .bad{color:#a44c50;font-weight:700}
+.parse-status ul{margin:4px 0 0;padding-left:18px}
+
+/* Questions list */
+.qcat{margin:0 0 18px}
+.qcat-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px;gap:10px}
+.qcat-name{font-weight:800;color:#245c64;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.qcat-count{font-size:12.5px;color:#8aa0a2;font-weight:750;flex:none}
+.qcat-count.done{color:#1c7a5c}
+.qbox{background:#fff;border:1px solid #dce9e6;border-radius:14px;overflow:hidden}
+.qitem{border-top:1px solid #e8f0ee}
+.qitem:first-child{border-top:0}
+.qsum{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:10px 12px;text-align:left;min-height:52px}
+.qsum:hover{background:#f4f9f8}
+.qbadge{flex:none;min-width:50px;text-align:center;padding:5px 7px;border-radius:8px;background:#e6f2ef;color:#1d6f77;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.qprev{flex:1;min-width:0;font-size:15px;color:#2d4a52;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qprev.empty{color:#9aafb0;font-style:italic}
+.qflags{display:flex;gap:6px;color:#8aa8a8;flex:none}
+.qflags .ico{width:17px;height:17px}
+.qflags .warnflag{color:#c08a3e}
+.qitem.open{background:#f6fbfa}
+.qitem.open .qsum{background:#eef7f5}
+.qedit{padding:12px 12px 14px}
+.qedit .field{margin-bottom:12px}
+.imgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.imgthumb{width:92px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #d6e5e2;background:#f3f8f7}
+.qedit-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.qedit-actions .btn{min-height:42px;font-size:15px;padding:9px 14px}
+
+.qzlist{display:flex;flex-direction:column;gap:10px}
+.qz{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dce9e6;border-radius:14px;padding:8px 10px 8px 6px}
+.qz.active{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.qz-main{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:6px 8px;border-radius:10px}
+.qz-main:hover{background:#f4f9f8}
+.qz-title{font-weight:800;color:#24525a;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-sub{font-size:13px;color:#6f888c;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-meta{font-size:12.5px;color:#8aa0a2;margin-top:3px;font-weight:600}
+.qz.active .qz-meta{color:var(--teal)}
+
+/* Modal & toast */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(25,52,60,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:16px}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;border:1px solid #d8e8e4;box-shadow:0 23px 100px rgba(18,45,55,.28);width:min(540px,100%);max-height:calc(var(--vh) - 32px);overflow:auto;padding:22px;color:#253c46}
+.modal-box h3{margin:0 0 10px;font-size:20px;color:#225e67}
+.modal-text{margin:0 0 14px;line-height:1.5;color:#3f5a60;white-space:pre-line;font-size:15.5px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modal-actions .btn{min-width:110px}
+.score-edit-list{display:flex;flex-direction:column;gap:10px}
+.score-edit-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #d8e7e4;background:#f8fbfa;border-radius:12px;padding:10px 14px;font-weight:750}
+.score-edit-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-edit-row .inp{max-width:140px;text-align:center}
+.two-col{display:flex;gap:12px}
+.two-col .field{flex:1;min-width:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:90;background:#1f4a52;color:#fff;padding:11px 18px;border-radius:12px;font-size:14.5px;font-weight:650;box-shadow:0 10px 40px rgba(10,30,35,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(560px,92vw);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+#printable{display:none}
+
+/* ---------- Responsive ---------- */
+@media(max-width:930px){.top{min-height:60px}.wordmark h1{font-size:clamp(23px,3.7vw,37px)}.strap{font-size:11px}.scorebar{min-height:68px;max-height:83px}.team{padding:6px 10px}.team-score{font-size:31px}}
+@media(max-width:640px){.app{padding:8px;gap:6px}.top{min-height:52px}.menubtn{width:38px;height:38px}.wordmark{gap:4px;padding:0 44px}.wordmark h1{font-size:clamp(18px,5vw,26px)}.strap{font-size:9px;letter-spacing:.18em}.scorebar{min-height:56px;max-height:66px;gap:6px}.team{padding:4px 5px;flex:1 1 0}.team-name{font-size:11px}.team-score{font-size:24px}.board{gap:4px}.category{font-size:10px;padding:3px 2px;border-radius:8px}.tile{border-radius:7px}.footer{min-height:38px}.footer .textlong{display:none}.iconbtn{padding:6px 9px;min-height:34px}.dialog{border-radius:13px}.qtext{font-size:clamp(21px,5vw,30px)}.two-col{flex-direction:column;gap:0}}
+@media(max-height:570px){.top{min-height:42px}.wordmark h1{font-size:25px}.strap{font-size:9px}.scorebar{min-height:50px;max-height:58px}.team{padding:3px}.team-score{font-size:24px}.team-name{font-size:11px}.app{gap:5px}.footer{min-height:31px}.celebration-panel{padding:18px 22px}.celebration-symbol{height:42px;width:42px;font-size:26px;margin-bottom:7px}.celebration-heading{margin-bottom:12px;font-size:28px}.celebration-tip{margin-top:12px}}
+
+@media print{
+html,body{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}
+.app,.overlay,.drawer,.scrim,.modal,.toast,.celebration-overlay,.results-overlay,.lightbox{display:none!important}
+#printable{display:block!important;font-family:Arial,sans-serif;font-size:10.3pt;line-height:1.34;padding:1cm}
+#printable h1{font-size:16pt;margin:0 0 4px}
+.print-entry{page-break-inside:avoid;break-inside:avoid;margin:0 0 12px}
+.print-entry b{font-size:10pt}
+.print-entry img{max-width:6cm;max-height:4cm;display:block;margin:4px 0}
+.print-section{page-break-before:always;break-before:page}
+.print-section:first-of-type{page-break-before:auto;break-before:auto}
+#printable h2{margin:18px 0 12px}
+#printable p{margin:4px 0;white-space:pre-line}
+}
+
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <header class="top">
+    <button class="menubtn" id="menuBtn" data-i18n-aria="menu" data-i18n-title="menu"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
+    <div class="wordmark"><h1 id="quizTitle"></h1><div class="strap" id="quizSubtitle"></div></div>
+  </header>
+  <section class="scorebar" id="scorebar" data-i18n-aria="teamScores"></section>
+  <section class="board" id="board" data-i18n-aria="gameBoard"></section>
+  <footer class="footer">
+    <span id="gameStat"></span>
+    <div class="footer-actions">
+      <button class="iconbtn" id="resultsBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 4M16 6h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg></span><span class="textlong" data-i18n="results"></span></button>
+      <button class="iconbtn" id="fullBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span><span class="textlong" data-i18n="fullscreen"></span></button>
+    </div>
+  </footer>
+</main>
+
+<section class="overlay" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="questionText">
+  <div class="dialog" id="quizDialog">
+    <div class="dialoghead">
+      <div><div class="eyebrow" id="questionCategory"></div><div class="valuebadge" id="questionValue"></div></div>
+      <div class="dialoghead-actions">
+        <button class="close subtle-edit" id="editQuestionBtn" data-i18n-aria="editThisQuestion" data-i18n-title="editThisQuestion"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span></button>
+        <button class="close" id="closeQuestion" data-i18n-aria="backToBoard">×</button>
+      </div>
+    </div>
+    <div id="jokerNotice" class="joker hidden"></div>
+    <h2 class="qtext" id="questionText"></h2>
+    <img class="qimage hidden" id="questionImage" alt="" />
+    <div class="answer" id="answerBox" aria-live="polite"><small data-i18n="modelAnswer"></small><div id="answerText"></div></div>
+    <div class="btnrow"><button class="btn primary" id="revealBtn"></button><button class="btn" id="backBtn" data-i18n="backToBoard"></button></div>
+    <div class="award" id="awardBar"></div>
+    <div class="custom-award hidden" id="customAward"></div>
+    <div class="statusline" id="previousAward"></div>
+  </div>
+</section>
+
+<section class="overlay" id="teacherOverlay" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close">×</button></div>
+    <div class="hintpill" data-i18n="teacherHint"></div>
+    <div class="btnrow"><button class="btn primary" id="printBtn" data-i18n="print"></button><span class="subtle" id="teacherJokerInfo"></span></div>
+    <div class="keylist" id="keylist"></div>
+  </div>
+</section>
+
+<section class="celebration-overlay" id="celebrationOverlay" aria-live="polite" role="status">
+  <div class="celebration-confetti" id="celebrationConfetti" aria-hidden="true"></div>
+  <div class="celebration-panel">
+    <div class="celebration-symbol" id="celebrationSymbol" aria-hidden="true">★</div>
+    <div class="celebration-kicker" id="celebrationKicker"></div>
+    <h2 class="celebration-heading" id="celebrationHeading"></h2>
+    <div class="celebration-teams" id="celebrationTeams"></div>
+    <p class="celebration-tip" data-i18n="tapToContinue"></p>
+  </div>
+</section>
+
+<section class="results-overlay" id="resultsOverlay" role="dialog" aria-modal="true" aria-labelledby="resultsHeading">
+  <div class="celebration-confetti" id="resultsConfetti" aria-hidden="true"></div>
+  <div class="results-panel">
+    <div class="results-kicker" id="resultsKicker"></div>
+    <h2 class="results-heading" id="resultsHeading"></h2>
+    <div class="podium" id="podium"></div>
+    <ol class="results-rest" id="resultsRest"></ol>
+    <div class="results-actions"><button class="btn" id="resultsBack" data-i18n="backToBoard"></button><button class="btn primary" id="resultsNewGame" data-i18n="newGame"></button></div>
+  </div>
+</section>
+
+<section class="lightbox" id="lightbox" role="dialog" aria-modal="true"><img id="lightboxImg" alt="" /></section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header class="drawer-head">
+    <button class="dbtn hidden" id="drawerBack" data-i18n-aria="back"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+    <h2 id="drawerTitle"></h2>
+    <button class="dbtn" id="drawerClose" data-i18n-aria="close"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+  </header>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importInput" class="vh" accept=".json,application/json,.csv,.tsv,.txt,text/plain,text/csv" tabindex="-1" aria-hidden="true" />
+<div id="printable" aria-hidden="true"></div>
+
+<script>
+const I18N = {
+de: {
+  active: "aktiv", addCategory: "Kategorie hinzufügen", addImage: "Bild hinzufügen", addPointLevel: "Punktwert hinzufügen", addSample: "Beispielquiz hinzufügen", addTeam: "Team hinzufügen",
+  aiAudience: "Zielgruppe (optional)", aiAudienceLine: "Zielgruppe: {audience}.", aiAudiencePh: "z. B. Klasse 8, Englisch", aiButton: "Fragen mit KI erstellen", aiCats: "Kategorien",
+  aiIntro: "Erzeugt einen fertigen Auftrag zum Kopieren. Füge ihn in ChatGPT, Claude o. Ä. ein und kopiere danach die Tabelle aus der Antwort in dieses Feld.",
+  aiLang: "Sprache der Fragen", aiPoints: "Punktwerte",
+  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\nGib zu jeder Frage eine kurze, eindeutige Musterantwort an.\nAusgabe: ausschließlich eine Tabelle mit genau vier Spalten: Kategorie | Punkte | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.",
+  aiTitle: "Fragen mit KI erstellen", aiTopic: "Thema", aiTopicFallback: "[Thema eintragen]", aiTopicPh: "z. B. Bruchrechnung oder die Französische Revolution",
+  answerLabel: "Musterantwort", answerMissing: "Musterantwort fehlt", answerPh: "Musterantwort (erscheint erst auf Knopfdruck)", applyPoints: "Punkte übernehmen", applyTable: "Übernehmen", asNewQuiz: "Als neues Quiz",
+  autosave: "Alle Änderungen werden automatisch auf diesem Gerät gespeichert.",
+  awardHint: "Mit der Punktvergabe gilt die Frage als gespielt. Du kannst sie später erneut öffnen und die Punkte ändern.",
+  back: "Zurück", backToBoard: "Zurück zum Spielbrett", cancel: "Abbrechen", categories: "Kategorien", categoryN: "Kategorie {n}", categoryName: "Name der Kategorie", close: "Schließen",
+  colAnswer: "Antwort", colCategory: "Kategorie", colPoints: "Punkte", colQuestion: "Frage", copyAsTable: "Aktuelles Quiz als Tabelle kopieren",
+  copyManual: "Automatisches Kopieren ist hier nicht möglich. Markiere den Text und kopiere ihn von Hand.", copyManualTitle: "Bitte manuell kopieren", copyPrompt: "Auftrag kopieren", copySuffix: "(Kopie)",
+  customHelp: "Punkte frei verteilen, Teilpunkte vergeben oder Minuspunkte eintragen. Regulärer Wert: {val} Punkte.", customPoints: "Andere Verteilung", customTitle: "Punkte frei verteilen",
+  delete: "Löschen", deleteCatConfirm: "„{name}“ enthält {n} ausgefüllte Fragen. Kategorie wirklich löschen?", deleteCatConfirm_1: "„{name}“ enthält 1 ausgefüllte Frage. Kategorie wirklich löschen?",
+  deleteCategory: "Kategorie löschen", deletePointLevel: "Punktwert löschen", deleteQuiz: "Quiz löschen", deleteQuizConfirm: "„{title}“ mit allen Fragen und dem Spielstand löschen? Das lässt sich nicht rückgängig machen.",
+  deleteRowConfirm: "Beim Punktwert {points} sind {n} Fragen ausgefüllt. Wirklich löschen?", deleteRowConfirm_1: "Beim Punktwert {points} ist 1 Frage ausgefüllt. Wirklich löschen?",
+  deleteTeam: "Team löschen", deleteTeamConfirm: "„{name}“ hat {score} Punkte. Team wirklich löschen?", done: "Fertig", duplicate: "Duplizieren", duplicated: "Kopie erstellt und geöffnet",
+  editScores: "Punktestand korrigieren", editThisQuestion: "Diese Frage bearbeiten", emptyQuestion: "Für dieses Feld wurde noch keine Frage eingegeben.", enterQuestion: "Frage eingeben …",
+  exportQuiz: "Quiz als Datei sichern", exported: "Gespeichert als „{name}“", fewer: "Weniger", finalScore: "Endstand", freshHint: "Neues Quiz angelegt. Gib ihm zuerst einen Titel.", fullscreen: "Vollbild",
+  fullscreenUnavailable: "Vollbild wird hier nicht unterstützt. Tipp: Öffne das Quiz in Safari und wähle „Teilen → Zum Home-Bildschirm“. Dann startet es wie eine App ohne Browserleiste.",
+  gameBoard: "Spielbrett", gameComplete: "Spiel beendet!", greatAnswer: "Starke Antwort!", hideAnswer: "Antwort verbergen",
+  imageError: "Das Bild konnte nicht geladen werden. Bitte ein anderes Foto oder eine JPG/PNG-Datei wählen.", imageOnly: "(nur Bild)",
+  importInvalid: "Diese Datei ist kein gültiges Quiz. Erwartet wird eine .json-Datei aus „Quiz als Datei sichern“ oder eine Tabelle (.csv/.txt).", importQuiz: "Quiz aus Datei öffnen", imported: "„{title}“ wurde importiert",
+  jokerBonus: "Joker-Bonus!", jokerCount: "Anzahl versteckter Joker", jokerFactor: "Joker-Wert",
+  jokerHint: "Joker werden zufällig auf dem Spielbrett versteckt und erst beim Öffnen einer Frage sichtbar. Wer einen Joker erwischt, bekommt die {factor}-fache Punktzahl. Die Positionen stehen im Lehrerschlüssel und werden bei jedem neuen Spiel neu verteilt.",
+  jokerKeyInfo: "{n} versteckte Joker (×{factor}), bei jedem neuen Spiel neu verteilt.", jokerKeyInfo_1: "1 versteckter Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
+  jokerNotice: "Überraschungs-Joker!", jokerTag: "JOKER (×{factor})", jokerX2: "Doppelte Punkte", jokerX3: "Dreifache Punkte", jokers: "Joker", jokersShuffled: "Joker wurden neu versteckt",
+  langSelf: "Deutsch", language: "Sprache", leader: "{name} führt!", liveHint: "Änderungen erscheinen sofort auf dem Spielbrett.", menu: "Menü",
+  mirrorHint: "Tipp: Bei gespiegeltem Bildschirm sieht die Klasse die Antworten mit. Am besten vor dem Unterricht bearbeiten.", modelAnswer: "Musterantwort", more: "Mehr",
+  moveDown: "Nach unten", moveUp: "Nach oben", myQuizzes: "Meine Quizze", newGame: "Neues Spiel",
+  newGameConfirm: "Punkte und gespielte Fragen werden zurückgesetzt, die Joker neu versteckt. Teams und Fragen bleiben erhalten.", newGameOk: "Neues Spiel starten", newGameStarted: "Neues Spiel gestartet",
+  newQuiz: "Neues leeres Quiz", newQuizTitle: "Neues Quiz", newTotalFor: "Neuer Punktestand für {name}", nextQuestion: "Nächste Frage", nextQuestions: "Weiter: Fragen eingeben", nextStructure: "Weiter: Kategorien & Punktwerte",
+  noAnswer: "Keine Musterantwort hinterlegt.", noChange: "Keine Änderung", noJokers: "Keine Joker in diesem Quiz.", noPoints: "Keine Punkte", noPointsAwarded: "Keine Punkte vergeben",
+  noStorage: "Dieser Browser erlaubt kein dauerhaftes Speichern. Änderungen gehen beim Schließen verloren. Bitte das Quiz als Datei sichern.", off: "aus", ok: "OK",
+  parseDupes: "{n} doppelte Einträge (gleiche Kategorie und Punktzahl): Der letzte zählt.", parseEmpty: "{n} Felder bleiben leer und können später ergänzt werden.",
+  parseNothing: "Noch keine Fragen erkannt. Benötigt werden mindestens die Spalten Kategorie und Punkte.", parseOk: "{cats} Kategorien × {rows} Punktwerte · {n} Fragen erkannt",
+  parseSkipped: "{n} Zeilen übersprungen (ohne Kategorie oder gültige Punktzahl).", parseTruncCats: "Nur die ersten {max} Kategorien werden übernommen.", parseTruncRows: "Nur die {max} kleinsten Punktwerte werden übernommen.",
+  pasteTable: "Fragen aus Tabelle einfügen", played: "gespielt", pointLevels: "Punktwerte", pointValue: "Punktwert", pointsAwarded: "Punkte vergeben", pointsCorrected: "Punkte korrigiert", pointsFor: "Punkte für {name}",
+  pointsInvalid: "Bitte eine ganze Zahl von 1 bis 99999 eingeben.", pointsN: "{n} Punkte", pointsN_1: "1 Punkt", pointsWord: "Punkte", previousAward: "Bisher vergeben: {list}. Eine neue Vergabe ersetzt diese.",
+  print: "Drucken / als PDF sichern", promptCopied: "Auftrag kopiert. In die KI einfügen und danach die Antwort-Tabelle hier einfügen.", questionComplete: "Frage erledigt", questionLabel: "Frage", questionPh: "Frage eingeben",
+  questions: "Fragen & Antworten", questionsPlayed: "Fragen gespielt", quizDeleted: "Quiz gelöscht", quizMeta: "{cats} × {rows} · {filled}/{total} Fragen", quizOpened: "„{title}“ geöffnet",
+  quizzesHint: "Jedes Quiz behält seinen eigenen Spielstand. Sichere wichtige Quizze als Datei: So sind sie geschützt und lassen sich mit Kolleginnen und Kollegen teilen.",
+  removeImage: "Entfernen", renameTeam: "Antippen zum Umbenennen", replaceConfirm: "Kategorien, Punktwerte und Fragen von „{title}“ werden durch die Tabelle ersetzt. Der Spielstand wird zurückgesetzt.",
+  replaceCurrent: "Aktuelles ersetzen", replaceImage: "Ändern", replaceOk: "Ersetzen", replaceTitle: "Quiz ersetzen?", reshuffleJokers: "Joker neu verstecken", results: "Ergebnis", reveal: "Antwort zeigen",
+  sampleAdded: "Beispielquiz hinzugefügt und geöffnet", save: "Speichern",
+  scoreHelp: "Trage den gewünschten Gesamtstand je Team ein. Für Teilpunkte bei einer einzelnen Frage nutze dort „Andere Verteilung“.", scoresSaved: "Punktestand gespeichert", scoresUpdated: "Punkte geändert",
+  secExtras: "Extras", secFiles: "Quizze & Dateien", secGame: "Spiel", secQuiz: "Quiz bearbeiten", showResults: "Ergebnis anzeigen", sounds: "Töne", splitEach: "je Team", standings: "Zwischenstand",
+  storageFull: "Speichern fehlgeschlagen, vermutlich ist der Speicher voll. Bitte Bilder entfernen oder das Quiz als Datei sichern.", structure: "Kategorien & Punktwerte",
+  structureHint: "Jede Kategorie hat zu jedem Punktwert genau eine Frage. Möglich sind bis zu 8 Kategorien und 8 Punktwerte.", subtitleLabel: "Untertitel (optional)", subtitlePh: "z. B. Thema oder Klasse",
+  tableApplied: "{n} Fragen übernommen", tableCopied: "Tabelle kopiert. In Excel, Numbers oder Google Tabellen einfügen.", tableCreated: "Neues Quiz mit {n} Fragen erstellt",
+  tableIntro1: "Eine Zeile pro Frage mit den Spalten", tableIntro2: "Einfach aus Excel, Numbers, Word, Google Tabellen oder einer KI-Antwort kopieren und hier einfügen. Eine Kopfzeile ist optional.",
+  tablePlaceholder: "Kategorie | Punkte | Frage | Antwort\nHauptstädte | 100 | Hauptstadt von Frankreich? | Paris", tableTarget: "Übernehmen …", tapToContinue: "Tippen zum Fortfahren",
+  teacherEyebrow: "Lehrerschlüssel", teacherHint: "Bei gespiegeltem Bildschirm sieht die Klasse diese Übersicht. Am besten vor oder nach dem Spiel nutzen.", teacherKey: "Lehrerschlüssel & Drucken", teacherTitle: "Alle Fragen & Antworten",
+  teamN: "Team {n}", teamName: "Teamname", teamScores: "Punktestände", teams: "Teams", teamsHint: "Tipp: Teamnamen und Punktestände lassen sich auch direkt auf der Anzeigetafel antippen.",
+  tieAll: "Unentschieden!", tieTop: "Gleichstand: {names}", titleLabel: "Titel", titleSubtitle: "Titel & Untertitel", total: "Gesamt", untitledQuiz: "Classroom Quiz",
+  valueJoker: "{base} Punkte · Joker: {val}", valuePoints: "{n} Punkte", wholeNumbers: "Bitte für jedes Team eine ganze Zahl eingeben.", winner: "{name} gewinnt!"
+},
+en: {
+  active: "active", addCategory: "Add category", addImage: "Add image", addPointLevel: "Add point value", addSample: "Add sample quiz", addTeam: "Add team",
+  aiAudience: "Audience (optional)", aiAudienceLine: "Audience: {audience}.", aiAudiencePh: "e.g. Year 8, English", aiButton: "Create questions with AI", aiCats: "Categories",
+  aiIntro: "Generates a ready-made request to copy. Paste it into ChatGPT, Claude or similar, then copy the table from the reply back into this field.",
+  aiLang: "Language of the questions", aiPoints: "Point values",
+  aiPrompt: "Create a Jeopardy-style quiz on the topic: {topic}.\n{audience}Language of questions and answers: {lang}.\n{n} categories with one question per point value: {points}. Higher point values mean harder questions.\nGive a short, unambiguous model answer for every question.\nOutput: only a table with exactly four columns: Category | Points | Question | Answer. One row per question, no other text.",
+  aiTitle: "Create questions with AI", aiTopic: "Topic", aiTopicFallback: "[enter topic]", aiTopicPh: "e.g. fractions or the French Revolution",
+  answerLabel: "Model answer", answerMissing: "Model answer missing", answerPh: "Model answer (shown only when revealed)", applyPoints: "Apply points", applyTable: "Apply", asNewQuiz: "As new quiz",
+  autosave: "All changes are saved automatically on this device.",
+  awardHint: "Awarding points marks the question as played. You can reopen it later to change the points.",
+  back: "Back", backToBoard: "Back to board", cancel: "Cancel", categories: "Categories", categoryN: "Category {n}", categoryName: "Category name", close: "Close",
+  colAnswer: "Answer", colCategory: "Category", colPoints: "Points", colQuestion: "Question", copyAsTable: "Copy current quiz as table",
+  copyManual: "Automatic copying isn't possible here. Select the text and copy it manually.", copyManualTitle: "Please copy manually", copyPrompt: "Copy request", copySuffix: "(copy)",
+  customHelp: "Distribute points freely, give partial credit or enter negative points. Standard value: {val} points.", customPoints: "Custom points", customTitle: "Distribute points freely",
+  delete: "Delete", deleteCatConfirm: "“{name}” contains {n} filled-in questions. Delete this category?", deleteCatConfirm_1: "“{name}” contains 1 filled-in question. Delete this category?",
+  deleteCategory: "Delete category", deletePointLevel: "Delete point value", deleteQuiz: "Delete quiz", deleteQuizConfirm: "Delete “{title}” with all its questions and game state? This cannot be undone.",
+  deleteRowConfirm: "{n} questions are filled in for the value {points}. Delete it anyway?", deleteRowConfirm_1: "1 question is filled in for the value {points}. Delete it anyway?",
+  deleteTeam: "Delete team", deleteTeamConfirm: "“{name}” has {score} points. Delete this team?", done: "Done", duplicate: "Duplicate", duplicated: "Copy created and opened",
+  editScores: "Correct scores", editThisQuestion: "Edit this question", emptyQuestion: "No question has been entered for this tile yet.", enterQuestion: "Enter question …",
+  exportQuiz: "Save quiz as file", exported: "Saved as “{name}”", fewer: "Fewer", finalScore: "Final score", freshHint: "New quiz created. Start by giving it a title.", fullscreen: "Fullscreen",
+  fullscreenUnavailable: "Fullscreen isn't supported here. Tip: open the quiz in Safari and choose “Share → Add to Home Screen”. It then starts like an app without the browser bar.",
+  gameBoard: "Game board", gameComplete: "Game complete!", greatAnswer: "Great answer!", hideAnswer: "Hide answer",
+  imageError: "The image could not be loaded. Please choose another photo or a JPG/PNG file.", imageOnly: "(image only)",
+  importInvalid: "This file is not a valid quiz. Expected a .json file from “Save quiz as file” or a table (.csv/.txt).", importQuiz: "Open quiz from file", imported: "“{title}” imported",
+  jokerBonus: "Joker bonus!", jokerCount: "Number of hidden jokers", jokerFactor: "Joker value",
+  jokerHint: "Jokers are hidden randomly on the board and only appear when a question is opened. Whoever finds a joker gets {factor} times the points. Positions are shown in the teacher key and reshuffled with every new game.",
+  jokerKeyInfo: "{n} hidden jokers (×{factor}), reshuffled with every new game.", jokerKeyInfo_1: "1 hidden joker (×{factor}), reshuffled with every new game.",
+  jokerNotice: "Surprise joker!", jokerTag: "JOKER (×{factor})", jokerX2: "Double points", jokerX3: "Triple points", jokers: "Jokers", jokersShuffled: "Jokers have been hidden again",
+  langSelf: "English", language: "Language", leader: "{name} is in the lead!", liveHint: "Changes appear on the board immediately.", menu: "Menu",
+  mirrorHint: "Tip: if your screen is mirrored, the class can see the answers. Best edit before the lesson.", modelAnswer: "Model answer", more: "More",
+  moveDown: "Move down", moveUp: "Move up", myQuizzes: "My quizzes", newGame: "New game",
+  newGameConfirm: "Scores and played questions are reset and the jokers are hidden again. Teams and questions are kept.", newGameOk: "Start new game", newGameStarted: "New game started",
+  newQuiz: "New empty quiz", newQuizTitle: "New quiz", newTotalFor: "New total for {name}", nextQuestion: "Next question", nextQuestions: "Next: enter questions", nextStructure: "Next: categories & point values",
+  noAnswer: "No model answer provided.", noChange: "No change", noJokers: "No jokers in this quiz.", noPoints: "No points", noPointsAwarded: "No points awarded",
+  noStorage: "This browser doesn't allow permanent storage. Changes are lost when you close it. Please save the quiz as a file.", off: "off", ok: "OK",
+  parseDupes: "{n} duplicate entries (same category and points): the last one counts.", parseEmpty: "{n} tiles stay empty and can be filled in later.",
+  parseNothing: "No questions recognised yet. At least the columns Category and Points are required.", parseOk: "{cats} categories × {rows} point values · {n} questions recognised",
+  parseSkipped: "{n} rows skipped (no category or valid points).", parseTruncCats: "Only the first {max} categories are used.", parseTruncRows: "Only the {max} lowest point values are used.",
+  pasteTable: "Paste questions from a table", played: "played", pointLevels: "Point values", pointValue: "Point value", pointsAwarded: "Points awarded", pointsCorrected: "Points corrected", pointsFor: "Points for {name}",
+  pointsInvalid: "Please enter a whole number from 1 to 99999.", pointsN: "{n} points", pointsN_1: "1 point", pointsWord: "points", previousAward: "Previously awarded: {list}. A new allocation replaces it.",
+  print: "Print / save as PDF", promptCopied: "Request copied. Paste it into the AI, then paste the table from its reply here.", questionComplete: "Question complete", questionLabel: "Question", questionPh: "Enter question",
+  questions: "Questions & answers", questionsPlayed: "questions played", quizDeleted: "Quiz deleted", quizMeta: "{cats} × {rows} · {filled}/{total} questions", quizOpened: "“{title}” opened",
+  quizzesHint: "Each quiz keeps its own game state. Save important quizzes as files: that keeps them safe and lets you share them with colleagues.",
+  removeImage: "Remove", renameTeam: "Tap to rename", replaceConfirm: "The categories, point values and questions of “{title}” will be replaced by the table. The game state will be reset.",
+  replaceCurrent: "Replace current", replaceImage: "Change", replaceOk: "Replace", replaceTitle: "Replace quiz?", reshuffleJokers: "Hide jokers again", results: "Results", reveal: "Reveal answer",
+  sampleAdded: "Sample quiz added and opened", save: "Save",
+  scoreHelp: "Enter the exact total for each team. For partial credit on a single question, use “Custom points” in that question.", scoresSaved: "Scores saved", scoresUpdated: "Scores updated",
+  secExtras: "Extras", secFiles: "Quizzes & files", secGame: "Game", secQuiz: "Edit quiz", showResults: "Show results", sounds: "Sounds", splitEach: "each", standings: "Current standings",
+  storageFull: "Saving failed, probably because storage is full. Please remove images or save the quiz as a file.", structure: "Categories & point values",
+  structureHint: "Each category has exactly one question per point value. Up to 8 categories and 8 point values are possible.", subtitleLabel: "Subtitle (optional)", subtitlePh: "e.g. topic or class",
+  tableApplied: "{n} questions applied", tableCopied: "Table copied. Paste it into Excel, Numbers or Google Sheets.", tableCreated: "New quiz with {n} questions created",
+  tableIntro1: "One row per question with the columns", tableIntro2: "Simply copy from Excel, Numbers, Word, Google Sheets or an AI reply and paste it here. A header row is optional.",
+  tablePlaceholder: "Category | Points | Question | Answer\nCapitals | 100 | Capital of France? | Paris", tableTarget: "Apply …", tapToContinue: "Tap to continue",
+  teacherEyebrow: "Teacher key", teacherHint: "If your screen is mirrored, the class can see this overview. Best used before or after the game.", teacherKey: "Teacher key & print", teacherTitle: "All questions & answers",
+  teamN: "Team {n}", teamName: "Team name", teamScores: "Team scores", teams: "Teams", teamsHint: "Tip: you can also tap team names and scores directly on the scoreboard.",
+  tieAll: "It's a draw!", tieTop: "Tied for first: {names}", titleLabel: "Title", titleSubtitle: "Title & subtitle", total: "Total", untitledQuiz: "Classroom Quiz",
+  valueJoker: "{base} points · Joker: {val}", valuePoints: "{n} points", wholeNumbers: "Please enter a whole number for every team.", winner: "{name} wins!"
+},
+fr: {
+  active: "actif", addCategory: "Ajouter une catégorie", addImage: "Ajouter une image", addPointLevel: "Ajouter une valeur", addSample: "Ajouter le quiz d’exemple", addTeam: "Ajouter une équipe",
+  aiAudience: "Public (facultatif)", aiAudienceLine: "Public : {audience}.", aiAudiencePh: "p. ex. 4e, anglais", aiButton: "Créer des questions avec l’IA", aiCats: "Catégories",
+  aiIntro: "Génère une consigne prête à copier. Collez-la dans ChatGPT, Claude ou un outil similaire, puis recopiez le tableau de la réponse dans ce champ.",
+  aiLang: "Langue des questions", aiPoints: "Valeurs de points",
+  aiPrompt: "Crée un quiz dans le style de « Jeopardy » sur le thème : {topic}.\n{audience}Langue des questions et des réponses : {lang}.\n{n} catégories avec une question par valeur de points : {points}. Plus la valeur est élevée, plus la question est difficile.\nDonne pour chaque question une réponse modèle courte et sans ambiguïté.\nSortie : uniquement un tableau avec exactement quatre colonnes : Catégorie | Points | Question | Réponse. Une ligne par question, sans autre texte.",
+  aiTitle: "Créer des questions avec l’IA", aiTopic: "Thème", aiTopicFallback: "[indiquer le thème]", aiTopicPh: "p. ex. les fractions ou la Révolution française",
+  answerLabel: "Réponse modèle", answerMissing: "Réponse modèle manquante", answerPh: "Réponse modèle (affichée seulement sur demande)", applyPoints: "Valider les points", applyTable: "Appliquer", asNewQuiz: "Nouveau quiz",
+  autosave: "Toutes les modifications sont enregistrées automatiquement sur cet appareil.",
+  awardHint: "Attribuer des points marque la question comme jouée. Vous pouvez la rouvrir plus tard pour modifier les points.",
+  back: "Retour", backToBoard: "Retour au plateau", cancel: "Annuler", categories: "Catégories", categoryN: "Catégorie {n}", categoryName: "Nom de la catégorie", close: "Fermer",
+  colAnswer: "Réponse", colCategory: "Catégorie", colPoints: "Points", colQuestion: "Question", copyAsTable: "Copier le quiz actuel en tableau",
+  copyManual: "La copie automatique n’est pas possible ici. Sélectionnez le texte et copiez-le manuellement.", copyManualTitle: "Copie manuelle", copyPrompt: "Copier la consigne", copySuffix: "(copie)",
+  customHelp: "Répartissez librement les points, accordez des points partiels ou des points négatifs. Valeur normale : {val} points.", customPoints: "Autre répartition", customTitle: "Répartir les points librement",
+  delete: "Supprimer", deleteCatConfirm: "« {name} » contient {n} questions remplies. Supprimer cette catégorie ?", deleteCatConfirm_1: "« {name} » contient 1 question remplie. Supprimer cette catégorie ?",
+  deleteCategory: "Supprimer la catégorie", deletePointLevel: "Supprimer la valeur", deleteQuiz: "Supprimer le quiz", deleteQuizConfirm: "Supprimer « {title} » avec toutes ses questions et la partie en cours ? Cette action est définitive.",
+  deleteRowConfirm: "{n} questions sont remplies pour la valeur {points}. Supprimer quand même ?", deleteRowConfirm_1: "1 question est remplie pour la valeur {points}. Supprimer quand même ?",
+  deleteTeam: "Supprimer l’équipe", deleteTeamConfirm: "« {name} » a {score} points. Supprimer cette équipe ?", done: "Terminé", duplicate: "Dupliquer", duplicated: "Copie créée et ouverte",
+  editScores: "Corriger les scores", editThisQuestion: "Modifier cette question", emptyQuestion: "Aucune question n’a encore été saisie pour cette case.", enterQuestion: "Saisir la question …",
+  exportQuiz: "Enregistrer le quiz (fichier)", exported: "Enregistré sous « {name} »", fewer: "Moins", finalScore: "Score final", freshHint: "Nouveau quiz créé. Commencez par lui donner un titre.", fullscreen: "Plein écran",
+  fullscreenUnavailable: "Le plein écran n’est pas pris en charge ici. Astuce : ouvrez le quiz dans Safari et choisissez « Partager → Sur l’écran d’accueil ». Il s’ouvre alors comme une app, sans barre de navigateur.",
+  gameBoard: "Plateau de jeu", gameComplete: "Partie terminée !", greatAnswer: "Excellente réponse !", hideAnswer: "Masquer la réponse",
+  imageError: "Impossible de charger l’image. Choisissez une autre photo ou un fichier JPG/PNG.", imageOnly: "(image seule)",
+  importInvalid: "Ce fichier n’est pas un quiz valide. Il faut un fichier .json issu de « Enregistrer le quiz » ou un tableau (.csv/.txt).", importQuiz: "Ouvrir un quiz (fichier)", imported: "« {title} » importé",
+  jokerBonus: "Bonus joker !", jokerCount: "Nombre de jokers cachés", jokerFactor: "Valeur du joker",
+  jokerHint: "Les jokers sont cachés au hasard sur le plateau et n’apparaissent qu’à l’ouverture d’une question. Qui tombe sur un joker gagne {factor} fois les points. Leurs positions figurent dans le corrigé et changent à chaque nouvelle partie.",
+  jokerKeyInfo: "{n} jokers cachés (×{factor}), redistribués à chaque nouvelle partie.", jokerKeyInfo_1: "1 joker caché (×{factor}), redistribué à chaque nouvelle partie.",
+  jokerNotice: "Joker surprise !", jokerTag: "JOKER (×{factor})", jokerX2: "Points doublés", jokerX3: "Points triplés", jokers: "Jokers", jokersShuffled: "Les jokers ont été cachés à nouveau",
+  langSelf: "Français", language: "Langue", leader: "{name} mène !", liveHint: "Les modifications apparaissent immédiatement sur le plateau.", menu: "Menu",
+  mirrorHint: "Astuce : si l’écran est projeté, la classe voit les réponses. Mieux vaut modifier avant le cours.", modelAnswer: "Réponse modèle", more: "Plus",
+  moveDown: "Descendre", moveUp: "Monter", myQuizzes: "Mes quiz", newGame: "Nouvelle partie",
+  newGameConfirm: "Les scores et les questions jouées sont réinitialisés, les jokers cachés à nouveau. Les équipes et les questions sont conservées.", newGameOk: "Lancer une nouvelle partie", newGameStarted: "Nouvelle partie lancée",
+  newQuiz: "Nouveau quiz vide", newQuizTitle: "Nouveau quiz", newTotalFor: "Nouveau total pour {name}", nextQuestion: "Question suivante", nextQuestions: "Suite : saisir les questions", nextStructure: "Suite : catégories et points",
+  noAnswer: "Aucune réponse modèle.", noChange: "Aucun changement", noJokers: "Aucun joker dans ce quiz.", noPoints: "Aucun point", noPointsAwarded: "Aucun point attribué",
+  noStorage: "Ce navigateur n’autorise pas l’enregistrement durable. Les modifications seront perdues à la fermeture. Enregistrez le quiz dans un fichier.", off: "désactivé", ok: "OK",
+  parseDupes: "{n} doublons (même catégorie et mêmes points) : le dernier est retenu.", parseEmpty: "{n} cases restent vides et pourront être complétées plus tard.",
+  parseNothing: "Aucune question reconnue pour l’instant. Il faut au moins les colonnes Catégorie et Points.", parseOk: "{cats} catégories × {rows} valeurs · {n} questions reconnues",
+  parseSkipped: "{n} lignes ignorées (sans catégorie ou points valides).", parseTruncCats: "Seules les {max} premières catégories sont reprises.", parseTruncRows: "Seules les {max} plus petites valeurs sont reprises.",
+  pasteTable: "Insérer les questions d’un tableau", played: "jouée", pointLevels: "Valeurs de points", pointValue: "Valeur de points", pointsAwarded: "Points attribués", pointsCorrected: "Points corrigés", pointsFor: "Points pour {name}",
+  pointsInvalid: "Saisissez un nombre entier entre 1 et 99999.", pointsN: "{n} points", pointsN_1: "1 point", pointsWord: "points", previousAward: "Déjà attribué : {list}. Une nouvelle attribution la remplace.",
+  print: "Imprimer / enregistrer en PDF", promptCopied: "Consigne copiée. Collez-la dans l’IA, puis collez ici le tableau de sa réponse.", questionComplete: "Question terminée", questionLabel: "Question", questionPh: "Saisir la question",
+  questions: "Questions et réponses", questionsPlayed: "questions jouées", quizDeleted: "Quiz supprimé", quizMeta: "{cats} × {rows} · {filled}/{total} questions", quizOpened: "« {title} » ouvert",
+  quizzesHint: "Chaque quiz conserve sa propre partie. Enregistrez les quiz importants dans un fichier : ils sont ainsi protégés et faciles à partager avec vos collègues.",
+  removeImage: "Retirer", renameTeam: "Toucher pour renommer", replaceConfirm: "Les catégories, valeurs et questions de « {title} » seront remplacées par le tableau. La partie en cours sera réinitialisée.",
+  replaceCurrent: "Remplacer l’actuel", replaceImage: "Changer", replaceOk: "Remplacer", replaceTitle: "Remplacer le quiz ?", reshuffleJokers: "Cacher les jokers à nouveau", results: "Résultats", reveal: "Afficher la réponse",
+  sampleAdded: "Quiz d’exemple ajouté et ouvert", save: "Enregistrer",
+  scoreHelp: "Indiquez le total exact de chaque équipe. Pour des points partiels sur une question, utilisez « Autre répartition » dans cette question.", scoresSaved: "Scores enregistrés", scoresUpdated: "Scores modifiés",
+  secExtras: "Extras", secFiles: "Quiz et fichiers", secGame: "Partie", secQuiz: "Modifier le quiz", showResults: "Afficher les résultats", sounds: "Sons", splitEach: "chacun", standings: "Classement provisoire",
+  storageFull: "Échec de l’enregistrement, probablement par manque de place. Retirez des images ou enregistrez le quiz dans un fichier.", structure: "Catégories et points",
+  structureHint: "Chaque catégorie a exactement une question par valeur de points. Jusqu’à 8 catégories et 8 valeurs sont possibles.", subtitleLabel: "Sous-titre (facultatif)", subtitlePh: "p. ex. thème ou classe",
+  tableApplied: "{n} questions reprises", tableCopied: "Tableau copié. Collez-le dans Excel, Numbers ou Google Sheets.", tableCreated: "Nouveau quiz avec {n} questions créé",
+  tableIntro1: "Une ligne par question avec les colonnes", tableIntro2: "Copiez simplement depuis Excel, Numbers, Word, Google Sheets ou une réponse d’IA et collez ici. La ligne d’en-tête est facultative.",
+  tablePlaceholder: "Catégorie | Points | Question | Réponse\nCapitales | 100 | Capitale de l’Italie ? | Rome", tableTarget: "Appliquer …", tapToContinue: "Toucher pour continuer",
+  teacherEyebrow: "Corrigé", teacherHint: "Si l’écran est projeté, la classe voit ce corrigé. À utiliser avant ou après la partie.", teacherKey: "Corrigé et impression", teacherTitle: "Toutes les questions et réponses",
+  teamN: "Équipe {n}", teamName: "Nom de l’équipe", teamScores: "Scores des équipes", teams: "Équipes", teamsHint: "Astuce : vous pouvez aussi toucher directement les noms et les scores sur le tableau d’affichage.",
+  tieAll: "Égalité !", tieTop: "Égalité en tête : {names}", titleLabel: "Titre", titleSubtitle: "Titre et sous-titre", total: "Total", untitledQuiz: "Classroom Quiz",
+  valueJoker: "{base} points · Joker : {val}", valuePoints: "{n} points", wholeNumbers: "Saisissez un nombre entier pour chaque équipe.", winner: "{name} gagne !"
+},
+es: {
+  active: "activo", addCategory: "Añadir categoría", addImage: "Añadir imagen", addPointLevel: "Añadir valor", addSample: "Añadir quiz de ejemplo", addTeam: "Añadir equipo",
+  aiAudience: "Destinatarios (opcional)", aiAudienceLine: "Destinatarios: {audience}.", aiAudiencePh: "p. ej. 2.º de ESO, inglés", aiButton: "Crear preguntas con IA", aiCats: "Categorías",
+  aiIntro: "Genera un encargo listo para copiar. Pégalo en ChatGPT, Claude o similar y luego copia la tabla de la respuesta en este campo.",
+  aiLang: "Idioma de las preguntas", aiPoints: "Valores de puntos",
+  aiPrompt: "Crea un quiz al estilo de «Jeopardy» sobre el tema: {topic}.\n{audience}Idioma de las preguntas y respuestas: {lang}.\n{n} categorías con una pregunta por cada valor de puntos: {points}. Cuantos más puntos, más difícil es la pregunta.\nIndica para cada pregunta una respuesta modelo breve e inequívoca.\nSalida: solo una tabla con exactamente cuatro columnas: Categoría | Puntos | Pregunta | Respuesta. Una fila por pregunta, sin más texto.",
+  aiTitle: "Crear preguntas con IA", aiTopic: "Tema", aiTopicFallback: "[indicar el tema]", aiTopicPh: "p. ej. las fracciones o el sistema solar",
+  answerLabel: "Respuesta modelo", answerMissing: "Falta la respuesta modelo", answerPh: "Respuesta modelo (solo se muestra al revelarla)", applyPoints: "Aplicar puntos", applyTable: "Aplicar", asNewQuiz: "Como quiz nuevo",
+  autosave: "Todos los cambios se guardan automáticamente en este dispositivo.",
+  awardHint: "Al asignar puntos, la pregunta queda marcada como jugada. Puedes volver a abrirla más tarde para cambiar los puntos.",
+  back: "Atrás", backToBoard: "Volver al tablero", cancel: "Cancelar", categories: "Categorías", categoryN: "Categoría {n}", categoryName: "Nombre de la categoría", close: "Cerrar",
+  colAnswer: "Respuesta", colCategory: "Categoría", colPoints: "Puntos", colQuestion: "Pregunta", copyAsTable: "Copiar el quiz actual como tabla",
+  copyManual: "Aquí no es posible copiar automáticamente. Selecciona el texto y cópialo a mano.", copyManualTitle: "Copiar a mano", copyPrompt: "Copiar encargo", copySuffix: "(copia)",
+  customHelp: "Reparte los puntos libremente, da puntos parciales o resta puntos. Valor normal: {val} puntos.", customPoints: "Otro reparto", customTitle: "Repartir puntos libremente",
+  delete: "Eliminar", deleteCatConfirm: "«{name}» contiene {n} preguntas rellenadas. ¿Eliminar la categoría?", deleteCatConfirm_1: "«{name}» contiene 1 pregunta rellenada. ¿Eliminar la categoría?",
+  deleteCategory: "Eliminar categoría", deletePointLevel: "Eliminar valor", deleteQuiz: "Eliminar quiz", deleteQuizConfirm: "¿Eliminar «{title}» con todas sus preguntas y la partida? No se puede deshacer.",
+  deleteRowConfirm: "Hay {n} preguntas rellenadas con el valor {points}. ¿Eliminarlo de todos modos?", deleteRowConfirm_1: "Hay 1 pregunta rellenada con el valor {points}. ¿Eliminarlo de todos modos?",
+  deleteTeam: "Eliminar equipo", deleteTeamConfirm: "«{name}» tiene {score} puntos. ¿Eliminar el equipo?", done: "Listo", duplicate: "Duplicar", duplicated: "Copia creada y abierta",
+  editScores: "Corregir puntuación", editThisQuestion: "Editar esta pregunta", emptyQuestion: "Todavía no se ha escrito ninguna pregunta para esta casilla.", enterQuestion: "Escribir pregunta …",
+  exportQuiz: "Guardar quiz como archivo", exported: "Guardado como «{name}»", fewer: "Menos", finalScore: "Resultado final", freshHint: "Quiz nuevo creado. Empieza poniéndole un título.", fullscreen: "Pantalla completa",
+  fullscreenUnavailable: "La pantalla completa no está disponible aquí. Consejo: abre el quiz en Safari y elige «Compartir → Añadir a pantalla de inicio». Así se abre como una app, sin barra del navegador.",
+  gameBoard: "Tablero", gameComplete: "¡Partida terminada!", greatAnswer: "¡Gran respuesta!", hideAnswer: "Ocultar respuesta",
+  imageError: "No se pudo cargar la imagen. Elige otra foto o un archivo JPG/PNG.", imageOnly: "(solo imagen)",
+  importInvalid: "Este archivo no es un quiz válido. Se espera un archivo .json de «Guardar quiz como archivo» o una tabla (.csv/.txt).", importQuiz: "Abrir quiz desde archivo", imported: "«{title}» importado",
+  jokerBonus: "¡Bonus de comodín!", jokerCount: "Número de comodines ocultos", jokerFactor: "Valor del comodín",
+  jokerHint: "Los comodines se esconden al azar en el tablero y solo aparecen al abrir una pregunta. Quien encuentra uno gana {factor} veces los puntos. Sus posiciones aparecen en la clave del profesor y cambian en cada partida nueva.",
+  jokerKeyInfo: "{n} comodines ocultos (×{factor}), redistribuidos en cada partida nueva.", jokerKeyInfo_1: "1 comodín oculto (×{factor}), redistribuido en cada partida nueva.",
+  jokerNotice: "¡Comodín sorpresa!", jokerTag: "COMODÍN (×{factor})", jokerX2: "Puntos dobles", jokerX3: "Puntos triples", jokers: "Comodines", jokersShuffled: "Los comodines se han vuelto a esconder",
+  langSelf: "Español", language: "Idioma", leader: "¡{name} va en cabeza!", liveHint: "Los cambios aparecen al instante en el tablero.", menu: "Menú",
+  mirrorHint: "Consejo: si la pantalla está proyectada, la clase verá las respuestas. Mejor editar antes de la clase.", modelAnswer: "Respuesta modelo", more: "Más",
+  moveDown: "Bajar", moveUp: "Subir", myQuizzes: "Mis quizzes", newGame: "Nueva partida",
+  newGameConfirm: "Se reinician las puntuaciones y las preguntas jugadas, y los comodines se vuelven a esconder. Los equipos y las preguntas se mantienen.", newGameOk: "Empezar nueva partida", newGameStarted: "Nueva partida iniciada",
+  newQuiz: "Nuevo quiz vacío", newQuizTitle: "Nuevo quiz", newTotalFor: "Nuevo total para {name}", nextQuestion: "Siguiente pregunta", nextQuestions: "Siguiente: escribir preguntas", nextStructure: "Siguiente: categorías y puntos",
+  noAnswer: "No hay respuesta modelo.", noChange: "Sin cambios", noJokers: "Este quiz no tiene comodines.", noPoints: "Sin puntos", noPointsAwarded: "No se asignaron puntos",
+  noStorage: "Este navegador no permite guardar de forma permanente. Los cambios se perderán al cerrarlo. Guarda el quiz como archivo.", off: "desactivado", ok: "Aceptar",
+  parseDupes: "{n} entradas duplicadas (misma categoría y puntos): cuenta la última.", parseEmpty: "{n} casillas quedan vacías y se pueden completar más tarde.",
+  parseNothing: "Aún no se reconoce ninguna pregunta. Se necesitan al menos las columnas Categoría y Puntos.", parseOk: "{cats} categorías × {rows} valores · {n} preguntas reconocidas",
+  parseSkipped: "{n} filas omitidas (sin categoría o puntos válidos).", parseTruncCats: "Solo se usan las primeras {max} categorías.", parseTruncRows: "Solo se usan los {max} valores más bajos.",
+  pasteTable: "Pegar preguntas desde una tabla", played: "jugada", pointLevels: "Valores de puntos", pointValue: "Valor de puntos", pointsAwarded: "Puntos asignados", pointsCorrected: "Puntos corregidos", pointsFor: "Puntos para {name}",
+  pointsInvalid: "Introduce un número entero del 1 al 99999.", pointsN: "{n} puntos", pointsN_1: "1 punto", pointsWord: "puntos", previousAward: "Asignado antes: {list}. Una nueva asignación lo sustituye.",
+  print: "Imprimir / guardar como PDF", promptCopied: "Encargo copiado. Pégalo en la IA y luego pega aquí la tabla de su respuesta.", questionComplete: "Pregunta terminada", questionLabel: "Pregunta", questionPh: "Escribir la pregunta",
+  questions: "Preguntas y respuestas", questionsPlayed: "preguntas jugadas", quizDeleted: "Quiz eliminado", quizMeta: "{cats} × {rows} · {filled}/{total} preguntas", quizOpened: "«{title}» abierto",
+  quizzesHint: "Cada quiz conserva su propia partida. Guarda los quizzes importantes como archivo: así están protegidos y puedes compartirlos con tus colegas.",
+  removeImage: "Quitar", renameTeam: "Toca para cambiar el nombre", replaceConfirm: "Las categorías, valores y preguntas de «{title}» se sustituirán por la tabla. La partida se reiniciará.",
+  replaceCurrent: "Sustituir el actual", replaceImage: "Cambiar", replaceOk: "Sustituir", replaceTitle: "¿Sustituir el quiz?", reshuffleJokers: "Volver a esconder comodines", results: "Resultados", reveal: "Mostrar respuesta",
+  sampleAdded: "Quiz de ejemplo añadido y abierto", save: "Guardar",
+  scoreHelp: "Introduce el total exacto de cada equipo. Para puntos parciales en una pregunta, usa «Otro reparto» en esa pregunta.", scoresSaved: "Puntuación guardada", scoresUpdated: "Puntos modificados",
+  secExtras: "Extras", secFiles: "Quizzes y archivos", secGame: "Partida", secQuiz: "Editar quiz", showResults: "Mostrar resultados", sounds: "Sonidos", splitEach: "cada uno", standings: "Clasificación provisional",
+  storageFull: "No se pudo guardar, probablemente por falta de espacio. Quita imágenes o guarda el quiz como archivo.", structure: "Categorías y puntos",
+  structureHint: "Cada categoría tiene exactamente una pregunta por valor de puntos. Se admiten hasta 8 categorías y 8 valores.", subtitleLabel: "Subtítulo (opcional)", subtitlePh: "p. ej. tema o clase",
+  tableApplied: "{n} preguntas aplicadas", tableCopied: "Tabla copiada. Pégala en Excel, Numbers o Google Sheets.", tableCreated: "Quiz nuevo con {n} preguntas creado",
+  tableIntro1: "Una fila por pregunta con las columnas", tableIntro2: "Copia desde Excel, Numbers, Word, Google Sheets o una respuesta de IA y pégalo aquí. La fila de encabezado es opcional.",
+  tablePlaceholder: "Categoría | Puntos | Pregunta | Respuesta\nCapitales | 100 | ¿Capital de Portugal? | Lisboa", tableTarget: "Aplicar …", tapToContinue: "Toca para continuar",
+  teacherEyebrow: "Clave del profesor", teacherHint: "Si la pantalla está proyectada, la clase verá esta vista. Úsala antes o después de la partida.", teacherKey: "Clave del profesor e impresión", teacherTitle: "Todas las preguntas y respuestas",
+  teamN: "Equipo {n}", teamName: "Nombre del equipo", teamScores: "Puntuaciones", teams: "Equipos", teamsHint: "Consejo: también puedes tocar los nombres y las puntuaciones directamente en el marcador.",
+  tieAll: "¡Empate!", tieTop: "Empate en cabeza: {names}", titleLabel: "Título", titleSubtitle: "Título y subtítulo", total: "Total", untitledQuiz: "Classroom Quiz",
+  valueJoker: "{base} puntos · Comodín: {val}", valuePoints: "{n} puntos", wholeNumbers: "Introduce un número entero para cada equipo.", winner: "¡{name} gana!"
+}
+};
+
+const SAMPLE_QUIZ={"title": "THE GRAND PRIZE", "subtitle": "ON THE MOVE", "points": [20, 40, 60, 80, 100], "categories": [{"name": "Who Am I?", "items": [{"q": "I leave Nigeria after winning a U.S. visa lottery and later work as a waitress in Connecticut. Who am I?", "a": "Akunna, the protagonist of Chimamanda Ngozi Adichie’s “The Thing Around Your Neck”."}, {"q": "I am a 103-year-old landlady fascinated by the Moon landing. I repeatedly insist that my tenant share my enthusiasm. Who am I?", "a": "Mrs Croft in Jhumpa Lahiri’s “The Third and Final Continent”."}, {"q": "Identify the former Eritrean soldier whose asylum application is examined by a British official. What must the official decide about his case?", "a": "Salim in Neel Mukherjee’s “The Soldier’s Tale”. The Home Office caseworker has to assess the credibility of his asylum claim and whether he qualifies for protection in Britain."}, {"q": "Which two young characters illustrate the contrast between feeling American and legally being American? Identify them and explain the contrast.", "a": "The unnamed U.S.-born girl in Sefi Atta’s “Green” is an American citizen, while her Nigerian parents await green cards. Shadow García in Luis Alberto Urrea’s “The Southside Raza Image Federation Corps of Discovery” feels American but lacks U.S. citizenship and lawful immigration status."}, {"q": "Which three protagonists illustrate, respectively, a largely successful, a disillusioning and a legally obstructed version of the American Dream?", "a": "Successful: the unnamed narrator of “The Third and Final Continent”, who establishes a stable family life in the USA. Disillusioning: Akunna in “The Thing Around Your Neck”, who encounters isolation, prejudice and exploitation. Legally obstructed: Shadow García in “The Southside Raza Image Federation Corps of Discovery”, whose immigration status threatens the life he knows."}]}, {"name": "What Happened?", "items": [{"q": "What small but urgent problem causes the narrator to meet Laylor in “Loose Change”?", "a": "She lacks coins to buy a tampon from a vending machine at the National Portrait Gallery. Laylor gives her the change."}, {"q": "What does Fatou do when the youngest child of the Derawal family starts choking?", "a": "She saves the child from choking on a marble. Despite this, the family later dismisses her."}, {"q": "How does Akunna’s supposed uncle betray her expectations, and how does she respond? Name the incident and its immediate consequence.", "a": "The man she calls her uncle, who was expected to provide safety and support in Maine, makes sexual advances towards her. Akunna leaves his home and eventually finds work in Connecticut."}, {"q": "In which two stories does a vulnerable migrant woman help someone better off without receiving comparable kindness or protection in return? Explain both situations.", "a": "“Loose Change”: Laylor gives the narrator coins, but the narrator eventually walks away rather than helping her. “The Embassy of Cambodia”: Fatou saves one of the Derawals’ children from choking, but the family continues exploiting her and ultimately dismisses her."}, {"q": "Name three stories in which reaching the destination country does not bring the hoped-for safety or opportunities. Identify one decisive setback in each.", "a": "Possible answer: “The Thing Around Your Neck” — Akunna’s supposed uncle tries to exploit her sexually. “The Soldier’s Tale” — Salim faces immigration detention and uncertainty over his asylum claim. “The Embassy of Cambodia” — Fatou’s employers withhold her passport and wages and eventually dismiss her. Other text-supported combinations may receive credit."}]}, {"name": "Words & Voices", "items": [{"q": "Who repeatedly exclaims “Splendid!” about the Moon landing, and in which story?", "a": "Mrs Croft in “The Third and Final Continent”."}, {"q": "Who says “Red sells.”, and to whom is this advice addressed?", "a": "Mike Baxter, the estate agent in “Exterior Paint”, says this to Alfonse Maynard about the colour of his front door."}, {"q": "Who says “Louie and Clark, homes.”, and what adventure does he have in mind?", "a": "Shadow García in “The Southside Raza Image Federation Corps of Discovery”. He wants to explore in a canoe with Junior, inspired by Lewis and Clark."}, {"q": "In which two works do the words “Go back home!” and “Use weapon.” become part of a hostile reaction to outsiders? Explain the common underlying problem.", "a": "“Go back home!” is shouted by racist protesters in “Exterior Paint”. “Use weapon” is an alarming interpretation of the heptapods’ message in “Arrival”. Both show outsiders being construed as threats, though one involves racism and the other a dangerous linguistic misunderstanding."}, {"q": "In “Arrival”, Louise describes language as the foundation of civilisation, whereas Ian argues that science is its cornerstone. Which short story shows how interpreting another person’s account can determine whether that person receives protection?", "a": "“The Soldier’s Tale”. The Home Office caseworker interprets and evaluates Salim’s account, and the official assessment of his asylum claim may determine whether he is granted protection. In both works, interpretation and communication have serious consequences."}]}, {"name": "Where in the World?", "items": [{"q": "In which British city is “The Embassy of Cambodia” set?", "a": "London (specifically the district of Willesden)."}, {"q": "Which famous London art institution is the main setting of “Loose Change”?", "a": "The National Portrait Gallery."}, {"q": "Which three continents does the narrator of “The Third and Final Continent” live on? Why is the third continent also his “final” one?", "a": "Asia (India), Europe (the United Kingdom) and North America (the United States). The USA becomes his lasting home, where he establishes his married life, family and career."}, {"q": "Name three stories set primarily in Britain that challenge the idea of Britain as a welcoming destination. Identify a different barrier shown by each.", "a": "Any three: “Exterior Paint” — racism and hostility towards an interracial couple; “Loose Change” — indifference to refugees; “The Embassy of Cambodia” — exploitation and inequality; “The Soldier’s Tale” — asylum detention and institutional barriers."}, {"q": "Which four short stories take place primarily in the USA? Explain how each represents a different relationship between legal status and belonging.", "a": "“Green”: an American-born girl whose Nigerian parents await permanent residency. “The Third and Final Continent”: an Indian migrant who builds a lasting home in the USA. “The Thing Around Your Neck”: a Nigerian visa-lottery winner who experiences social alienation. “The Southside Raza Image Federation Corps of Discovery”: a Mexican-born young man who feels American but lacks legal status."}]}, {"name": "Read Between the Lines", "items": [{"q": "In Sefi Atta’s “Green”, what does the colour in the title refer to in the context of immigration?", "a": "A green card: the U.S. permanent-residence document that the narrator’s Nigerian parents are seeking. The colour green also has other associations in the story."}, {"q": "The badminton shuttlecock is repeatedly hit back and forth behind the embassy wall. What might this suggest about Fatou’s situation?", "a": "One defensible reading: the shuttlecock suggests powerlessness and being pushed around by others. The wall also evokes social separation and hidden suffering. Reasoned alternatives are acceptable."}, {"q": "What unusual narrative perspective is used in “The Thing Around Your Neck”, and how does it influence the reader?", "a": "The story uses second-person narration (“you”), which places the reader unusually close to Akunna’s experiences, increasing immediacy and identification while conveying alienation."}, {"q": "How do the titles “The Thing Around Your Neck” and “Loose Change” convey more than their literal meanings? Explain what each reveals about the experience of a migrant or refugee.", "a": "“The Thing Around Your Neck” evokes Akunna’s almost physical feeling of suffocation through loneliness and alienation. In “Loose Change”, the coins are trivial to the comfortable narrator but important to Laylor’s survival; the title highlights the unequal value of money and the contrast between Laylor’s generosity and the narrator’s reluctance to help."}, {"q": "Which three stories present migrants through the restricted perspectives of (a) a child, (b) a prejudiced observer and (c) a government official? What do these perspectives have in common?", "a": "(a) “Green”: the nine-year-old narrator. (b) “Loose Change”: the first-person narrator observing Laylor. (c) “The Soldier’s Tale”: the Home Office caseworker reconstructing Salim’s experience. Each perspective limits or filters what the reader knows and invites reflection on how migrants are perceived and judged."}]}, {"name": "Alien Territory", "items": [{"q": "What is Dr Louise Banks’s profession?", "a": "She is a linguist and university professor."}, {"q": "How many extraterrestrial spacecraft appear at different locations around Earth?", "a": "Twelve."}, {"q": "Which brief heptapod message is perceived as a possible threat, and why is that interpretation misleading?", "a": "The message is interpreted as “Offer weapon” or “Use weapon”. The word translated as “weapon” is ambiguous and may mean “tool” or “gift”. The heptapods offer their language, which changes humans’ perception of time."}, {"q": "How do “Arrival” and “The Embassy of Cambodia” both conceal crucial information despite showing apparently ordinary events? Give one example from each.", "a": "In “Arrival”, scenes of Louise’s daughter initially appear to be memories but are glimpses of her future. In “The Embassy of Cambodia”, the shuttlecock is visible above the wall while the players and the game remain hidden. Both encourage us to question what can be inferred from partial evidence."}, {"q": "“Arrival” suggests that learning another being’s language can overcome barriers. Which two short stories show that speaking a shared language does not guarantee empathy or understanding? Explain.", "a": "“The Thing Around Your Neck”: Akunna and her American boyfriend can converse in English but social privilege and stereotypes still create cultural distance. “Loose Change”: the narrator and Laylor communicate, yet prejudice, unequal circumstances and unwillingness to help prevent real solidarity. The central barriers are not merely linguistic."}]}], "jokers": {"count": 5, "factor": 2}};
+
+'use strict';
+(function () {
+// ======================================================================
+// Classroom Quiz – a configurable team quiz board for live lessons.
+// Everything is stored locally in the browser (IndexedDB, falling back to
+// localStorage). No data leaves the device.
+// ======================================================================
+
+const MAX_CATS = 8, MAX_ROWS = 8, MAX_TEAMS = 8, MAX_POINTS = 99999;
+const LANGS = ['de', 'en', 'fr', 'es'];
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- utils
+function uid(p) { return p + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 8); }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function debounce(fn, ms) { let tm; return (...args) => { clearTimeout(tm); tm = setTimeout(() => fn(...args), ms); }; }
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked' || k === 'disabled') el[k] = !!v;
+    else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids.flat(3)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const ICONS = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  right: '<path d="M9 6l6 6-6 6"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.3 19.5c.6-3.3 2.9-5.2 5.7-5.2s5.1 1.9 5.7 5.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.2 14.4c2.3.3 3.9 1.9 4.5 5"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 4M16 6h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/>',
+  refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/>',
+  type: '<path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/>',
+  grid: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M4 14.8h16M9.3 4v16M14.7 4v16"/>',
+  list: '<path d="M9.5 7H20M9.5 12H20M9.5 17H20"/><circle cx="5" cy="7" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="5" cy="17" r="1.1"/>',
+  star: '<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/>',
+  folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M10 10v9"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  upload: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+  book: '<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/>',
+  volume: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  sparkle: '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  shuffle: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+  next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+function icon(name, cls) { const s = document.createElement('span'); s.className = 'ico' + (cls ? ' ' + cls : ''); s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<svg viewBox="0 0 24 24">' + (ICONS[name] || '') + '</svg>'; return s; }
+const FLAGS = {
+  de: '<svg viewBox="0 0 5 3" preserveAspectRatio="xMidYMid slice"><rect width="5" height="3" fill="#000"/><rect width="5" height="2" y="1" fill="#DD0000"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>',
+  en: '<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><clipPath id="ukS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="ukT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#ukS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg>',
+  fr: '<svg viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg>',
+  es: '<svg viewBox="0 0 3 2" preserveAspectRatio="xMidYMid slice"><rect width="3" height="2" fill="#C60B1E"/><rect y=".5" width="3" height="1" fill="#FFC400"/></svg>'
+};
+
+// ----------------------------------------------------------------- i18n
+let lang = 'en';
+function t(key, vars) {
+  let s = I18N[lang] && I18N[lang][key];
+  if (s == null) s = I18N.en[key];
+  if (s == null) s = key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
+  return s;
+}
+function tn(key, n, vars) {
+  const one = n === 1 && ((I18N[lang] && I18N[lang][key + '_1'] != null) || I18N.en[key + '_1'] != null);
+  return t(one ? key + '_1' : key, Object.assign({ n }, vars || {}));
+}
+function detectLang() {
+  const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+  for (const l of list) { const p = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(p)) return p; }
+  return 'en';
+}
+function applyStaticI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+}
+
+// -------------------------------------------------------------- storage
+const Store = (() => {
+  const PREFIX = 'classroom-quiz:';
+  let mode = 'memory', db = null; const mem = {};
+  function openIDB() {
+    return new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open('classroom-quiz', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('kv'); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error || new Error('idb'));
+        r.onblocked = () => rej(new Error('blocked'));
+      } catch (e) { rej(e); }
+    });
+  }
+  function timeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+  async function init() {
+    if (window.indexedDB) {
+      try { db = await timeout(openIDB(), 3000); await timeout(tx('readwrite', s => s.put(1, '__probe')), 3000); mode = 'idb'; return; } catch (e) { db = null; }
+    }
+    try { localStorage.setItem(PREFIX + '__probe', '1'); localStorage.removeItem(PREFIX + '__probe'); mode = 'ls'; } catch (e) { mode = 'memory'; }
+  }
+  function tx(type, fn) {
+    return new Promise((res, rej) => {
+      const t = db.transaction('kv', type); const s = t.objectStore('kv'); let out;
+      const r = fn(s); if (r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+    });
+  }
+  async function getAll() {
+    const out = {};
+    if (mode === 'idb') {
+      await new Promise((res, rej) => {
+        const t = db.transaction('kv', 'readonly'); const c = t.objectStore('kv').openCursor();
+        c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } };
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+    } else if (mode === 'ls') {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0 && k !== PREFIX + 'settings') { try { out[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
+      }
+    } else Object.assign(out, clone(mem));
+    return out;
+  }
+  async function put(k, v) {
+    if (mode === 'idb') return tx('readwrite', s => s.put(v, k));
+    if (mode === 'ls') { localStorage.setItem(PREFIX + k, JSON.stringify(v)); return; }
+    mem[k] = clone(v);
+  }
+  async function del(k) {
+    if (mode === 'idb') return tx('readwrite', s => s.delete(k));
+    if (mode === 'ls') { localStorage.removeItem(PREFIX + k); return; }
+    delete mem[k];
+  }
+  return { init, getAll, put, del, get mode() { return mode; } };
+})();
+
+// ---------------------------------------------------------------- state
+const store = { order: [], activeId: null };
+const quizzes = {}, games = {};
+const settings = { sound: true };
+let quiz = null, game = null, itemIndex = new Map();
+
+const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false;
+function markQuiz(id) { const q = quizzes[id || quiz.id]; if (!q) return; q.updated = Date.now(); dirty.add('quiz:' + q.id); schedule(); }
+function markGame(id) { dirty.add('game:' + (id || quiz.id)); schedule(); }
+function markMeta() { dirty.add('meta'); schedule(); }
+function schedule() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 300); }
+function flush() {
+  clearTimeout(saveTimer);
+  const keys = [...dirty]; dirty.clear();
+  if (!keys.length) return saving;
+  saving = saving.then(async () => {
+    for (const k of keys) {
+      let v;
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, lang, sound: settings.sound };
+      else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
+      try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
+      catch (e) { if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); } }
+    }
+  });
+  return saving;
+}
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+// ---------------------------------------------------------------- model
+function blankItem() { return { id: uid('i'), q: '', a: '', img: '' }; }
+function str(x, max) { return (typeof x === 'string' ? x : x == null ? '' : String(x)).slice(0, max || 6000); }
+function sanitizeQuiz(raw, opts) {
+  const newIds = !!(opts && opts.newIds);
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.categories)) return null;
+  let points = Array.isArray(raw.points) ? raw.points.map(n => Math.round(Number(n))).filter(n => Number.isSafeInteger(n) && n > 0 && n <= MAX_POINTS) : [];
+  points = points.slice(0, MAX_ROWS);
+  if (!points.length) points = [100, 200, 300, 400, 500];
+  const seen = new Set();
+  const fresh = (x, p) => { if (!newIds && typeof x === 'string' && x && !seen.has(x)) { seen.add(x); return x; } const n = uid(p); seen.add(n); return n; };
+  let cats = raw.categories.slice(0, MAX_CATS).map(c => {
+    c = c && typeof c === 'object' ? c : {};
+    const items = Array.isArray(c.items) ? c.items : [];
+    return {
+      id: fresh(c.id, 'c'), name: str(c.name, 120),
+      items: points.map((_, r) => {
+        const it = items[r] && typeof items[r] === 'object' ? items[r] : {};
+        const img = typeof it.img === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(it.img) ? it.img : '';
+        return { id: fresh(it.id, 'i'), q: str(it.q), a: str(it.a), img };
+      })
+    };
+  });
+  if (!cats.length) cats = [{ id: uid('c'), name: '', items: points.map(blankItem) }];
+  const jk = raw.jokers && typeof raw.jokers === 'object' ? raw.jokers : {};
+  const count = Math.round(Number(jk.count));
+  return {
+    id: fresh(raw.id, 'q'), title: str(raw.title, 120), subtitle: str(raw.subtitle, 160), points, categories: cats,
+    jokers: { count: Number.isSafeInteger(count) ? clamp(count, 0, 64) : 0, factor: [2, 3].includes(Number(jk.factor)) ? Number(jk.factor) : 2 },
+    updated: Number(raw.updated) || Date.now()
+  };
+}
+function sanitizeGame(raw, q) {
+  const g = { teams: [], played: {}, jokers: [], finishedShown: false };
+  if (raw && Array.isArray(raw.teams)) {
+    const ids = new Set();
+    raw.teams.forEach(tm => {
+      if (!tm || typeof tm.id !== 'string' || ids.has(tm.id) || g.teams.length >= MAX_TEAMS) return;
+      ids.add(tm.id); g.teams.push({ id: tm.id, name: str(tm.name, 35) || 'Team', adjust: Number.isSafeInteger(tm.adjust) ? tm.adjust : 0 });
+    });
+  }
+  if (!g.teams.length) g.teams = defaultTeams();
+  if (raw && raw.played && typeof raw.played === 'object') {
+    for (const k of Object.keys(raw.played)) {
+      const v = raw.played[k]; if (!v || typeof v.alloc !== 'object' || !v.alloc) continue;
+      const alloc = {}; for (const tid of Object.keys(v.alloc)) if (Number.isSafeInteger(v.alloc[tid])) alloc[tid] = v.alloc[tid];
+      g.played[k] = { alloc };
+    }
+  }
+  if (raw && Array.isArray(raw.jokers)) g.jokers = raw.jokers.filter(x => typeof x === 'string');
+  g.finishedShown = !!(raw && raw.finishedShown);
+  ensureJokers(q, g);
+  return g;
+}
+function defaultJokers(cells) { return clamp(Math.round(cells / 6), 0, 8); }
+function makeQuiz(title) {
+  const points = [100, 200, 300, 400, 500];
+  const q = { id: uid('q'), title: title || '', subtitle: '', points, categories: [], jokers: { count: defaultJokers(25), factor: 2 }, updated: Date.now() };
+  for (let i = 0; i < 5; i++) q.categories.push({ id: uid('c'), name: t('categoryN', { n: i + 1 }), items: points.map(blankItem) });
+  return q;
+}
+function makeSample() { return sanitizeQuiz(clone(SAMPLE_QUIZ), { newIds: true }); }
+function defaultTeams() { return [1, 2].map(n => ({ id: uid('t'), name: t('teamN', { n }), adjust: 0 })); }
+function newGame(q, teams) { const g = { teams: teams || defaultTeams(), played: {}, jokers: [], finishedShown: false }; ensureJokers(q, g); return g; }
+function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
+
+// Hidden jokers: spread over rows and columns as evenly as possible.
+function ensureJokers(q, g, reroll) {
+  const cells = cellsOf(q); const byId = new Map(cells.map(x => [x.id, x]));
+  const want = Math.min(q.jokers.count, cells.length);
+  let keep = g.jokers.filter((id, i, arr) => byId.has(id) && arr.indexOf(id) === i);
+  if (reroll) keep = keep.filter(id => g.played[id]);
+  if (keep.length > want) keep = keep.filter(id => g.played[id]).concat(shuffle(keep.filter(id => !g.played[id]))).slice(0, want);
+  const need = want - keep.length;
+  if (need > 0) {
+    const keepSet = new Set(keep);
+    const cand = cells.filter(x => !keepSet.has(x.id) && !g.played[x.id]);
+    const rows = q.points.length, cols = q.categories.length;
+    const capR = Math.ceil(want / rows), capC = Math.ceil(want / cols);
+    let chosen = null;
+    for (let relax = 0; relax < 12 && !chosen; relax++) {
+      for (let attempt = 0; attempt < 60 && !chosen; attempt++) {
+        const rc = new Array(rows).fill(0), cc = new Array(cols).fill(0);
+        keep.forEach(id => { const p = byId.get(id); rc[p.r]++; cc[p.c]++; });
+        const picks = [];
+        for (const x of shuffle(cand.slice())) {
+          if (picks.length === need) break;
+          if (rc[x.r] >= capR + relax || cc[x.c] >= capC + relax) continue;
+          picks.push(x.id); rc[x.r]++; cc[x.c]++;
+        }
+        if (picks.length === Math.min(need, cand.length)) chosen = picks;
+      }
+    }
+    if (!chosen) chosen = shuffle(cand.slice()).slice(0, need).map(x => x.id);
+    keep = keep.concat(chosen);
+  }
+  g.jokers = keep;
+}
+
+function reindex() { itemIndex = new Map(); quiz.categories.forEach((c, ci) => c.items.forEach((it, ri) => itemIndex.set(it.id, { item: it, c: ci, r: ri }))); }
+function isJoker(id) { return game.jokers.includes(id); }
+function baseValue(id) { const p = itemIndex.get(id); return p ? quiz.points[p.r] : 0; }
+function valueOf(id) { return baseValue(id) * (isJoker(id) ? quiz.jokers.factor : 1); }
+function allocOf(entry, tid) { return entry && entry.alloc && Number.isSafeInteger(entry.alloc[tid]) ? entry.alloc[tid] : 0; }
+function awardedTo(tid) { let s = 0; for (const k in game.played) s += allocOf(game.played[k], tid); return s; }
+function teamScore(team) { return (team.adjust || 0) + awardedTo(team.id); }
+function playedCount() { let n = 0; itemIndex.forEach((v, id) => { if (game.played[id]) n++; }); return n; }
+function isComplete() { return itemIndex.size > 0 && playedCount() === itemIndex.size; }
+function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.img); }
+function isFilled(it) { return !!(it.q.trim() || it.img); }
+function filledCount(q) { let n = 0; q.categories.forEach(c => c.items.forEach(it => { if (isFilled(it)) n++; })); return n; }
+function quizName(q) { return (q.title || '').trim() || t('untitledQuiz'); }
+
+// ---------------------------------------------------------------- sound
+const Sound = (() => {
+  let ctx = null;
+  function ac() {
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { ctx = new C(); } catch (e) { return null; } }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  function tone(f, start, dur, type, gain) {
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + start + 0.01, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain || 0.16, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  const fx = {
+    award() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.08, 0.38)); },
+    joker() { [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach((f, i) => tone(f, i * 0.07, 0.35, 'square', 0.05)); [1046.5, 1318.5, 1567.98].forEach(f => tone(f, 0.38, 0.8, 'triangle', 0.09)); },
+    none() { tone(392, 0, 0.24, 'sine', 0.13); tone(311.13, 0.15, 0.42, 'sine', 0.13); },
+    soft() { tone(880, 0, 0.2, 'sine', 0.1); },
+    reveal() { tone(698.46, 0, 0.16, 'sine', 0.09); tone(1046.5, 0.07, 0.26, 'sine', 0.08); },
+    fanfare() { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.12, 0.3, 'triangle', 0.14)); [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(f, 0.52, 1.3, 'triangle', 0.08)); [1046.5, 1318.5].forEach((f, i) => tone(f, 0.95 + i * 0.12, 0.6, 'sine', 0.06)); }
+  };
+  return { play(name) { if (!settings.sound) return; try { fx[name](); } catch (e) {} } };
+})();
+
+// ------------------------------------------------------- dialogs & toast
+let modalClose = null, modalDismiss = null;
+function modalCancel() { if (modalClose) modalClose(modalDismiss); }
+function modal(o) {
+  modalCancel();
+  return new Promise(res => {
+    const box = $('modalBox'); box.replaceChildren();
+    if (o.title) box.append(h('h3', null, o.title));
+    if (o.text) box.append(h('p', { class: 'modal-text' }, o.text));
+    if (o.body) [].concat(o.body).forEach(b => b && box.append(b));
+    const acts = h('div', { class: 'modal-actions' });
+    const close = v => { if (modalClose !== closer) return; modalClose = null; $('modal').classList.remove('open'); res(v); };
+    const closer = v => close(v);
+    (o.actions || [{ label: t('ok'), kind: 'primary', value: true }]).forEach(a => {
+      acts.append(h('button', { class: 'btn ' + (a.kind || ''), onclick: () => { if (a.onClick && a.onClick() === false) return; close(a.value); } }, a.label));
+    });
+    box.append(acts);
+    modalClose = closer; modalDismiss = o.dismiss == null ? null : o.dismiss;
+    $('modal').classList.add('open');
+    $('modal').onclick = e => { if (e.target === $('modal')) close(modalDismiss); };
+    const f = box.querySelector('input,textarea');
+    if (f && o.focus !== false) setTimeout(() => { try { f.focus(); if (f.select && o.select !== false) f.select(); } catch (e) {} }, 60);
+  });
+}
+function uiAlert(text, title) { return modal({ title, text, actions: [{ label: t('ok'), kind: 'primary', value: true }], dismiss: true }); }
+function uiConfirm(text, o) {
+  o = o || {};
+  return modal({ title: o.title, text, dismiss: false, actions: [{ label: t('cancel'), value: false }, { label: o.ok || t('ok'), kind: o.danger ? 'danger' : 'primary', value: true }] });
+}
+function uiPrompt(title, value, o) {
+  o = o || {};
+  const inp = h('input', { class: 'inp', value: value || '', maxlength: o.maxlength || 120 });
+  let resolve;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); resolve && resolve(); } });
+  const p = modal({ title, body: inp, dismiss: null, actions: [{ label: t('cancel'), value: null }, { label: t('ok'), kind: 'primary', value: '__ok' }] });
+  resolve = () => { if (modalClose) modalClose('__ok'); };
+  return p.then(v => (v === '__ok' ? inp.value : null));
+}
+let toastTimer = null;
+function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600); }
+function show(el) { el.classList.add('active'); }
+function hide(el) { el.classList.remove('active'); }
+
+function copyText(text) {
+  const fallback = () => {
+    try {
+      const ta = h('textarea', { style: 'position:fixed;top:-1000px;left:0;opacity:0', readonly: true }); ta.value = text;
+      document.body.append(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e) { return false; }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(() => true, () => fallback());
+  }
+  return Promise.resolve(fallback());
+}
+function copyWithFeedback(text, okMsg) {
+  copyText(text).then(ok => {
+    if (ok) { toast(okMsg, 4200); return; }
+    const ta = h('textarea', { class: 'inp mono', rows: 10, readonly: true }); ta.value = text;
+    modal({ title: t('copyManualTitle'), text: t('copyManual'), body: ta, actions: [{ label: t('close'), kind: 'primary', value: true }], dismiss: true });
+  });
+}
+
+// ------------------------------------------------------------ rendering
+function renderAll() { applyStaticI18n(); renderHeader(); renderTeams(); renderBoard(); }
+function renderHeader() {
+  $('quizTitle').textContent = quizName(quiz);
+  const sub = $('quizSubtitle'); sub.textContent = quiz.subtitle;
+  sub.classList.toggle('hidden', !quiz.subtitle.trim());
+  document.title = quizName(quiz) + (quiz.subtitle.trim() ? ' – ' + quiz.subtitle.trim() : '');
+}
+function renderTeams() {
+  const sb = $('scorebar'); sb.replaceChildren();
+  sb.classList.toggle('many', game.teams.length > 4);
+  game.teams.forEach(team => {
+    sb.append(h('article', { class: 'team' },
+      h('button', { class: 'team-name', title: t('renameTeam'), onclick: () => renameTeam(team) }, team.name),
+      h('button', { class: 'team-score', title: t('editScores'), 'aria-label': team.name + ': ' + teamScore(team) + ' ' + t('pointsWord'), onclick: openScoreEditor }, String(teamScore(team)))));
+  });
+}
+function renderBoard() {
+  const b = $('board'); b.replaceChildren();
+  const cols = quiz.categories.length, rows = quiz.points.length;
+  b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
+  b.style.gridTemplateRows = 'clamp(52px,' + (rows > 6 ? 10 : 12) + '%,96px) repeat(' + rows + ',minmax(0,1fr))';
+  b.style.setProperty('--cols', cols); b.style.setProperty('--rows', rows);
+  b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p).length)));
+  quiz.categories.forEach(c => b.append(h('div', { class: 'category' }, c.name.trim() || '—')));
+  quiz.points.forEach((p, r) => quiz.categories.forEach(c => {
+    const it = c.items[r], done = !!game.played[it.id], empty = !it.q.trim() && !it.img;
+    b.append(h('button', {
+      class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : ''),
+      'aria-label': (c.name || '—') + ', ' + p + ' ' + t('pointsWord') + (done ? ', ' + t('played') : ''),
+      onclick: () => openQuestion(it.id)
+    }, done ? '✓' : String(p)));
+  }));
+  const used = playedCount(), total = itemIndex.size;
+  $('gameStat').replaceChildren(h('strong', null, used + ' / ' + total), ' ' + t('questionsPlayed') + (used === total && total ? ' · ' + t('gameComplete') : ''));
+}
+const renderBoardSoon = debounce(() => renderBoard(), 180);
+async function renameTeam(team) {
+  const n = await uiPrompt(t('teamName'), team.name, { maxlength: 35 });
+  if (n == null || !n.trim()) return;
+  team.name = n.trim().slice(0, 35); markGame(); renderTeams(); if (activeItem) renderAwards();
+}
+
+// ------------------------------------------------------ question dialog
+let activeItem = null;
+function openQuestion(id) {
+  const pos = itemIndex.get(id); if (!pos) return;
+  activeItem = id;
+  const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = valueOf(id);
+  $('questionCategory').textContent = quiz.categories[c].name || '—';
+  $('questionValue').textContent = joker ? t('valueJoker', { base, val }) : t('valuePoints', { n: base });
+  $('jokerNotice').textContent = '✦ ' + t('jokerNotice') + ' · ' + t('jokerX' + quiz.jokers.factor);
+  $('jokerNotice').classList.toggle('hidden', !joker);
+  const qt = $('questionText'), hasQ = !!item.q.trim();
+  qt.textContent = hasQ ? item.q : (item.img ? '' : t('emptyQuestion'));
+  qt.classList.toggle('placeholder', !hasQ);
+  qt.classList.toggle('hidden', !hasQ && !!item.img);
+  const img = $('questionImage');
+  if (item.img) { img.src = item.img; img.classList.remove('hidden'); } else { img.removeAttribute('src'); img.classList.add('hidden'); }
+  $('answerText').textContent = item.a.trim() ? item.a : t('noAnswer');
+  $('answerBox').classList.remove('show'); $('revealBtn').textContent = t('reveal');
+  $('customAward').classList.add('hidden');
+  renderAwards(); show($('quizOverlay')); $('quizDialog').scrollTop = 0;
+}
+function closeQuestion() { hide($('quizOverlay')); activeItem = null; }
+function toggleReveal() {
+  const shown = $('answerBox').classList.toggle('show');
+  $('revealBtn').textContent = shown ? t('hideAnswer') : t('reveal');
+  if (shown) Sound.play('reveal');
+}
+function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map[tm.id] || 0; }); return a; }
+function renderAwards() {
+  if (!activeItem) return;
+  const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
+  game.teams.forEach(team => bar.append(h('button', { class: 'btn good', onclick: () => record(allocFor({ [team.id]: val })) }, '✓ ' + team.name + ' · +' + val)));
+  if (game.teams.length === 2) {
+    const half = Math.round(val / 2);
+    bar.append(h('button', { class: 'btn split', onclick: () => record(allocFor({ [game.teams[0].id]: half, [game.teams[1].id]: half })) }, '½ ' + t('splitEach') + ' · +' + half));
+  }
+  bar.append(h('button', { class: 'btn', onclick: toggleCustomAward }, '✎ ' + t('customPoints')));
+  bar.append(h('button', { class: 'btn bad', onclick: () => record(allocFor({})) }, t('noPoints')));
+  const prev = game.played[activeItem];
+  if (prev) {
+    const parts = game.teams.map(tm => ({ n: tm.name, p: allocOf(prev, tm.id) })).filter(x => x.p !== 0);
+    $('previousAward').textContent = t('previousAward', { list: parts.length ? parts.map(x => x.n + ' ' + (x.p > 0 ? '+' : '') + x.p).join(' · ') : t('noPoints') });
+  } else $('previousAward').textContent = t('awardHint');
+}
+function toggleCustomAward() {
+  const panel = $('customAward');
+  if (!panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+  const val = valueOf(activeItem), prev = game.played[activeItem]; panel.replaceChildren();
+  panel.append(h('h3', null, t('customTitle')), h('p', null, t('customHelp', { val })));
+  const grid = h('div', { class: 'custom-award-grid' });
+  game.teams.forEach(team => grid.append(h('label', { class: 'custom-field' }, h('span', null, team.name),
+    h('input', { type: 'number', step: '1', 'data-team': team.id, value: String(allocOf(prev, team.id)), 'aria-label': t('pointsFor', { name: team.name }) }))));
+  panel.append(grid);
+  panel.append(h('div', { class: 'btnrow' },
+    h('button', { class: 'btn primary', onclick: () => {
+      const map = {}; let ok = true;
+      grid.querySelectorAll('input').forEach(inp => { const v = inp.value.trim() === '' ? 0 : Number(inp.value); if (!Number.isSafeInteger(v)) ok = false; map[inp.dataset.team] = v; });
+      if (!ok) { uiAlert(t('wholeNumbers')); return; }
+      record(allocFor(map));
+    } }, t('applyPoints')),
+    h('button', { class: 'btn', onclick: () => panel.classList.add('hidden') }, t('cancel'))));
+  panel.classList.remove('hidden');
+  setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
+}
+let pendingResults = false;
+function record(alloc) {
+  if (!activeItem) return;
+  for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(t('wholeNumbers')); return; }
+  const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
+  game.played[id] = { alloc };
+  const justCompleted = isComplete() && !game.finishedShown;
+  if (justCompleted) game.finishedShown = true;
+  markGame(); flush();
+  closeQuestion(); renderTeams(); renderBoard();
+  pendingResults = justCompleted;
+  celebrate(id, alloc, prev);
+}
+
+// ------------------------------------------------- celebration & results
+let celebrationTimer = null;
+function spawnConfetti(box, n) {
+  box.replaceChildren();
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#50bda7', '#ffd27c', '#e89382', '#7aaee1', '#a3dba1', '#b9a5eb'];
+  for (let i = 0; i < n; i++) {
+    const p = h('span', { class: 'confetti-piece' });
+    const angle = (i / n) * Math.PI * 2, dist = 190 + Math.random() * 320;
+    p.style.setProperty('--dx', (Math.cos(angle) * dist) + 'px');
+    p.style.setProperty('--dy', (Math.sin(angle) * dist * 0.65 + 90) + 'px');
+    p.style.setProperty('--rotation', ((Math.random() - 0.5) * 900) + 'deg');
+    p.style.setProperty('--delay', (Math.random() * 0.18) + 's');
+    p.style.setProperty('--piece-color', colors[i % colors.length]);
+    box.append(p);
+  }
+}
+function celebrate(id, alloc, prev) {
+  const deltas = {}; game.teams.forEach(tm => { deltas[tm.id] = (alloc[tm.id] || 0) - allocOf(prev, tm.id); });
+  const newAward = !prev, gain = game.teams.some(tm => (alloc[tm.id] || 0) > 0), changed = game.teams.some(tm => deltas[tm.id] !== 0);
+  const joker = newAward && gain && isJoker(id);
+  $('celebrationHeading').textContent = joker ? t('jokerBonus') : newAward ? (gain ? t('pointsAwarded') : t('questionComplete')) : (changed ? t('scoresUpdated') : t('noChange'));
+  $('celebrationKicker').textContent = joker ? t('jokerX' + quiz.jokers.factor) : newAward ? (gain ? t('greatAnswer') : t('noPointsAwarded')) : t('pointsCorrected');
+  $('celebrationSymbol').textContent = joker ? '★' : gain ? '✦' : changed ? '↗' : '✓';
+  const wrap = $('celebrationTeams'); wrap.replaceChildren();
+  game.teams.forEach(team => {
+    if (!deltas[team.id] && !(!gain && !changed)) return;
+    const d = deltas[team.id];
+    wrap.append(h('div', { class: 'celebration-team' },
+      h('div', { class: 'celebration-team-name' }, team.name),
+      h('div', { class: 'celebration-team-gain' + (d < 0 ? ' negative' : '') }, d > 0 ? '+' + d : String(d)),
+      h('div', { class: 'celebration-team-total' }, t('total') + ': ' + teamScore(team))));
+  });
+  $('celebrationOverlay').classList.toggle('is-joker', joker);
+  if (newAward && gain) spawnConfetti($('celebrationConfetti'), 28); else $('celebrationConfetti').replaceChildren();
+  Sound.play(joker ? 'joker' : newAward ? (gain ? 'award' : 'none') : 'soft');
+  $('celebrationOverlay').classList.add('visible');
+  clearTimeout(celebrationTimer);
+  celebrationTimer = setTimeout(hideCelebration, newAward && gain ? 1850 : 1350);
+}
+function hideCelebration() {
+  clearTimeout(celebrationTimer); celebrationTimer = null;
+  const wasVisible = $('celebrationOverlay').classList.contains('visible');
+  $('celebrationOverlay').classList.remove('visible', 'is-joker');
+  $('celebrationConfetti').replaceChildren();
+  if (pendingResults) { pendingResults = false; setTimeout(() => showResults(), wasVisible ? 160 : 0); }
+}
+function showResults() {
+  pendingResults = false;
+  const complete = isComplete();
+  const entries = game.teams.map(tm => ({ team: tm, score: teamScore(tm) })).sort((a, b) => b.score - a.score);
+  entries.forEach(e => { e.rank = 1 + entries.filter(x => x.score > e.score).length; });
+  const top = entries.filter(e => e.rank === 1);
+  let heading;
+  if (top.length === 1) heading = (complete ? '🏆 ' + t('winner', { name: top[0].team.name }) : t('leader', { name: top[0].team.name }));
+  else if (top.length === entries.length) heading = t('tieAll');
+  else heading = t('tieTop', { names: top.map(e => e.team.name).join(' & ') });
+  $('resultsKicker').textContent = complete ? t('finalScore') : t('standings');
+  $('resultsHeading').textContent = heading;
+  let podiumEntries = entries.filter(e => e.rank <= 3);
+  if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
+  const arranged = [];
+  podiumEntries.forEach((e, i) => { if (i % 2 === 0) arranged.push(e); else arranged.unshift(e); });
+  $('podium').replaceChildren(...arranged.map(e => h('div', { class: 'pod r' + e.rank },
+    h('div', { class: 'pod-name' }, e.team.name), h('div', { class: 'pod-score' }, String(e.score)), h('div', { class: 'pod-block' }, String(e.rank)))));
+  const inPodium = new Set(podiumEntries);
+  $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', null, h('span', null, e.rank + '. ' + e.team.name), h('b', null, String(e.score)))));
+  $('resultsNewGame').classList.toggle('hidden', !complete);
+  if (complete) { spawnConfetti($('resultsConfetti'), 44); Sound.play('fanfare'); } else $('resultsConfetti').replaceChildren();
+  $('resultsOverlay').classList.add('visible');
+}
+function hideResults() { $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+
+// ------------------------------------------------------------ game flow
+async function newGameFlow() {
+  if (!(await uiConfirm(t('newGameConfirm'), { title: t('newGame'), ok: t('newGameOk') }))) return;
+  game.played = {}; game.teams.forEach(tm => { tm.adjust = 0; }); game.finishedShown = false; game.jokers = [];
+  ensureJokers(quiz, game); markGame(); flush();
+  hideResults(); closeQuestion(); drawer.close(); renderAll();
+  toast(t('newGameStarted'));
+}
+function openScoreEditor() {
+  const list = h('div', { class: 'score-edit-list' });
+  game.teams.forEach(tm => list.append(h('label', { class: 'score-edit-row' }, h('span', null, tm.name),
+    h('input', { class: 'inp', type: 'number', step: '1', 'data-team': tm.id, value: String(teamScore(tm)), 'aria-label': t('newTotalFor', { name: tm.name }) }))));
+  modal({
+    title: t('editScores'), text: t('scoreHelp'), body: list, dismiss: false, select: true,
+    actions: [{ label: t('cancel'), value: false }, { label: t('save'), kind: 'primary', value: true, onClick: () => {
+      const inputs = [...list.querySelectorAll('input')]; const vals = inputs.map(x => Number(x.value));
+      if (inputs.some((x, i) => x.value.trim() === '' || !Number.isSafeInteger(vals[i]))) { toast(t('wholeNumbers')); return false; }
+      inputs.forEach((x, i) => { const tm = game.teams.find(z => z.id === x.dataset.team); if (tm) tm.adjust = vals[i] - awardedTo(tm.id); });
+      markGame(); flush(); renderTeams(); toast(t('scoresSaved'));
+    } }]
+  });
+}
+function toggleFullscreen() {
+  const d = document, el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) { const ex = d.exitFullscreen || d.webkitExitFullscreen; if (ex) ex.call(d); return; }
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const fail = () => uiAlert(t('fullscreenUnavailable'));
+  if (!req) { fail(); return; }
+  try { const p = req.call(el); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
+}
+
+// ------------------------------------------------------------ teacher key
+function buildKeys() {
+  const kl = $('keylist'), pr = $('printable'); kl.replaceChildren(); pr.replaceChildren();
+  const jokerTxt = quiz.jokers.count ? tn('jokerKeyInfo', Math.min(quiz.jokers.count, itemIndex.size), { factor: quiz.jokers.factor }) : t('noJokers');
+  $('teacherJokerInfo').textContent = jokerTxt;
+  pr.append(h('h1', null, quizName(quiz) + (quiz.subtitle.trim() ? ' – ' + quiz.subtitle : '')), h('p', null, t('teacherTitle') + ' · ' + jokerTxt));
+  quiz.categories.forEach((c, ci) => {
+    kl.append(h('h3', null, (ci + 1) + '. ' + (c.name || '—')));
+    const ps = h('section', { class: 'print-section' }, h('h2', null, (ci + 1) + '. ' + (c.name || '—')));
+    c.items.forEach((it, r) => {
+      const head = tn('pointsN', quiz.points[r]) + (isJoker(it.id) ? ' ★ ' + t('jokerTag', { factor: quiz.jokers.factor }) : '') + (game.played[it.id] ? ' · ✓ ' + t('played') : '');
+      kl.append(h('article', { class: 'keycard' }, h('h4', null, head),
+        it.img ? h('img', { src: it.img, alt: '' }) : null,
+        h('p', null, it.q.trim() || '—'), h('p', { class: 'keyanswer' }, h('b', null, t('answerLabel') + ': '), it.a.trim() || '—')));
+      ps.append(h('div', { class: 'print-entry' }, h('b', null, head + ' — ' + (it.q.trim() || '—')), it.img ? h('img', { src: it.img, alt: '' }) : null, h('p', null, it.a.trim() || '—')));
+    });
+    pr.append(ps);
+  });
+}
+
+// ------------------------------------------------------- quiz library ops
+function activate(id) {
+  flush();
+  store.activeId = id; quiz = quizzes[id];
+  if (!games[id]) games[id] = newGame(quiz);
+  game = games[id]; reindex(); ensureJokers(quiz, game);
+  markMeta(); markGame(); closeQuestion(); hideResults(); renderAll();
+}
+function addQuiz(q, atIndex) {
+  quizzes[q.id] = q; games[q.id] = newGame(q, game ? game.teams.map(tm => ({ id: tm.id, name: tm.name, adjust: 0 })) : null);
+  if (atIndex == null) store.order.push(q.id); else store.order.splice(atIndex, 0, q.id);
+  markQuiz(q.id); markGame(q.id); activate(q.id);
+}
+function duplicateQuiz(id) {
+  const src = quizzes[id]; const copy = sanitizeQuiz(clone(src), { newIds: true });
+  copy.title = (src.title || t('untitledQuiz')) + ' ' + t('copySuffix');
+  addQuiz(copy, store.order.indexOf(id) + 1); drawer.refresh(); toast(t('duplicated'));
+}
+async function deleteQuiz(id) {
+  const q = quizzes[id];
+  if (!(await uiConfirm(t('deleteQuizConfirm', { title: quizName(q) }), { title: t('deleteQuiz'), ok: t('delete'), danger: true }))) return;
+  store.order = store.order.filter(x => x !== id); delete quizzes[id]; delete games[id];
+  dirty.add('quiz:' + id); dirty.add('game:' + id);
+  if (!store.order.length) { const nq = makeQuiz(t('newQuizTitle')); quizzes[nq.id] = nq; games[nq.id] = newGame(nq); store.order.push(nq.id); markQuiz(nq.id); markGame(nq.id); }
+  if (store.activeId === id || !quizzes[store.activeId]) activate(store.order[0]); else markMeta();
+  drawer.refresh(); toast(t('quizDeleted'));
+}
+function afterStructureChange() {
+  reindex(); ensureJokers(quiz, game); markQuiz(); markGame(); renderBoard(); drawer.refresh();
+}
+
+// ----------------------------------------------------- export & import
+function safeFileName(s) {
+  let out;
+  try { out = s.replace(new RegExp('[^\\p{L}\\p{N} ._-]+', 'gu'), ' '); } catch (e) { out = s.replace(/[^A-Za-z0-9À-ɏ ._-]+/g, ' '); }
+  return out.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Quiz';
+}
+function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function exportQuiz(q) {
+  const data = { app: 'classroom-quiz', format: 1, exported: new Date().toISOString(), quiz: { title: q.title, subtitle: q.subtitle, points: q.points, jokers: q.jokers, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined })) })) } };
+  const json = JSON.stringify(data, null, 1);
+  const name = safeFileName('Classroom Quiz - ' + quizName(q)) + '.json';
+  const blob = new Blob([json], { type: 'application/json' });
+  if (isIOS() && navigator.canShare && navigator.share && typeof File === 'function') {
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+    } catch (e) {}
+  }
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name, style: 'display:none' }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast(t('exported', { name }), 4000);
+}
+function importFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onerror = () => uiAlert(t('importInvalid'));
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    if (/\.(csv|tsv|txt)$/i.test(file.name) || !/^\s*[[{]/.test(text)) { drawer.open('table', { text }); return; }
+    let data; try { data = JSON.parse(text); } catch (e) { uiAlert(t('importInvalid')); return; }
+    const raw = data && data.quiz ? data.quiz : data;
+    const q = sanitizeQuiz(raw, { newIds: true });
+    if (!q) { uiAlert(t('importInvalid')); return; }
+    addQuiz(q); drawer.open('quizzes'); toast(t('imported', { title: quizName(q) }), 3500);
+  };
+  reader.readAsText(file);
+}
+
+// -------------------------------------------------------- table import
+function parseDelimited(text, delim) {
+  const rows = []; let row = [], field = '', i = 0, inQ = false;
+  while (i < text.length) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } inQ = false; i++; continue; }
+      field += ch; i++; continue;
+    }
+    if (ch === '"' && field.trim() === '') { inQ = true; field = ''; i++; continue; }
+    if (ch === delim) { row.push(field); field = ''; i++; continue; }
+    if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+    if (ch === '\r') { i++; continue; }
+    field += ch; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function parseMarkdown(text) {
+  const rows = [];
+  text.split(/\r?\n/).forEach(line => {
+    let l = line.trim(); if (!l || l.indexOf('|') < 0) return;
+    l = l.replace(/\\\|/g, '\u0001');
+    if (l[0] === '|') l = l.slice(1);
+    if (l[l.length - 1] === '|') l = l.slice(0, -1);
+    const cells = l.split('|').map(c => c.replace(/\u0001/g, '|').trim());
+    if (cells.every(c => /^:?-{2,}:?$/.test(c) || c === '')) return;
+    rows.push(cells.map(c => c.replace(/<br\s*\/?>/gi, '\n').replace(/^\*\*([\s\S]*)\*\*$/, '$1').replace(/^__([\s\S]*)__$/, '$1')));
+  });
+  return rows;
+}
+const HEADER_WORDS = {
+  cat: ['kategorie', 'category', 'catégorie', 'categorie', 'categoría', 'categoria', 'thema', 'topic', 'thème', 'tema', 'rubrik'],
+  pts: ['punkte', 'punktzahl', 'punktwert', 'wert', 'points', 'point', 'pts', 'value', 'score', 'puntos', 'puntuación', 'puntuacion', 'valor', 'valeur'],
+  q: ['frage', 'fragen', 'question', 'questions', 'pregunta', 'preguntas', 'aufgabe'],
+  a: ['antwort', 'antworten', 'musterantwort', 'lösung', 'loesung', 'answer', 'answers', 'solution', 'réponse', 'reponse', 'respuesta', 'solución', 'solucion']
+};
+function parseTable(text) {
+  if (!text || !text.trim()) return null;
+  text = text.replace(/ /g, ' ');
+  let rows;
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (text.indexOf('\t') >= 0) rows = parseDelimited(text, '\t');
+  else if (lines.filter(l => (l.match(/\|/g) || []).length >= 2).length >= Math.max(1, lines.length * 0.6)) rows = parseMarkdown(text);
+  else if ((lines[0] || '').indexOf(';') >= 0) rows = parseDelimited(text, ';');
+  else rows = parseDelimited(text, ',');
+  rows = rows.filter(r => r.some(c => String(c).trim()));
+  if (!rows.length) return null;
+  let map = { cat: 0, pts: 1, q: 2, a: 3 }, start = 0;
+  const head = rows[0].map(c => String(c).trim().toLowerCase().replace(/[*_:]/g, ''));
+  const found = {};
+  Object.keys(HEADER_WORDS).forEach(k => { const i = head.findIndex(c => HEADER_WORDS[k].includes(c)); if (i >= 0) found[k] = i; });
+  if (Object.keys(found).length >= 2) { map = Object.assign(map, found); start = 1; }
+  const cats = [], catByName = new Map(); let skipped = 0, dupes = 0;
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i]; const cat = String(r[map.cat] || '').trim(); const m = String(r[map.pts] || '').replace(/[.\s]/g, '').match(/\d+/);
+    const pts = m ? parseInt(m[0], 10) : NaN;
+    if (!cat || !Number.isSafeInteger(pts) || pts <= 0 || pts > MAX_POINTS) { skipped++; continue; }
+    let c = catByName.get(cat); if (!c) { c = { name: cat.slice(0, 120), byPts: new Map() }; catByName.set(cat, c); cats.push(c); }
+    if (c.byPts.has(pts)) dupes++;
+    c.byPts.set(pts, { q: String(r[map.q] || '').trim(), a: String(r[map.a] || '').trim() });
+  }
+  let points = [...new Set(cats.flatMap(c => [...c.byPts.keys()]))].sort((a, b) => a - b);
+  const truncCats = Math.max(0, cats.length - MAX_CATS), truncRows = Math.max(0, points.length - MAX_ROWS);
+  const usedCats = cats.slice(0, MAX_CATS); points = points.slice(0, MAX_ROWS);
+  let count = 0; usedCats.forEach(c => points.forEach(p => { if (c.byPts.has(p)) count++; }));
+  return { cats: usedCats, points, count, skipped, dupes, truncCats, truncRows, empty: usedCats.length * points.length - count };
+}
+function htmlTableToTsv(html) {
+  try {
+    const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, '\n'), 'text/html');
+    const table = doc.querySelector('table'); if (!table) return '';
+    return [...table.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(td => tsvCell(td.textContent.replace(/ /g, ' ').trim())).join('\t')).join('\n');
+  } catch (e) { return ''; }
+}
+function tsvCell(s) { s = String(s == null ? '' : s); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function quizToTsv(q) {
+  const out = [[t('colCategory'), t('colPoints'), t('colQuestion'), t('colAnswer')].join('\t')];
+  q.categories.forEach(c => c.items.forEach((it, r) => out.push([c.name, q.points[r], it.q, it.a].map(tsvCell).join('\t'))));
+  return out.join('\n');
+}
+async function applyTable(parsed, mode) {
+  const build = old => {
+    const raw = { title: old ? old.title : t('newQuizTitle'), subtitle: old ? old.subtitle : '', points: parsed.points,
+      jokers: old ? old.jokers : { count: defaultJokers(parsed.cats.length * parsed.points.length), factor: 2 },
+      categories: parsed.cats.map(c => ({ name: c.name, items: parsed.points.map(p => { const x = c.byPts.get(p) || { q: '', a: '' }; return { q: x.q, a: x.a }; }) })) };
+    if (old) {
+      raw.categories.forEach(c => { const oc = old.categories.find(z => z.name.trim() === c.name.trim()); if (!oc) return;
+        c.items.forEach((it, r) => { const or = old.points.indexOf(parsed.points[r]); if (or >= 0 && oc.items[or] && oc.items[or].img) it.img = oc.items[or].img; }); });
+    }
+    return sanitizeQuiz(raw, { newIds: true });
+  };
+  if (mode === 'replace') {
+    if (!(await uiConfirm(t('replaceConfirm', { title: quizName(quiz) }), { title: t('replaceTitle'), ok: t('replaceOk'), danger: true }))) return;
+    const nq = build(quiz);
+    quiz.points = nq.points; quiz.categories = nq.categories; quiz.jokers.count = Math.min(quiz.jokers.count, nq.points.length * nq.categories.length);
+    game.played = {}; game.teams.forEach(tm => { tm.adjust = 0; }); game.finishedShown = false; game.jokers = [];
+    afterStructureChange(); drawer.stack = [{ page: 'home' }]; drawer.render(); toast(t('tableApplied', { n: parsed.count }), 3500);
+  } else {
+    const nq = build(null); addQuiz(nq);
+    drawer.stack = [{ page: 'home' }, { page: 'general', arg: { fresh: true } }]; drawer.render();
+    toast(t('tableCreated', { n: parsed.count }), 3500);
+  }
+}
+function openAiPrompt() {
+  const topic = h('input', { class: 'inp', placeholder: t('aiTopicPh') });
+  const audience = h('input', { class: 'inp', placeholder: t('aiAudiencePh') });
+  const qlang = h('input', { class: 'inp', value: t('langSelf') });
+  const cats = h('input', { class: 'inp', type: 'number', min: '1', max: String(MAX_CATS), value: String(clamp(quiz.categories.length, 1, MAX_CATS)) });
+  const pts = h('input', { class: 'inp', value: quiz.points.join(', '), inputmode: 'numeric' });
+  const f = (label, el) => h('label', { class: 'field' }, h('span', null, label), el);
+  modal({
+    title: t('aiTitle'), text: t('aiIntro'), dismiss: false, select: false,
+    body: [f(t('aiTopic'), topic), f(t('aiAudience'), audience), f(t('aiLang'), qlang), h('div', { class: 'two-col' }, f(t('aiCats'), cats), f(t('aiPoints'), pts))],
+    actions: [{ label: t('cancel'), value: false }, { label: t('copyPrompt'), kind: 'primary', value: true, onClick: () => {
+      const n = clamp(Math.round(Number(cats.value)) || 6, 1, MAX_CATS);
+      const plist = (pts.value.match(/\d+/g) || ['100', '200', '300', '400', '500']).slice(0, MAX_ROWS).join(', ');
+      const prompt = t('aiPrompt', { topic: topic.value.trim() || t('aiTopicFallback'), audience: audience.value.trim() ? t('aiAudienceLine', { audience: audience.value.trim() }) + '\n' : '', lang: qlang.value.trim() || t('langSelf'), n, points: plist });
+      copyWithFeedback(prompt, t('promptCopied'));
+    } }]
+  });
+}
+
+// ------------------------------------------------------------ images
+function imageToDataURL(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const max = 1600, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * s)), hh = Math.max(1, Math.round(img.naturalHeight * s));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh); cx.drawImage(img, 0, 0, w, hh);
+        URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', 0.84));
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+
+// ============================================================== DRAWER
+const drawer = {
+  stack: [],
+  open(page, arg) {
+    closeQuestion(); hide($('teacherOverlay'));
+    this.stack = [{ page: 'home' }]; if (page && page !== 'home') this.stack.push({ page, arg });
+    this.render();
+    $('drawer').classList.add('open'); $('scrim').classList.add('open'); $('drawer').setAttribute('aria-hidden', 'false');
+  },
+  push(page, arg) { this.stack.push({ page, arg }); this.render(); },
+  back() { if (this.stack.length > 1) { this.stack.pop(); this.render(); } },
+  close() {
+    if (document.activeElement && $('drawer').contains(document.activeElement)) document.activeElement.blur();
+    $('drawer').classList.remove('open'); $('scrim').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true');
+    flush(); renderBoard();
+  },
+  isOpen() { return $('drawer').classList.contains('open'); },
+  current() { return this.stack[this.stack.length - 1]; },
+  render(keepScroll) {
+    const cur = this.current(); const def = PAGES[cur.page](cur.arg || {});
+    const body = $('drawerBody'), st = body.scrollTop;
+    $('drawerTitle').textContent = def.title;
+    $('drawerBack').classList.toggle('hidden', this.stack.length < 2);
+    $('drawer').classList.toggle('wide', !!def.wide);
+    body.replaceChildren(def.body);
+    body.scrollTop = keepScroll ? st : 0;
+    if (def.after) def.after();
+  },
+  refresh() { if (this.isOpen()) this.render(true); }
+};
+
+function section(title, note, items) {
+  return h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, title), note ? h('div', { class: 'msec-note' }, note) : null), h('div', { class: 'mlist' }, items));
+}
+function mitem(ic, label, detail, onClick, opts) {
+  opts = opts || {};
+  return h('button', { class: 'mitem', onclick: onClick }, icon(ic), h('span', { class: 'mlabel' }, label), detail != null && detail !== '' ? h('span', { class: 'mdetail' }, detail) : null, opts.trail || (opts.chevron === false ? null : icon('right', 'chev')));
+}
+function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
+function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
+function nextButton(label, onClick) { return h('button', { class: 'nextbtn', onclick: onClick }, h('span', null, label), icon('next')); }
+
+const PAGES = {
+  home() {
+    const body = h('div');
+    body.append(h('div', { class: 'langrow', role: 'group', 'aria-label': t('language') }, LANGS.map(l => {
+      const b = h('button', { class: 'langbtn' + (l === lang ? ' active' : ''), 'aria-pressed': l === lang ? 'true' : 'false', onclick: () => setLang(l) });
+      b.innerHTML = FLAGS[l]; b.append(h('span', null, I18N[l].langSelf)); return b;
+    })));
+    if (Store.mode === 'memory') body.append(h('div', { class: 'warn' }, t('noStorage')));
+    const cells = itemIndex.size;
+    body.append(section(t('secGame'), null, [
+      mitem('users', t('teams'), String(game.teams.length), () => drawer.push('teams')),
+      mitem('edit', t('editScores'), null, openScoreEditor, { chevron: false }),
+      mitem('trophy', t('showResults'), null, () => { drawer.close(); showResults(); }, { chevron: false }),
+      mitem('refresh', t('newGame'), null, newGameFlow, { chevron: false })
+    ]));
+    body.append(section(t('secQuiz'), quizName(quiz), [
+      mitem('type', t('titleSubtitle'), null, () => drawer.push('general')),
+      mitem('grid', t('structure'), quiz.categories.length + ' × ' + quiz.points.length, () => drawer.push('structure')),
+      mitem('list', t('questions'), filledCount(quiz) + '/' + cells, () => drawer.push('questions')),
+      mitem('star', t('jokers'), quiz.jokers.count ? Math.min(quiz.jokers.count, cells) + ' · ×' + quiz.jokers.factor : t('off'), () => drawer.push('jokers'))
+    ]));
+    body.append(section(t('secFiles'), null, [
+      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes')),
+      mitem('table', t('pasteTable'), null, () => drawer.push('table')),
+      mitem('download', t('exportQuiz'), null, () => exportQuiz(quiz), { chevron: false }),
+      mitem('upload', t('importQuiz'), null, () => { $('importInput').value = ''; $('importInput').click(); }, { chevron: false })
+    ]));
+    const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
+    body.append(section(t('secExtras'), null, [
+      mitem('book', t('teacherKey'), null, () => { drawer.close(); buildKeys(); show($('teacherOverlay')); }),
+      mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw }),
+      mitem('expand', t('fullscreen'), null, () => { drawer.close(); toggleFullscreen(); }, { chevron: false })
+    ]));
+    body.append(h('p', { class: 'foot-note' }, t('autosave')));
+    return { title: t('menu'), body };
+  },
+
+  general(arg) {
+    const title = h('input', { class: 'inp', value: quiz.title, maxlength: '120', placeholder: t('untitledQuiz'), oninput: e => { quiz.title = e.target.value; markQuiz(); renderHeader(); } });
+    const sub = h('input', { class: 'inp', value: quiz.subtitle, maxlength: '160', placeholder: t('subtitlePh'), oninput: e => { quiz.subtitle = e.target.value; markQuiz(); renderHeader(); } });
+    return {
+      title: t('titleSubtitle'),
+      body: h('div', null,
+        arg.fresh ? h('p', { class: 'hint' }, h('b', null, t('freshHint'))) : null,
+        field(t('titleLabel'), title), field(t('subtitleLabel'), sub),
+        h('p', { class: 'hint' }, t('liveHint')),
+        nextButton(t('nextStructure'), () => drawer.push('structure'))),
+      after() { if (arg.fresh) setTimeout(() => { title.focus(); title.select(); }, 320); }
+    };
+  },
+
+  structure() {
+    const body = h('div');
+    const catList = h('div', { class: 'card' });
+    quiz.categories.forEach((c, ci) => {
+      catList.append(h('div', { class: 'rowedit' }, h('span', { class: 'rownum' }, String(ci + 1)),
+        h('input', { class: 'inp', value: c.name, maxlength: '120', placeholder: t('categoryN', { n: ci + 1 }), 'aria-label': t('categoryName'), oninput: e => { c.name = e.target.value; markQuiz(); renderBoardSoon(); } }),
+        h('button', { class: 'sbtn', disabled: ci === 0, 'aria-label': t('moveUp'), title: t('moveUp'), onclick: () => moveCat(ci, -1) }, icon('up')),
+        h('button', { class: 'sbtn', disabled: ci === quiz.categories.length - 1, 'aria-label': t('moveDown'), title: t('moveDown'), onclick: () => moveCat(ci, 1) }, icon('down')),
+        h('button', { class: 'sbtn danger', disabled: quiz.categories.length <= 1, 'aria-label': t('delete'), title: t('delete'), onclick: () => deleteCat(ci) }, icon('trash'))));
+    });
+    body.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('categories')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)), catList,
+      addButton(t('addCategory'), quiz.categories.length >= MAX_CATS, addCat), h('div', { class: 'gap' }));
+    const ptList = h('div', { class: 'card' });
+    quiz.points.forEach((p, r) => {
+      const inp = h('input', { class: 'inp', type: 'number', min: '1', max: String(MAX_POINTS), step: '1', inputmode: 'numeric', value: String(p), 'aria-label': t('pointValue'),
+        oninput: e => { const v = Number(e.target.value); if (Number.isSafeInteger(v) && v >= 1 && v <= MAX_POINTS) { quiz.points[r] = v; markQuiz(); renderBoardSoon(); } },
+        onchange: e => { const v = Number(e.target.value); if (!(Number.isSafeInteger(v) && v >= 1 && v <= MAX_POINTS)) { e.target.value = String(quiz.points[r]); toast(t('pointsInvalid')); } } });
+      ptList.append(h('div', { class: 'rowedit' }, h('span', { class: 'rownum' }, String(r + 1)), inp,
+        h('button', { class: 'sbtn danger', disabled: quiz.points.length <= 1, 'aria-label': t('delete'), title: t('delete'), onclick: () => deleteRow(r) }, icon('trash'))));
+    });
+    body.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels')), h('div', { class: 'msec-note' }, quiz.points.length + ' / ' + MAX_ROWS)), ptList,
+      addButton(t('addPointLevel'), quiz.points.length >= MAX_ROWS, addRow),
+      h('p', { class: 'hint', style: 'margin-top:14px' }, t('structureHint')),
+      nextButton(t('nextQuestions'), () => drawer.push('questions')));
+    return { title: t('structure'), body };
+  },
+
+  questions(arg) {
+    const wrap = h('div');
+    wrap.append(h('p', { class: 'hint' }, t('mirrorHint')));
+    const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
+    const els = new Map(); let openId = null;
+    const counters = new Map();
+    const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
+    function summary(it, r) {
+      const txt = it.q.trim() ? it.q.replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion');
+      const prev = h('span', { class: 'qprev' + (it.q.trim() ? '' : ' empty') }, txt);
+      const flags = h('span', { class: 'qflags' }, it.img ? icon('image') : null, isFilled(it) && !it.a.trim() ? h('span', { class: 'warnflag', title: t('answerMissing') }, icon('alert')) : null);
+      return h('button', { class: 'qsum', onclick: () => toggle(it.id), 'aria-expanded': openId === it.id ? 'true' : 'false' }, h('span', { class: 'qbadge' }, String(quiz.points[r])), prev, flags);
+    }
+    function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 420) + 'px'; }
+    function editor(it, c, r) {
+      const q = h('textarea', { class: 'inp', rows: 2, placeholder: t('questionPh'), oninput: e => { it.q = e.target.value; grow(e.target); markQuiz(); updateCounter(c); renderBoardSoon(); } }); q.value = it.q;
+      const drawImgCounter = () => updateCounter(c);
+      const a = h('textarea', { class: 'inp', rows: 2, placeholder: t('answerPh'), oninput: e => { it.a = e.target.value; grow(e.target); markQuiz(); } }); a.value = it.a;
+      const imgRow = h('div', { class: 'imgrow' });
+      const file = h('input', { type: 'file', accept: 'image/*', class: 'vh', tabindex: '-1', onchange: async e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        try { it.img = await imageToDataURL(f); markQuiz(); flush(); drawImg(); renderBoardSoon(); } catch (err) { uiAlert(t('imageError')); }
+      } });
+      function drawImg() {
+        drawImgCounter();
+        imgRow.replaceChildren(file);
+        if (it.img) imgRow.append(h('img', { class: 'imgthumb', src: it.img, alt: '' }),
+          h('button', { class: 'btn', onclick: () => { file.value = ''; file.click(); } }, icon('image'), t('replaceImage')),
+          h('button', { class: 'btn bad', onclick: () => { it.img = ''; markQuiz(); drawImg(); renderBoardSoon(); } }, icon('trash'), t('removeImage')));
+        else imgRow.append(h('button', { class: 'btn', onclick: () => { file.value = ''; file.click(); } }, icon('image'), t('addImage')));
+      }
+      drawImg();
+      const idx = order.indexOf(it.id);
+      const box = h('div', { class: 'qedit' }, field(t('questionLabel'), q), field(t('answerLabel'), a), imgRow,
+        h('div', { class: 'qedit-actions' },
+          h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
+          idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));
+      setTimeout(() => { grow(q); grow(a); }, 0);
+      return { box, focus: () => { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } } };
+    }
+    function rebuild(id, focus) {
+      const pos = itemIndex.get(id); if (!pos) return; const { item, c, r } = pos; const cat = quiz.categories[c];
+      const host = els.get(id); host.replaceChildren(summary(item, r)); host.classList.toggle('open', openId === id);
+      if (openId === id) { const ed = editor(item, cat, r); host.append(ed.box); if (focus) setTimeout(ed.focus, 60); }
+    }
+    function toggle(id, focus) {
+      const prevId = openId; openId = openId === id ? null : id;
+      if (prevId) rebuild(prevId);
+      if (openId) { rebuild(openId, focus !== false); setTimeout(() => { const el = els.get(openId); if (el) try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 80); }
+    }
+    quiz.categories.forEach((c, ci) => {
+      const cnt = h('span', { class: 'qcat-count' }); counters.set(c.id, cnt);
+      const box = h('div', { class: 'qbox' });
+      c.items.forEach(it => { const host = h('div', { class: 'qitem' }); els.set(it.id, host); box.append(host); });
+      wrap.append(h('section', { class: 'qcat' }, h('div', { class: 'qcat-head' }, h('span', { class: 'qcat-name' }, (ci + 1) + '. ' + (c.name.trim() || t('categoryN', { n: ci + 1 }))), cnt), box));
+      updateCounter(c);
+    });
+    if (arg.focus && itemIndex.has(arg.focus)) openId = arg.focus;
+    els.forEach((_, id) => rebuild(id));
+    return {
+      title: t('questions'), body: wrap, wide: true,
+      after() { if (openId) setTimeout(() => { const el = els.get(openId); if (el) el.scrollIntoView({ block: 'center' }); }, 300); }
+    };
+  },
+
+  jokers() {
+    const cells = itemIndex.size, cur = Math.min(quiz.jokers.count, cells);
+    const set = n => { quiz.jokers.count = clamp(n, 0, cells); ensureJokers(quiz, game); markQuiz(); markGame(); drawer.refresh(); };
+    const stepper = h('div', { class: 'stepper-row' },
+      h('button', { class: 'sbtn big', disabled: cur <= 0, 'aria-label': t('fewer'), onclick: () => set(cur - 1) }, icon('minus')),
+      h('div', { class: 'stepper-val', 'aria-live': 'polite' }, String(cur)),
+      h('button', { class: 'sbtn big', disabled: cur >= cells, 'aria-label': t('more'), onclick: () => set(cur + 1) }, icon('plus')));
+    const seg = h('div', { class: 'seg' }, [2, 3].map(f => h('button', { class: 'segbtn' + (quiz.jokers.factor === f ? ' active' : ''), onclick: () => { quiz.jokers.factor = f; markQuiz(); drawer.refresh(); } }, '× ' + f + ' · ' + t('jokerX' + f))));
+    const body = h('div', null,
+      h('div', { class: 'field' }, h('span', null, t('jokerCount')), stepper),
+      h('div', { class: 'field' }, h('span', null, t('jokerFactor')), seg),
+      h('p', { class: 'hint' }, t('jokerHint', { factor: quiz.jokers.factor })),
+      cur > 0 ? h('button', { class: 'btn', onclick: () => { ensureJokers(quiz, game, true); markGame(); toast(t('jokersShuffled')); } }, icon('shuffle'), t('reshuffleJokers')) : null);
+    return { title: t('jokers'), body };
+  },
+
+  teams() {
+    const list = h('div', { class: 'card' });
+    game.teams.forEach((tm, i) => {
+      list.append(h('div', { class: 'rowedit' }, h('span', { class: 'rownum' }, String(i + 1)),
+        h('input', { class: 'inp', value: tm.name, maxlength: '35', 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || t('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
+        h('span', { class: 'mdetail', style: 'min-width:54px;text-align:right' }, String(teamScore(tm))),
+        h('button', { class: 'sbtn danger', disabled: game.teams.length <= 1, 'aria-label': t('delete'), title: t('delete'), onclick: () => deleteTeam(tm) }, icon('trash'))));
+    });
+    const body = h('div', null, list,
+      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: t('teamN', { n: game.teams.length + 1 }), adjust: 0 }); markGame(); renderTeams(); drawer.refresh(); }),
+      h('p', { class: 'hint', style: 'margin-top:14px' }, t('teamsHint')));
+    return { title: t('teams'), body };
+  },
+
+  quizzes() {
+    const list = h('div', { class: 'qzlist' });
+    store.order.forEach(id => {
+      const q = quizzes[id], active = id === quiz.id, cells = q.categories.length * q.points.length;
+      list.append(h('div', { class: 'qz' + (active ? ' active' : '') },
+        h('button', { class: 'qz-main', onclick: () => { if (!active) { activate(id); drawer.refresh(); toast(t('quizOpened', { title: quizName(q) })); } } },
+          h('div', { class: 'qz-title' }, quizName(q)), q.subtitle.trim() ? h('div', { class: 'qz-sub' }, q.subtitle) : null,
+          h('div', { class: 'qz-meta' }, (active ? '● ' + t('active') + ' · ' : '') + t('quizMeta', { cats: q.categories.length, rows: q.points.length, filled: filledCount(q), total: cells }))),
+        h('button', { class: 'sbtn', title: t('duplicate'), 'aria-label': t('duplicate'), onclick: () => duplicateQuiz(id) }, icon('copy')),
+        h('button', { class: 'sbtn danger', title: t('delete'), 'aria-label': t('delete'), onclick: () => deleteQuiz(id) }, icon('trash'))));
+    });
+    const body = h('div', null, list,
+      addButton(t('newQuiz'), false, () => { addQuiz(makeQuiz(t('newQuizTitle'))); drawer.stack = [{ page: 'home' }, { page: 'general', arg: { fresh: true } }]; drawer.render(); }),
+      h('button', { class: 'addbtn', onclick: () => { addQuiz(makeSample()); drawer.refresh(); toast(t('sampleAdded')); } }, icon('sparkle'), t('addSample')),
+      h('p', { class: 'hint', style: 'margin-top:14px' }, t('quizzesHint')));
+    return { title: t('myQuizzes'), body };
+  },
+
+  table(arg) {
+    let parsed = null, mode = 'new';
+    const ta = h('textarea', { class: 'inp mono', rows: 9, placeholder: t('tablePlaceholder'), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', 'aria-label': t('pasteTable') });
+    if (arg.text) ta.value = arg.text;
+    const status = h('div', { class: 'parse-status', 'aria-live': 'polite' });
+    const apply = h('button', { class: 'btn primary', disabled: true, style: 'width:100%', onclick: () => { if (parsed && parsed.count) applyTable(parsed, mode); } }, icon('check'), t('applyTable'));
+    const segNew = h('button', { class: 'segbtn active', onclick: () => setMode('new') }, t('asNewQuiz'));
+    const segRep = h('button', { class: 'segbtn', onclick: () => setMode('replace') }, t('replaceCurrent'));
+    function setMode(m) { mode = m; segNew.classList.toggle('active', m === 'new'); segRep.classList.toggle('active', m === 'replace'); }
+    function update() {
+      parsed = parseTable(ta.value); status.replaceChildren();
+      if (!ta.value.trim()) { apply.disabled = true; return; }
+      if (!parsed || !parsed.count) { status.append(h('span', { class: 'bad' }, t('parseNothing'))); apply.disabled = true; return; }
+      status.append(h('span', { class: 'ok' }, '✓ ' + t('parseOk', { cats: parsed.cats.length, rows: parsed.points.length, n: parsed.count })));
+      const notes = [];
+      if (parsed.empty) notes.push(t('parseEmpty', { n: parsed.empty }));
+      if (parsed.skipped) notes.push(t('parseSkipped', { n: parsed.skipped }));
+      if (parsed.dupes) notes.push(t('parseDupes', { n: parsed.dupes }));
+      if (parsed.truncCats) notes.push(t('parseTruncCats', { max: MAX_CATS }));
+      if (parsed.truncRows) notes.push(t('parseTruncRows', { max: MAX_ROWS }));
+      if (notes.length) status.append(h('ul', null, notes.map(n => h('li', null, n))));
+      apply.disabled = false;
+    }
+    ta.addEventListener('input', update);
+    ta.addEventListener('paste', e => {
+      const html = e.clipboardData && e.clipboardData.getData('text/html');
+      if (html && /<table/i.test(html)) {
+        const tsv = htmlTableToTsv(html);
+        if (tsv) { e.preventDefault(); const s = ta.selectionStart, en = ta.selectionEnd; ta.value = ta.value.slice(0, s) + tsv + ta.value.slice(en); update(); }
+      }
+    });
+    const body = h('div', null,
+      h('p', { class: 'hint' }, t('tableIntro1'), ' ', h('b', null, t('colCategory') + ' | ' + t('colPoints') + ' | ' + t('colQuestion') + ' | ' + t('colAnswer')), '. ', t('tableIntro2')),
+      h('div', { class: 'btnline' },
+        h('button', { class: 'btn', onclick: openAiPrompt }, icon('sparkle'), t('aiButton')),
+        h('button', { class: 'btn', onclick: () => copyWithFeedback(quizToTsv(quiz), t('tableCopied')) }, icon('copy'), t('copyAsTable'))),
+      ta, status,
+      h('div', { class: 'field' }, h('span', null, t('tableTarget')), h('div', { class: 'seg' }, segNew, segRep)),
+      apply);
+    if (arg.text) setTimeout(update, 0);
+    return { title: t('pasteTable'), body, wide: true };
+  }
+};
+
+function moveCat(ci, d) { const j = ci + d; if (j < 0 || j >= quiz.categories.length) return; const a = quiz.categories; [a[ci], a[j]] = [a[j], a[ci]]; afterStructureChange(); }
+async function deleteCat(ci) {
+  const c = quiz.categories[ci]; const n = c.items.filter(hasContent).length;
+  if (n && !(await uiConfirm(tn('deleteCatConfirm', n, { name: c.name || t('categoryN', { n: ci + 1 }) }), { title: t('deleteCategory'), ok: t('delete'), danger: true }))) return;
+  quiz.categories.splice(ci, 1); afterStructureChange();
+}
+function addCat() {
+  if (quiz.categories.length >= MAX_CATS) return;
+  quiz.categories.push({ id: uid('c'), name: t('categoryN', { n: quiz.categories.length + 1 }), items: quiz.points.map(blankItem) });
+  afterStructureChange();
+  setTimeout(() => { const inputs = $('drawerBody').querySelectorAll('.card')[0].querySelectorAll('input'); const last = inputs[inputs.length - 1]; if (last) { last.focus(); last.select(); } }, 50);
+}
+function addRow() {
+  if (quiz.points.length >= MAX_ROWS) return;
+  const p = quiz.points, last = p[p.length - 1], step = p.length > 1 ? last - p[p.length - 2] : last;
+  p.push(clamp(last + (step > 0 ? step : last || 100), 1, MAX_POINTS));
+  quiz.categories.forEach(c => c.items.push(blankItem()));
+  afterStructureChange();
+}
+async function deleteRow(r) {
+  const n = quiz.categories.filter(c => hasContent(c.items[r])).length;
+  if (n && !(await uiConfirm(tn('deleteRowConfirm', n, { points: quiz.points[r] }), { title: t('deletePointLevel'), ok: t('delete'), danger: true }))) return;
+  quiz.points.splice(r, 1); quiz.categories.forEach(c => c.items.splice(r, 1)); afterStructureChange();
+}
+async function deleteTeam(tm) {
+  if (game.teams.length <= 1) return;
+  const sc = teamScore(tm);
+  if (sc !== 0 && !(await uiConfirm(t('deleteTeamConfirm', { name: tm.name, score: sc }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
+  game.teams = game.teams.filter(x => x !== tm); markGame(); renderTeams(); drawer.refresh();
+}
+function setLang(l) { if (!LANGS.includes(l)) return; lang = l; markMeta(); renderAll(); drawer.refresh(); }
+
+// ============================================================== BOOT
+function bindStatic() {
+  $('menuBtn').onclick = () => drawer.open();
+  $('drawerClose').onclick = () => drawer.close();
+  $('drawerBack').onclick = () => drawer.back();
+  $('scrim').onclick = () => drawer.close();
+  $('resultsBtn').onclick = () => showResults();
+  $('fullBtn').onclick = toggleFullscreen;
+  $('revealBtn').onclick = toggleReveal;
+  $('backBtn').onclick = closeQuestion; $('closeQuestion').onclick = closeQuestion;
+  $('editQuestionBtn').onclick = () => { const id = activeItem; drawer.open('questions', { focus: id }); };
+  $('questionImage').onclick = () => { $('lightboxImg').src = $('questionImage').src; show($('lightbox')); };
+  $('lightbox').onclick = () => hide($('lightbox'));
+  $('closeTeacher').onclick = () => hide($('teacherOverlay'));
+  $('printBtn').onclick = () => window.print();
+  $('celebrationOverlay').addEventListener('click', hideCelebration);
+  $('resultsBack').onclick = hideResults;
+  $('resultsNewGame').onclick = newGameFlow;
+  $('importInput').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; importFile(f); });
+  [$('quizOverlay'), $('teacherOverlay')].forEach(el => el.addEventListener('click', e => { if (e.target === el) { if (el === $('quizOverlay')) closeQuestion(); else hide(el); } }));
+  $('resultsOverlay').addEventListener('click', e => { if (e.target === $('resultsOverlay')) hideResults(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (modalClose) { modalCancel(); return; }
+      if ($('lightbox').classList.contains('active')) { hide($('lightbox')); return; }
+      if ($('celebrationOverlay').classList.contains('visible')) { hideCelebration(); return; }
+      if ($('resultsOverlay').classList.contains('visible')) { hideResults(); return; }
+      if ($('quizOverlay').classList.contains('active')) { closeQuestion(); return; }
+      if ($('teacherOverlay').classList.contains('active')) { hide($('teacherOverlay')); return; }
+      if (drawer.isOpen()) { if (drawer.stack.length > 1) drawer.back(); else drawer.close(); }
+      return;
+    }
+    if (e.key === ' ' && activeItem && !modalClose && (e.target === document.body || e.target === $('quizDialog'))) { e.preventDefault(); toggleReveal(); }
+  });
+}
+async function boot() {
+  try { await Store.init(); } catch (e) {}
+  let all = {};
+  try { all = await Store.getAll(); } catch (e) {}
+  const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
+  lang = LANGS.includes(meta.lang) ? meta.lang : detectLang();
+  settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
+  (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
+    if (quizzes[id]) return;
+    const q = sanitizeQuiz(all['quiz:' + id]);
+    if (q && q.id === id) { quizzes[id] = q; store.order.push(id); games[id] = sanitizeGame(all['game:' + id], q); }
+  });
+  if (!store.order.length) {
+    const s = makeSample(); quizzes[s.id] = s; games[s.id] = newGame(s); store.order.push(s.id);
+    markQuiz(s.id); markGame(s.id);
+  }
+  store.activeId = quizzes[meta.activeId] ? meta.activeId : store.order[0];
+  quiz = quizzes[store.activeId]; game = games[quiz.id]; reindex(); ensureJokers(quiz, game);
+  markMeta(); markGame();
+  bindStatic(); renderAll();
+  document.body.classList.add('ready');
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, parseTable, flush, store, quizzes, games, teamScore, isComplete, get mode() { return Store.mode; } };
+}
+boot();
+})();
+
+</script>
+</body>
+</html>
