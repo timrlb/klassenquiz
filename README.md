@@ -6,19 +6,20 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 
 ## Funktionen
 
-- **Frei einstellbar:** Thema, 1–8 Kategorien, 1–8 Punktwerte, Fragen, Musterantworten und Bilder
-- **Zentrale Bearbeitung** über das Menü ☰ oben links: alles zum Quiz auf einer Seite, alle Fragen übersichtlich in einer Liste
-- **Automatischer Titel** in der gewählten Sprache (Klassenquiz, Classroom Quiz, Quiz de classe, Quiz de clase), darunter das Thema
-- **Bepunktung:** Punkte für ein Team, „½ je Team“, freie Verteilung (auch Teil- und Minuspunkte), keine Punkte; Vergaben lassen sich später korrigieren
-- **Versteckte Joker** (Anzahl und ×2/×3 einstellbar), bei jedem neuen Spiel neu verteilt
-- **1–8 Teams** mit eigener Farbe; Namen und Punktestände im Menü oder direkt auf der Anzeigetafel änderbar
-- **Siegerpodest** am Spielende, Zwischenstand jederzeit über „Ergebnis“
-- **Mehrere Quizze** mit jeweils eigenem Spielstand
-- **Fragen aus Tabelle einfügen** (Excel, Numbers, Word, Google Tabellen, KI-Antwort) inklusive fertigem KI-Auftrag zum Kopieren
-- **Export/Import als Datei** zum Sichern und Teilen mit Kolleginnen und Kollegen
+- **Modernes Spielbrett** im Stil einer Game-App: runde Schrift, Farbverlauf über die Kategorien, weiche Tiefe
+- **Karteikarte zum Umdrehen:** Frage vorne, Antwort und Punktevergabe auf der Rückseite
+- **Fragetypen:** offen, Multiple Choice (2–4 Antworten) und Wahr/Falsch, jeweils mit optionalem Bild zur Frage und zur Antwort
+- **„Wer ist dran?“:** Das aktive Team leuchtet und bekommt den großen Punkte-Knopf; danach ist automatisch das nächste Team dran
+- **Bepunktung:** großer Knopf für das aktive Team, andere Teams, keine Punkte, Aufteilen oder freie Verteilung (auch Teil- und Minuspunkte); Vergaben lassen sich korrigieren
+- **Versteckte Joker** (Anzahl und ×2/×3 einstellbar) mit eigener Joker-Karte
+- **Optionaler Countdown** als dezente Linie auf der Fragekarte
+- **Animationen und Sounds:** fliegende Punkte, umdrehende Felder, Führungswechsel, Podest mit Trommelwirbel (abschaltbar, respektiert „Bewegung reduzieren“)
+- **1–8 Teams** mit eigener Farbe
+- **Frei einstellbar:** Thema, 1–8 Kategorien, 1–8 Punktwerte; Zeichenzähler und Warnung bei zu langen Kategorienamen
+- **Mehrere Quizze** mit jeweils eigenem Spielstand, Export/Import als Datei
+- **Fragen aus Tabelle oder KI einfügen** (Excel, Numbers, Word, Google Tabellen), inklusive fertigem KI-Auftrag für gemischte Fragetypen
 - **Lehrerschlüssel** mit Druck-/PDF-Ansicht
-- **Oberfläche auf Deutsch, Englisch, Französisch und Spanisch** (Flaggen im Menü)
-- Dezente Soundeffekte (abschaltbar)
+- **Oberfläche und Titel** auf Deutsch, Englisch, Französisch und Spanisch
 
 ## Datenschutz und Speicherung
 
