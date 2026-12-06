@@ -65,17 +65,16 @@ body.ready .app{opacity:1}
 .ring-arc{fill:none;stroke:url(#ringGrad);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .9s var(--spring)}
 .ringbtn .ico{width:19px;height:19px}
 .wordmark{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 130px;min-width:0;max-width:100%}
-.wordmark h1{margin:0;font-weight:900;font-size:clamp(26px,3.4vw,52px);letter-spacing:.045em;line-height:1.04;text-transform:uppercase;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 .05em}
+.wordmark h1{margin:0;padding-bottom:.06em;font-weight:900;font-size:clamp(26px,3.4vw,52px);letter-spacing:.045em;line-height:1.04;text-transform:uppercase;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 .05em}
 .strap{font-weight:800;letter-spacing:.3em;color:var(--muted);font-size:clamp(11px,1.05vw,15px);line-height:1.15;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 /* ---------- Teams: white cards with a glow in the team colour ---------- */
 .scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.4vw,20px);padding:12px 4px 4px}
 .team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
-  box-shadow:0 0 0 2px var(--tc30),0 8px 22px -12px var(--tc50),var(--sh1)}
+  background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
 .team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}
-.team.active{transform:translateY(-4px) scale(1.04);box-shadow:0 0 0 3px var(--tc),0 0 0 8px var(--tc30),0 0 40px -2px var(--tc50),0 16px 32px -12px var(--tc50)}
-.scorebar.turns .team:not(.active){opacity:.7;transform:scale(.97);filter:saturate(.8)}
-.scorebar.turns .team:not(.active):hover{opacity:.9}
+.team.active{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--tc),0 0 0 10px var(--tc30),0 0 44px 0 var(--tc50),0 16px 32px -12px var(--tc50)}
+.scorebar.rolling .team:not(.pick){opacity:.5}
 .team-turn{display:none;position:absolute;top:-12px;left:50%;transform:translate(-50%,6px) scale(.8);opacity:0;background:var(--tc);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px -6px var(--tc);transition:opacity .35s,transform .45s var(--spring)}
 .team.active .team-turn{opacity:1;transform:translate(-50%,0) scale(1)}
 .team-name{display:flex;align-items:center;gap:6px;max-width:100%;font-weight:800;color:var(--ink2);font-size:clamp(13px,1.25vw,18px)}
@@ -105,7 +104,7 @@ body.ready .app{opacity:1}
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tile.used{background:var(--back,none),#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
 .tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}
-.tile.used .tile-num{background:none;color:rgba(20,33,61,.13)}
+.tile.used .tile-num{background:none;color:rgba(28,27,63,.14)}
 .tile.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(20,33,61,.07)}
 .tile.empty .tile-num{opacity:.4}
 .board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
@@ -127,8 +126,9 @@ body.ready .app{opacity:1}
 .qhead{position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:18px clamp(20px,3vw,34px) 20px;min-height:70px;color:#fff;font-weight:850;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
 .qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qpts{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:34px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:0 14px;border-radius:999px;font-size:clamp(13px,1.2vw,16px);white-space:nowrap}
-.qjoker{flex:none;display:inline-flex;align-items:center;height:34px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:#6b4103;padding:0 13px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px rgba(245,179,1,.9)}
+.qpts{flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
+.qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
+.qjoker{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:34px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:#6b4103;padding:0 13px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px rgba(245,179,1,.9)}
 .qtimer{position:absolute;left:28px;right:28px;bottom:7px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
 .qtimer i{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.9);transform-origin:left center;transform:scaleX(1)}
 .qtimer.t-warn i{background:#fde047;animation:tpulse .5s ease-in-out infinite alternate}
@@ -136,7 +136,7 @@ body.ready .app{opacity:1}
 @keyframes tpulse{to{opacity:.45}}
 .qcard.shake{animation:shake .5s ease-in-out}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.qflipback{display:inline-flex;align-items:center;gap:6px;height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 13px;font-weight:800;font-size:13px;flex:none}
+.qflipback{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 13px;font-weight:800;font-size:13px;flex:none}
 .qflipback .ico{width:16px;height:16px}
 .qbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:clamp(28px,3.6vw,54px) clamp(24px,4vw,64px) 20px;display:flex;flex-direction:column;gap:clamp(16px,2.2vh,26px)}
 .qcenter{margin:auto 0;padding-bottom:4vh;display:flex;flex-direction:column;gap:clamp(18px,2.6vh,30px)}
@@ -148,8 +148,9 @@ body.ready .app{opacity:1}
 .qfoot{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:6px clamp(24px,4vw,64px) clamp(24px,3vw,40px)}
 .alabel{font-size:clamp(12px,1.1vw,15px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--g3)}
 .atext{font-weight:850;font-size:clamp(26px,3.3vw,52px);line-height:1.15;letter-spacing:-.015em;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin-top:-8px;text-wrap:pretty}
-.atext.long{font-size:clamp(18px,1.7vw,26px);line-height:1.42;font-weight:700}
-.anote{font-size:clamp(16px,1.5vw,22px);line-height:1.45;color:var(--ink2);white-space:pre-line;background:rgba(255,255,255,.8);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 1px var(--line)}
+.atext.long{font-size:clamp(22px,2.6vw,40px)}
+.atext.xlong{font-size:clamp(19px,2.1vw,32px);line-height:1.28}
+.anote{font-size:clamp(18px,1.8vw,26px);line-height:1.42;color:var(--ink2);white-space:pre-line;background:rgba(255,255,255,.8);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 1px var(--line)}
 .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.2vw,14px)}
 .qopt{display:flex;align-items:center;gap:14px;min-width:0;padding:clamp(10px,1.3vw,16px) clamp(12px,1.5vw,18px);border-radius:20px;background:#fff;box-shadow:0 0 0 2px var(--line),var(--sh1);font-weight:800;font-size:clamp(17px,1.9vw,28px);color:var(--ink);transition:opacity .4s,transform .4s var(--spring)}
 .qopt-key{width:clamp(36px,3.4vw,48px);height:clamp(36px,3.4vw,48px);border-radius:14px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:clamp(16px,1.6vw,22px);font-weight:900;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
@@ -165,8 +166,9 @@ body.ready .app{opacity:1}
   background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -14px var(--tc);transition:transform .25s var(--spring),box-shadow .25s}
 .award-btn:hover{transform:translateY(-2px)}
 .award-btn:active{transform:scale(.97)}
-.award-pts{font-size:clamp(26px,2.7vw,40px);letter-spacing:-.02em}
-.award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.award-pts{font-size:clamp(26px,2.7vw,40px);letter-spacing:-.02em;line-height:1}
+.award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+@supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 .achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}
@@ -226,7 +228,7 @@ body.ready .app{opacity:1}
 .results-panel{position:relative;z-index:2;width:min(820px,96vw);max-height:calc(var(--vh) - 36px);overflow:auto;padding:clamp(24px,3.6vw,44px);border-radius:34px;background:#fff;box-shadow:var(--sh3);text-align:center;animation:pop-in .6s var(--spring) both}
 @keyframes pop-in{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
 .results-kicker{font-size:13px;letter-spacing:.24em;font-weight:900;text-transform:uppercase;color:var(--muted)}
-.results-heading{margin:8px 0 30px;font-weight:900;font-size:clamp(28px,3.8vw,48px);line-height:1.1;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.results-heading{margin:8px 0 26px;padding:0 .08em .14em;font-weight:900;font-size:clamp(28px,3.8vw,48px);line-height:1.15;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,1.6vw,18px);min-height:clamp(200px,32vh,300px)}
 .pod{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(40px)}
 .pod.in{opacity:1;transform:none;transition:opacity .4s,transform .8s var(--spring)}
@@ -485,14 +487,24 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
 .snack.show i{animation:snackbar 5s linear forwards}
 @keyframes snackbar{to{transform:scaleX(0)}}
-.team.pick{transform:translateY(-4px) scale(1.04)!important;opacity:1!important;filter:none!important;box-shadow:0 0 0 3px var(--tc),0 0 34px -2px var(--tc50)!important}
+.team.pick{transform:translateY(-6px) scale(1.08)!important;opacity:1!important;box-shadow:0 0 0 4px var(--tc),0 0 0 12px var(--tc30),0 0 50px 4px var(--tc50)!important}
+.leadbanner.neutral .lb-icon{background:var(--brand);color:#fff}
+.newgame-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:380px;min-height:58px;margin:4px auto 16px;border:0;border-radius:18px;background:var(--brand);color:#fff;font-weight:900;font-size:17.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 28px -12px rgba(55,48,163,.75);transition:transform .2s var(--spring)}
+.newgame-btn:active{transform:scale(.97)}
+.newgame-btn .ico{width:22px;height:22px}
 .decided-badge{width:76px;height:76px;margin:6px auto 4px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:#6b4103;box-shadow:0 0 0 4px var(--tc30),0 16px 30px -12px rgba(183,121,4,.7);animation:pop-in .6s var(--spring) both}
 .decided-badge .ico{width:38px;height:38px}
 .decided{text-align:center;padding-top:4px}
 .decided h3{font-size:24px!important;margin:12px 0 8px!important}
 .decided + .modal-actions{justify-content:center}
-.scorebar.rolling .team{transition:transform .12s ease-out,box-shadow .12s,opacity .12s,filter .12s}
+.scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
+@media(prefers-reduced-motion:reduce){.team.pick{transform:none!important}}
+.leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(79,70,229,.18)),var(--sh2)}
+.leadbanner .lb-icon{width:42px;height:42px}
+.leadbanner .lb-icon .ico{width:22px;height:22px}
+.wordmark{transition:opacity .3s}
+.banner-on .wordmark{opacity:0}
 
 </style>
 </head>
@@ -524,8 +536,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
       <article class="qface qfront">
         <header class="qhead">
           <span class="qcatlabel" id="questionCategory"></span>
-          <span class="qjoker hidden" id="jokerNotice"></span>
           <span class="qpts" id="questionValue"></span>
+          <span class="qjoker hidden" id="jokerNotice"></span>
           <div class="qtimer hidden" id="qtimer"><i id="qtimerBar"></i></div>
         </header>
         <div class="qbody" id="qbodyFront">
@@ -662,7 +674,6 @@ de: {
   copyManualTitle: "Bitte manuell kopieren",
   copyPrompt: "Auftrag kopieren",
   copySuffix: "(Kopie)",
-  correctAnswer: "Richtige Antwort",
   correctShort: "richtig",
   countdown: "Countdown",
   countdownHint: "Eine dünne Linie läuft oben auf der Fragekarte ab. In den letzten 5 Sekunden tickt es leise, am Ende ertönt ein kurzes Signal. Sonst passiert nichts.",
@@ -725,14 +736,13 @@ de: {
   markCorrect: "Als richtig markieren",
   menu: "Menü",
   mirrorHint: "Tipp: Bei gespiegeltem Bildschirm sieht die Klasse die Antworten mit. Am besten vor dem Unterricht bearbeiten.",
-  modelAnswer: "Musterantwort",
   more: "Mehr",
   morePoints: "Weitere Optionen",
   moveDown: "Nach unten",
   moveUp: "Nach oben",
   myQuizzes: "Meine Quizze",
   newGame: "Neues Spiel",
-  newGameConfirm: "Punkte und gespielte Fragen werden zurückgesetzt, die Joker neu versteckt. Teams und Fragen bleiben erhalten.",
+  newGameConfirm: "Punkte und gespielte Fragen werden zurückgesetzt, die Joker neu versteckt. Teams und Fragen bleiben erhalten. Das Startteam wird ausgelost.",
   newGameOk: "Neues Spiel starten",
   newGameStarted: "Neues Spiel gestartet",
   newLead: "{name} übernimmt die Führung!",
@@ -796,9 +806,11 @@ de: {
   snackAward: "{n} für {name}",
   snackNone: "Keine Punkte vergeben",
   snackSplit: "Punkte verteilt",
+  solution: "Lösung",
   sounds: "Töne",
   splitAll: "Aufteilen · je +{n}",
   standings: "Zwischenstand",
+  startNewGame: "Neues Spiel starten",
   startsFirst: "{name} beginnt!",
   statBigT: "Dicker Fang",
   statBigX: "{name} holte {n} Punkte mit einer einzigen Frage („{cat}“).",
@@ -859,8 +871,8 @@ de: {
   typeTF: "Wahr/Falsch",
   undo: "Rückgängig",
   untitledTopic: "Quiz ohne Thema",
-  valueJoker: "{base} Punkte · Joker: {val}",
   whichCorrect: "Richtige Antwort(en)",
+  whoStarts: "Wer beginnt?",
   wholeNumbers: "Bitte für jedes Team eine ganze Zahl eingeben.",
   winner: "{name} gewinnt!"
 },
@@ -918,7 +930,6 @@ en: {
   copyManualTitle: "Please copy manually",
   copyPrompt: "Copy request",
   copySuffix: "(copy)",
-  correctAnswer: "Correct answer",
   correctShort: "correct",
   countdown: "Countdown",
   countdownHint: "A thin line runs down along the top of the question card. It ticks quietly in the last 5 seconds and gives a short signal at the end. Nothing else happens.",
@@ -981,14 +992,13 @@ en: {
   markCorrect: "Mark as correct",
   menu: "Menu",
   mirrorHint: "Tip: if your screen is mirrored, the class can see the answers. Best edit before the lesson.",
-  modelAnswer: "Model answer",
   more: "More",
   morePoints: "More options",
   moveDown: "Move down",
   moveUp: "Move up",
   myQuizzes: "My quizzes",
   newGame: "New game",
-  newGameConfirm: "Scores and played questions are reset and the jokers are hidden again. Teams and questions are kept.",
+  newGameConfirm: "Scores and played questions are reset and the jokers are hidden again. Teams and questions are kept. The starting team is drawn at random.",
   newGameOk: "Start new game",
   newGameStarted: "New game started",
   newLead: "{name} takes the lead!",
@@ -1052,9 +1062,11 @@ en: {
   snackAward: "{n} for {name}",
   snackNone: "No points given",
   snackSplit: "Points shared",
+  solution: "Answer",
   sounds: "Sounds",
   splitAll: "Split · +{n} each",
   standings: "Current standings",
+  startNewGame: "Start a new game",
   startsFirst: "{name} goes first!",
   statBigT: "Big catch",
   statBigX: "{name} won {n} points with a single question (“{cat}”).",
@@ -1115,8 +1127,8 @@ en: {
   typeTF: "True/false",
   undo: "Undo",
   untitledTopic: "Untitled quiz",
-  valueJoker: "{base} points · Joker: {val}",
   whichCorrect: "Correct answer(s)",
+  whoStarts: "Who goes first?",
   wholeNumbers: "Please enter a whole number for every team.",
   winner: "{name} wins!"
 },
@@ -1174,7 +1186,6 @@ fr: {
   copyManualTitle: "Copie manuelle",
   copyPrompt: "Copier la consigne",
   copySuffix: "(copie)",
-  correctAnswer: "Bonne réponse",
   correctShort: "correcte",
   countdown: "Compte à rebours",
   countdownHint: "Une fine ligne défile en haut de la carte. Elle fait un léger tic-tac pendant les 5 dernières secondes puis émet un bref signal. Rien d’autre ne se passe.",
@@ -1237,14 +1248,13 @@ fr: {
   markCorrect: "Marquer comme correcte",
   menu: "Menu",
   mirrorHint: "Astuce : si l’écran est projeté, la classe voit les réponses. Mieux vaut modifier avant le cours.",
-  modelAnswer: "Réponse modèle",
   more: "Plus",
   morePoints: "Plus d’options",
   moveDown: "Descendre",
   moveUp: "Monter",
   myQuizzes: "Mes quiz",
   newGame: "Nouvelle partie",
-  newGameConfirm: "Les scores et les questions jouées sont réinitialisés, les jokers cachés à nouveau. Les équipes et les questions sont conservées.",
+  newGameConfirm: "Les scores et les questions jouées sont réinitialisés, les jokers cachés à nouveau. Les équipes et les questions sont conservées. L’équipe qui commence est tirée au sort.",
   newGameOk: "Lancer une nouvelle partie",
   newGameStarted: "Nouvelle partie lancée",
   newLead: "{name} prend la tête !",
@@ -1308,9 +1318,11 @@ fr: {
   snackAward: "{n} pour {name}",
   snackNone: "Aucun point attribué",
   snackSplit: "Points partagés",
+  solution: "Réponse",
   sounds: "Sons",
   splitAll: "Partager · +{n} chacun",
   standings: "Classement provisoire",
+  startNewGame: "Lancer une nouvelle partie",
   startsFirst: "{name} commence !",
   statBigT: "Gros coup",
   statBigX: "{name} a gagné {n} points avec une seule question (« {cat} »).",
@@ -1371,8 +1383,8 @@ fr: {
   typeTF: "Vrai/faux",
   undo: "Annuler",
   untitledTopic: "Quiz sans thème",
-  valueJoker: "{base} points · Joker : {val}",
   whichCorrect: "Bonne(s) réponse(s)",
+  whoStarts: "Qui commence ?",
   wholeNumbers: "Saisissez un nombre entier pour chaque équipe.",
   winner: "{name} gagne !"
 },
@@ -1430,7 +1442,6 @@ es: {
   copyManualTitle: "Copiar a mano",
   copyPrompt: "Copiar encargo",
   copySuffix: "(copia)",
-  correctAnswer: "Respuesta correcta",
   correctShort: "correcta",
   countdown: "Cuenta atrás",
   countdownHint: "Una línea fina se va acortando en la parte superior de la tarjeta. Hace un tictac suave en los últimos 5 segundos y al final suena una señal breve. No pasa nada más.",
@@ -1493,14 +1504,13 @@ es: {
   markCorrect: "Marcar como correcta",
   menu: "Menú",
   mirrorHint: "Consejo: si la pantalla está proyectada, la clase verá las respuestas. Mejor editar antes de la clase.",
-  modelAnswer: "Respuesta modelo",
   more: "Más",
   morePoints: "Más opciones",
   moveDown: "Bajar",
   moveUp: "Subir",
   myQuizzes: "Mis quizzes",
   newGame: "Nueva partida",
-  newGameConfirm: "Se reinician las puntuaciones y las preguntas jugadas, y los comodines se vuelven a esconder. Los equipos y las preguntas se mantienen.",
+  newGameConfirm: "Se reinician las puntuaciones y las preguntas jugadas, y los comodines se vuelven a esconder. Los equipos y las preguntas se mantienen. El equipo que empieza se sortea.",
   newGameOk: "Empezar nueva partida",
   newGameStarted: "Nueva partida iniciada",
   newLead: "¡{name} toma la delantera!",
@@ -1564,9 +1574,11 @@ es: {
   snackAward: "{n} para {name}",
   snackNone: "Sin puntos",
   snackSplit: "Puntos repartidos",
+  solution: "Respuesta",
   sounds: "Sonidos",
   splitAll: "Repartir · +{n} cada uno",
   standings: "Clasificación provisional",
+  startNewGame: "Empezar una nueva partida",
   startsFirst: "¡Empieza {name}!",
   statBigT: "Gran botín",
   statBigX: "{name} ganó {n} puntos con una sola pregunta («{cat}»).",
@@ -1627,8 +1639,8 @@ es: {
   typeTF: "Verdadero/falso",
   undo: "Deshacer",
   untitledTopic: "Quiz sin tema",
-  valueJoker: "{base} puntos · Comodín: {val}",
   whichCorrect: "Respuesta(s) correcta(s)",
+  whoStarts: "¿Quién empieza?",
   wholeNumbers: "Introduce un número entero para cada equipo.",
   winner: "¡{name} gana!"
 }
@@ -1937,7 +1949,7 @@ function hexRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) &
 function rgba(hex, a) { const [r, g, b] = hexRgb(hex); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; }
 function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (1 - k))); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
 // CSS custom properties for one team colour: base, darker text shade, two glow strengths.
-function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
+function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc12:' + rgba(c, 0.12) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
 function newGame(q, teams) { const g = { teams: teams || defaultTeams(), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
@@ -2216,18 +2228,23 @@ function rollStart() {
   rollTimers.forEach(clearTimeout); rollTimers = [];
   const sb = $('scorebar'), cards = game.teams.map(tm => sb.querySelector('[data-team="' + tm.id + '"]'));
   const target = game.teams.findIndex(tm => tm.id === game.turn), starter = game.teams[target];
-  const announce = () => { rolling = false; sb.classList.remove('rolling'); cards.forEach(c => c && c.classList.remove('pick')); renderTeams(); Sound.play('lead'); if (starter) banner(starter, t('startsFirst', { name: starter.name }), 'next'); };
+  const announce = () => {
+    rolling = false; sb.classList.remove('rolling'); cards.forEach(c => c && c.classList.remove('pick')); renderTeams();
+    Sound.play('lead'); if (starter) banner(starter, t('startsFirst', { name: starter.name }), 'next', 3000);
+    if (cards[target]) bump(cards[target]);
+  };
   if (!turnsActive() || target < 0) return;
-  if (reducedMotion()) { announce(); return; }
   rolling = true; sb.classList.add('rolling'); renderTeams();
-  const n = cards.length, steps = n * 2 + ((target - (n * 2) % n) + n) % n + (n === 2 ? 2 : 0);
-  let tAcc = 250;
+  banner(null, t('whoStarts'), 'shuffle', 8000);
+  // A few full rounds, slowing down like a wheel, ending on the starting team.
+  const n = cards.length, rounds = n === 2 ? 4 : n === 3 ? 3 : 2, steps = rounds * n + target;
+  let tAcc = 450;
   for (let i = 0; i <= steps; i++) {
     const k = i / steps, idx = i % n;
     rollTimers.push(setTimeout(() => { cards.forEach((c, j) => c && c.classList.toggle('pick', j === idx)); Sound.play('roll', k); }, tAcc));
-    tAcc += 70 + Math.pow(k, 2.2) * 330;
+    tAcc += 95 + Math.pow(k, 2.4) * 420;
   }
-  rollTimers.push(setTimeout(announce, tAcc + 380));
+  rollTimers.push(setTimeout(announce, tAcc + 450));
 }
 
 // Back of a played tile: pale team tint(s), split proportionally when points were shared.
@@ -2235,7 +2252,7 @@ function playedBackground(entry) {
   const parts = game.teams.map(tm => ({ c: teamColor(tm), v: allocOf(entry, tm.id) })).filter(x => x.v > 0);
   if (!parts.length) return 'none';
   const total = parts.reduce((s, x) => s + x.v, 0); let acc = 0; const stops = [];
-  parts.forEach(x => { const a = (acc / total) * 100, b = ((acc + x.v) / total) * 100; acc += x.v; const col = rgba(x.c, 0.22); stops.push(col + ' ' + a.toFixed(2) + '%', col + ' ' + b.toFixed(2) + '%'); });
+  parts.forEach(x => { const a = (acc / total) * 100, b = ((acc + x.v) / total) * 100; acc += x.v; const col = rgba(x.c, 0.36); stops.push(col + ' ' + a.toFixed(2) + '%', col + ' ' + b.toFixed(2) + '%'); });
   return 'linear-gradient(90deg,' + stops.join(',') + ')';
 }
 let justPlayed = null;
@@ -2302,7 +2319,10 @@ function teamActions(tm) {
   modal({ title: tm.name, body: list, actions: [{ label: t('close'), value: null }], dismiss: null });
 }
 function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; markGame(); renderTeams(); Sound.play('turn'); }
-function stopRoll() { if (!rolling) return; rollTimers.forEach(clearTimeout); rollTimers = []; rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); }
+function stopRoll() {
+  rollTimers.forEach(clearTimeout); rollTimers = []; if (!rolling) return;
+  rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); hideBanner();
+}
 function advanceTurn() { const i = game.teams.findIndex(tm => tm.id === game.turn); game.turn = game.teams[(i + 1) % game.teams.length].id; }
 
 // ------------------------------------------------------ question card
@@ -2332,25 +2352,23 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = valueOf(id);
   const card = $('qcard'); card.classList.remove('flipped', 'shake'); card.setAttribute('style', sliceVars(c, quiz.categories.length));
   $('questionCategory').textContent = catLabel(c); $('answerCategory').textContent = catLabel(c);
-  const valText = joker ? t('valueJoker', { base, val }) : tn('pointsN', base);
+  const valText = tn('pointsN', val);
   $('questionValue').textContent = valText; $('answerValue').textContent = valText;
   $('jokerNotice').textContent = '★ ' + t('jokerX' + quiz.jokers.factor); $('jokerNotice').classList.toggle('hidden', !joker);
   const qt = $('questionText'), hasQ = !!item.q.trim();
   qt.textContent = hasQ ? item.q : (item.img ? '' : t('emptyQuestion'));
   qt.classList.toggle('placeholder', !hasQ); qt.classList.toggle('hidden', !hasQ && !!item.img);
-  qt.classList.toggle('long', item.q.length > 140 && item.q.length <= 240); qt.classList.toggle('xlong', item.q.length > 240);
+  sizeClass(qt, item.q.length);
   setImg($('questionImage'), item.img);
   renderOptions($('questionOpts'), item, false);
   // Back side
-  const at = $('answerText'), note = $('answerNote');
+  const at = $('answerText'), note = $('answerNote'); $('answerLabel').textContent = t('solution');
   if (item.type === 'open') {
-    $('answerLabel').textContent = t('modelAnswer');
     at.textContent = item.a.trim() ? item.a : (item.aimg ? '' : t('noAnswer')); at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
-    at.classList.toggle('long', item.a.length > 160); note.classList.add('hidden');
+    sizeClass(at, item.a.length); note.classList.add('hidden');
   } else {
-    $('answerLabel').textContent = t('correctAnswer');
     const right = item.type === 'tf' ? (item.tf === null ? '' : t(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
-    at.textContent = right || t('noAnswer'); at.classList.remove('hidden'); at.classList.toggle('long', right.length > 160);
+    at.textContent = right || t('noAnswer'); at.classList.remove('hidden'); sizeClass(at, right.length);
     note.textContent = item.a; note.classList.toggle('hidden', !item.a.trim());
   }
   renderOptions($('answerOpts'), item, true);
@@ -2362,6 +2380,8 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   zoomIn(card, fromEl); Sound.play('open');
   startTimer();
 }
+// Question and answer share the same three text sizes.
+function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
 function zoomIn(el, fromEl) {
   if (reducedMotion() || !el.animate) return;
@@ -2500,7 +2520,7 @@ function undo() {
   if (!u || u.game !== game || !itemIndex.has(u.id)) return;
   clearFollowUps(); stopRoll();
   if (modalClose) modalCancel();
-  hideResults(); $('leadBanner').classList.remove('show');
+  hideResults(); hideBanner();
   if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
   game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
   lastLeaderId = u.lastLeaderId;
@@ -2580,13 +2600,16 @@ function burst(rect, color, joker) {
   }
 }
 // Pill that drops in at the top, next to the team cards (new leader, who starts).
-function banner(tm, text, ic) {
-  const el = $('leadBanner');
-  el.setAttribute('style', teamVars(tm)); el.classList.toggle('team-ic', ic !== 'crown');
+function banner(tm, text, ic, ms) {
+  const el = $('leadBanner'), again = el.classList.contains('show');
+  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm);
   el.replaceChildren(h('span', { class: 'lb-icon' }, icon(ic)), h('span', null, text));
-  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(banner.tm); banner.tm = setTimeout(() => el.classList.remove('show'), 2600);
+  if (!again) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+  else if (!reducedMotion() && el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
+  document.body.classList.add('banner-on');
+  clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
+function hideBanner() { clearTimeout(banner.tm); $('leadBanner').classList.remove('show'); document.body.classList.remove('banner-on'); }
 function checkLead() {
   const lead = leaders(), id = lead.length === 1 ? lead[0].id : null;
   if (id && id !== lastLeaderId) { banner(lead[0], t('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
@@ -2712,7 +2735,7 @@ async function newGameFlow() {
   hideSnack(); clearFollowUps(); stopRoll();
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll(); renderBoard(true);
-  if (turnsActive()) setTimeout(rollStart, reducedMotion() ? 0 : 700); else toast(t('newGameStarted'));
+  if (turnsActive()) rollTimers.push(setTimeout(rollStart, 600)); else toast(t('newGameStarted'));
 }
 function openScoreEditor() {
   const list = h('div', { class: 'score-edit-list' });
@@ -3075,14 +3098,14 @@ const PAGES = {
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker, { chevron: false }),
-      mitem('refresh', t('newGame'), null, newGameFlow, { chevron: false })
+      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker, { chevron: false })
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
       mitem('book', t('teacherKey'), null, () => { drawer.close(); buildKeys(); show($('teacherOverlay')); }),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
+    body.append(h('button', { class: 'newgame-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
     body.append(h('p', { class: 'foot-note' }, t('autosave')));
     return { title: t('menu'), body };
   },

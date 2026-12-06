@@ -9,7 +9,7 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **Modernes Spielbrett** im Stil einer Game-App: Indigo als ruhige Grundfarbe, Gold nur für Belohnungen (Joker, Führung, Sieg), klar unterscheidbare Teamfarben
 - **Karteikarte zum Umdrehen:** Frage vorne, Antwort und Punktevergabe auf der Rückseite
 - **Fragetypen:** offen, Multiple Choice (2–4 Antworten) und Wahr/Falsch, jeweils mit optionalem Bild zur Frage und zur Antwort
-- **„Wer ist dran?“:** Das aktive Team leuchtet, die anderen treten zurück; danach ist automatisch das nächste Team dran. Bei jedem neuen Spiel lost eine kurze Leucht-Animation das Startteam aus
+- **„Wer ist dran?“:** Das aktive Team leuchtet in seiner Farbe; danach ist automatisch das nächste Team dran. Bei jedem neuen Spiel lost eine kurze Leucht-Animation („Wer beginnt?“) das Startteam aus
 - **Bepunktung:** großer Knopf für das aktive Team, andere Teams, keine Punkte, Aufteilen oder freie Verteilung (auch Teil- und Minuspunkte); 5 Sekunden lang „Rückgängig“, später über das Feld korrigierbar
 - **Versteckte Joker** (Anzahl und ×2/×3 einstellbar) mit eigener Joker-Karte
 - **Optionaler Countdown** als dezente Linie auf der Fragekarte
