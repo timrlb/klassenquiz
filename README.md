@@ -25,7 +25,7 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 
 ## Schrift
 
-Die großen Zahlen verwenden **Montserrat Black** (© The Montserrat Project Authors, SIL Open Font License 1.1). Die Schrift ist als kleiner Ausschnitt (nur Ziffern) in die Datei eingebettet und sieht daher auf allen Geräten gleich aus, auch offline.
+Texte verwenden **Inter** (© The Inter Project Authors), die großen Zahlen **Montserrat Black** (© The Montserrat Project Authors), beide unter der SIL Open Font License 1.1. Die Schriften sind als Ausschnitt in die Datei eingebettet. Dadurch sehen Texte, Zeilenumbrüche und Zahlen auf allen Geräten gleich aus, auch offline.
 
 ## Datenschutz und Speicherung
 
