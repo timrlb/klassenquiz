@@ -418,7 +418,6 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .jrow .seg{min-width:150px}
 .colheads{display:flex;justify-content:space-between;margin:0 64px 6px 50px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:var(--muted)}
 .score-inp{flex:0 0 96px!important;max-width:96px;text-align:center;font-weight:900!important}
-.colorbtn{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c),0 4px 10px -3px var(--c);flex:none;margin:0 4px}
 .qzlist{display:flex;flex-direction:column;gap:10px}
 .qz{display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:8px 10px 8px 6px;box-shadow:var(--sh1)}
 .qz.active{box-shadow:0 0 0 2px var(--g2),var(--sh1)}
@@ -510,7 +509,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .leadbanner .lb-icon .ico{width:22px;height:22px}
 .wordmark{transition:opacity .3s}
 .banner-on .wordmark{opacity:0}
-.colorbtn.static{pointer-events:none;cursor:default}
+.inp.team-inp{box-shadow:inset 0 0 0 2px var(--tc50)}
+.inp.team-inp:focus{box-shadow:inset 0 0 0 2px var(--tc),0 0 0 4px var(--tc30)}
 
 </style>
 </head>
@@ -1654,13 +1654,13 @@ const SAMPLE_QUIZ={"topic": "On the Move", "points": [20, 40, 60, 80, 100], "cat
 // localStorage). No data leaves the device.
 // ======================================================================
 
-const MAX_CATS = 8, MAX_ROWS = 8, MAX_TEAMS = 8, MAX_POINTS = 99999;
+const MAX_CATS = 8, MAX_ROWS = 8, MAX_TEAMS = 6, MAX_POINTS = 99999;
 // Input limits shown as counters in the editor (stored data may be longer, e.g. from imports).
 const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, team: 30, opt: 120 };
 // Vivid, clearly distinct team colours: glow on the scoreboard, pale tints on won tiles.
 // Team colours are deliberately far from the indigo structure colour and from the gold reward colour.
-// Fixed order: team 1 always coral, team 2 teal, team 3 green, ... (the first four are as far apart as possible).
-const TEAM_COLORS = ['#f25c54', '#14a8b8', '#4cb944', '#b851c9', '#f7902a', '#3b9bf5', '#ec5fa0', '#9ab52a'];
+// Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
+const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
 const ANSWER_COLORS = ['#4f46e5', '#4f46e5', '#4f46e5', '#4f46e5'];
 const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120];
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
@@ -3264,8 +3264,7 @@ const PAGES = {
           tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
         } });
       list.append(h('div', { class: 'rowedit' },
-        h('span', { class: 'colorbtn static', style: '--c:' + teamColor(tm), 'aria-hidden': 'true' }),
-        h('input', { class: 'inp', value: tm.name, maxlength: String(LIMITS.team), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || t('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
+        h('input', { class: 'inp team-inp', style: teamVars(tm), value: tm.name, maxlength: String(LIMITS.team), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || t('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
         sc,
         h('button', { class: 'sbtn danger', disabled: game.teams.length <= 1, 'aria-label': t('deleteTeam'), title: t('deleteTeam'), onclick: () => deleteTeam(tm) }, icon('trash'))));
     });
