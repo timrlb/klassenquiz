@@ -1,6 +1,6 @@
 {
-  "name": "Classroom Quiz",
-  "short_name": "Quiz",
+  "name": "Klassenquiz",
+  "short_name": "Klassenquiz",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

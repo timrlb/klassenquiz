@@ -1,8 +1,8 @@
-# Classroom Quiz
+# Klassenquiz
 
 Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die Live-Moderation auf dem iPad oder am Beamer. Die ganze App ist eine einzige Datei (`index.html`) und läuft ohne Installation und ohne Server im Browser.
 
-**Spielen:** https://timrlb.github.io/classroom-quiz/ (sobald GitHub Pages aktiviert ist, siehe unten)
+**Spielen:** https://timrlb.github.io/klassenquiz/ (sobald GitHub Pages aktiviert ist, siehe unten)
 
 ## Funktionen
 
@@ -11,7 +11,7 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **Automatischer Titel** in der gewählten Sprache (Klassenquiz, Classroom Quiz, Quiz de classe, Quiz de clase), darunter das Thema
 - **Bepunktung:** Punkte für ein Team, „½ je Team“, freie Verteilung (auch Teil- und Minuspunkte), keine Punkte; Vergaben lassen sich später korrigieren
 - **Versteckte Joker** (Anzahl und ×2/×3 einstellbar), bei jedem neuen Spiel neu verteilt
-- **1–8 Teams**, Namen und Punktestände im Menü oder direkt auf der Anzeigetafel änderbar
+- **1–8 Teams** mit eigener Farbe; Namen und Punktestände im Menü oder direkt auf der Anzeigetafel änderbar
 - **Siegerpodest** am Spielende, Zwischenstand jederzeit über „Ergebnis“
 - **Mehrere Quizze** mit jeweils eigenem Spielstand
 - **Fragen aus Tabelle einfügen** (Excel, Numbers, Word, Google Tabellen, KI-Antwort) inklusive fertigem KI-Auftrag zum Kopieren
