@@ -13,11 +13,16 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <title>Klassenquiz</title>
 <style>
+/* Score digits: Montserrat Black, subset without tabular figures. Copyright 2011 The Montserrat Project Authors,
+   SIL Open Font License 1.1, https://openfontlicense.org
+   Embedded so the scores look the same on every device, also offline. */
+@font-face{font-family:"KQ Num";src:url(data:font/woff;base64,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) format("woff");font-weight:100 1000;font-style:normal;font-display:block}
 /* =====================================================================
    Klassenquiz design system: bright, rounded, soft depth, one brand
    gradient (teal → blue → violet). Team colours are reserved for teams.
    ===================================================================== */
 :root{color-scheme:only light;--vh:100vh;
+  --fnum:"KQ Num",var(--f);
   --f:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --bg:#f4f4fb;--ink:#1c1b3f;--ink2:#4a4d6e;--muted:#82869f;--line:rgba(28,27,63,.08);
   /* Structure: one indigo family. Gold is reserved for rewards (joker, lead, winner). */
@@ -82,7 +87,7 @@ body.ready .app{opacity:1}
 .crown{display:none;color:var(--tcd)}
 .crown .ico{width:17px;height:17px}
 .team.lead .crown{display:inline-flex}
-.team-score{font-weight:900;font-size:clamp(30px,3.2vw,48px);line-height:1.05;letter-spacing:-.02em;color:var(--tcd);font-variant-numeric:tabular-nums}
+.team-score{font-family:var(--fnum);font-weight:900;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.01em;color:var(--tcd)}
 .scorebar.many .team{padding:8px 8px 10px}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(11px,1vw,15px)}
@@ -97,10 +102,10 @@ body.ready .app{opacity:1}
 .category.cramped .cat-text{overflow-wrap:anywhere}
 .tile{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);overflow:hidden;
   box-shadow:var(--sh1),inset 0 -3px 0 rgba(20,33,61,.04);transition:transform .25s var(--spring),box-shadow .25s;
-  font-size:min(64px,calc((100vw - 60px) / var(--cols,6) / (var(--digits,3) * .62 + .55)),calc((var(--vh) - 300px) / var(--rows,5) * .52))}
+  font-size:min(64px,calc((100vw - 60px) / var(--cols,6) / (var(--digits,3) * .66 + .55)),calc((var(--vh) - 300px) / var(--rows,5) * .52))}
 .tile:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
 .tile:active{transform:scale(.95)}
-.tile-num{display:inline-block;font-weight:900;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1;
+.tile-num{display:inline-block;font-family:var(--fnum);font-weight:900;letter-spacing:-.02em;font-variant-numeric:normal;line-height:1;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tile.used{background:var(--back,none),#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
 .tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}
@@ -166,7 +171,7 @@ body.ready .app{opacity:1}
   background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -14px var(--tc);transition:transform .25s var(--spring),box-shadow .25s}
 .award-btn:hover{transform:translateY(-2px)}
 .award-btn:active{transform:scale(.97)}
-.award-pts{font-size:clamp(26px,2.7vw,40px);letter-spacing:-.02em;line-height:1}
+.award-pts{font-family:var(--fnum);font-size:clamp(26px,2.7vw,38px);letter-spacing:-.01em;line-height:1}
 .award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 @supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
@@ -211,7 +216,7 @@ body.ready .app{opacity:1}
 
 /* ---------- Effects: flying points, sparks, lead banner, confetti ---------- */
 .fxlayer{position:fixed;inset:0;pointer-events:none;z-index:66;overflow:hidden}
-.flyer{position:fixed;left:0;top:0;font-weight:900;font-size:clamp(34px,3.6vw,54px);letter-spacing:-.02em;color:#fff;padding:4px 18px;border-radius:999px;background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:0 14px 30px -10px var(--tc);white-space:nowrap;will-change:transform}
+.flyer{position:fixed;left:0;top:0;font-family:var(--fnum);font-weight:900;font-size:clamp(34px,3.6vw,54px);letter-spacing:-.02em;color:#fff;padding:4px 18px;border-radius:999px;background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:0 14px 30px -10px var(--tc);white-space:nowrap;will-change:transform}
 .flyer.joker{background:linear-gradient(120deg,var(--goldl),var(--gold));color:#6b4103;box-shadow:0 0 40px rgba(245,179,1,.8)}
 .spark{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--c);will-change:transform,opacity}
 .leadbanner{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;z-index:65;transform:translate(-50%,-140px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px var(--tc30,var(--line)),var(--sh2);font-weight:900;font-size:clamp(15px,1.5vw,20px);color:var(--ink);transition:transform .6s var(--spring),opacity .3s,visibility 0s linear .6s;pointer-events:none;white-space:nowrap}
@@ -235,8 +240,8 @@ body.ready .app{opacity:1}
 .pod-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-weight:850;color:var(--ink2);font-size:clamp(14px,1.6vw,20px);padding:5px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px var(--tc30),0 6px 16px -8px var(--tc50)}
 .pod-name .dot{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}
 .pod-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod-score{font-weight:900;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.02em;color:var(--tcd);font-variant-numeric:tabular-nums;line-height:1.1}
-.pod-block{width:100%;border-radius:20px 20px 10px 10px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:clamp(30px,4vw,54px);text-shadow:0 2px 8px rgba(0,0,0,.18);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.pod-score{font-family:var(--fnum);font-weight:900;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.01em;color:var(--tcd);line-height:1.15}
+.pod-block{width:100%;border-radius:20px 20px 10px 10px;display:grid;place-items:center;color:#fff;font-family:var(--fnum);font-weight:900;font-size:clamp(30px,4vw,54px);text-shadow:0 2px 8px rgba(0,0,0,.18);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
 .pod.r1 .pod-block{height:clamp(100px,18vh,170px);background:linear-gradient(170deg,var(--goldl),var(--gold))}
 .pod.r2 .pod-block{height:clamp(72px,13vh,120px);background:linear-gradient(170deg,#e2e8f0,#94a3b8)}
 .pod.r3 .pod-block{height:clamp(52px,9vh,86px);background:linear-gradient(170deg,#f3c7a5,#bf7a45)}
@@ -244,7 +249,7 @@ body.ready .app{opacity:1}
 .results-rest:empty{display:none}
 .results-rest li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;font-weight:800;color:var(--ink2);font-size:16px}
 .results-rest li:nth-child(odd){background:#f5f7fb}
-.results-rest li b{color:var(--ink)}
+.results-rest li b{color:var(--ink);font-family:var(--fnum)}
 .results-rest .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc);margin:0 8px 0 4px}
 .results-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
 
@@ -505,6 +510,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .leadbanner .lb-icon .ico{width:22px;height:22px}
 .wordmark{transition:opacity .3s}
 .banner-on .wordmark{opacity:0}
+.colorbtn.static{pointer-events:none;cursor:default}
 
 </style>
 </head>
@@ -846,7 +852,6 @@ de: {
   teacherHint: "Bei gespiegeltem Bildschirm sieht die Klasse diese Übersicht. Am besten vor oder nach dem Spiel nutzen.",
   teacherKey: "Lehrerschlüssel & Drucken",
   teacherTitle: "Alle Fragen & Antworten",
-  teamColor: "Farbe ändern",
   teamN: "Team {n}",
   teamName: "Teamname",
   teamScores: "Punktestände",
@@ -862,9 +867,8 @@ de: {
   topicLabel: "Thema (optional)",
   topicPh: "z. B. On the Move, Bruchrechnung, Weihnachten",
   trueWord: "Wahr",
-  turnHint: "Das Team, das dran ist, leuchtet auf und bekommt auf der Antwortseite den großen Punkte-Knopf. Nach jeder Frage ist automatisch das nächste Team dran.",
+  turnHint: "Das Team, das dran ist, leuchtet auf und bekommt auf der Antwortseite den großen Punkte-Knopf. Nach jeder Frage ist automatisch das nächste Team dran. Bei jedem neuen Spiel wird das Startteam ausgelost.",
   turnLabel: "Ist dran",
-  turnOrder: "„Wer ist dran?“ anzeigen",
   typeLabel: "Fragetyp",
   typeMC: "Multiple Choice",
   typeOpen: "Offen",
@@ -1102,7 +1106,6 @@ en: {
   teacherHint: "If your screen is mirrored, the class can see this overview. Best used before or after the game.",
   teacherKey: "Teacher key & print",
   teacherTitle: "All questions & answers",
-  teamColor: "Change colour",
   teamN: "Team {n}",
   teamName: "Team name",
   teamScores: "Team scores",
@@ -1118,9 +1121,8 @@ en: {
   topicLabel: "Topic (optional)",
   topicPh: "e.g. On the Move, fractions, Christmas",
   trueWord: "True",
-  turnHint: "The team whose turn it is lights up and gets the big points button on the answer side. After each question it’s automatically the next team’s turn.",
+  turnHint: "The team whose turn it is lights up and gets the big points button on the answer side. After each question it’s automatically the next team’s turn. At the start of every new game the first team is drawn at random.",
   turnLabel: "Your turn",
-  turnOrder: "Show whose turn it is",
   typeLabel: "Question type",
   typeMC: "Multiple choice",
   typeOpen: "Open",
@@ -1358,7 +1360,6 @@ fr: {
   teacherHint: "Si l’écran est projeté, la classe voit ce corrigé. À utiliser avant ou après la partie.",
   teacherKey: "Corrigé et impression",
   teacherTitle: "Toutes les questions et réponses",
-  teamColor: "Changer la couleur",
   teamN: "Équipe {n}",
   teamName: "Nom de l’équipe",
   teamScores: "Scores des équipes",
@@ -1374,9 +1375,8 @@ fr: {
   topicLabel: "Thème (facultatif)",
   topicPh: "p. ex. les fractions, Noël",
   trueWord: "Vrai",
-  turnHint: "L’équipe qui joue s’illumine et obtient le grand bouton de points au dos de la carte. Après chaque question, c’est automatiquement à l’équipe suivante.",
+  turnHint: "L’équipe qui joue s’illumine et obtient le grand bouton de points au dos de la carte. Après chaque question, c’est automatiquement à l’équipe suivante. À chaque nouvelle partie, l’équipe qui commence est tirée au sort.",
   turnLabel: "À vous",
-  turnOrder: "Afficher l’équipe qui joue",
   typeLabel: "Type de question",
   typeMC: "QCM",
   typeOpen: "Ouverte",
@@ -1614,7 +1614,6 @@ es: {
   teacherHint: "Si la pantalla está proyectada, la clase verá esta vista. Úsala antes o después de la partida.",
   teacherKey: "Clave del profesor e impresión",
   teacherTitle: "Todas las preguntas y respuestas",
-  teamColor: "Cambiar color",
   teamN: "Equipo {n}",
   teamName: "Nombre del equipo",
   teamScores: "Puntuaciones",
@@ -1630,9 +1629,8 @@ es: {
   topicLabel: "Tema (opcional)",
   topicPh: "p. ej. las fracciones, Navidad",
   trueWord: "Verdadero",
-  turnHint: "El equipo al que le toca se ilumina y recibe el botón grande de puntos en la cara de la respuesta. Tras cada pregunta le toca automáticamente al siguiente equipo.",
+  turnHint: "El equipo al que le toca se ilumina y recibe el botón grande de puntos en la cara de la respuesta. Tras cada pregunta le toca automáticamente al siguiente equipo. En cada nueva partida se sortea el equipo que empieza.",
   turnLabel: "Le toca",
-  turnOrder: "Mostrar a quién le toca",
   typeLabel: "Tipo de pregunta",
   typeMC: "Opción múltiple",
   typeOpen: "Abierta",
@@ -1661,7 +1659,8 @@ const MAX_CATS = 8, MAX_ROWS = 8, MAX_TEAMS = 8, MAX_POINTS = 99999;
 const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, team: 30, opt: 120 };
 // Vivid, clearly distinct team colours: glow on the scoreboard, pale tints on won tiles.
 // Team colours are deliberately far from the indigo structure colour and from the gold reward colour.
-const TEAM_COLORS = ['#f25c54', '#14a8b8', '#3b9bf5', '#e5508f', '#2fb36b', '#f97a2f', '#b05bd4', '#8cbf26'];
+// Fixed order: team 1 always coral, team 2 teal, team 3 green, ... (the first four are as far apart as possible).
+const TEAM_COLORS = ['#f25c54', '#14a8b8', '#4cb944', '#b851c9', '#f7902a', '#3b9bf5', '#ec5fa0', '#9ab52a'];
 const ANSWER_COLORS = ['#4f46e5', '#4f46e5', '#4f46e5', '#4f46e5'];
 const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120];
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
@@ -1834,7 +1833,7 @@ const Store = (() => {
 // ---------------------------------------------------------------- state
 const store = { order: [], activeId: null };
 const quizzes = {}, games = {};
-const settings = { sound: true, timer: 0, turns: true };
+const settings = { sound: true, timer: 0 };
 let quiz = null, game = null, itemIndex = new Map();
 
 const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false;
@@ -1849,7 +1848,7 @@ function flush() {
   saving = saving.then(async () => {
     for (const k of keys) {
       let v;
-      if (k === 'meta') v = { order: store.order, activeId: store.activeId, lang, sound: settings.sound, timer: settings.timer, turns: settings.turns };
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, lang, sound: settings.sound, timer: settings.timer };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
       catch (e) { if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); } }
@@ -1909,7 +1908,7 @@ function sanitizeGame(raw, q) {
     const ids = new Set();
     raw.teams.forEach(tm => {
       if (!tm || typeof tm.id !== 'string' || ids.has(tm.id) || g.teams.length >= MAX_TEAMS) return;
-      ids.add(tm.id); g.teams.push({ id: tm.id, name: str(tm.name, 35) || 'Team', adjust: Number.isSafeInteger(tm.adjust) ? tm.adjust : 0, color: Number.isInteger(tm.color) ? clamp(tm.color, 0, TEAM_COLORS.length - 1) : g.teams.length % TEAM_COLORS.length });
+      ids.add(tm.id); g.teams.push({ id: tm.id, name: str(tm.name, 35) || 'Team', adjust: Number.isSafeInteger(tm.adjust) ? tm.adjust : 0 });
     });
   }
   if (!g.teams.length) g.teams = defaultTeams();
@@ -1942,9 +1941,9 @@ function makeQuiz(topic) {
   return q;
 }
 function makeSample() { return sanitizeQuiz(clone(SAMPLE_QUIZ), { newIds: true }); }
-function defaultTeams() { return [1, 2].map(n => ({ id: uid('t'), name: t('teamN', { n }), adjust: 0, color: n - 1 })); }
-function teamColor(tm) { return TEAM_COLORS[(Number.isInteger(tm.color) ? tm.color : 0) % TEAM_COLORS.length]; }
-function freeColor() { const used = game.teams.map(tm => tm.color); for (let i = 0; i < TEAM_COLORS.length; i++) if (!used.includes(i)) return i; return game.teams.length % TEAM_COLORS.length; }
+function defaultTeams() { return [1, 2].map(n => ({ id: uid('t'), name: t('teamN', { n }), adjust: 0 })); }
+// A team's colour follows its position in the list: no settings, always distinct.
+function teamColor(tm) { const i = game ? game.teams.indexOf(tm) : -1; return TEAM_COLORS[Math.max(0, i) % TEAM_COLORS.length]; }
 function hexRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function rgba(hex, a) { const [r, g, b] = hexRgb(hex); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; }
 function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (1 - k))); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
@@ -2178,7 +2177,7 @@ function countUp(el, from, to, ms) {
   };
   el.textContent = String(from); requestAnimationFrame(step);
 }
-function turnsActive() { return settings.turns && game.teams.length > 1; }
+function turnsActive() { return game.teams.length > 1; }
 function leaders() {
   const scores = game.teams.map(teamScore), max = Math.max(...scores);
   return max > 0 && scores.some(v => v !== max) ? game.teams.filter((tm, i) => scores[i] === max) : [];
@@ -2805,7 +2804,7 @@ function activate(id) {
   markMeta(); markGame(); closeQuestion(); hideResults(); shownScores.clear(); renderAll(); resetLead();
 }
 function addQuiz(q, atIndex) {
-  quizzes[q.id] = q; games[q.id] = newGame(q, game ? game.teams.map(tm => ({ id: tm.id, name: tm.name, adjust: 0, color: tm.color })) : null);
+  quizzes[q.id] = q; games[q.id] = newGame(q, game ? game.teams.map(tm => ({ id: tm.id, name: tm.name, adjust: 0 })) : null);
   if (atIndex == null) store.order.push(q.id); else store.order.splice(atIndex, 0, q.id);
   markQuiz(q.id); markGame(q.id); activate(q.id);
 }
@@ -3265,7 +3264,7 @@ const PAGES = {
           tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
         } });
       list.append(h('div', { class: 'rowedit' },
-        h('button', { class: 'colorbtn', style: '--c:' + teamColor(tm), title: t('teamColor'), 'aria-label': t('teamColor') + ': ' + tm.name, onclick: () => { tm.color = ((Number.isInteger(tm.color) ? tm.color : 0) + 1) % TEAM_COLORS.length; markGame(); renderTeams(); renderBoard(); drawer.refresh(); } }),
+        h('span', { class: 'colorbtn static', style: '--c:' + teamColor(tm), 'aria-hidden': 'true' }),
         h('input', { class: 'inp', value: tm.name, maxlength: String(LIMITS.team), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || t('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
         sc,
         h('button', { class: 'sbtn danger', disabled: game.teams.length <= 1, 'aria-label': t('deleteTeam'), title: t('deleteTeam'), onclick: () => deleteTeam(tm) }, icon('trash'))));
@@ -3273,11 +3272,8 @@ const PAGES = {
     const body = h('div', null,
       h('div', { class: 'colheads' }, h('span', null, t('teamName')), h('span', null, t('pointsWord'))),
       list,
-      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: t('teamN', { n: game.teams.length + 1 }), adjust: 0, color: freeColor() }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
-      h('div', { class: 'gap' }),
-      h('div', { class: 'mlist' }, mitem('next', t('turnOrder'), null, () => { settings.turns = !settings.turns; markMeta(); renderTeams(); drawer.refresh(); },
-        { trail: h('span', { class: 'switch' + (settings.turns ? ' on' : ''), role: 'switch', 'aria-checked': settings.turns ? 'true' : 'false' }) })),
-      h('p', { class: 'hint', style: 'margin-top:12px' }, t('turnHint')),
+      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: t('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
+      h('p', { class: 'hint', style: 'margin-top:16px' }, t('turnHint')),
       h('p', { class: 'hint' }, t('teamsHint')));
     return { title: t('teamsScores'), body };
   },
@@ -3436,7 +3432,6 @@ async function boot() {
   lang = LANGS.includes(meta.lang) ? meta.lang : detectLang();
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
   settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 0;
-  settings.turns = typeof meta.turns === 'boolean' ? meta.turns : true;
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
     if (quizzes[id]) return;
     const q = sanitizeQuiz(all['quiz:' + id]);

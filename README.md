@@ -16,12 +16,16 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **Spielende:** Meldung, sobald ein Team nicht mehr einzuholen ist (Weiterspielen oder Siegerehrung); über den Pokal lässt sich das Spiel jederzeit beenden
 - **Siegerehrung** mit Podest und wechselnden Highlights (z. B. Blitzantwort, Siegesserie, Joker-Glück, Punkteklau, Aufholjagd)
 - **Animationen und Sounds:** fliegende Punkte, umdrehende Felder, Führungswechsel, Podest mit Trommelwirbel (abschaltbar, respektiert „Bewegung reduzieren“)
-- **1–8 Teams** mit eigener Farbe
+- **1–8 Teams** mit fest zugeordneten, gut unterscheidbaren Farben (Team 1 Koralle, Team 2 Türkis, Team 3 Grün, Team 4 Violett, …)
 - **Frei einstellbar:** Thema, 1–8 Kategorien, 1–8 Punktwerte; Zeichenzähler und Warnung bei zu langen Kategorienamen
 - **Mehrere Quizze** mit jeweils eigenem Spielstand, Export/Import als Datei
 - **Fragen aus Tabelle oder KI einfügen** (Excel, Numbers, Word, Google Tabellen), inklusive fertigem KI-Auftrag für gemischte Fragetypen
 - **Lehrerschlüssel** mit Druck-/PDF-Ansicht
 - **Oberfläche und Titel** auf Deutsch, Englisch, Französisch und Spanisch
+
+## Schrift
+
+Die großen Zahlen verwenden **Montserrat Black** (© The Montserrat Project Authors, SIL Open Font License 1.1). Die Schrift ist als kleiner Ausschnitt (nur Ziffern) in die Datei eingebettet und sieht daher auf allen Geräten gleich aus, auch offline.
 
 ## Datenschutz und Speicherung
 
