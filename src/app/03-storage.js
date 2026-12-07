@@ -59,7 +59,7 @@ const Store = (() => {
 // ---------------------------------------------------------------- state
 const store = { order: [], activeId: null };
 const quizzes = {}, games = {};
-const settings = { sound: true, timer: 0, jokers: true };
+const settings = { sound: true, timer: 0, jokers: true, allAnswer: false };
 // Jokers are a global setting: always double points, count follows the board size.
 const JOKER_FACTOR = 2;
 // The joker star as it appears in the game (reveal card); also used on the joker settings page.
@@ -78,7 +78,7 @@ function flush() {
   saving = saving.then(async () => {
     for (const k of keys) {
       let v;
-      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, seed: SEED_VERSION };
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, seed: SEED_VERSION };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
       catch (e) { if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); } }

@@ -59,7 +59,8 @@ const PAGES = {
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
       mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
-      mitem('star', t('jokersMenu'), settings.jokers ? t('on') : t('off'), () => drawer.push('jokers'))
+      mitem('star', t('jokersMenu'), settings.jokers ? t('on') : t('off'), () => drawer.push('jokers')),
+      mitem('checks', t('allAnswer'), null, () => setAllAnswer(!settings.allAnswer), { trail: h('span', { class: 'switch' + (settings.allAnswer ? ' on' : ''), role: 'switch', 'aria-checked': settings.allAnswer ? 'true' : 'false' }) })
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -372,6 +373,13 @@ function setJokers(on) {
   ensureJokers(quiz, game, true); markGame(); flush();
   renderBoard(); drawer.refresh();
   toast(on ? tn('jokersAdded', game.jokers.filter(id => !game.played[id]).length) : t('jokersRemoved'));
+}
+
+// "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
+function setAllAnswer(on) {
+  settings.allAnswer = !!on; markMeta(); flush();
+  drawer.refresh(); if (activeItem) renderAwards();
+  toast(on ? t('allAnswerOn') : t('allAnswerOff'), 4500);
 }
 
 function openImport() { $('importInput').value = ''; $('importInput').click(); }

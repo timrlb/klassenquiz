@@ -1,0 +1,129 @@
+"""'Alle antworten': menu switch, tapping several teams, each gets the full value (jokers double for all), undo,
+correction, turn order, saving, switching off, and highlights without 'Punkteklau' for these questions."""
+import asyncio
+from playwright.async_api import async_playwright
+from _common import URL, SHOTS, CHROME, check
+SH = SHOTS + 'all_answer_'
+errors = []
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
+        pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
+        wait = pg.wait_for_timeout
+        scores = lambda: pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
+        turn = lambda: pg.evaluate('__cq.game.teams.findIndex(t=>t.id===__cq.game.turn)')
+        await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")')
+        await pg.evaluate('__cq.settings.timer=0')
+        # three teams, then the switch in the menu
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await wait(400)
+        await pg.locator('#drawerBody .addbtn').first.click(); await wait(300); await pg.click('#drawerBack'); await wait(400)
+        row = pg.locator('.mitem', has_text='Alle antworten')
+        check(errors, 'menu row with a switch, off by default', await row.count() == 1 and await row.locator('.switch.on').count() == 0 and await row.locator('.chev').count() == 0)
+        await row.click(); await wait(400)
+        check(errors, 'switch turns it on', await pg.evaluate('__cq.settings.allAnswer') is True and await pg.locator('.mitem', has_text='Alle antworten').locator('.switch.on').count() == 1)
+        await pg.screenshot(path=SH + '01_menu.png')
+        await pg.click('#drawerClose'); await wait(400)
+        await pg.evaluate('__cq.startGame()'); await wait(4500)
+
+        info = await pg.evaluate('(()=>{const q=__cq.quiz,cols=q.categories.length;const out=[];q.categories.forEach((c,ci)=>c.items.forEach((it,ri)=>out.push({i:ri*cols+ci,id:it.id,pts:q.points[ri],jk:__cq.game.jokers.includes(it.id)})));return out.sort((a,b)=>a.i-b.i)})()')
+        normal = [x for x in info if not x['jk']]; joker = [x for x in info if x['jk']][0]
+        tiles = pg.locator('.tile')
+        t0 = await turn()
+
+        async def open_answer(x):
+            await tiles.nth(x['i']).click(); await wait(900)
+            if await pg.locator('#jokerReveal.visible').count(): await pg.locator('#jokerReveal').click(); await wait(400)
+            if not await pg.locator('#qcard.flipped').count(): await pg.click('#revealBtn'); await wait(900)
+        toggles = pg.locator('#awardBar .award-main.all .award-btn')
+        confirm = pg.locator('#awardBar .achip.primary')
+
+        # question 1: teams 1 and 3 are right
+        x1 = normal[0]; await open_answer(x1)
+        check(errors, 'answer side: hint, one toggle per team, confirm disabled', await pg.locator('.award-hint').count() == 1 and await toggles.count() == 3 and await confirm.is_disabled())
+        await toggles.nth(0).click(); await toggles.nth(2).click(); await toggles.nth(1).click(); await toggles.nth(1).click(); await wait(200)
+        check(errors, 'toggles show what is picked', await pg.locator('#awardBar .award-btn.picked').count() == 2 and await toggles.nth(1).get_attribute('aria-pressed') == 'false')
+        await pg.screenshot(path=SH + '02_picked.png')
+        await confirm.click(); await wait(700)
+        check(errors, 'undo bar names the teams', (await pg.inner_text('#snackText')) == f"+{x1['pts']} für 2 Teams", await pg.inner_text('#snackText'))
+        await wait(1500)
+        v = x1['pts']
+        check(errors, 'each right team gets the full value', await scores() == [v, 0, v], await scores())
+        check(errors, 'entry marked as "all answer"', await pg.evaluate(f'__cq.game.played["{x1["id"]}"].all === true'))
+        check(errors, 'turn passes on as usual', await turn() == (t0 + 1) % 3)
+
+        # undo, then only team 2
+        x2 = normal[1]; await open_answer(x2)
+        await toggles.nth(1).click(); await confirm.click(); await wait(600)
+        await pg.click('#snackUndo'); await wait(900)
+        check(errors, 'undo takes the points back and reopens the answer', await scores() == [v, 0, v] and await pg.locator('#qcard.flipped').count() == 1)
+        check(errors, 'after undo nothing is picked', await pg.locator('#awardBar .award-btn.picked').count() == 0)
+        await toggles.nth(1).click(); await confirm.click(); await wait(1800)
+        v2 = x2['pts']
+        check(errors, 'second question: only team 2', await scores() == [v, v2, v], await scores())
+
+        # correction of question 1: team 2 was right as well
+        await tiles.nth(x1['i']).click(); await wait(900)
+        if not await pg.locator('#qcard.flipped').count(): await pg.click('#revealBtn'); await wait(900)
+        check(errors, 'correction starts with the earlier picks', [await toggles.nth(i).get_attribute('aria-pressed') for i in range(3)] == ['true', 'false', 'true'])
+        await toggles.nth(1).click(); await confirm.click(); await wait(1800)
+        check(errors, 'correction adds team 2', await scores() == [v, v2 + v, v], await scores())
+        check(errors, 'corrected entry stays "all answer"', await pg.evaluate(f'__cq.game.played["{x1["id"]}"].all === true'))
+        check(errors, 'correction does not move the turn', await turn() == (t0 + 2) % 3)
+
+        # joker: double for every right team
+        s = await scores(); await open_answer(joker)
+        await toggles.nth(0).click(); await toggles.nth(1).click(); await confirm.click(); await wait(2200)
+        jv = joker['pts'] * 2
+        check(errors, 'joker doubles for every right team', await scores() == [s[0] + jv, s[1] + jv, s[2]], await scores(), 'joker', jv)
+        # nobody right
+        s = await scores(); await open_answer(normal[2])
+        await pg.locator('#awardBar .achip.neutral').first.click(); await wait(1500)
+        check(errors, '"Keine Punkte" gives nobody points', await scores() == s)
+        check(errors, 'four questions: turn moved four times', await turn() == (t0 + 4) % 3)
+
+        # saved and still on after a reload
+        await pg.evaluate('__cq.flush()'); await wait(300)
+        saved = await pg.evaluate('''new Promise(res => { const r = indexedDB.open('classroom-quiz'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('meta'); g.onsuccess = () => res(g.result); }; })''')
+        check(errors, 'setting stored in meta', saved.get('allAnswer') is True, saved)
+        s = await scores()
+        await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(600)
+        check(errors, 'after reload: still on, same scores, entries marked', await pg.evaluate('__cq.settings.allAnswer') is True and await scores() == s and await pg.evaluate(f'__cq.game.played["{x1["id"]}"].all === true'))
+
+        # 6 teams on the answer side
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await wait(400)
+        for _ in range(3): await pg.locator('#drawerBody .addbtn').first.click(); await wait(250)
+        await pg.click('#drawerClose'); await wait(500)
+        await open_answer(normal[3]); await toggles.nth(0).click(); await toggles.nth(4).click(); await wait(300)
+        check(errors, 'six toggles', await toggles.count() == 6)
+        await pg.screenshot(path=SH + '03_six_teams.png')
+        await pg.keyboard.press('Escape'); await wait(500)
+
+        # off: back to the usual award bar
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Alle antworten').click(); await wait(400); await pg.click('#drawerClose'); await wait(500)
+        await open_answer(normal[3])
+        check(errors, 'switched off: one big button for the active team, no toggles', await pg.locator('.award-hint').count() == 0 and await pg.locator('#awardBar .award-main.all').count() == 0 and await pg.locator('#awardBar .award-btn').count() == 1)
+        await pg.keyboard.press('Escape'); await wait(500)
+
+        # highlights: points for several teams in "all answer" are no "Punkteklau"
+        await pg.click('#resultsBtn'); await wait(700); await pg.click('#resultsEnd'); await wait(5500)
+        stats = [await x.inner_text() for x in await pg.locator('.stat').all()]
+        print('stats', stats)
+        check(errors, 'no "Punkteklau" from "all answer" questions', not any('PUNKTEKLAU' in x.upper() for x in stats))
+        await pg.screenshot(path=SH + '04_ceremony.png')
+
+        # phone
+        ph = await (await b.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE', device_scale_factor=2)).new_page()
+        await ph.goto(URL); await ph.wait_for_function('document.body.classList.contains("ready")')
+        await ph.evaluate('__cq.settings.timer=0; __cq.settings.allAnswer=true; __cq.startGame()'); await ph.wait_for_timeout(4500)
+        await ph.locator('.tile').nth(normal[0]['i']).click(); await ph.wait_for_timeout(900)
+        if await ph.locator('#jokerReveal.visible').count(): await ph.locator('#jokerReveal').click(); await ph.wait_for_timeout(400)
+        await ph.click('#revealBtn'); await ph.wait_for_timeout(900); await ph.locator('#awardBar .award-btn').first.click(); await ph.wait_for_timeout(300)
+        await ph.screenshot(path=SH + '05_phone.png')
+        check(errors, 'phone: no sideways scrolling', await ph.evaluate('document.documentElement.scrollWidth') <= 390)
+        print('errors', errors)
+        await b.close()
+asyncio.run(main())

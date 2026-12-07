@@ -59,6 +59,7 @@ function sanitizeGame(raw, q) {
       if (Number.isSafeInteger(v.rt) && v.rt >= 0) e.rt = v.rt;
       if (v.jk === true) e.jk = true;
       if (typeof v.turn === 'string') e.turn = v.turn;
+      if (v.all === true) e.all = true;
       g.played[k] = e;
     }
   }

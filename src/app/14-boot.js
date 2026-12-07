@@ -54,6 +54,7 @@ async function boot() {
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
   settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
+  settings.allAnswer = meta.allAnswer === true;
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
     if (quizzes[id]) return;
     const q = sanitizeQuiz(all['quiz:' + id]);

@@ -52,9 +52,9 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - IndexedDB `classroom-quiz`, Store `kv`, Schlüssel `meta`, `quiz:<id>`, `game:<id>`; Ausweichlösung localStorage bzw. nur Arbeitsspeicher. **Namen nie ändern.**
 - Änderungen über `markMeta()`, `markQuiz()`, `markGame()` vormerken, `flush()` schreibt.
 - `sanitizeQuiz`/`sanitizeGame` müssen **alte Formate weiter lesen** (z. B. `title`/`subtitle`, alte `jokers`-Felder je Quiz). Nichts darf verloren gehen. `tests/test_storage.py` spielt alte Formate, Speichernamen und die localStorage-Ausweichlösung durch; bei jeder Änderung am Datenmodell dort ein Beispiel im alten Format ergänzen.
-- meta: `{order, activeId, sound, timer, jokers, seed}`
+- meta: `{order, activeId, sound, timer, jokers, allAnswer, seed}`
 - Quiz: `{id, topic, lang, points[], categories[{id, name, items[{id, q, a, img, aimg, type: 'open'|'mc'|'tf', opts[{t, ok}], tf}]}], updated}`
-- Spiel: `{teams[{id, name, adjust}], played{itemId: {alloc{teamId: punkte}, at, rt, jk, turn}}, jokers[itemIds], started, turnSet, turn, finishedShown, decidedShown, ended}`. Teamstand = `adjust` + Summe der `alloc`.
+- Spiel: `{teams[{id, name, adjust}], played{itemId: {alloc{teamId: punkte}, at, rt, jk, turn, all}}, jokers[itemIds], started, turnSet, turn, finishedShown, decidedShown, ended}`. Teamstand = `adjust` + Summe der `alloc`.
 - Export: `{app: 'classroom-quiz', format: 2, quiz: {topic, lang, points, categories}}`, Dateiname immer „Klassenquiz - <Thema>.json“.
 - Neue Beispielquizze: JSON in `src/quizzes`, in `DEFAULTS` eintragen, `SEED_VERSION` in `src/app/04-model.js` erhöhen (bestehende Geräte bekommen fehlende Quizze einmalig, Abgleich über das Thema).
 
@@ -77,6 +77,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
   - höchstens 2 je Zeile und je Spalte;
   - vor der ersten Antwort wird voll verteilt. Im laufenden Spiel kommen Joker nur bei Einschalten oder Brettänderung dazu, und nur anteilig zu den offenen Feldern (25 von 30 gespielt → 1). Neuladen fügt nie welche hinzu;
   - Ausschalten entfernt offene Joker; gespielte behalten ihre Punkte.
+- **„Alle antworten“** (Schalter im Menü unter „Spiel“, für alle Quizze, Standard aus): Alle Teams schreiben ihre Antwort auf. Auf der Antwortseite tippt die Lehrkraft alle richtigen Teams an (Umschalter mit Haken, 2–3 Spalten) und bestätigt mit „Punkte vergeben“. Jedes richtige Team bekommt den vollen Wert, Joker ×2 für alle. Die Reihenfolge beim Aussuchen der Fragen bleibt. Der Eintrag bekommt `all: true`; Highlights „Punkteklau“ und „Blitzantwort“ zählen solche Fragen nicht, „Siegesserie“ nur bei eindeutigem Spitzenreiter. Korrektur über das Feld startet mit den vorher gewählten Teams.
 - **Countdown** Standard 30 s, Töne Standard an, **keine Hintergrundmusik**. iOS: Web Audio mit `navigator.audioSession = 'playback'`, Freischaltung bei Berührung.
 - **Neues Quiz mit KI** (in „Meine Quizze“): Formular mit Thema und Klasse (Pflicht), Spielsprache, Kategorien (Standard 6), Punktwerten (Standard 100–500), Fragetypen und Hinweisen. Daraus entsteht ein deutscher KI-Auftrag; die Antworttabelle (Markdown, TSV, CSV oder HTML-Tabelle) wird eingefügt und ergibt **immer ein neues Quiz**. Entwurf in localStorage `klassenquiz-ai-draft`. CSV-Dateien über „Datei öffnen“ werden ebenfalls direkt ein neues Quiz.
 - **Lehrerschlüssel** am Bildschirm und zum Drucken (sparsam mit Druckerfarbe, keine gefüllten Flächen); Überschrift „Lösung“, nicht „Musterantwort“. „Aufs Handy schicken“ erzeugt dieselbe Papier-Ansicht als HTML-Datei ohne Skripte („Klassenquiz - Lösung - <Thema>.html“, iPad: Teilen-Menü/AirDrop, sonst Download), damit die Lehrkraft bei gespiegeltem Bildschirm die Lösungen auf dem Handy hat. Verworfen: Lehreransicht im zweiten Fenster oder per Server (Hardware-abhängig bzw. nicht offline/privat).

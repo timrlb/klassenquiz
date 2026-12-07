@@ -73,6 +73,8 @@ const ICONS = {
   sparkle: '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   shuffle: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  // Two ticks: "all answer", every team that got it right gets the points.
+  checks: '<path d="M2.5 12.5l4 4L15 8"/><path d="M11.5 16l.5.5L21.5 7"/>',
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>',
   next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   crown: '<path d="M4 8l4.2 3.6L12 5l3.8 6.6L20 8l-1.6 10H5.6z"/>',

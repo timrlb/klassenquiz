@@ -165,6 +165,19 @@ body.ready .app{opacity:1}
 .achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .achip.neutral{color:var(--ink2)}
 .achip .ico{width:18px;height:18px}
+/* "All answer": every team is a toggle (outlined, filled with a tick when picked), then one confirm chip */
+.award-hint{text-align:center;font-size:clamp(14px,1.2vw,16px);font-weight:800;color:var(--muted);margin-bottom:-4px}
+.award-main.all{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.award-main.all .award-btn{gap:12px;padding-inline:18px;justify-content:flex-start;background:#fff;color:var(--tcd);box-shadow:inset 0 0 0 3px var(--tc50),0 10px 22px -18px var(--tc)}
+.award-main.all .award-btn.picked{background:linear-gradient(120deg,var(--tc),var(--tcd));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -14px var(--tc)}
+.award-main.all .award-pts{font-size:clamp(18px,1.8vw,26px);margin-left:auto;opacity:0;transition:opacity .2s}
+.award-main.all .award-name{overflow:hidden;text-box:normal;padding-block:0;line-height:1.2;white-space:normal;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:left;-webkit-hyphens:auto;hyphens:auto}
+.award-main.all .award-btn.picked .award-pts{opacity:1}
+.award-tick{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2.5px currentColor}
+.award-tick .ico{width:18px;height:18px;opacity:0;transition:opacity .15s}
+.award-btn.picked .award-tick{background:rgba(255,255,255,.24);box-shadow:none}
+.award-btn.picked .award-tick .ico{opacity:1}
+.achip.primary{background:var(--brand);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -12px rgba(55,48,163,.75);padding:0 22px}
 .custom-award{background:var(--surface);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 1px var(--line)}
 .custom-award h3{font-size:16px;margin:0;font-weight:850;color:var(--ink)}
 .custom-award p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
@@ -475,7 +488,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}}
+@media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 @media(prefers-reduced-motion:reduce){.aurora i,.joker-rays{animation:none}.board.intro .tile,.board.intro .category,.joker-card,.joker-star,.results-panel,.modal-box{animation:none!important}.qcard-inner,.pod,.pod.in{transition:none!important}.pod{opacity:1;transform:none}.confetti-piece{display:none}.drawer,.scrim,.team{transition:none}}
 

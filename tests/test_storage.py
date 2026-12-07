@@ -8,14 +8,15 @@ errors = []
 SAME_ORIGIN = URL.rsplit('/', 1)[0] + '/manifest.webmanifest'   # a page of the same origin without the app
 
 # An installation from an older version: quiz with title/subtitle and a per-quiz joker field,
-# a category with fewer items than point values, a game from before the start screen (no "started", no jokers).
+# a category with fewer items than point values, a game from before the start screen (no "started", no jokers),
+# one answer marked as "all answer" (newer field).
 META = {'order': ['qOld', 'qNew'], 'activeId': 'qOld', 'sound': False, 'timer': 45, 'seed': 2}
 Q_OLD = {'id': 'qOld', 'title': 'Klassenquiz', 'subtitle': 'Bruchrechnung 5b', 'points': [100, 200, '300'],
          'jokers': {'count': 3, 'factor': 3},
          'categories': [{'id': 'c1', 'name': 'Brüche', 'items': [{'id': 'i1', 'q': '1/2 + 1/4?', 'a': '3/4'}, {'id': 'i2', 'q': 'Frage 2', 'a': 'A2'}, {'id': 'i3', 'q': 'Frage 3', 'a': 'A3'}]},
                         {'id': 'c2', 'name': 'Dezimalzahlen', 'items': [{'id': 'i4', 'q': '0,5 = ?', 'a': '1/2'}]}]}
 G_OLD = {'teams': [{'id': 'tA', 'name': 'Adler', 'adjust': 50}, {'id': 'tB', 'name': 'Bären'}],
-         'played': {'i1': {'alloc': {'tA': 100, 'tB': 0}, 'at': 1700000000000}, 'i2': {'alloc': {'tA': 0, 'tB': 200}}}}
+         'played': {'i1': {'alloc': {'tA': 100, 'tB': 0}, 'at': 1700000000000}, 'i2': {'alloc': {'tA': 0, 'tB': 200}, 'all': True}}}
 Q_NEW = {'id': 'qNew', 'topic': 'Les couleurs', 'lang': 'fr', 'points': [100], 'updated': 1700000000000,
          'categories': [{'id': 'c9', 'name': 'Couleurs', 'items': [{'id': 'i9', 'q': 'Le ciel est…', 'a': '', 'img': '', 'aimg': '', 'type': 'mc',
                                                                     'opts': [{'t': 'bleu', 'ok': True}, {'t': 'vert', 'ok': False}], 'tf': None}]}]}
@@ -61,7 +62,7 @@ async def main():
         await pg.screenshot(path=SH + '01_old_install.png')
         check(errors, 'storage mode is IndexedDB', await pg.evaluate('__cq.mode') == 'idb')
         check(errors, 'quiz order kept, no samples added (seed is current)', await pg.evaluate('__cq.store.order') == ['qOld', 'qNew'])
-        check(errors, 'settings kept', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers]') == [False, 45, True])
+        check(errors, 'settings kept, "all answer" off for old installs', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers, __cq.settings.allAnswer]') == [False, 45, True, False])
         q = await pg.evaluate('__cq.quizzes.qOld')
         check(errors, 'old title/subtitle becomes the topic', q['topic'] == 'Bruchrechnung 5b', q['topic'])
         check(errors, 'old quiz: points and texts kept', q['points'] == [100, 200, 300] and q['categories'][0]['items'][0]['q'] == '1/2 + 1/4?' and q['categories'][1]['items'][0]['a'] == '1/2')
@@ -71,12 +72,13 @@ async def main():
         check(errors, 'old game: scores = adjust + awarded points', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [150, 200])
         check(errors, 'old game counts as started, turn falls back to team 1', g['started'] is True and g['turn'] == 'tA')
         check(errors, 'reload of an old game adds no jokers', g['jokers'] == [], g['jokers'])
+        check(errors, '"all answer" mark kept only where it was', g['played']['i2'].get('all') is True and 'all' not in g['played']['i1'])
         check(errors, 'new-format quiz kept', await pg.evaluate('[__cq.quizzes.qNew.lang, __cq.quizzes.qNew.categories[0].items[0].type, __cq.quizzes.qNew.categories[0].items[0].opts.length]') == ['fr', 'mc', 2])
         await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(400)
         raw = await pg.evaluate(READ_IDB)
         check(errors, 'database name, version and store unchanged', raw['version'] == 1 and raw['stores'] == ['kv'])
         check(errors, 'storage keys unchanged', sorted(raw['data'].keys()) == ['__probe', 'game:qOld', 'meta', 'quiz:qNew', 'quiz:qOld'], sorted(raw['data'].keys()))
-        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'jokers', 'order', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
+        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'allAnswer', 'jokers', 'order', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
 
         # one more answer on the old game, then reload: everything still there
         await play_first_open(pg, 2, 0)
@@ -85,6 +87,7 @@ async def main():
         check(errors, 'scores survive a reload', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [450, 200])
         raw = await pg.evaluate(READ_IDB)
         check(errors, 'answer stored under game:qOld', raw['data']['game:qOld']['played'].get('i3', {}).get('alloc') == {'tA': 300, 'tB': 0}, raw['data']['game:qOld']['played'].get('i3'))
+        check(errors, '"all answer" mark stored', raw['data']['game:qOld']['played']['i2'].get('all') is True)
 
         # an export file from an older version is imported as a new quiz
         await pg.evaluate('''(txt)=>{const f=new File([txt],"Klassenquiz - Englisch.json",{type:"application/json"});const dt=new DataTransfer();dt.items.add(f);

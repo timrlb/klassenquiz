@@ -98,6 +98,7 @@ function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map
 function renderAwards() {
   if (!activeItem) return;
   const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
+  if (settings.allAnswer) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
   (active ? [active] : game.teams).forEach(tm => main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) },
@@ -108,7 +109,28 @@ function renderAwards() {
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);
+  showPreviousAward(game.played[activeItem]);
+}
+// "All answer": tap every team that got it right (each gets the full value, jokers double for all), then confirm.
+function renderAllAwards(bar, val) {
   const prev = game.played[activeItem];
+  const picked = new Set(prev ? game.teams.filter(tm => allocOf(prev, tm.id) > 0).map(tm => tm.id) : []);
+  const n = game.teams.length, main = h('div', { class: 'award-main all', style: '--cols:' + (n <= 3 ? n : n === 4 ? 2 : 3) });
+  const confirm = h('button', { class: 'achip primary', onclick: () => { const m = {}; picked.forEach(id => { m[id] = val; }); record(allocFor(m)); } }, icon('check'), tg('allAward'));
+  const sync = () => {
+    main.querySelectorAll('.award-btn').forEach(b => { const on = picked.has(b.dataset.team); b.classList.toggle('picked', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    confirm.disabled = !picked.size;
+  };
+  game.teams.forEach(tm => main.append(h('button', { class: 'award-btn', 'data-team': tm.id, style: teamVars(tm), onclick: () => { if (picked.has(tm.id)) picked.delete(tm.id); else picked.add(tm.id); sync(); } },
+    h('span', { class: 'award-tick' }, icon('check')), h('span', { class: 'award-name' }, tm.name), h('span', { class: 'award-pts' }, '+' + val))));
+  const rest = h('div', { class: 'award-rest' }, confirm,
+    h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')),
+    h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
+  bar.append(h('div', { class: 'award-hint' }, tg('allHint')), main, rest);
+  sync();
+  showPreviousAward(prev);
+}
+function showPreviousAward(prev) {
   if (prev) {
     const parts = game.teams.map(tm => ({ n: tm.name, p: allocOf(prev, tm.id) })).filter(x => x.p !== 0);
     $('previousAward').textContent = tg('previousAward', { list: parts.length ? parts.map(x => x.n + ' ' + (x.p > 0 ? '+' : '') + x.p).join(' · ') : tg('noPoints') });
@@ -146,12 +168,13 @@ function record(alloc) {
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
   undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
-  if (prev) game.played[id] = Object.assign(prev.at ? { at: prev.at } : {}, prev.rt != null ? { rt: prev.rt } : {}, prev.jk ? { jk: true } : {}, prev.turn ? { turn: prev.turn } : {}, { alloc });
+  if (prev) game.played[id] = Object.assign(prev.at ? { at: prev.at } : {}, prev.rt != null ? { rt: prev.rt } : {}, prev.jk ? { jk: true } : {}, prev.turn ? { turn: prev.turn } : {}, prev.all ? { all: true } : {}, { alloc });
   else {
     const e = { alloc, at: Date.now() };
     if (qTiming && qTiming.id === id) e.rt = Math.max(0, (qTiming.flip || e.at) - qTiming.open);
     if (isJoker(id)) e.jk = true;
     if (turnsActive() && game.turn) e.turn = game.turn;
+    if (settings.allAnswer) e.all = true;
     game.played[id] = e; game.ended = false;
   }
   if (!prev && turnsActive()) advanceTurn();
@@ -177,6 +200,8 @@ function snackText(alloc) {
   const won = game.teams.filter(tm => (alloc[tm.id] || 0) !== 0);
   if (!won.length) return tg('snackNone');
   if (won.length === 1) { const v = alloc[won[0].id]; return tg('snackAward', { n: (v > 0 ? '+' : '') + v, name: won[0].name }); }
+  const v = alloc[won[0].id];
+  if (v > 0 && won.every(tm => alloc[tm.id] === v)) return tg('snackMany', { n: '+' + v, count: won.length });
   return tg('snackSplit');
 }
 // Undo bar: visible for 5 seconds after points were given.
