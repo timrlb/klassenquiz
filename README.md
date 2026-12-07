@@ -15,13 +15,14 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **Optionaler Countdown** als dezente Linie auf der Fragekarte
 - **Spielende:** Meldung, sobald ein Team nicht mehr einzuholen ist (Weiterspielen oder Siegerehrung); über den Pokal lässt sich das Spiel jederzeit beenden
 - **Siegerehrung** mit Podest und wechselnden Highlights (z. B. Blitzantwort, Siegesserie, Joker-Glück, Punkteklau, Aufholjagd)
-- **Animationen und Sounds:** fliegende Punkte, umdrehende Felder, Führungswechsel, Podest mit Trommelwirbel (abschaltbar, respektiert „Bewegung reduzieren“)
+- **Animationen und Sounds:** fliegende Punkte, umdrehende Felder, Führungswechsel, Podest mit Trommelwirbel (abschaltbar, respektiert „Bewegung reduzieren“; auf iPad und iPhone auch im Stumm-Modus hörbar)
 - **1–6 Teams** mit fest zugeordneten, gut unterscheidbaren Farben (Koralle, Himmelblau, Grün, Orange, Türkis, Violett)
 - **Frei einstellbar:** Thema, 1–8 Kategorien, 1–8 Punktwerte; Zeichenzähler und Warnung bei zu langen Kategorienamen
 - **Mehrere Quizze** mit jeweils eigenem Spielstand, Export/Import als Datei
 - **Fragen aus Tabelle oder KI einfügen** (Excel, Numbers, Word, Google Tabellen), inklusive fertigem KI-Auftrag für gemischte Fragetypen
 - **Lehrerschlüssel** mit Druck-/PDF-Ansicht
 - **Oberfläche und Titel** auf Deutsch, Englisch, Französisch und Spanisch
+- **Startet mit fünf Beispielquizzen** (Grammatik Deutsch 6, Englisch 7, Französisch 8, Spanisch 9 sowie Short Stories Englisch K2), auf Deutsch und mit 30-Sekunden-Countdown
 
 ## Schrift
 
