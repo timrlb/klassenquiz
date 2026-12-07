@@ -3254,7 +3254,8 @@ function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideRe
 // ------------------------------------------------------ catch-up power-ups
 // A team that falls clearly behind gets a power-up now and then. After every (questions / 5)th played question (at least 3),
 // while at least 2 × teams questions are still open, the teams are checked from the last one upwards: the first team without a
-// power-up that trails the leader by at least one average question gets one, a strong one from 2.5 questions behind.
+// power-up that trails the leader by at least one average question gets one, a strong one from 2.5 questions behind. Turns a
+// team has had less than the leader are taken off its deficit; a kind that already came up is less likely the next time.
 // One per check, at most one per team (held or switched on). One switch for all quizzes, on by default.
 // Game state: pu {teamId: kind} (held), puDone (checks done), turbo [teamIds] and extra teamId (switched on, not used yet),
 // seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
@@ -3434,19 +3435,39 @@ function puCheck() {
   game.puDone = due;
   if (total - played < 2 * game.teams.length) return null;
   const avg = quiz.points.reduce((s, p) => s + p, 0) / quiz.points.length;
-  const ranked = shuffle(game.teams.map(tm => ({ tm, s: teamScore(tm) }))).sort((a, b) => a.s - b.s);
-  const lead = ranked[ranked.length - 1].s;
+  // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
+  // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
+  const turns = settings.allAnswer ? null : turnsTaken();
+  const ranked = shuffle(game.teams.map(tm => ({ tm, s: teamScore(tm) }))).sort((a, b) => a.s - b.s), top = ranked[ranked.length - 1];
   for (const x of ranked) {
-    const behind = (lead - x.s) / avg;
-    if (behind < PU_LIGHT) return null;
-    if (puOf(x.tm)) continue;
+    if (x === top) break;
+    const missed = turns ? Math.max(0, turns[top.tm.id] - turns[x.tm.id]) : 0, behind = (top.s - x.s) / avg - missed;
+    if (behind < PU_LIGHT || puOf(x.tm)) continue;
     const strong = behind >= PU_STRONG;
     const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
-    const kind = pool[Math.floor(Math.random() * pool.length)];
+    const kind = puPick(pool);
     game.pu[x.tm.id] = kind;
     return { tm: x.tm, kind };
   }
   return null;
+}
+// How often each team was on turn (questions where all teams answered do not count).
+function turnsTaken() {
+  const n = {}; game.teams.forEach(tm => { n[tm.id] = 0; });
+  Object.keys(game.played).forEach(id => { const e = game.played[id]; if (e && !e.all && e.turn in n) n[e.turn]++; });
+  return n;
+}
+// Variety: a kind that already came up in this game (held, switched on or used) is 5 times less likely than one that did not,
+// so the other power-up of the same strength gets its turn (Tim, Dec 2026: "only rocket and swap came up").
+function puPick(pool) {
+  const c = {}; PU_KINDS.forEach(k => { c[k] = 0; });
+  Object.keys(game.pu).forEach(t => { if (game.pu[t] in c) c[game.pu[t]]++; });
+  c.turbo += game.turbo.length; if (game.extra) c.extra++;
+  Object.keys(game.played).forEach(id => { const e = game.played[id]; if (!e) return; if (e.tb) c.turbo += e.tb.length; if (e.sw) c.swap++; if (e.sc) c.second++; if (e.xt) c.extra++; });
+  const w = pool.map(k => 1 / (1 + 4 * c[k])), sum = w.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum;
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
+  return pool[pool.length - 1];
 }
 
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.

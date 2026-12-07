@@ -52,6 +52,20 @@ async def main():
         for _ in range(60): r = await gift(6, [0, 600]); kinds.add(r[1])
         for _ in range(60): r = await gift(6, [0, 900]); kinds.add(r[1])
         check(errors, '"one team" mode: all four kinds come up', kinds == {'swap', 'second', 'turbo', 'extra'}, kinds)
+        # fair: turns a team has had less than the leader count as questions it may still win
+        TURNS = '''([turns, adj]) => { const f = ''' + SETUP + '''; f([6, adj, false]); const g = __cq.game, ids = Object.keys(g.played);
+          let k = 0; turns.forEach((n, i) => { for (let j = 0; j < n; j++) g.played[ids[k++]].turn = g.teams[i].id; }); g.puDone = 0; g.pu = {};
+          const r = __cq.puCheck(); return r ? [g.teams.indexOf(r.tm), r.kind] : null; }'''
+        r = await pg.evaluate(TURNS, [[2, 4], [0, 300]])
+        check(errors, 'fair: 300 behind but two turns fewer than the leader: none', r is None, r)
+        r = await pg.evaluate(TURNS, [[3, 3], [0, 300]])
+        check(errors, 'fair: 300 behind with as many turns: a light one', r and r[0] == 0 and r[1] in ('swap', 'second'), r)
+        r = await pg.evaluate(TURNS, [[2, 4], [0, 900]])
+        check(errors, 'fair: 900 behind, two turns fewer: counts as 1 question behind, a light one', r and r[0] == 0 and r[1] in ('swap', 'second'), r)
+        # variety: a swap was already used in this game, so the second chance is much more likely now
+        n = await pg.evaluate('''() => { const f = ''' + SETUP + '''; let c = 0; for (let i = 0; i < 60; i++) { const r = f([6, [0, 600], false]);
+          if (r) { delete __cq.game.pu[r.tm.id]; } __cq.game.played[Object.keys(__cq.game.played)[0]].sw = 'x'; __cq.game.puDone = 0; const x = __cq.puCheck(); if (x && x.kind === 'second') c++; } return c; }''')
+        check(errors, 'variety: after a swap, the second chance comes up most of the time (5:1)', n >= 40, n, 'of 60')
         # three teams: last one already has one -> the next one up, if it is far enough behind
         await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tC', name: 'Team 3', adjust: 0 }); __cq.render(); }''')
         r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 300, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; const x = __cq.puCheck(); return x ? [g.teams.indexOf(x.tm), x.kind] : null; }''')
