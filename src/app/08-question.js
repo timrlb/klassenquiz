@@ -187,8 +187,8 @@ function record(alloc) {
   if (justCompleted) game.finishedShown = true;
   const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
   // Catch-up power-up: checked after new answers only, not while the game is over or decided.
-  const gift = !prev && !justCompleted && !decided && !game.ended ? puCheck() : null;
-  puHiddenFor = gift ? gift.tm.id : null;
+  const gifts = !prev && !justCompleted && !decided && !game.ended ? puCheck() : null;
+  puHidden = gifts ? gifts.map(x => x.tm.id) : [];
   markGame(); flush();
   const deltas = game.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
   const cur = game.played[id], joker = !prev && (isJoker(id) || !!(cur.tb && cur.tb.length)) && deltas.some(x => x.d > 0);
@@ -201,7 +201,7 @@ function record(alloc) {
   showSnack(() => prev ? tg('pointsCorrected') : snackText(alloc));
   // One message after the other: new leader, extra turn, new power-up.
   const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
-  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
+  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gifts) announcePowerUps(gifts); return 0; }];
   const runStep = i => { if (i < steps.length) { const d = steps[i](); followUps.push(setTimeout(() => runStep(i + 1), d)); } };
   followUps.push(setTimeout(() => runStep(0), deltas.length ? 1300 : 200));
   if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
@@ -233,7 +233,7 @@ function undo() {
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
   if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
-  puRestore(u.pu); puHiddenFor = null; cancelPuReveal();
+  puRestore(u.pu); puHidden = []; cancelPuReveal();
   game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
   lastLeaderId = u.lastLeaderId;
   markGame(); flush();

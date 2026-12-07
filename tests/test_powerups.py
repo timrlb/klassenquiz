@@ -13,13 +13,13 @@ errors = []
 SETUP = '''([played, adj, allAnswer]) => { const g = __cq.game, ids = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id));
   g.played = {}; ids.slice(0, played).forEach((id, i) => { g.played[id] = { alloc: {}, at: 1000 + i, turn: g.teams[i % g.teams.length].id }; });
   g.teams.forEach((t, i) => { t.adjust = adj[i] || 0; }); g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null;
-  __cq.settings.allAnswer = !!allAnswer; return __cq.puCheck(); }'''
-# One more answer by the next team in turn, then the check: the index of the team that got one, or null.
+  __cq.settings.allAnswer = !!allAnswer; const r = __cq.puCheck(); return r && r[0]; }'''
+# One more answer by the next team in turn, then the check: the index of the team that got one (a list when two got one), or null.
 # drop: the team uses its power-up at once (so it may get another one later).
 STEP = '''(adj, drop) => { const g = __cq.game, ids = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id)), n = Object.keys(g.played).length;
   if (adj) g.teams.forEach((t, i) => { t.adjust = adj[i] || 0; });
   g.played[ids[n]] = { alloc: {}, at: 1000 + n, turn: g.teams[n % g.teams.length].id };
-  const r = __cq.puCheck(); if (r && drop) delete g.pu[r.tm.id]; return r ? g.teams.indexOf(r.tm) : null; }'''
+  const r = __cq.puCheck(); if (r && drop) r.forEach(x => { delete g.pu[x.tm.id]; }); const t = r && r.map(x => g.teams.indexOf(x.tm)); return t ? (t.length > 1 ? t : t[0]) : null; }'''
 # Answers in a row: parts [[adjust, answers, use at once], ...] -> for every answer the team that got one (or null).
 RUN = '''(parts) => { const step = ''' + STEP + ''', out = []; parts.forEach(([adj, n, drop]) => { for (let i = 0; i < n; i++) out.push(step(i ? null : adj, drop)); }); return out; }'''
 
@@ -42,8 +42,8 @@ async def main():
         # ------------------------------------------------------------ who gets one (2 teams, 30 questions, average value 300)
         async def gift(played, adj, all_answer=False):
             return await pg.evaluate('(a) => { const r = (' + SETUP + ')(a); return r ? [__cq.game.teams.indexOf(r.tm), r.kind] : null; }', [played, adj, all_answer])
-        async def run(adj, parts):
-            return await pg.evaluate('([adj, parts]) => { (' + SETUP + ')([0, adj, false]); return (' + RUN + ')(parts); }', [adj, parts])
+        async def run(adj, parts, all_answer=False):
+            return await pg.evaluate('([adj, parts, all]) => { (' + SETUP + ')([0, adj, all]); return (' + RUN + ')(parts); }', [adj, parts, all_answer])
         N = None
         check(errors, 'no check before every team was on turn twice (3 answers)', await gift(3, [0, 900]) is None)
         light = await gift(4, [0, 600])
@@ -52,7 +52,9 @@ async def main():
         strong = await gift(4, [0, 750])
         check(errors, '750 behind (2.5 questions): a strong one', strong and strong[0] == 0 and strong[1] in ('turbo', 'extra'), strong)
         check(errors, 'less than one question behind: none', await gift(4, [0, 290]) is None)
-        check(errors, 'too few questions left (fewer than 2 × teams): none', await gift(28, [0, 2000]) is None)
+        check(errors, 'one round of questions left: still one', await gift(28, [0, 2000]) is not None)
+        check(errors, 'less than one round of questions left: none', await gift(30, [0, 2000]) is None)
+        check(errors, 'only right at a round end: a round end not checked is not made up in the next round', await gift(5, [0, 900]) is None)
         # rounds (Tim, Dec 2026): at the earliest 2 rounds after the start or the last power-up; too close: the next round end
         seq = await run([0, 600], [[[0, 600], 12, True]])
         check(errors, '2 teams, used at once: power-ups after rounds 2, 4 and 6 (answers 4, 8, 12), never in between', seq == [N, N, N, 0, N, N, N, 0, N, N, N, 0], seq)
@@ -73,10 +75,10 @@ async def main():
         for _ in range(60): r = await gift(4, [0, 900]); kinds.add(r[1])
         check(errors, '"one team" mode: all four kinds come up', kinds == {'swap', 'second', 'turbo', 'extra'}, kinds)
         # fair: turns a team has had less than the leader count as questions it may still win (here the leader had 2 extra turns)
-        TURNS = '''([turns, adj]) => { const f = ''' + SETUP + '''; f([turns[0] + turns[1], adj, false]); const g = __cq.game, ids = Object.keys(g.played), left = turns.slice(), seq = [];
-          while (left[0] || left[1]) for (let i = 0; i < 2; i++) if (left[i]) { seq.push(i); left[i]--; }
+        TURNS = '''([turns, adj]) => { const f = ''' + SETUP + '''; f([turns[0] + turns[1], adj, false]); const g = __cq.game, ids = Object.keys(g.played), seq = [];
+          for (let i = 0; i < turns[1] - turns[0]; i++) seq.push(1); for (let i = 0; i < turns[0]; i++) seq.push(1, 0);   // the last answer closes a round
           seq.forEach((t, k) => { g.played[ids[k]].turn = g.teams[t].id; }); g.puDone = 0; g.puLast = 0; g.pu = {};
-          const r = __cq.puCheck(); return r ? [g.teams.indexOf(r.tm), r.kind] : null; }'''
+          const r = __cq.puCheck(); return r ? [g.teams.indexOf(r[0].tm), r[0].kind] : null; }'''
         r = await pg.evaluate(TURNS, [[4, 6], [0, 300]])
         check(errors, 'fair: 300 behind but two turns fewer than the leader: none', r is None, r)
         r = await pg.evaluate(TURNS, [[5, 5], [0, 300]])
@@ -85,11 +87,11 @@ async def main():
         check(errors, 'fair: 900 behind, two turns fewer: counts as 1 question behind, a light one', r and r[0] == 0 and r[1] in ('swap', 'second'), r)
         # variety: a swap was already used in this game, so the second chance is much more likely now
         n = await pg.evaluate('''() => { const f = ''' + SETUP + '''; let c = 0; for (let i = 0; i < 60; i++) { const r = f([4, [0, 600], false]);
-          if (r) { delete __cq.game.pu[r.tm.id]; } __cq.game.played[Object.keys(__cq.game.played)[0]].sw = 'x'; __cq.game.puDone = 0; __cq.game.puLast = 0; const x = __cq.puCheck(); if (x && x.kind === 'second') c++; } return c; }''')
+          if (r) { delete __cq.game.pu[r.tm.id]; } __cq.game.played[Object.keys(__cq.game.played)[0]].sw = 'x'; __cq.game.puDone = 0; __cq.game.puLast = 0; const x = __cq.puCheck(); if (x && x[0].kind === 'second') c++; } return c; }''')
         check(errors, 'variety: after a swap, the second chance comes up most of the time (5:1)', n >= 40, n, 'of 60')
         # three teams: last one already has one -> the next one up, if it is far enough behind
         await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tC', name: 'Team 3', adjust: 0 }); __cq.render(); }''')
-        r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 300, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; g.puLast = 0; const x = __cq.puCheck(); return x ? [g.teams.indexOf(x.tm), x.kind] : null; }''')
+        r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 300, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; g.puLast = 0; const x = __cq.puCheck(); return x ? [g.teams.indexOf(x[0].tm), x[0].kind] : null; }''')
         check(errors, 'last team holds one: the second-to-last gets one (strong, 900 behind)', r and r[0] == 1 and r[1] in ('turbo', 'extra'), r)
         r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 1000, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; g.puLast = 0; return __cq.puCheck(); }''')
         check(errors, 'second-to-last close to the leader: nobody gets one', r is None)
@@ -99,9 +101,13 @@ async def main():
         await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tD', name: 'Team 4', adjust: 0 }); __cq.render(); }''')
         seq = await run([0, 900, 900, 900], [[[0, 900, 900, 900], 8, True]])
         check(errors, '4 teams: a power-up at the end of every round (answers 4 and 8)', seq == [N, N, N, 0, N, N, N, 0], seq)
-        seq = await run([0, 300, 900, 900], [[[0, 300, 900, 900], 12, False]])
+        seq = await run([0, 450, 900, 900], [[[0, 450, 900, 900], 12, False]])
         check(errors, '4 teams, the last one holds one: the next team up after round 2, then nobody (too close)', seq == [N, N, N, 0, N, N, N, 1] + [N] * 4, seq)
-        await pg.evaluate('''() => { const g = __cq.game; g.teams = g.teams.filter(t => t.id !== 'tC' && t.id !== 'tD'); g.pu = {}; __cq.render(); }''')
+        seq = await run([0, 300, 900, 900], [[[0, 300, 900, 900], 8, False]])
+        check(errors, '4 teams, the next team up 2 questions behind too: both get one at the same round end', seq == [N, N, N, [0, 1], N, N, N, N], seq)
+        seq = await run([0, 300, 900, 900], [[[0, 300, 900, 900], 4, False]], True)
+        check(errors, '4 teams, "all answer": only one per round end', seq == [N, N, N, 0], seq)
+        await pg.evaluate('''() => { const g = __cq.game; g.teams = g.teams.filter(t => t.id !== 'tC' && t.id !== 'tD'); g.pu = {}; __cq.settings.allAnswer = false; __cq.render(); }''')
         # ------------------------------------------------------------ start a real game; checks off (puDone high) until the last part
         await pg.evaluate('() => { const g = __cq.game; g.played = {}; g.teams.forEach(t => t.adjust = 0); g.pu = {}; g.puDone = 0; }')
         await pg.evaluate('__cq.startGame()'); await wait(4600)
@@ -309,6 +315,29 @@ async def main():
         await pg.screenshot(path=SH + '14_badge_landed.png')
         check(errors, 'then the badge lands on the team card', await pg.locator('.team[data-team="%s"] .pu-badge.pk-%s:not(.incoming)' % (t1, got)).count() == 1)
         check(errors, 'nothing of the flight is left over', await pg.locator('.pur-flyer, .pur-trail, .pur-land').count() == 0)
+
+        # ------------------------------------------------------------ 4 teams, two far behind: two at one round end, announced one after the other
+        await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tC', name: 'Team 3', adjust: 900 }, { id: 'tD', name: 'Team 4', adjust: 900 });
+          g.played = {}; g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.decidedShown = false;
+          g.teams[0].adjust = 0; g.teams[1].adjust = 300; g.turn = g.teams[0].id; __cq.render(); window.__rv = []; }'''); await wait(300)
+        for i in range(4):
+            await open_q(free[i]); await award('Keine Punkte', 600 if i < 3 else 0)
+        got2 = await pg.evaluate('(ts) => ts.map(t => __cq.game.pu[t] || null)', [t1, t2])
+        check(errors, '4 teams: the last two (900 and 600 behind) both get one after the first round', all(got2), got2)
+        check(errors, 'both badges wait for their announcement', await pg.locator('.pu-badge').count() == 0)
+        await pg.wait_for_function("document.getElementById('puReveal').classList.contains('visible')", timeout=6000); await wait(600)
+        await pg.click('#puReveal')   # tap: straight to the flight, then the next one starts
+        await pg.wait_for_function("window.__rv.some(x => x.includes('Team 2'))", timeout=8000); await wait(400)
+        await pg.screenshot(path=SH + '15_second_gift.png')
+        order = []
+        for x in await pg.evaluate('window.__rv.splice(0)'):
+            who = 'Team 1' if 'Team 1' in x else 'Team 2' if 'Team 2' in x else x
+            if not order or order[-1] != who: order.append(who)
+        check(errors, 'announced one after the other: Team 1, then Team 2', order == ['Team 1', 'Team 2'], order)
+        check(errors, 'while Team 2 is announced, Team 1 has its badge and Team 2 not yet', [await pg.locator('.team[data-team="%s"] .pu-badge:not(.incoming)' % t).count() for t in (t1, t2)] == [1, 0])
+        await pg.click('#puReveal'); await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000); await wait(800)
+        check(errors, 'then both badges are on their team cards', [await pg.locator('.team[data-team="%s"] .pu-badge.pk-%s:not(.incoming)' % (t, k)).count() for t, k in zip((t1, t2), got2)] == [1, 1])
+        await pg.screenshot(path=SH + '16_two_badges.png')
         await ctx.close()
 
         # ------------------------------------------------------------ "reduce motion" (often on at school PCs): the game's show still plays
