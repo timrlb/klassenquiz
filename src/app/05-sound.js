@@ -8,7 +8,13 @@ const Sound = (() => {
   function ac() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      try { ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } catch (e) { ctx = null; return null; }
+      try {
+        ctx = new C(); master = ctx.createGain();
+        // Limiter: sounds that overlap (a point award plus a new leader) are pulled back instead of clipping.
+        let dest = ctx.destination;
+        try { const l = ctx.createDynamicsCompressor(); l.threshold.value = -3; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.15; l.connect(dest); dest = l; } catch (e) {}
+        master.connect(dest);
+      } catch (e) { ctx = null; return null; }
     }
     // "suspended" before the first tap, "interrupted" on iOS after locking the screen or a call.
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
@@ -27,6 +33,17 @@ const Sound = (() => {
   }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} } });
+  // Loudness of each sound in dB on top of the gains below. The app is meant to be about as loud as a video or other apps at the
+  // same iPad volume, measured like streaming services do (momentary LUFS) but through small speakers (iPad, projector: nothing
+  // below ~200 Hz): big moments about -14, a point award -15, normal feedback -18 to -20, the countdown tick -22.
+  // Kicks and deep bass stay low: those speakers can't play them, they would only eat up the headroom.
+  // tests/test_sound.py measures every sound and keeps the peaks below the limiter (a new sound needs an entry here).
+  const LEVEL = {
+    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 16.5, pu_second: 15, pu_swap: 20, lead: 15,
+    flip: 17.5, timeup: 14, none: 14.5, soft: 16.5, undo: 20.5, turn: 20, open: 24.5, drumroll: 19.5, tick: 27, roll: 23
+  };
+  const buses = {};
+  let out = null;
   function tone(f, t, d, o) {
     o = o || {}; const c = ac(); if (!c) return;
     const os = c.createOscillator(), v = c.createGain(), t0 = c.currentTime + t + 0.01;
@@ -37,8 +54,8 @@ const Sound = (() => {
     let n = v;
     if (o.lp) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(o.lp, t0); if (o.lpTo) l.frequency.exponentialRampToValueAtTime(o.lpTo, t0 + d); v.connect(l); n = l; }
     os.connect(v); const nodes = [os, v]; if (n !== v) nodes.push(n);
-    if (o.echo) { const dl = c.createDelay(), fb = c.createGain(); dl.delayTime.value = o.echo; fb.gain.value = 0.3; n.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(master); nodes.push(dl, fb); }
-    n.connect(master); os.start(t0); os.stop(t0 + d + 0.05);
+    if (o.echo) { const dl = c.createDelay(), fb = c.createGain(); dl.delayTime.value = o.echo; fb.gain.value = 0.3; n.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(out || master); nodes.push(dl, fb); }
+    n.connect(out || master); os.start(t0); os.stop(t0 + d + 0.05);
     // Release every node once the sound (and its echo tail) has died away, so long lessons don't pile up audio nodes.
     setTimeout(() => nodes.forEach(x => { try { x.disconnect(); } catch (e) {} }), (t + d + (o.echo ? 1.6 : 0.3)) * 1000 + 100);
   }
@@ -48,25 +65,25 @@ const Sound = (() => {
     for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / a.length, 1.5);
     const s = c.createBufferSource(), v = c.createGain(), f = c.createBiquadFilter(), t0 = c.currentTime + t + 0.01;
     f.type = type || 'highpass'; f.frequency.setValueAtTime(freq || 7000, t0); if (to) f.frequency.exponentialRampToValueAtTime(to, t0 + d);
-    s.buffer = b; v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0);
+    s.buffer = b; v.gain.value = g; s.connect(f); f.connect(v); v.connect(out || master); s.start(t0);
     s.onended = () => { [s, f, v].forEach(x => { try { x.disconnect(); } catch (e) {} }); };
   }
   const kick = (t, g) => tone(140, t, 0.35, { to: 40, glide: 0.13, g: g || 0.45, a: 0.002 });
   const fx = {
     award() {
       [659.25, 987.77, 1318.5, 1975.5].forEach((f, i) => tone(f, i * 0.06, 0.25, { type: 'sawtooth', g: 0.05, lp: 5000, lpTo: 1500, echo: 0.14 }));
-      noise(0, 0.35, 0.05, 'bandpass', 600, 7000); tone(2637, 0.3, 0.5, { g: 0.05, echo: 0.15 }); kick(0, 0.25);
+      noise(0, 0.35, 0.05, 'bandpass', 600, 7000); tone(2637, 0.3, 0.5, { g: 0.05, echo: 0.15 }); kick(0, 0.1);
     },
     jokerWin() {
       [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, i * 0.045, 0.3, { type: 'triangle', g: 0.07, echo: 0.12 }));
-      kick(0.36, 0.55); tone(55, 0.36, 0.8, { g: 0.22 });
+      kick(0.36, 0.2); tone(55, 0.36, 0.8, { g: 0.07 });
       [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(f, 0.36, 1.1, { type: 'sawtooth', g: 0.04, lp: 6000, lpTo: 900, det: 9, echo: 0.19 }));
     },
     // Joker reveal: sparkling glissando up, then a bright "drop" (no noisy riser).
     tease() {
       [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, i * 0.05, 0.28, { type: 'triangle', g: 0.06, echo: 0.11 }));
       tone(1046.5, 0, 0.55, { g: 0.03, a: 0.4, lp: 3000 });
-      kick(0.55, 0.55); tone(55, 0.55, 0.9, { g: 0.22 });
+      kick(0.55, 0.2); tone(55, 0.55, 0.9, { g: 0.07 });
       [261.63, 329.63, 392, 523.25].forEach(f => tone(f * 2, 0.55, 1, { type: 'sawtooth', g: 0.045, lp: 6000, lpTo: 800, det: 10, echo: 0.19 }));
       [2093, 2637, 3136].forEach((f, i) => tone(f, 0.62 + i * 0.07, 0.5, { g: 0.04, echo: 0.15 }));
     },
@@ -82,24 +99,34 @@ const Sound = (() => {
     // Power-ups, one sound each. Turbo: engine rising into a launch whoosh.
     pu_turbo() {
       tone(110, 0, 0.55, { type: 'sawtooth', to: 440, glide: 0.5, g: 0.05, lp: 1800, lpTo: 5000 });
-      noise(0.25, 0.6, 0.07, 'bandpass', 500, 6000); kick(0.5, 0.4);
+      noise(0.25, 0.6, 0.07, 'bandpass', 500, 6000); kick(0.5, 0.15);
       [783.99, 1046.5, 1567.98].forEach((f, i) => tone(f, 0.52 + i * 0.05, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }));
     },
     // Extra turn: the same little run twice ("once more!").
     pu_extra() { [0, 0.26].forEach(t0 => [659.25, 880, 1318.5].forEach((f, i) => tone(f, t0 + i * 0.055, 0.2, { type: 'triangle', g: 0.065, echo: 0.1 }))); tone(1760, 0.5, 0.35, { g: 0.04 }); },
     // Second chance: two heartbeats, then a soft sparkle.
-    pu_second() { kick(0, 0.45); kick(0.2, 0.32); kick(0.75, 0.45); kick(0.95, 0.32); [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.15 + i * 0.06, 0.35, { g: 0.04, echo: 0.12 })); },
+    pu_second() { [[0, 1], [0.2, 0.7], [0.75, 1], [0.95, 0.7]].forEach(([t, g]) => { kick(t, 0.05 * g); tone(150, t, 0.16, { type: 'triangle', to: 80, g: 0.12 * g, a: 0.004, lp: 1200 }); noise(t, 0.08, 0.12 * g, 'lowpass', 700); }); [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.15 + i * 0.06, 0.35, { g: 0.05, echo: 0.12 })); },
     // Swap: two quick swishes back and forth, then a bright ping.
     pu_swap() { noise(0, 0.2, 0.06, 'bandpass', 3000, 600); noise(0.22, 0.2, 0.06, 'bandpass', 600, 3000); tone(987.77, 0.45, 0.2, { type: 'triangle', g: 0.06 }); tone(1318.5, 0.52, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }); },
     lead() { [783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', g: 0.07, echo: 0.12 })); },
     drumroll(sec) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(i * 0.06, 0.07, 0.02 + 0.05 * (i / n), 'bandpass', 1800); },
     fanfare() {
       const ch = [[523.25, 659.25, 783.99], [587.33, 739.99, 880], [659.25, 830.61, 987.77]];
-      ch.forEach((c, i) => { kick(i * 0.4, 0.45); c.forEach(f => tone(f, i * 0.4, 0.45, { type: 'sawtooth', g: 0.035, lp: 5000, lpTo: 1200, det: 8, echo: 0.18 })); });
+      ch.forEach((c, i) => { kick(i * 0.4, 0.16); c.forEach(f => tone(f, i * 0.4, 0.45, { type: 'sawtooth', g: 0.035, lp: 5000, lpTo: 1200, det: 8, echo: 0.18 })); });
       [1046.5, 1318.5, 1567.98, 2093].forEach(f => tone(f, 1.2, 1.6, { type: 'sawtooth', g: 0.03, lp: 6000, lpTo: 1500, det: 9, echo: 0.22 }));
-      kick(1.2, 0.55); noise(1.2, 1.3, 0.06, 'highpass', 5000);
+      kick(1.2, 0.2); noise(1.2, 1.3, 0.06, 'highpass', 5000);
     }
   };
-  return { play(name, arg) { if (!settings.sound) return; try { fx[name](arg); } catch (e) {} } };
+  return {
+    play(name, arg) {
+      if (!settings.sound || !fx[name]) return;
+      const c = ac(); if (!c) return;
+      // One gain per sound (made once), so the shape of every sound stays exactly as written.
+      if (!buses[name]) { try { const b = c.createGain(); b.gain.value = Math.pow(10, (LEVEL[name] || 0) / 20); b.connect(master); buses[name] = b; } catch (e) { return; } }
+      out = buses[name];
+      try { fx[name](arg); } catch (e) {}
+      out = null;
+    }
+  };
 })();
 

@@ -2,7 +2,7 @@
 // Built by tools/build.py into /sw.js; VERSION changes with every new index.html.
 // It only caches the app files. Quizzes and games live in IndexedDB and are never touched here.
 'use strict';
-const VERSION = 'b9d82ea1003c';
+const VERSION = 'af7c32c9350c';
 const CACHE = 'klassenquiz-app-' + VERSION;
 const ASSETS = ["./", "apple-touch-icon.png?v=3", "manifest.webmanifest?v=3", "icon-192.png?v=3", "icon-512.png?v=3"];
 // Online the newest page is used; if the network has not answered after this time, the saved copy starts.
