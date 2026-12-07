@@ -526,11 +526,11 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .board.prestart .tile-num{background:none;color:#9aa0b8;opacity:.45}
 .startpanel{position:absolute;left:0;right:0;bottom:0;top:clamp(54px,12%,100px);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
 .startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
-.startbtn{position:relative;display:inline-flex;align-items:center;gap:16px;border:0;border-radius:999px;padding:10px 38px 10px 10px;min-height:clamp(70px,8vh,84px);
+.startbtn{position:relative;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:10px 40px 10px 30px;min-height:clamp(70px,8vh,84px);
   background:var(--brand);color:#fff;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 36px -14px rgba(55,48,163,.8);transition:transform .25s var(--spring)}
 .startbtn::before{content:"";position:absolute;inset:-7px;border-radius:999px;border:3px solid rgba(91,82,240,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}
-.startplay{width:clamp(50px,5.6vh,62px);height:clamp(50px,5.6vh,62px);border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--g3);flex:none;box-shadow:0 4px 12px -4px rgba(20,16,74,.45)}
-.startplay .ico{width:46%;height:46%;margin-left:8%}
+.startplay{width:clamp(38px,3.9vw,46px);height:clamp(38px,3.9vw,46px);display:grid;place-items:center;color:#fff;flex:none;filter:drop-shadow(0 2px 4px rgba(20,16,74,.35))}
+.startplay .ico{width:100%;height:100%}
 .startplay .ico svg{stroke:none}
 .startlabel{font-size:clamp(24px,2.5vw,32px);letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
 .startbtn:hover{transform:translateY(-2px) scale(1.02)}
@@ -1792,7 +1792,7 @@ const CORNER_FLAGS = (() => {
   return {
     de: svg(band(0, 17, '#000') + band(17, 25.5, '#dd0000') + band(25.5, 34, '#ffce00')),
     // France: stripes run from the corner outwards (blue | white | red along the edge), unlike Germany and Spain.
-    fr: svg('<rect width="34" height="34" fill="#eef0f7"/><polygon points="0 11.3 0 34 22.7 34" fill="#0055a4"/><polygon points="11.3 0 34 0 34 22.7" fill="#ef4135"/>'),
+    fr: svg('<rect width="34" height="34" fill="#fff"/><path d="M0 34L34 0" stroke="#1c1b3f" stroke-opacity=".22" stroke-width="2.4"/><polygon points="0 11.3 0 34 22.7 34" fill="#0055a4"/><polygon points="11.3 0 34 0 34 22.7" fill="#ef4135"/>'),
     es: svg(band(0, 15.5, '#c60b1e') + band(15.5, 28, '#ffc400') + band(28, 34, '#c60b1e')),
     // Union Jack centred on the corner's edge: the red of the second diagonal shows by half, its outer white not at all.
     en: svg('<rect width="34" height="34" fill="#012169"/><path d="M-5-5L39 39M-5 39L39-5" stroke="#fff" stroke-width="6"/><path d="M-5-5L39 39M-5 39L39-5" stroke="#c8102e" stroke-width="2.6"/>'
