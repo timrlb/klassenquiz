@@ -52,7 +52,7 @@ async function boot() {
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
   // First start: German, 30-second countdown.
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
-  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
+  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : TIMER_DEFAULT;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
   settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;

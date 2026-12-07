@@ -70,11 +70,11 @@ button:disabled{opacity:.38;cursor:not-allowed}
 body.ready .app{opacity:1}
 .top{position:relative;flex:none;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center}
 .glassbtn{position:relative;width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;transition:transform .25s var(--spring),box-shadow .25s,color .2s}
-.glassbtn:hover{color:var(--g2);box-shadow:var(--sh2)}
+@media(hover:hover){.glassbtn:hover{color:var(--g2);box-shadow:var(--sh2)}}
 .glassbtn:active{transform:scale(.94)}
 .glassbtn .ico{width:22px;height:22px}
 .glassbtn.dark{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none}
-.glassbtn.dark:hover{background:rgba(255,255,255,.26);color:#fff}
+@media(hover:hover){.glassbtn.dark:hover{background:rgba(255,255,255,.26);color:#fff}}
 .menubtn{position:absolute;left:0;top:50%;margin-top:-24px}
 .top-right{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:10px}
 .ringbtn .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -89,7 +89,7 @@ body.ready .app{opacity:1}
 .scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.4vw,20px);padding:12px 4px 4px}
 .team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
   background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
-.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}
+@media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}}
 .team.active{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--tc),0 0 0 10px var(--tc30),0 0 44px 0 var(--tc50),0 16px 32px -12px var(--tc50)}
 .scorebar.rolling .team:not(.pick){opacity:.5}
 .team-turn{display:none;position:absolute;top:-12px;left:50%;transform:translate(-50%,6px) scale(.8);opacity:0;background:var(--tc);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px -6px var(--tc);transition:opacity .35s,transform .45s var(--spring)}
@@ -126,12 +126,12 @@ body.ready .app{opacity:1}
 .tile{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);overflow:hidden;
   box-shadow:var(--sh1),inset 0 -3px 0 rgba(20,33,61,.04);transition:transform .25s var(--spring),box-shadow .25s;
   font-size:min(50px,calc((100vw - 60px) / var(--cols,6) / (var(--digits,3) * .66 + .55)),calc((var(--vh) - 300px) / var(--rows,5) * .44))}
-.tile:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+@media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:var(--sh2)}}
 .tile:active{transform:scale(.95)}
 .tile-num{display:inline-block;font-family:var(--fnum);font-weight:900;letter-spacing:-.02em;font-variant-numeric:normal;line-height:1;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tile.used{background:var(--back,none),#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
-.tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}
+@media(hover:hover){.tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}}
 .tile.used .tile-num{background:none;color:rgba(28,27,63,.14)}
 .tile.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(20,33,61,.07)}
 .tile.empty .tile-num{opacity:.4}
@@ -202,14 +202,14 @@ body.ready .app{opacity:1}
 .award-main{display:flex;gap:12px;flex-wrap:wrap}
 .award-btn{flex:1 1 220px;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:22px;padding:clamp(12px,1.5vw,18px) 22px;color:#fff;font-weight:900;min-width:0;
   background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -14px var(--tc);transition:transform .25s var(--spring),box-shadow .25s}
-.award-btn:hover{transform:translateY(-2px)}
+@media(hover:hover){.award-btn:hover{transform:translateY(-2px)}}
 .award-btn:active{transform:scale(.97)}
 .award-pts{font-family:var(--fnum);font-size:clamp(26px,2.7vw,38px);letter-spacing:-.01em;line-height:1}
 .award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 @supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
-.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}
+@media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
 .achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .achip.neutral{color:var(--ink2)}
 .achip .ico{width:18px;height:18px}
@@ -237,7 +237,7 @@ body.ready .app{opacity:1}
 
 /* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 18px;min-height:46px;font-size:clamp(14px,1.2vw,17px);font-weight:800;color:var(--ink2);background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.1),var(--sh1);transition:transform .2s var(--spring),box-shadow .2s}
-.btn:hover{box-shadow:0 0 0 1px rgba(79,70,229,.35),var(--sh1)}
+@media(hover:hover){.btn:hover{box-shadow:0 0 0 1px rgba(79,70,229,.35),var(--sh1)}}
 .btn:active{transform:scale(.97)}
 .btn .ico{width:19px;height:19px}
 .btn.primary,.btn.cta{background:var(--brand);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 26px -12px rgba(55,48,163,.75)}
@@ -347,7 +347,7 @@ body.ready .app{opacity:1}
 .drawer-head{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 12px;min-height:70px}
 .drawer-head h2{flex:1;margin:0;font-size:22px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dbtn{width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;flex:none}
-.dbtn:hover{color:var(--g2)}
+@media(hover:hover){.dbtn:hover{color:var(--g2)}}
 .dbtn .ico{width:21px;height:21px}
 .drawer-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
 
@@ -365,7 +365,7 @@ body.host-inverted img{filter:var(--counter-filter,invert(1) hue-rotate(180deg))
 .mlist{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh1)}
 .mitem{display:flex;align-items:center;gap:14px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:12px 16px;text-align:left;font-size:16.5px;font-weight:750;color:var(--ink);min-height:58px}
 .mitem:first-child{border-top:0}
-.mitem:hover{background:var(--surface)}
+@media(hover:hover){.mitem:hover{background:var(--surface)}}
 .mitem>.ico:first-child{width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
 .mlabel{flex:1;min-width:0}
 .mdetail{color:var(--muted);font-weight:750;font-size:14.5px;white-space:nowrap}
@@ -395,15 +395,15 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .rowedit .inp{flex:1;min-width:0;padding:8px 10px;min-height:42px;font-size:16px}
 .rownum{width:22px;text-align:center;color:var(--muted);font-weight:800;font-size:13px;flex:none}
 .sbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--surface2);color:var(--ink2);display:grid;place-items:center;flex:none;transition:transform .2s var(--spring)}
-.sbtn:hover:not(:disabled){color:var(--g2);background:#e9eefb}
+@media(hover:hover){.sbtn:hover:not(:disabled){color:var(--g2);background:#e9eefb}}
 .sbtn:active:not(:disabled){transform:scale(.92)}
-.sbtn.danger:hover:not(:disabled){color:var(--red);background:#fdecec}
+@media(hover:hover){.sbtn.danger:hover:not(:disabled){color:var(--red);background:#fdecec}}
 .sbtn .ico{width:19px;height:19px}
 .sbtn.sm{width:34px;height:34px;border-radius:10px}
 .sbtn.sm .ico{width:17px;height:17px}
 .sbtn.big{width:50px;height:50px;border-radius:15px}
 .addbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 0;padding:13px;border:0;border-radius:16px;background:rgba(79,70,229,.07);color:var(--g2);font-weight:850;font-size:15px}
-.addbtn:hover:not(:disabled){background:rgba(79,70,229,.12)}
+@media(hover:hover){.addbtn:hover:not(:disabled){background:rgba(79,70,229,.12)}}
 .addbtn .ico{width:18px;height:18px}
 .sublabel{display:flex;justify-content:space-between;align-items:baseline;margin:0 6px 8px}
 .gap{height:24px}
@@ -413,8 +413,6 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .segbtn{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 8px;font-weight:800;color:var(--ink2);font-size:15px;min-height:42px;white-space:nowrap}
 .segbtn.active{background:#fff;color:var(--g2);box-shadow:var(--sh1)}
 .seg.seg-sm .segbtn{font-size:14px;padding:8px 6px;min-height:38px}
-.seg.wrap{flex-wrap:wrap}
-.seg.wrap .segbtn{flex:1 0 60px}
 .btnline{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .btnline .btn{flex:1 1 200px;font-size:14.5px;min-height:46px}
 .parse-status{font-size:14px;line-height:1.5;margin:10px 2px 14px;color:var(--ink2);min-height:21px}
@@ -446,6 +444,8 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .mitem.mode{align-items:flex-start;padding:14px 16px}
 .mitem.mode>.ico:first-child{margin-top:2px}
 .mitem.mode.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--g3)}
+.mitem.mode.compact{align-items:center;min-height:54px;padding:10px 16px 10px 20px}
+.mitem.mode.compact .radio{margin-top:0}
 .mode-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#eef0f6;color:var(--muted);font-size:11.5px;font-weight:800;vertical-align:2px}
 .radio{flex:none;width:24px;height:24px;margin-top:6px;border-radius:50%;box-shadow:inset 0 0 0 2px #b5bdcc;display:grid;place-items:center}
 .mitem.mode.on .radio{box-shadow:inset 0 0 0 7px var(--g3);background:#fff}
@@ -458,7 +458,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .qcat-head2{display:flex;align-items:center;gap:6px;padding:8px;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
 .qcat-head2 .qcat-count,.qcat-head2 .qcat-count.done{color:#fff;margin:0 4px}
 .qcat-head2 .sbtn{background:rgba(255,255,255,.18);color:#fff}
-.qcat-head2 .sbtn:hover:not(:disabled){background:rgba(255,255,255,.3);color:#fff}
+@media(hover:hover){.qcat-head2 .sbtn:hover:not(:disabled){background:rgba(255,255,255,.3);color:#fff}}
 .catwrap{position:relative;flex:1;min-width:0;display:flex}
 .catwrap .catname{min-height:40px;padding:7px 62px 7px 12px;font-weight:850;color:var(--ink);background:#fff;box-shadow:none}
 .catwrap .cnt{position:absolute;right:10px;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .15s;pointer-events:none}
@@ -470,7 +470,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .catwarn .ico{width:16px;height:16px;color:#c26a0e}
 .qitem{border-top:1px solid var(--line)}
 .qsum{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 12px;text-align:left;min-height:54px}
-.qsum:hover{background:#f7f9fd}
+@media(hover:hover){.qsum:hover{background:#f7f9fd}}
 .qbadge{flex:none;min-width:52px;text-align:center;padding:5px 7px;border-radius:10px;background:var(--tint);color:var(--g2);font-weight:900;font-size:14px;font-variant-numeric:tabular-nums}
 .qtype{flex:none;font-size:11px;font-weight:900;letter-spacing:.04em;color:#4338ca;background:var(--tint);border-radius:8px;padding:3px 7px}
 .qprev{flex:1;min-width:0;font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -501,7 +501,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .chip-inp:focus{outline:none}
 .chip:focus-within{box-shadow:0 0 0 2px var(--g2)}
 .chip-x{border:0;background:transparent;color:var(--muted);width:32px;align-self:stretch;display:grid;place-items:center;border-left:1px solid var(--line)}
-.chip-x:hover{color:var(--red);background:#fff4f4}
+@media(hover:hover){.chip-x:hover{color:var(--red);background:#fff4f4}}
 .chip-x .ico{width:14px;height:14px}
 .chip-add{justify-content:center;width:50px;border:0;background:rgba(79,70,229,.08);color:var(--g2);box-shadow:none}
 .chip-add .ico{width:18px;height:18px}
@@ -522,7 +522,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .btngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:10px 6px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-weight:850;font-size:14px;text-align:center;line-height:1.25;box-shadow:var(--sh1);transition:transform .2s var(--spring)}
 .tilebtn .ico{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand);color:#fff}
-.tilebtn:hover{transform:translateY(-2px)}
+@media(hover:hover){.tilebtn:hover{transform:translateY(-2px)}}
 .linkbtn{display:block;margin:2px auto 0;border:0;background:transparent;color:var(--g2);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px}
 
 /* Modal & toast */
@@ -601,7 +601,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .snack.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .25s,visibility 0s}
 .snack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snack button{flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;padding:10px 16px;display:inline-flex;align-items:center;gap:6px}
-.snack button:hover{background:rgba(255,255,255,.26)}
+@media(hover:hover){.snack button:hover{background:rgba(255,255,255,.26)}}
 .snack button .ico{width:18px;height:18px}
 .snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
 .snack.show i{animation:snackbar 5s linear forwards}
@@ -641,14 +641,14 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .startplay .ico{width:100%;height:100%}
 .startplay .ico svg{stroke:none}
 .startlabel{font-size:clamp(24px,2.5vw,32px);letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
-.startbtn:hover{transform:translateY(-2px) scale(1.02)}
+@media(hover:hover){.startbtn:hover{transform:translateY(-2px) scale(1.02)}}
 .startbtn:active{transform:scale(.97)}
 @keyframes startpulse{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.12,1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){.startbtn::before{animation:none;opacity:.5}}
 .startfoot{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;border-top:1px solid var(--line);min-width:220px}
 .startmeta{color:var(--muted);font-weight:750;font-size:clamp(14px,1.3vw,16px)}
 .startlink{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--g3);font-weight:850;font-size:clamp(14px,1.25vw,16px);padding:6px 12px;border-radius:12px}
-.startlink:hover{background:var(--tint)}
+@media(hover:hover){.startlink:hover{background:var(--tint)}}
 .startlink .ico{width:18px;height:18px}
 .startlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
 
@@ -1007,6 +1007,7 @@ de: {
   secGame: "Spiel",
   secQuiz: "Aktuelles Quiz",
   seconds: "{n} s",
+  secondsLong: "{n} Sekunden",
   shareKey: "Aufs Handy schicken",
   snackAward: "{n} für {name}",
   snackMany: "{n} für {count} Teams",
@@ -1056,6 +1057,7 @@ de: {
   tfShort: "W/F",
   tieAll: "Unentschieden!",
   tieTop: "Gleichstand: {names}",
+  timePerQuestion: "Zeit pro Frage",
   topicHint: "Erscheint unter dem Titel und benennt das Quiz in „Meine Quizze“.",
   topicLabel: "Thema (optional)",
   topicPh: "z. B. On the Move, Bruchrechnung, Weihnachten",
@@ -1313,6 +1315,7 @@ en: {
   secGame: "Game",
   secQuiz: "Current quiz",
   seconds: "{n} s",
+  secondsLong: "{n} seconds",
   shareKey: "Send to my phone",
   snackAward: "{n} for {name}",
   snackMany: "{n} for {count} teams",
@@ -1362,6 +1365,7 @@ en: {
   tfShort: "T/F",
   tieAll: "It's a draw!",
   tieTop: "Tied for first: {names}",
+  timePerQuestion: "Time per question",
   topicHint: "Shown below the title and used as the quiz name in “My quizzes”.",
   topicLabel: "Topic (optional)",
   topicPh: "e.g. On the Move, fractions, Christmas",
@@ -1619,6 +1623,7 @@ fr: {
   secGame: "Partie",
   secQuiz: "Quiz actuel",
   seconds: "{n} s",
+  secondsLong: "{n} secondes",
   shareKey: "Envoyer sur mon téléphone",
   snackAward: "{n} pour {name}",
   snackMany: "{n} pour {count} équipes",
@@ -1668,6 +1673,7 @@ fr: {
   tfShort: "V/F",
   tieAll: "Égalité !",
   tieTop: "Égalité en tête : {names}",
+  timePerQuestion: "Temps par question",
   topicHint: "S’affiche sous le titre et sert de nom au quiz dans « Mes quiz ».",
   topicLabel: "Thème (facultatif)",
   topicPh: "p. ex. les fractions, Noël",
@@ -1925,6 +1931,7 @@ es: {
   secGame: "Partida",
   secQuiz: "Quiz actual",
   seconds: "{n} s",
+  secondsLong: "{n} segundos",
   shareKey: "Enviar a mi móvil",
   snackAward: "{n} para {name}",
   snackMany: "{n} para {count} equipos",
@@ -1974,6 +1981,7 @@ es: {
   tfShort: "V/F",
   tieAll: "¡Empate!",
   tieTop: "Empate en cabeza: {names}",
+  timePerQuestion: "Tiempo por pregunta",
   topicHint: "Aparece bajo el título y da nombre al quiz en «Mis quizzes».",
   topicLabel: "Tema (opcional)",
   topicPh: "p. ej. las fracciones, Navidad",
@@ -2010,7 +2018,7 @@ const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, team: 20, opt: 120 };
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
 const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
 const ANSWER_COLORS = ['#4f46e5', '#4f46e5', '#4f46e5', '#4f46e5'];
-const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120];
+const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120], TIMER_DEFAULT = 30;
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
 const FALSE_WORDS = ['falsch', 'false', 'faux', 'falso', 'nein', 'no', 'non', 'f'];
 const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -3545,12 +3553,6 @@ function toggleFullscreen() {
   if (!req) { fail(); return; }
   try { const p = req.call(el); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
 }
-function openCountdownPicker() {
-  const seg = h('div', { class: 'seg wrap' });
-  TIMER_STEPS.forEach(s => seg.append(h('button', { class: 'segbtn' + (settings.timer === s ? ' active' : ''), onclick: () => { settings.timer = s; markMeta(); modalCancel(); drawer.refresh(); } }, s ? t('seconds', { n: s }) : t('off'))));
-  modal({ title: t('countdown'), text: t('countdownHint'), body: seg, actions: [{ label: t('close'), value: null }], dismiss: null });
-}
-
 // ------------------------------------------------------------ teacher key
 // Teacher key: the same entries on screen and on paper. Print uses lines and text colour only (little ink).
 function keyEntry(it, r) {
@@ -4106,7 +4108,7 @@ const PAGES = {
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
+      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), () => drawer.push('countdown')),
       mitem('star', t('jokersMenu'), [settings.allAnswer ? t('modeAllShort') : t('modeOneShort'), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
@@ -4401,6 +4403,15 @@ const PAGES = {
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
   // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
+  // Countdown per question: a page like every other setting (a pop-up would cover the board). Stays open after a choice.
+  countdown() {
+    const row = n => h('button', { class: 'mitem mode compact' + (settings.timer === n ? ' on' : ''), role: 'radio', 'aria-checked': settings.timer === n ? 'true' : 'false', onclick: () => setTimer(n) },
+      h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, n ? t('secondsLong', { n }) : t('off'), n === TIMER_DEFAULT ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null)),
+      h('span', { class: 'radio', 'aria-hidden': 'true' }));
+    const list = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('timePerQuestion') }, TIMER_STEPS.map(row));
+    return { title: t('countdown'), body: h('div', null, h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('timePerQuestion'))), list),
+      h('p', { class: 'hint' }, t('countdownHint'))) };
+  },
   jokers() {
     const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
       icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
@@ -4438,6 +4449,8 @@ function setJokers(on) {
   // Near the end too few fields may be left for a fair share (10 fields, 8 played: 2 × 2/10 = 0.4 → none): say so.
   toast(!on ? t('jokersRemoved') : open ? tn('jokersAdded', open) : t('jokersNoneLeft'), on && !open ? 4200 : 0);
 }
+
+function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
 function setAllAnswer(on) {
@@ -4541,7 +4554,7 @@ async function boot() {
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
   // First start: German, 30-second countdown.
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
-  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
+  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : TIMER_DEFAULT;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
   settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;

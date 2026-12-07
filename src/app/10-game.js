@@ -42,9 +42,3 @@ function toggleFullscreen() {
   if (!req) { fail(); return; }
   try { const p = req.call(el); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
 }
-function openCountdownPicker() {
-  const seg = h('div', { class: 'seg wrap' });
-  TIMER_STEPS.forEach(s => seg.append(h('button', { class: 'segbtn' + (settings.timer === s ? ' active' : ''), onclick: () => { settings.timer = s; markMeta(); modalCancel(); drawer.refresh(); } }, s ? t('seconds', { n: s }) : t('off'))));
-  modal({ title: t('countdown'), text: t('countdownHint'), body: seg, actions: [{ label: t('close'), value: null }], dismiss: null });
-}
-

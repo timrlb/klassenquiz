@@ -58,7 +58,7 @@ const PAGES = {
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
+      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), () => drawer.push('countdown')),
       mitem('star', t('jokersMenu'), [settings.allAnswer ? t('modeAllShort') : t('modeOneShort'), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
@@ -353,6 +353,15 @@ const PAGES = {
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
   // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
+  // Countdown per question: a page like every other setting (a pop-up would cover the board). Stays open after a choice.
+  countdown() {
+    const row = n => h('button', { class: 'mitem mode compact' + (settings.timer === n ? ' on' : ''), role: 'radio', 'aria-checked': settings.timer === n ? 'true' : 'false', onclick: () => setTimer(n) },
+      h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, n ? t('secondsLong', { n }) : t('off'), n === TIMER_DEFAULT ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null)),
+      h('span', { class: 'radio', 'aria-hidden': 'true' }));
+    const list = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('timePerQuestion') }, TIMER_STEPS.map(row));
+    return { title: t('countdown'), body: h('div', null, h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('timePerQuestion'))), list),
+      h('p', { class: 'hint' }, t('countdownHint'))) };
+  },
   jokers() {
     const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
       icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
@@ -390,6 +399,8 @@ function setJokers(on) {
   // Near the end too few fields may be left for a fair share (10 fields, 8 played: 2 × 2/10 = 0.4 → none): say so.
   toast(!on ? t('jokersRemoved') : open ? tn('jokersAdded', open) : t('jokersNoneLeft'), on && !open ? 4200 : 0);
 }
+
+function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
 function setAllAnswer(on) {
