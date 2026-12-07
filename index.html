@@ -387,7 +387,13 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .ai-hint{margin:9px 6px 0;text-align:center}
 textarea.inp.mono.ai-paste{min-height:150px}
 /* Joker & Power-Ups */
-.msec-foot{margin:10px 6px 0;font-size:13px;color:var(--muted)}
+.mitem.pu{padding:12px 16px}
+.mitem.pu>.pu-ico{width:40px;height:40px;padding:8px;border-radius:12px;flex:none;display:grid;place-items:center}
+.pu-gold{background:linear-gradient(140deg,var(--goldl),var(--gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.pu-gold svg{width:100%;height:100%;fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px rgba(146,64,14,.4))}
+.pu-name{display:block}
+.pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
+.pu-x{display:inline-block;padding:1px 7px;border-radius:99px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:#6b4103;font-weight:900;font-size:12px}
 .mitem.soon{cursor:default;color:var(--muted)}
 .mitem.soon:hover{background:transparent}
 .mitem.soon>.ico:first-child{background:#cfd5e2}
@@ -800,11 +806,11 @@ de: {
   gameLanguage: "Spielsprache",
   gameLanguageHint: "Sprache von Spielbrett, Fragekarte und Siegerehrung. Das Menü bleibt auf Deutsch.",
   giveTo: "für {name}",
-  hiddenJokers: "Versteckte Joker",
   imageError: "Das Bild konnte nicht geladen werden. Bitte ein anderes Foto oder eine JPG/PNG-Datei wählen.",
   imageOnly: "(nur Bild)",
   importInvalid: "Diese Datei ist kein gültiges Quiz. Erwartet wird eine .json-Datei aus „Quiz als Datei sichern“ oder eine Tabelle (.csv/.txt).",
   imported: "„{title}“ wurde importiert",
+  jokerDesc: "Punkte für diese Frage · {n} Stück zufällig verteilt",
   jokerKeyInfo: "{n} versteckte Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
   jokerKeyInfo_1: "1 versteckter Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
   jokerRevealTitle: "Joker!",
@@ -814,9 +820,6 @@ de: {
   jokersAdded: "{n} Joker versteckt",
   jokersAdded_1: "1 Joker versteckt",
   jokersMenu: "Joker & Power-Ups",
-  jokersOffHint: "Ohne Joker zählt jede Frage genau ihren Punktwert. Beim Einschalten werden passend viele Joker auf die offenen Felder verteilt.",
-  jokersOnHint: "Ein Joker verdoppelt die Punkte. Im aktuellen Quiz sind {n} Joker versteckt (etwa jedes sechste Feld), häufiger bei niedrigen Punktwerten und gut über Zeilen und Spalten verteilt. Bei jedem neuen Spiel werden sie neu verteilt; wo sie liegen, zeigt der Lehrerschlüssel.",
-  jokersOnHint_1: "Ein Joker verdoppelt die Punkte. Im aktuellen Quiz ist 1 Joker versteckt, eher bei niedrigen Punktwerten. Bei jedem neuen Spiel wird er neu verteilt; wo er liegt, zeigt der Lehrerschlüssel.",
   jokersRemoved: "Joker entfernt",
   keepPlaying: "Weiterspielen",
   langSelf: "Deutsch",
@@ -827,6 +830,7 @@ de: {
   mirrorHint: "Tipp: Bei gespiegeltem Bildschirm sieht die Klasse die Antworten mit. Am besten vor dem Unterricht bearbeiten.",
   more: "Mehr",
   morePoints: "Weitere Optionen",
+  morePowerUps: "Weitere Power-Ups",
   moveDown: "Nach unten",
   moveUp: "Nach oben",
   myQuizzes: "Meine Quizze",
@@ -864,7 +868,6 @@ de: {
   pointsN: "{n} Punkte",
   pointsN_1: "1 Punkt",
   pointsWord: "Punkte",
-  powerUps: "Power-Ups",
   previousAward: "Bisher vergeben: {list}. Eine neue Vergabe ersetzt diese.",
   print: "Drucken / als PDF sichern",
   progressLabel: "{n} von {total} Fragen gespielt",
@@ -1052,11 +1055,11 @@ en: {
   gameLanguage: "Game language",
   gameLanguageHint: "Language of the board, question card and award ceremony. The menu stays in German.",
   giveTo: "to {name}",
-  hiddenJokers: "Hidden jokers",
   imageError: "The image could not be loaded. Please choose another photo or a JPG/PNG file.",
   imageOnly: "(image only)",
   importInvalid: "This file is not a valid quiz. Expected a .json file from “Save quiz as file” or a table (.csv/.txt).",
   imported: "“{title}” imported",
+  jokerDesc: "points for this question · {n} placed at random",
   jokerKeyInfo: "{n} hidden jokers (×{factor}), reshuffled with every new game.",
   jokerKeyInfo_1: "1 hidden joker (×{factor}), reshuffled with every new game.",
   jokerRevealTitle: "Joker!",
@@ -1066,9 +1069,6 @@ en: {
   jokersAdded: "{n} jokers hidden",
   jokersAdded_1: "1 joker hidden",
   jokersMenu: "Jokers & power-ups",
-  jokersOffHint: "Without jokers every question is worth exactly its point value. Switching them on spreads a suitable number of jokers over the open fields.",
-  jokersOnHint: "A joker doubles the points. The current quiz hides {n} jokers (about every sixth field), more often on low point values and well spread over rows and columns. They are reshuffled with every new game; the teacher key shows where they are.",
-  jokersOnHint_1: "A joker doubles the points. The current quiz hides 1 joker, more likely on a low point value. It is reshuffled with every new game; the teacher key shows where it is.",
   jokersRemoved: "Jokers removed",
   keepPlaying: "Keep playing",
   langSelf: "English",
@@ -1079,6 +1079,7 @@ en: {
   mirrorHint: "Tip: if your screen is mirrored, the class can see the answers. Best edit before the lesson.",
   more: "More",
   morePoints: "More options",
+  morePowerUps: "More power-ups",
   moveDown: "Move down",
   moveUp: "Move up",
   myQuizzes: "My quizzes",
@@ -1116,7 +1117,6 @@ en: {
   pointsN: "{n} points",
   pointsN_1: "1 point",
   pointsWord: "points",
-  powerUps: "Power-ups",
   previousAward: "Previously awarded: {list}. A new allocation replaces it.",
   print: "Print / save as PDF",
   progressLabel: "{n} of {total} questions played",
@@ -1304,11 +1304,11 @@ fr: {
   gameLanguage: "Langue du jeu",
   gameLanguageHint: "Langue du plateau, des cartes et de la remise des prix. Le menu reste en allemand.",
   giveTo: "pour {name}",
-  hiddenJokers: "Jokers cachés",
   imageError: "Impossible de charger l’image. Choisissez une autre photo ou un fichier JPG/PNG.",
   imageOnly: "(image seule)",
   importInvalid: "Ce fichier n’est pas un quiz valide. Il faut un fichier .json issu de « Enregistrer le quiz » ou un tableau (.csv/.txt).",
   imported: "« {title} » importé",
+  jokerDesc: "points pour cette question · {n} placés au hasard",
   jokerKeyInfo: "{n} jokers cachés (×{factor}), redistribués à chaque nouvelle partie.",
   jokerKeyInfo_1: "1 joker caché (×{factor}), redistribué à chaque nouvelle partie.",
   jokerRevealTitle: "Joker !",
@@ -1318,9 +1318,6 @@ fr: {
   jokersAdded: "{n} jokers cachés",
   jokersAdded_1: "1 joker caché",
   jokersMenu: "Jokers et power-ups",
-  jokersOffHint: "Sans jokers, chaque question vaut exactement sa valeur. En les activant, un nombre adapté de jokers est réparti sur les cases ouvertes.",
-  jokersOnHint: "Un joker double les points. Le quiz actuel cache {n} jokers (environ une case sur six), plus souvent sur les petites valeurs et bien répartis sur les lignes et les colonnes. Ils sont redistribués à chaque nouvelle partie ; le corrigé indique où ils se trouvent.",
-  jokersOnHint_1: "Un joker double les points. Le quiz actuel cache 1 joker, plutôt sur une petite valeur. Il est redistribué à chaque nouvelle partie ; le corrigé indique où il se trouve.",
   jokersRemoved: "Jokers retirés",
   keepPlaying: "Continuer",
   langSelf: "Français",
@@ -1331,6 +1328,7 @@ fr: {
   mirrorHint: "Astuce : si l’écran est projeté, la classe voit les réponses. Mieux vaut modifier avant le cours.",
   more: "Plus",
   morePoints: "Plus d’options",
+  morePowerUps: "Autres power-ups",
   moveDown: "Descendre",
   moveUp: "Monter",
   myQuizzes: "Mes quiz",
@@ -1368,7 +1366,6 @@ fr: {
   pointsN: "{n} points",
   pointsN_1: "1 point",
   pointsWord: "points",
-  powerUps: "Power-ups",
   previousAward: "Déjà attribué : {list}. Une nouvelle attribution la remplace.",
   print: "Imprimer / enregistrer en PDF",
   progressLabel: "{n} questions jouées sur {total}",
@@ -1556,11 +1553,11 @@ es: {
   gameLanguage: "Idioma del juego",
   gameLanguageHint: "Idioma del tablero, las tarjetas y la entrega de premios. El menú sigue en alemán.",
   giveTo: "para {name}",
-  hiddenJokers: "Comodines ocultos",
   imageError: "No se pudo cargar la imagen. Elige otra foto o un archivo JPG/PNG.",
   imageOnly: "(solo imagen)",
   importInvalid: "Este archivo no es un quiz válido. Se espera un archivo .json de «Guardar quiz como archivo» o una tabla (.csv/.txt).",
   imported: "«{title}» importado",
+  jokerDesc: "puntos en esta pregunta · {n} repartidos al azar",
   jokerKeyInfo: "{n} comodines ocultos (×{factor}), redistribuidos en cada partida nueva.",
   jokerKeyInfo_1: "1 comodín oculto (×{factor}), redistribuido en cada partida nueva.",
   jokerRevealTitle: "¡Comodín!",
@@ -1570,9 +1567,6 @@ es: {
   jokersAdded: "{n} comodines escondidos",
   jokersAdded_1: "1 comodín escondido",
   jokersMenu: "Comodines y power-ups",
-  jokersOffHint: "Sin comodines, cada pregunta vale exactamente sus puntos. Al activarlos se reparte un número adecuado de comodines en las casillas abiertas.",
-  jokersOnHint: "Un comodín duplica los puntos. El quiz actual esconde {n} comodines (aproximadamente una casilla de cada seis), más a menudo en los valores bajos y bien repartidos por filas y columnas. Se redistribuyen en cada partida nueva; la clave del profesor muestra dónde están.",
-  jokersOnHint_1: "Un comodín duplica los puntos. El quiz actual esconde 1 comodín, más bien en un valor bajo. Se redistribuye en cada partida nueva; la clave del profesor muestra dónde está.",
   jokersRemoved: "Comodines retirados",
   keepPlaying: "Seguir jugando",
   langSelf: "Español",
@@ -1583,6 +1577,7 @@ es: {
   mirrorHint: "Consejo: si la pantalla está proyectada, la clase verá las respuestas. Mejor editar antes de la clase.",
   more: "Más",
   morePoints: "Más opciones",
+  morePowerUps: "Más power-ups",
   moveDown: "Bajar",
   moveUp: "Subir",
   myQuizzes: "Mis quizzes",
@@ -1620,7 +1615,6 @@ es: {
   pointsN: "{n} puntos",
   pointsN_1: "1 punto",
   pointsWord: "puntos",
-  powerUps: "Power-ups",
   previousAward: "Asignado antes: {list}. Una nueva asignación lo sustituye.",
   print: "Imprimir / guardar como PDF",
   progressLabel: "{n} de {total} preguntas jugadas",
@@ -1771,7 +1765,8 @@ const ICONS = {
   type: '<path d="M5 6.5V5h14v1.5M12 5v14M9 19h6"/>',
   grid: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M4 14.8h16M9.3 4v16M14.7 4v16"/>',
   list: '<path d="M9.5 7H20M9.5 12H20M9.5 17H20"/><circle cx="5" cy="7" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="5" cy="17" r="1.1"/>',
-  star: '<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.8z"/>',
+  // Same shape as the joker star in the game.
+  star: '<path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M10 10v9"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
@@ -1941,6 +1936,8 @@ const quizzes = {}, games = {};
 const settings = { sound: true, timer: 0, jokers: true };
 // Jokers are a global setting: always double points, count follows the board size.
 const JOKER_FACTOR = 2;
+// The joker star as it appears in the game (reveal card); also used on the joker settings page.
+const STAR_PATH = 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
 let quiz = null, game = null, itemIndex = new Map();
 
 const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false;
@@ -2070,14 +2067,22 @@ function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.fo
 
 // Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones
 // (weight per row: lowest row = rows, highest = 1, to the power of 1.5). Played jokers stay as they were.
-function ensureJokers(q, g) {
+// Before the first answer the full number is dealt. Once questions have been played, jokers are only added on
+// request (switching them on, changing the board) and only in proportion to the open fields: switching on with
+// 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
+function ensureJokers(q, g, deal) {
   const cells = cellsOf(q); const byId = new Map(cells.map(x => [x.id, x]));
   let keep = g.jokers.filter((id, i, arr) => byId.has(id) && arr.indexOf(id) === i);
   // Switched off: open jokers disappear, played ones stay on record (their points are already booked).
   if (!settings.jokers) { g.jokers = keep.filter(id => g.played[id]); return; }
   const want = Math.min(jokerCount(cells.length), cells.length);
   if (keep.length > want) keep = keep.filter(id => g.played[id]).concat(shuffle(keep.filter(id => !g.played[id]))).slice(0, want);
-  const need = want - keep.length;
+  let need = want - keep.length;
+  const open = cells.filter(x => !g.played[x.id]).length;
+  if (need > 0 && open < cells.length) {
+    const openJokers = keep.filter(id => !g.played[id]).length;
+    need = deal ? Math.min(need, Math.max(0, Math.round(want * open / cells.length) - openJokers)) : 0;
+  }
   if (need > 0) {
     const keepSet = new Set(keep);
     const cand = cells.filter(x => !keepSet.has(x.id) && !g.played[x.id]);
@@ -2085,8 +2090,8 @@ function ensureJokers(q, g) {
     const weight = x => Math.pow(rows - x.r, 1.5);
     // Weighted random order (Efraimidis–Spirakis): sort by u^(1/w), largest first.
     const order = () => cand.map(x => ({ x, k: Math.pow(Math.random() || 1e-9, 1 / weight(x)) })).sort((a, b) => b.k - a.k).map(o => o.x);
-    // One extra per row so the weighting can act; columns stay as even as possible.
-    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols);
+    // One extra per row and column: room for the weighting, but never crowded.
+    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols) + 1;
     let chosen = null;
     for (let relax = 0; relax < 12 && !chosen; relax++) {
       for (let attempt = 0; attempt < 40 && !chosen; attempt++) {
@@ -3017,7 +3022,7 @@ async function deleteQuiz(id) {
   drawer.refresh(); toast(t('quizDeleted'));
 }
 function afterStructureChange() {
-  reindex(); ensureJokers(quiz, game); markQuiz(); markGame(); renderBoard(); drawer.refresh();
+  reindex(); ensureJokers(quiz, game, true); markQuiz(); markGame(); renderBoard(); drawer.refresh();
 }
 
 // ----------------------------------------------------- export & import
@@ -3270,7 +3275,7 @@ const PAGES = {
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker, { chevron: false }),
+      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
       mitem('star', t('jokersMenu'), settings.jokers ? t('on') : t('off'), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
@@ -3563,25 +3568,25 @@ const PAGES = {
     return { title: t('aiNewQuiz'), body, wide: true };
   },
 
+  // Jokers and (later) power-ups: one compact row each, in their game colour, with a switch.
   jokers() {
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
-    const body = h('div', null,
-      h('div', { class: 'msec' },
-        h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('jokers'))),
-        h('div', { class: 'mlist' }, mitem('star', t('hiddenJokers'), null, () => setJokers(!settings.jokers), { trail: sw })),
-        h('p', { class: 'hint msec-foot' }, on ? tn('jokersOnHint', n) : t('jokersOffHint'))),
-      h('div', { class: 'msec' },
-        h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('powerUps'))),
-        h('div', { class: 'mlist' }, h('div', { class: 'mitem soon' }, icon('bolt'), h('span', { class: 'mlabel' }, t('powerUps')), h('span', { class: 'soon-pill' }, t('comingSoon'))))));
-    return { title: t('jokersMenu'), body };
+    const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
+    const list = h('div', { class: 'mlist' },
+      h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
+          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
+      h('div', { class: 'mitem pu soon' }, icon('bolt', 'pu-ico'),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('morePowerUps'))), h('span', { class: 'soon-pill' }, t('comingSoon'))));
+    return { title: t('jokersMenu'), body: h('div', null, list) };
   }
 };
 
 // Global joker switch: adds jokers to the open fields of the current game or takes them away. Other games follow when opened.
 function setJokers(on) {
   settings.jokers = !!on; markMeta();
-  ensureJokers(quiz, game); markGame(); flush();
+  ensureJokers(quiz, game, true); markGame(); flush();
   renderBoard(); drawer.refresh();
   toast(on ? tn('jokersAdded', game.jokers.filter(id => !game.played[id]).length) : t('jokersRemoved'));
 }
