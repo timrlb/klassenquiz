@@ -233,7 +233,7 @@ function undo() {
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
   if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
-  puRestore(u.pu); puHiddenFor = null; if ($('puReveal').classList.contains('visible')) { puRevealNext = null; finishPuReveal(); }
+  puRestore(u.pu); puHiddenFor = null; cancelPuReveal();
   game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
   lastLeaderId = u.lastLeaderId;
   markGame(); flush();

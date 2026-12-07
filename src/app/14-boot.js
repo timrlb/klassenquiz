@@ -17,7 +17,7 @@ function bindStatic() {
   $('printBtn').onclick = printKey;
   $('shareKeyBtn').onclick = shareKey;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
-  $('puReveal').addEventListener('click', finishPuReveal);
+  $('puReveal').addEventListener('click', tapPuReveal);
   $('resultsBack').onclick = hideResults;
   $('resultsNewGame').onclick = newGameFlow;
   $('resultsEnd').onclick = endGame;

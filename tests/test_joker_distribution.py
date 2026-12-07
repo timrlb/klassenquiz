@@ -50,7 +50,8 @@ async def main():
         check(errors, '25 of 30 played: off and on again keeps the same 2 open jokers', len(before) == 2 and after == before, before, after)
         # Too few open fields: the switch is on, no joker is added, and the message says why.
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)
-        await pg.evaluate('''(()=>{const g=__cq.game,open=__cq.quiz.categories.flatMap(c=>c.items.map(i=>i.id)).filter(id=>!g.played[id]);open.slice(0,3).forEach(id=>g.played[id]={alloc:{}});})()''')
+        # play the two parked jokers first: a parked joker that is still open comes back on purpose, which is not what this checks
+        await pg.evaluate('''(parked)=>{const g=__cq.game,open=__cq.quiz.categories.flatMap(c=>c.items.map(i=>i.id)).filter(id=>!g.played[id]);parked.concat(open.filter(id=>!parked.includes(id))).slice(0,3).forEach(id=>g.played[id]={alloc:{}});}''', after)
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(400)
         late = await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.filter(id=>!__cq.game.played[id]).length, document.getElementById("toast").textContent]')
         await pg.screenshot(path=SH+'04_too_few_open.png')

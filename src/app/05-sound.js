@@ -39,7 +39,7 @@ const Sound = (() => {
   // Kicks and deep bass stay low: those speakers can't play them, they would only eat up the headroom.
   // tests/test_sound.py measures every sound and keeps the peaks below the limiter (a new sound needs an entry here).
   const LEVEL = {
-    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 16.5, pu_second: 15, pu_swap: 20, lead: 15,
+    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, lead: 15,
     flip: 17.5, timeup: 14, none: 14.5, soft: 16.5, undo: 20.5, turn: 20, open: 24.5, drumroll: 19.5, tick: 27, roll: 23
   };
   const buses = {};
@@ -96,18 +96,28 @@ const Sound = (() => {
     turn() { tone(988, 0, 0.12, { g: 0.05 }); tone(1319, 0.07, 0.18, { g: 0.05 }); },
     roll(k) { tone(880 + 440 * (k || 0), 0, 0.07, { type: 'triangle', g: 0.05, lp: 5000 }); },
     undo() { tone(1046.5, 0, 0.12, { type: 'triangle', g: 0.06 }); tone(784, 0.07, 0.18, { type: 'triangle', g: 0.06 }); },
-    // Power-ups, one sound each. Turbo: engine rising into a launch whoosh.
+    // Power-ups, one sound each, in time with their big moment (the coin forms at 1.4 s). Turbo: engine rising into a launch.
     pu_turbo() {
-      tone(110, 0, 0.55, { type: 'sawtooth', to: 440, glide: 0.5, g: 0.05, lp: 1800, lpTo: 5000 });
-      noise(0.25, 0.6, 0.07, 'bandpass', 500, 6000); kick(0.5, 0.15);
-      [783.99, 1046.5, 1567.98].forEach((f, i) => tone(f, 0.52 + i * 0.05, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }));
+      tone(110, 0, 1.35, { type: 'sawtooth', to: 440, glide: 1.2, g: 0.05, a: 1.1, lp: 1200, lpTo: 5000 });
+      noise(0.3, 1.05, 0.06, 'bandpass', 400, 5000); kick(1.4, 0.15);
+      [783.99, 1046.5, 1567.98].forEach((f, i) => tone(f, 1.42 + i * 0.05, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }));
     },
-    // Extra turn: the same little run twice ("once more!").
-    pu_extra() { [0, 0.26].forEach(t0 => [659.25, 880, 1318.5].forEach((f, i) => tone(f, t0 + i * 0.055, 0.2, { type: 'triangle', g: 0.065, echo: 0.1 }))); tone(1760, 0.5, 0.35, { g: 0.04 }); },
-    // Second chance: two heartbeats, then a soft sparkle.
-    pu_second() { [[0, 1], [0.2, 0.7], [0.75, 1], [0.95, 0.7]].forEach(([t, g]) => { kick(t, 0.05 * g); tone(150, t, 0.16, { type: 'triangle', to: 80, g: 0.12 * g, a: 0.004, lp: 1200 }); noise(t, 0.08, 0.12 * g, 'lowpass', 700); }); [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.15 + i * 0.06, 0.35, { g: 0.05, echo: 0.12 })); },
-    // Swap: two quick swishes back and forth, then a bright ping.
-    pu_swap() { noise(0, 0.2, 0.06, 'bandpass', 3000, 600); noise(0.22, 0.2, 0.06, 'bandpass', 600, 3000); tone(987.77, 0.45, 0.2, { type: 'triangle', g: 0.06 }); tone(1318.5, 0.52, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }); },
+    // Extra turn: the same little run twice ("once more!") while the arrow circles, then a bright ping.
+    pu_extra() {
+      noise(0.1, 1.1, 0.025, 'bandpass', 700, 3500);
+      [0.2, 0.62].forEach(t0 => [659.25, 880, 1318.5].forEach((f, i) => tone(f, t0 + i * 0.055, 0.2, { type: 'triangle', g: 0.065, echo: 0.1 })));
+      kick(1.4, 0.08); tone(1760, 1.4, 0.4, { g: 0.04, echo: 0.12 }); tone(2637, 1.47, 0.4, { g: 0.03 });
+    },
+    // Second chance: two heartbeats with the heart line, then a soft sparkle.
+    pu_second() {
+      [[0.55, 1], [0.75, 0.7], [1.03, 1], [1.24, 0.7]].forEach(([t, g]) => { kick(t, 0.05 * g); tone(150, t, 0.16, { type: 'triangle', to: 80, g: 0.12 * g, a: 0.004, lp: 1200 }); noise(t, 0.08, 0.12 * g, 'lowpass', 700); });
+      [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.42 + i * 0.06, 0.35, { g: 0.05, echo: 0.12 }));
+    },
+    // Swap: a swish as the arrows fly in, a whoosh while they circle, a click and a bright ping.
+    pu_swap() {
+      noise(0, 0.5, 0.06, 'bandpass', 3000, 600); noise(0.45, 0.95, 0.05, 'bandpass', 500, 4000);
+      tone(987.77, 1.3, 0.2, { type: 'triangle', g: 0.06 }); tone(1318.5, 1.42, 0.35, { type: 'triangle', g: 0.06, echo: 0.12 });
+    },
     lead() { [783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', g: 0.07, echo: 0.12 })); },
     drumroll(sec) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(i * 0.06, 0.07, 0.02 + 0.05 * (i / n), 'bandpass', 1800); },
     fanfare() {

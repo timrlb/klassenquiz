@@ -13,7 +13,7 @@ BIG = {'fanfare', 'jokerWin', 'tease', 'award', 'pu_turbo', 'pu_extra', 'pu_seco
 QUIET = {'tick', 'roll', 'drumroll'}
 RANGE = {'big': (-17, -12), 'feedback': (-21, -15.5), 'quiet': (-27, -19)}
 ARGS = {'roll': 0, 'drumroll': 2.4}
-DUR = {'fanfare': 4.5, 'jokerWin': 3, 'tease': 3, 'drumroll': 2.6, 'tick': 0.5, 'roll': 0.5}
+DUR = {'fanfare': 4.5, 'jokerWin': 3, 'tease': 3, 'drumroll': 2.6, 'tick': 0.5, 'roll': 0.5, 'pu_turbo': 3, 'pu_extra': 3, 'pu_second': 3, 'pu_swap': 3}
 
 MEASURE = r'''async ([code, names, arg, dur, noLimit]) => {
   const SR = 48000; let off = null;

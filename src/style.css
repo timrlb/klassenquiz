@@ -248,55 +248,100 @@ body.ready .app{opacity:1}
 .joker-sub{position:relative;font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:var(--goldt);background:rgba(255,255,255,.6);padding:5px 14px;border-radius:999px}
 @keyframes joker-flip{0%{opacity:0;transform:rotateY(-110deg) scale(.6)}60%{opacity:1;transform:rotateY(14deg) scale(1.04)}100%{transform:none}}
 @keyframes joker-pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}70%{transform:scale(1.18) rotate(12deg);opacity:1}100%{transform:none}}
-/* Power-up reveal: like the joker, in the power-up's colours, each with its own animation */
-.pu-reveal{position:fixed;inset:0;z-index:var(--z-pu);display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,var(--kgl),rgba(15,12,35,.55) 70%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer}
-.pu-reveal.visible{display:flex;animation:fade-in .2s ease-out both}
-.pur-card{position:relative;width:min(500px,84vw);aspect-ratio:5/4.3;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;padding:20px;text-align:center;
-  background:linear-gradient(150deg,var(--kp1),var(--kp2));box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 40px 90px -20px var(--kg);animation:pur-in .6s var(--spring) both}
-.pur-rays{position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 9deg,transparent 9deg 22deg);animation:spin 12s linear infinite}
+/* Power-up moment: a full-screen scene in the power-up's colours (no card). The emblem builds itself, each kind its own way, the
+   coin forms at --form (PUR_FORM in 08b-powerups.js), name and effect follow and stay for reading (bar = time left); then the
+   coin flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). */
+.pu-reveal{--form:1.4s;--text:1.7s;--S:clamp(140px,26vmin,280px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
+  background:rgba(13,10,36,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+.pu-reveal.visible{display:flex;animation:fade-in .25s ease-out both}
+.pu-reveal.leaving{background-color:rgba(13,10,36,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+/* the texts keep their entry animation's end state, so they leave with an animation of their own */
+.pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-coin):not(.pur-parts){animation:pur-out .3s ease-in forwards}
+@keyframes pur-out{from{opacity:1}to{opacity:0}}
 .pur-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.pur-kicker,.pur-emb,.pur-title,.pur-sub{position:relative}
-.pur-kicker{font-size:clamp(16px,1.8vw,21px);font-weight:900;letter-spacing:.1em;text-transform:uppercase;opacity:.95}
-.pur-emb{margin:6px 0 8px}
-.pu-emb.huge{width:clamp(104px,12vw,140px);height:clamp(104px,12vw,140px);box-shadow:0 0 0 5px #fff,0 0 0 12px rgba(255,255,255,.18),0 22px 40px -12px rgba(0,0,0,.45),inset 0 -8px 16px rgba(0,0,0,.2)}
-.pur-title{font-size:clamp(36px,4.8vw,58px);font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;text-shadow:0 4px 14px rgba(0,0,0,.25)}
-.pur-sub{margin-top:6px;font-size:clamp(17px,2vw,23px);font-weight:900;color:var(--kp2);background:rgba(255,255,255,.92);padding:8px 18px;border-radius:999px;max-width:100%}
-@keyframes pur-in{0%{opacity:0;transform:scale(.55) rotate(-4deg)}60%{opacity:1;transform:scale(1.04) rotate(1deg)}100%{transform:none}}
-/* Turbo: the rocket shoots in from the lower left, streaks race past, the flame flickers */
-.pk-turbo .pur-emb .pu-emb{animation:pur-launch .75s cubic-bezier(.2,1.2,.35,1) .1s both,pur-rumble .12s linear .85s 10 alternate}
+.pur-kicker,.pur-title,.pur-sub,.pur-time{position:relative;z-index:2}
+.pur-kicker{font-size:clamp(20px,2.3vw,30px);font-weight:900;letter-spacing:.08em;text-transform:uppercase;animation:pur-down .5s var(--spring) .1s both}
+.pur-title{font-size:clamp(40px,5.6vw,72px);font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;text-shadow:0 4px 18px rgba(0,0,0,.35);animation:pur-up .6s var(--spring) var(--form) both}
+.pur-sub{max-width:min(900px,92vw);font-size:clamp(22px,2.7vw,34px);font-weight:900;line-height:1.25;color:var(--kp2);background:#fff;padding:12px 28px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:pur-up .6s var(--spring) var(--text) both}
+.pur-time{width:min(300px,60vw);height:6px;margin-top:4px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;animation:fade-in .3s ease-out var(--text) both}
+.pur-time i{display:block;height:100%;background:rgba(255,255,255,.85);transform-origin:left;animation:pur-time 3s linear both}
+@keyframes pur-time{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pur-down{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes pur-up{from{opacity:0;transform:translateY(28px) scale(.9)}to{opacity:1;transform:none}}
+/* the stage: everything centred on the emblem */
+.pur-stage{position:relative;z-index:1;width:var(--S);height:var(--S);margin:clamp(6px,2vh,26px) 0}
+.pur-stage>span{position:absolute;pointer-events:none}
+.pur-rays{left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(rgba(255,255,255,.1) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 38%);mask:radial-gradient(circle,#000 0,transparent 38%);opacity:0;animation:fade-in .8s ease-out var(--form) both,spin 20s linear infinite}
+.pur-glow{inset:-140%;border-radius:50%;background:radial-gradient(circle,var(--kp1) 0,var(--kg) 30%,transparent 66%);opacity:0;animation:fade-in .7s ease-out var(--form) both}
+.pur-coin{inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
+  box-shadow:0 0 0 6px #fff,0 0 0 16px rgba(255,255,255,.16),0 26px 50px -14px rgba(0,0,0,.55),inset 0 -10px 20px rgba(0,0,0,.2);animation:pur-coin .7s var(--spring) var(--form) both}
+@keyframes pur-coin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.pur-burst{inset:-8%;border-radius:50%;border:6px solid #fff;opacity:0;animation:pur-burst .8s ease-out var(--form) both}
+@keyframes pur-burst{0%{opacity:0;transform:scale(.5)}8%{opacity:.95}100%{opacity:0;transform:scale(2.6)}}
+.pur-spark{left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 2px var(--k1);opacity:0;animation:pur-spark .9s cubic-bezier(.1,.7,.3,1) calc(var(--form) + var(--d,0s)) both}
+@keyframes pur-spark{0%{opacity:0;transform:rotate(var(--a)) translateX(0)}6%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--S) * .9)) scale(.3)}}
+.pur-parts{position:absolute;inset:18%}
+.pur-part{position:absolute;inset:0;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 12px var(--k1)) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.pur-part .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
+/* Swap: the two arrows fly in from both sides, circle around each other and click together into the emblem */
+.pk-swap .pur-parts{animation:sw-orbit 1s cubic-bezier(.5,0,.3,1) .45s both}
+@keyframes sw-orbit{from{transform:rotate(0)}to{transform:rotate(540deg)}}
+.pk-swap .p1{animation:sw-in1 .6s cubic-bezier(.2,.9,.3,1) both,sw-join .35s cubic-bezier(.4,0,.3,1.5) 1.1s forwards,sw-idle 1.6s ease-in-out 2s infinite}
+.pk-swap .p2{animation:sw-in2 .6s cubic-bezier(.2,.9,.3,1) both,sw-join2 .35s cubic-bezier(.4,0,.3,1.5) 1.1s forwards,sw-idle2 1.6s ease-in-out 2s infinite}
+@keyframes sw-in1{0%{opacity:0;transform:translate(-60vw,-34%) rotate(-30deg)}25%{opacity:1}100%{opacity:1;transform:translateY(-34%)}}
+@keyframes sw-in2{0%{opacity:0;transform:translate(60vw,34%) rotate(30deg)}25%{opacity:1}100%{opacity:1;transform:translateY(34%)}}
+@keyframes sw-join{from{transform:translateY(-34%)}to{transform:none}}
+@keyframes sw-join2{from{transform:translateY(34%)}to{transform:none}}
+@keyframes sw-idle{0%,100%{transform:none}50%{transform:translateX(6%)}}
+@keyframes sw-idle2{0%,100%{transform:none}50%{transform:translateX(-6%)}}
+.pur-swoosh{inset:-14%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(255,255,255,.75) 100%);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%,#000 70%,transparent 72%);mask:radial-gradient(circle,transparent 60%,#000 62%,#000 70%,transparent 72%);opacity:0;animation:sw-swoosh 1s cubic-bezier(.5,0,.3,1) .45s both}
+.pur-swoosh.s2{transform:rotate(180deg);animation-name:sw-swoosh2}
+@keyframes sw-swoosh{0%{opacity:0;transform:rotate(0)}20%,75%{opacity:1}100%{opacity:0;transform:rotate(540deg)}}
+@keyframes sw-swoosh2{0%{opacity:0;transform:rotate(180deg)}20%,75%{opacity:1}100%{opacity:0;transform:rotate(720deg)}}
+/* Turbo: the rocket races in from the lower left with speed streaks, shudders, then hovers with a flickering flame */
+.pk-turbo .p1{animation:tb-in 1.15s cubic-bezier(.3,.85,.3,1) .1s both,tb-rumble .07s linear 1.25s 8 alternate,tb-hover 1.8s ease-in-out 2s infinite}
+@keyframes tb-in{0%{opacity:0;transform:translate(-75vw,55vh) scale(.6)}12%{opacity:1}85%{opacity:1;transform:translate(5%,-5%) scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes tb-rumble{from{transform:translate(-2%,2%)}to{transform:translate(2%,-2%)}}
+@keyframes tb-hover{0%,100%{transform:none}50%{transform:translate(3%,-4%)}}
+.pur-part .g-flame,.pu-emb.idle .g-flame,.pu-emb.pur-flyer .g-flame{transform-box:fill-box;transform-origin:50% 0;animation:g-flame .12s ease-in-out infinite alternate}
+@keyframes g-flame{from{transform:scaleY(.75);opacity:.8}to{transform:scaleY(1.25);opacity:1}}
 .pk-turbo .pur-fx{transform:rotate(-45deg) scale(1.6)}
 .fx-streak{position:absolute;left:100%;top:var(--y);width:var(--w);height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75));animation:fx-streak .55s linear var(--d) infinite}
 @keyframes fx-streak{to{transform:translateX(-420%)}}
-@keyframes pur-launch{0%{opacity:0;transform:translate(-55vw,40vh) scale(.4)}70%{opacity:1;transform:translate(10px,-10px) scale(1.08)}100%{transform:none}}
-@keyframes pur-rumble{from{transform:translate(-1.5px,1.5px)}to{transform:translate(1.5px,-1.5px)}}
-.pu-emb.huge .g-flame,.pu-emb.idle .g-flame{animation:g-flame .14s ease-in-out infinite alternate}
-@keyframes g-flame{from{transform:scaleY(.75);opacity:.8}to{transform:scaleY(1.2);opacity:1}}
-/* Extra turn: the emblem spins in, the arrow keeps circling, rings ripple out */
-.pk-extra .pur-emb .pu-emb{animation:pur-spin .9s cubic-bezier(.2,1.1,.3,1) .05s both}
-.pu-emb.huge .g-spin,.pu-emb.idle .g-spin{animation:g-spin 1.6s cubic-bezier(.5,0,.3,1) infinite}
-@keyframes pur-spin{0%{opacity:0;transform:rotate(-540deg) scale(.3)}100%{opacity:1;transform:none}}
+/* Extra turn: the circling arrow draws itself while spinning, the play sign pops in, ripples keep going */
+.pk-extra .p1{animation:ex-spin 1.15s cubic-bezier(.2,.8,.3,1) .1s both,g-spin 1.6s cubic-bezier(.5,0,.3,1) 2s infinite}
+@keyframes ex-spin{0%{opacity:0;transform:rotate(-900deg) scale(.4)}15%{opacity:1}100%{opacity:1;transform:none}}
+.pk-extra .p1 .g-ring{stroke-dasharray:1 1;animation:ex-draw 1s ease-out .15s both}
+@keyframes ex-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pk-extra .p1 .g-head{transform-box:fill-box;transform-origin:center;animation:pur-pop .45s var(--spring) 1.05s both}
+.pk-extra .p2{animation:pur-pop .5s var(--spring) 1.2s both}
+.pur-wave{inset:0;border-radius:50%;border:5px solid rgba(255,255,255,.6);opacity:0;animation:fx-ring 1.5s ease-out calc(var(--form) + var(--d)) infinite}
+@keyframes fx-ring{0%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(2.6)}}
+.pu-emb.idle .g-spin{animation:g-spin 1.6s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes g-spin{0%{transform:rotate(0)}60%,100%{transform:rotate(-360deg)}}
-.fx-ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-130px 0 0 -100px;border-radius:50%;border:4px solid rgba(255,255,255,.55);opacity:0;animation:fx-ring 1.35s ease-out var(--d) infinite}
-@keyframes fx-ring{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
-/* Second chance: the heart beats, little hearts float up */
-.pk-second .pur-emb .pu-emb{animation:pur-beat 1.1s ease-in-out both,pur-beat2 1s ease-in-out 1.1s infinite}
-@keyframes pur-beat{0%{opacity:0;transform:scale(0)}30%{opacity:1;transform:scale(1.3)}45%{transform:scale(.92)}60%{transform:scale(1.18)}100%{transform:none}}
+@keyframes pur-pop{0%{opacity:0;transform:scale(.2) rotate(-30deg)}70%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
+/* Second chance: a heart line runs across, the heart beats twice with it, then the coin forms and little hearts float up */
+.pk-second .p1{animation:hb-in 1.4s linear .05s both,pur-beat2 1s ease-in-out 2s infinite}
+@keyframes hb-in{0%,28%{opacity:0;transform:scale(0)}36%{opacity:1;transform:scale(1.35)}44%{opacity:1;transform:scale(.88)}50%{transform:scale(1.18)}58%{transform:scale(.8)}70%{transform:scale(1.45)}78%{transform:scale(.9)}85%{transform:scale(1.22)}100%{opacity:1;transform:none}}
 @keyframes pur-beat2{0%,40%,100%{transform:none}15%{transform:scale(1.12)}28%{transform:scale(1.04)}}
-.fx-heart{position:absolute;left:var(--x);bottom:-30px;width:26px;height:26px;opacity:0;animation:fx-heart 1.9s ease-out var(--d) infinite}
+.pur-ecg{left:50%;top:50%;width:min(1000px,94vw);height:70%;margin:0 0 0 calc(min(1000px,94vw) / -2);transform:translateY(-50%);animation:ecg-fade .8s ease-out 1.7s both}
+.pur-ecg svg{width:100%;height:100%;overflow:visible}
+.pur-ecg path{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;filter:drop-shadow(0 0 6px var(--k1));animation:ex-draw 1.3s linear .05s both}
+@keyframes ecg-fade{to{opacity:.22}}
+.fx-heart{position:absolute;left:var(--x);bottom:-40px;width:36px;height:36px;opacity:0;animation:fx-heart 1.9s ease-out var(--d) infinite}
 .fx-heart svg{width:100%;height:100%;fill:rgba(255,255,255,.7)}
 @keyframes fx-heart{0%{opacity:0;transform:translateY(0) scale(var(--s)) rotate(var(--r))}20%{opacity:1}100%{opacity:0;transform:translateY(-110%) translateY(-320px) scale(var(--s)) rotate(calc(var(--r) * -1))}}
-/* Swap: two cards change places, then the arrows slide into place */
-.pk-swap .pur-emb .pu-emb{animation:pur-pop .7s var(--spring) .75s both}
-.pu-emb.huge .g-a1,.pu-emb.idle .g-a1{animation:g-a1 1.6s ease-in-out infinite}
-.pu-emb.huge .g-a2,.pu-emb.idle .g-a2{animation:g-a2 1.6s ease-in-out infinite}
+.pu-emb.idle .g-a1{animation:g-a1 1.6s ease-in-out infinite}
+.pu-emb.idle .g-a2{animation:g-a2 1.6s ease-in-out infinite}
 @keyframes g-a1{0%,100%{transform:none}50%{transform:translateX(2.5px)}}
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
-@keyframes pur-pop{0%{opacity:0;transform:scale(.2) rotate(-30deg)}100%{opacity:1;transform:none}}
-.fx-card{position:absolute;top:22%;left:50%;width:74px;height:98px;margin-left:-37px;border-radius:14px;background:#fff;color:var(--kp1);display:grid;place-items:center;font-family:var(--fnum);font-weight:900;font-size:44px;box-shadow:0 12px 26px -8px rgba(0,0,0,.4);opacity:0}
-.fx-card.a{animation:fx-card-a 1.2s ease-in-out both}
-.fx-card.b{animation:fx-card-b 1.2s ease-in-out both}
-@keyframes fx-card-a{0%{opacity:0;transform:translateX(-90px) rotate(-10deg)}15%{opacity:1}50%{transform:translate(0,-40px) rotate(6deg) scale(1.08)}85%{opacity:1;transform:translateX(90px) rotate(10deg)}100%{opacity:0;transform:translateX(90px) rotate(10deg) scale(.6)}}
-@keyframes fx-card-b{0%{opacity:0;transform:translateX(90px) rotate(10deg)}15%{opacity:1}50%{transform:translate(0,40px) rotate(-6deg) scale(.92)}85%{opacity:1;transform:translateX(-90px) rotate(-10deg)}100%{opacity:0;transform:translateX(-90px) rotate(-10deg) scale(.6)}}
+/* the flight to the team */
+.pu-emb.pur-flyer{position:fixed;z-index:var(--z-fx);margin:0;pointer-events:none;box-shadow:0 0 0 6px #fff,0 0 30px 6px var(--kg),0 20px 40px -12px rgba(0,0,0,.5)}
+.pur-trail{position:fixed;z-index:var(--z-fx);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--k1) 40%,rgba(255,255,255,0) 70%)}
+.pur-land{position:fixed;z-index:var(--z-fx);border-radius:50%;pointer-events:none;border:5px solid var(--k1);box-shadow:0 0 18px var(--kg)}
+.pu-badge.incoming{opacity:0}
+.team.pu-hit,.tile.pu-hit{animation:pu-hit 1s ease-out}
+@keyframes pu-hit{0%{box-shadow:0 0 0 0 var(--kg),0 0 0 0 var(--kgl)}35%{box-shadow:0 0 0 6px var(--k1),0 0 40px 14px var(--kg)}100%{box-shadow:0 0 0 0 var(--kgl),0 0 0 0 transparent}}
 /* Idle loop in the badge dialog */
 .pu-emb.idle{animation:pu-float 2.4s ease-in-out infinite}
 @keyframes pu-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -599,7 +644,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px}.scorebar .pu-badge .pu-emb{width:30px;height:30px}.scorebar.has-pu{padding-top:16px}}
+@media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 @media(prefers-reduced-motion:reduce){.aurora i,.joker-rays{animation:none}.board.intro .tile,.board.intro .category,.joker-card,.joker-star,.results-panel,.modal-box{animation:none!important}.qcard-inner,.pod,.pod.in{transition:none!important}.pod{opacity:1;transform:none}.confetti-piece{display:none}.drawer,.scrim,.team{transition:none}}
 
@@ -665,7 +710,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .decided + .modal-actions{justify-content:center}
 .scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
-@media(prefers-reduced-motion:reduce){.team.pick{transform:none}.pu-badge,.pu-badge.armed,.qpu-act,.pu-emb,.pu-emb *,.pur-card,.pur-rays,.pur-emb *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.team.pick{transform:none}.pu-badge,.pu-badge.armed,.qpu-act,.pu-emb,.pu-emb *,.pu-reveal *:not(.pur-time i){animation:none!important}.pur-burst,.pur-spark,.pur-swoosh,.pur-wave,.pur-ecg,.pur-rays{display:none}}
 .leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(79,70,229,.18)),var(--sh2)}
 .leadbanner .lb-icon{width:42px;height:42px}
 .leadbanner .lb-icon .ico{width:22px;height:22px}
