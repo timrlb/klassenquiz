@@ -59,7 +59,7 @@ const PAGES = {
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
       mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
-      mitem('star', t('jokersMenu'), (settings.allAnswer ? t('modeAllShort') : t('modeOneShort')) + ' · ' + (settings.jokers ? t('jokerOnShort') : t('jokerOffShort')), () => drawer.push('jokers'))
+      mitem('star', t('jokersMenu'), [settings.allAnswer ? t('modeAllShort') : t('modeOneShort'), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -351,7 +351,8 @@ const PAGES = {
     return { title: t('aiNewQuiz'), body, wide: true };
   },
 
-  // Game mode (who answers) as two explained choices, then jokers and (later) power-ups: one compact row each, in their game colour, with a switch.
+  // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
+  // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
   jokers() {
     const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
       icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
@@ -359,13 +360,16 @@ const PAGES = {
       modeCard(false, 'next', t('modeOne'), t('modeOneDesc')), modeCard(true, 'checks', t('allAnswer'), t('modeAllDesc')));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
+    const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
     const list = h('div', { class: 'mlist' },
       h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
-      h('div', { class: 'mitem pu soon' }, icon('bolt', 'pu-ico'),
-        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('morePowerUps'))), h('span', { class: 'soon-pill' }, t('comingSoon'))));
+      h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc', { n: puInterval(itemIndex.size) }))), puSw),
+      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.map(k => h('div', { class: 'pu-kind' }, h('span', { class: 'pu-kind-ic', 'aria-hidden': 'true' }, icon(PU[k].ic)),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null), h('span', { class: 'pu-desc' }, t(PU[k].desc)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
     return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
   }
@@ -424,7 +428,7 @@ async function deleteTeam(tm) {
   if (game.teams.length <= 1) return;
   const sc = teamScore(tm);
   if (sc !== 0 && !(await uiConfirm(t('deleteTeamConfirm', { name: tm.name, score: sc }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
-  game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
+  game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); cleanPowerUps(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
 }
 // Changing a quiz's language also renames teams that still carry a default name ("Team 2" -> "Equipo 2").
 function setGameLang(l) {

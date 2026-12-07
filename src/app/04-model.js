@@ -60,10 +60,17 @@ function sanitizeGame(raw, q) {
       if (v.jk === true) e.jk = true;
       if (typeof v.turn === 'string') e.turn = v.turn;
       if (v.all === true) e.all = true;
+      // Power-ups on this question: turbo teams (doubled), swapped-in question (counts the chosen question's value), second chance, extra turn.
+      if (Array.isArray(v.tb)) { const tb = v.tb.filter(x => typeof x === 'string'); if (tb.length) e.tb = tb; }
+      if (Number.isSafeInteger(v.base) && v.base > 0) e.base = v.base;
+      if (typeof v.sw === 'string') e.sw = v.sw;
+      if (typeof v.sc === 'string') e.sc = v.sc;
+      if (v.xt === true) e.xt = true;
       g.played[k] = e;
     }
   }
   if (raw && Array.isArray(raw.jokers)) g.jokers = raw.jokers.filter(x => typeof x === 'string');
+  readPowerUps(raw, g);
   g.finishedShown = !!(raw && raw.finishedShown);
   g.decidedShown = !!(raw && raw.decidedShown);
   g.ended = !!(raw && raw.ended);
@@ -98,11 +105,11 @@ function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (
 function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc12:' + rgba(c, 0.12) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
-function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; clearPowerUps(g); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
 let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
 // Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones
@@ -154,7 +161,12 @@ function ensureJokers(q, g, deal) {
 
 function reindex() { itemIndex = new Map(); quiz.categories.forEach((c, ci) => c.items.forEach((it, ri) => itemIndex.set(it.id, { item: it, c: ci, r: ri }))); }
 function isJoker(id) { const e = game.played[id]; return e ? !!e.jk || game.jokers.includes(id) : settings.jokers && game.jokers.includes(id); }
-function baseValue(id) { const p = itemIndex.get(id); return p ? quiz.points[p.r] : 0; }
+// A swapped-in question counts the value of the question that was chosen first.
+function baseValue(id) {
+  const e = game.played[id]; if (e && e.base) return e.base;
+  if (!e && game.swap && game.swap.to === id) return game.swap.base;
+  const p = itemIndex.get(id); return p ? quiz.points[p.r] : 0;
+}
 function valueOf(id) { return baseValue(id) * (isJoker(id) ? JOKER_FACTOR : 1); }
 function allocOf(entry, tid) { return entry && entry.alloc && Number.isSafeInteger(entry.alloc[tid]) ? entry.alloc[tid] : 0; }
 function awardedTo(tid) { let s = 0; for (const k in game.played) s += allocOf(game.played[k], tid); return s; }

@@ -37,6 +37,8 @@
   --ok:#10b981;--okm:#059669;--okd:#047857;--red:#e5484d;--amber:#f59e0b;
   /* Text on gold, pale indigo tint, light grey surfaces */
   --goldt:#6b4103;--tint:#eef0ff;--surface:#f6f8fc;--surface2:#f2f4f9;
+  /* Catch-up power-ups: pink to violet, apart from the six team colours and from gold (white text at least 4.6 : 1) */
+  --pu1:#db2777;--pu2:#7c3aed;--pug:linear-gradient(120deg,var(--pu1),var(--pu2));--pusd:rgba(124,58,237,.75);
   /* Page layers, bottom to top. Small z-index values inside components (2, 3) only order their own children. */
   --z-overlay:10;--z-joker:42;--z-results:45;--z-scrim:50;--z-drawer:51;--z-lightbox:60;--z-banner:65;--z-fx:66;--z-modal:80;--z-toast:90;--z-snack:95;
   --sh1:0 1px 2px rgba(20,33,61,.06),0 6px 16px -6px rgba(20,33,61,.12);
@@ -99,6 +101,17 @@ body.ready .app{opacity:1}
 .team.lead .crown{display:inline-flex}
 .team-score{font-family:var(--fnum);font-weight:900;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.01em;color:var(--tcd)}
 .scorebar.many .team{padding:8px 8px 10px}
+/* Power-up badge: a pill on the top right edge of the team card (the "your turn" pill sits in the middle) */
+.pu-badge{position:absolute;top:-16px;right:-10px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 10px;border-radius:999px;background:var(--pug);color:#fff;font-size:13.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--pusd);animation:pu-glow 2.6s ease-in-out infinite}
+.pu-badge .ico{width:17px;height:17px}
+.pu-badge::after{content:'';position:absolute;inset:-8px}
+.pu-badge:focus-visible{outline:3px solid rgba(124,58,237,.5);outline-offset:2px}
+.pu-badge.armed{animation:pu-armed 1s ease-in-out infinite alternate}
+.scorebar.many .pu-badge{width:32px;height:32px;padding:0;justify-content:center}
+.scorebar.many .pu-label{display:none}
+@keyframes pu-glow{0%,100%{box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--pusd)}50%{box-shadow:0 0 0 2.5px #fff,0 0 0 7px rgba(219,39,119,.16),0 8px 22px -4px var(--pusd)}}
+@keyframes pu-armed{from{box-shadow:0 0 0 2.5px #fff,0 0 0 4px rgba(219,39,119,.2),0 8px 18px -6px var(--pusd)}to{box-shadow:0 0 0 2.5px #fff,0 0 0 10px rgba(219,39,119,.28),0 0 28px 2px var(--pusd)}}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
 
@@ -122,6 +135,9 @@ body.ready .app{opacity:1}
 .tile.used .tile-num{background:none;color:rgba(28,27,63,.14)}
 .tile.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(20,33,61,.07)}
 .tile.empty .tile-num{opacity:.4}
+.tile.seen{box-shadow:var(--sh1),inset 0 0 0 3px rgba(124,58,237,.4)}
+.tile-seen{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:var(--pug);color:#fff;box-shadow:0 4px 10px -4px var(--pusd)}
+.tile-seen .ico{width:62%;height:62%}
 .board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
 .board.intro .category{animation-delay:0s}
 @keyframes tile-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
@@ -144,6 +160,9 @@ body.ready .app{opacity:1}
 .qpts{flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
 .qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
 .qjoker{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:34px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);padding:0 13px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px rgba(245,179,1,.9)}
+.qpu{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;background:var(--pug);color:#fff;padding:0 14px 0 11px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px var(--pusd),inset 0 0 0 1px rgba(255,255,255,.25)}
+.qpu .ico{width:16px;height:16px}
+.qjoker:not(.hidden)~.qpu{margin-left:0}
 .qtimer{position:absolute;left:28px;right:28px;bottom:7px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
 .qtimer i{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.9);transform-origin:left center;transform:scaleX(1)}
 .qtimer.t-warn i{background:#fde047;animation:tpulse .5s ease-in-out infinite alternate}
@@ -161,6 +180,10 @@ body.ready .app{opacity:1}
 .qtext.placeholder{color:var(--muted);font-style:italic;font-weight:700}
 .qimage{display:block;max-width:100%;max-height:calc(var(--vh) * .38);object-fit:contain;align-self:flex-start;border-radius:18px;box-shadow:var(--sh1);background:#f4f6fa;cursor:zoom-in}
 .qfoot{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:6px clamp(24px,4vw,64px) clamp(24px,3vw,40px)}
+.qpu-actions{margin-right:auto;display:flex;gap:10px;min-width:0}
+.qpu-act{display:inline-flex;align-items:center;gap:9px;min-height:56px;padding:0 22px 0 18px;border:0;border-radius:18px;background:var(--pug);color:#fff;font-weight:850;font-size:clamp(16px,1.5vw,20px);box-shadow:0 10px 24px -10px var(--pusd);animation:pu-glow 2.6s ease-in-out infinite}
+.qpu-act .ico{width:22px;height:22px}
+.qpu-act small{font-size:.72em;font-weight:800;opacity:.9;padding-left:10px;margin-left:2px;border-left:1px solid rgba(255,255,255,.45);white-space:nowrap}
 .alabel{font-size:clamp(12px,1.1vw,15px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--g3)}
 .atext{font-weight:800;font-size:clamp(26px,3.3vw,52px);line-height:1.18;letter-spacing:-.012em;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin-top:-8px;text-wrap:pretty}
 .atext.long{font-size:clamp(22px,2.6vw,40px)}
@@ -411,16 +434,21 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
 .pu-x{display:inline-block;padding:1px 7px;border-radius:99px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);font-weight:900;font-size:12px}
-.mitem.soon{cursor:default;color:var(--muted)}
-.mitem.soon:hover{background:transparent}
-.mitem.soon>.ico:first-child{background:#cfd5e2}
+.pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.pu-grad .ico{width:100%;height:100%}
+/* The four power-ups under their switch: explained, for reading only */
+.pu-kinds{display:grid;gap:12px;padding:4px 16px 16px 70px;transition:opacity .3s}
+.pu-kinds.off{opacity:.5}
+.pu-kind{display:flex;align-items:flex-start;gap:12px;font-size:15px;font-weight:750;color:var(--ink)}
+.pu-kind-ic{flex:none;width:30px;height:30px;padding:6px;border-radius:10px;background:#f6eefe;color:var(--pu2)}
+.pu-kind-ic .ico{width:100%;height:100%}
+.pu-kind .pu-desc{font-size:13px}
 .mitem.mode{align-items:flex-start;padding:14px 16px}
 .mitem.mode>.ico:first-child{margin-top:2px}
 .mitem.mode.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--g3)}
 .mode-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#eef0f6;color:var(--muted);font-size:11.5px;font-weight:800;vertical-align:2px}
 .radio{flex:none;width:24px;height:24px;margin-top:6px;border-radius:50%;box-shadow:inset 0 0 0 2px #b5bdcc;display:grid;place-items:center}
 .mitem.mode.on .radio{box-shadow:inset 0 0 0 7px var(--g3);background:#fff}
-.soon-pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:#eef0f6;color:var(--muted);white-space:nowrap}
 
 /* Editor: categories with their questions */
 .qcat{margin:0 0 18px}
@@ -502,6 +530,11 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .modal.open{display:flex;animation:fade-in .2s ease-out both}
 .modal-box{background:#fff;border-radius:26px;box-shadow:var(--sh3);width:min(540px,100%);max-height:calc(var(--vh) - 32px);overflow:auto;padding:24px;color:var(--ink);animation:pop-in .45s var(--spring) both}
 .modal-box h3{margin:0 0 10px;font-size:21px;font-weight:900}
+.pu-modal{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.pu-modal-ic{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;background:var(--pug);color:#fff;box-shadow:0 14px 28px -12px var(--pusd);margin:4px 0 8px}
+.pu-modal-ic .ico{width:36px;height:36px}
+.pu-modal-team{font-size:12.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--tcd)}
+.pu-why{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--surface2);color:var(--ink2);font-weight:750;font-size:14.5px;line-height:1.4}
 .modal-text{margin:0 0 14px;line-height:1.5;color:var(--ink2);white-space:pre-line;font-size:15.5px}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
 .modal-actions .btn{min-width:110px}
@@ -585,7 +618,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .decided + .modal-actions{justify-content:center}
 .scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
-@media(prefers-reduced-motion:reduce){.team.pick{transform:none}}
+.leadbanner.pu-ic .lb-icon{background:var(--pug);color:#fff}
+@media(prefers-reduced-motion:reduce){.team.pick{transform:none}.pu-badge,.pu-badge.armed,.qpu-act{animation:none}}
 .leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(79,70,229,.18)),var(--sh2)}
 .leadbanner .lb-icon{width:42px;height:42px}
 .leadbanner .lb-icon .ico{width:22px;height:22px}
@@ -650,6 +684,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
           <span class="qcatlabel" id="questionCategory"></span>
           <span class="qpts" id="questionValue"></span>
           <span class="qjoker hidden" id="jokerNotice"></span>
+          <span class="qpu hidden" id="puNotice"></span>
           <div class="qtimer hidden" id="qtimer"><i id="qtimerBar"></i></div>
         </header>
         <div class="qbody" id="qbodyFront">
@@ -659,7 +694,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
             <div class="qopts hidden" id="questionOpts"></div>
           </div>
         </div>
-        <footer class="qfoot"><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
+        <footer class="qfoot"><div class="qpu-actions" id="puAction"></div><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
       </article>
       <article class="qface qback">
         <header class="qhead">
@@ -787,7 +822,6 @@ de: {
   catsN_1: "1 Kategorie",
   ceremony: "Zur Siegerehrung",
   close: "Schließen",
-  comingSoon: "Folgt bald",
   copyManual: "Automatisches Kopieren ist hier nicht möglich. Markiere den Text und kopiere ihn von Hand.",
   copyManualTitle: "Bitte manuell kopieren",
   copySuffix: "(Kopie)",
@@ -869,7 +903,6 @@ de: {
   modeQ: "Wer antwortet?",
   more: "Mehr",
   morePoints: "Weitere Optionen",
-  morePowerUps: "Weitere Power-Ups",
   moveDown: "Nach unten",
   moveUp: "Nach oben",
   myQuizzes: "Meine Quizze",
@@ -906,10 +939,48 @@ de: {
   pointsN: "{n} Punkte",
   pointsN_1: "1 Punkt",
   pointsWord: "Punkte",
+  powerUps: "Aufhol-Power-Ups",
   previousAward: "Bisher vergeben: {list}. Eine neue Vergabe ersetzt diese.",
   print: "Drucken / als PDF sichern",
   progressLabel: "{n} von {total} Fragen gespielt",
   promptCopied: "Auftrag kopiert. In die KI einfügen und danach die Antwort-Tabelle in Schritt 3 einfügen.",
+  puArmed: "Schon eingesetzt. Wirkt bei der nächsten Frage.",
+  puArmedShort: "aktiv",
+  puExtra: "Extrazug",
+  puExtraDesc: "Vor dem Aussuchen einer Frage einsetzen: Nach dieser Frage ist das Team gleich noch einmal dran.",
+  puExtraNow: "{name} ist noch einmal dran!",
+  puExtraOn: "Extrazug: {name} ist nach dieser Frage gleich noch einmal dran!",
+  puExtraShort: "Extrazug",
+  puGot: "{name} holt auf: {pu}!",
+  puLater: "Später",
+  puMenuDesc: "Wer deutlich zurückliegt, bekommt etwa alle {n} Fragen eins, bei großem Rückstand ein stärkeres.",
+  puOffShort: "Power-Ups aus",
+  puOffToast: "Aufhol-Power-Ups aus",
+  puOnShort: "Power-Ups an",
+  puOnToast: "Aufhol-Power-Ups an",
+  puSecond: "Zweite Chance",
+  puSecondDesc: "Nach einer falschen Antwort, bevor die Lösung gezeigt wird: Das Team darf noch einmal antworten. Nicht bei Wahr/Falsch-Fragen.",
+  puSecondOn: "Zweite Chance: {name} darf noch einmal antworten!",
+  puSecondShort: "2. Chance",
+  puSeen: "schon gesehen",
+  puStrongTag: "großer Rückstand",
+  puSwap: "Frage tauschen",
+  puSwapDesc: "Einsetzen, wenn die Frage zu sehen ist: Eine andere Frage wird zugelost. Sie zählt so viel wie die gewählte. Die erste Frage bleibt offen.",
+  puSwapOn: "Frage getauscht! Sie zählt {n} Punkte.",
+  puSwapShort: "Tauschen",
+  puTakeBack: "Zurücknehmen",
+  puTurbo: "Turbo ×2",
+  puTurboDesc: "Vor dem Aussuchen einer Frage einsetzen: Die nächste Frage zählt für das Team doppelt, wenn es richtig antwortet. Landet es auf einem Joker, bleibt der Turbo für später.",
+  puTurboKept: "Turbo bleibt für später",
+  puTurboOn: "Turbo für {name}: Die nächste Frage zählt doppelt!",
+  puUseNow: "Jetzt einsetzen",
+  puWhyBoard: "Einsetzbar, bevor die nächste Frage geöffnet wird.",
+  puWhyJoker: "Joker-Fragen können nicht getauscht werden.",
+  puWhyMode: "Im Modus „Alle Teams antworten“ nicht einsetzbar.",
+  puWhyNone: "Es ist keine andere Frage mehr offen.",
+  puWhyQuestion: "Einsetzbar, wenn {name} dran ist und die Frage zu sehen ist, bevor die Lösung gezeigt wird.",
+  puWhyTf: "Bei Wahr/Falsch-Fragen nicht möglich.",
+  puWhyTurn: "Einsetzbar, wenn {name} dran ist und keine Frage offen ist.",
   questionImage: "Bild zur Frage",
   questionLabel: "Frage",
   questionPh: "Frage eingeben",
@@ -1053,7 +1124,6 @@ en: {
   catsN_1: "1 category",
   ceremony: "Award ceremony",
   close: "Close",
-  comingSoon: "Coming soon",
   copyManual: "Automatic copying isn't possible here. Select the text and copy it manually.",
   copyManualTitle: "Please copy manually",
   copySuffix: "(copy)",
@@ -1135,7 +1205,6 @@ en: {
   modeQ: "Who answers?",
   more: "More",
   morePoints: "More options",
-  morePowerUps: "More power-ups",
   moveDown: "Move down",
   moveUp: "Move up",
   myQuizzes: "My quizzes",
@@ -1172,10 +1241,48 @@ en: {
   pointsN: "{n} points",
   pointsN_1: "1 point",
   pointsWord: "points",
+  powerUps: "Catch-up power-ups",
   previousAward: "Previously awarded: {list}. A new allocation replaces it.",
   print: "Print / save as PDF",
   progressLabel: "{n} of {total} questions played",
   promptCopied: "Request copied. Paste it into the AI, then paste the table from its reply in step 3.",
+  puArmed: "Already in use. Takes effect on the next question.",
+  puArmedShort: "active",
+  puExtra: "Extra turn",
+  puExtraDesc: "Use before choosing a question: after that question the team gets another turn straight away.",
+  puExtraNow: "{name} goes again!",
+  puExtraOn: "Extra turn: {name} goes again after this question!",
+  puExtraShort: "Extra turn",
+  puGot: "{name} gets a boost: {pu}!",
+  puLater: "Later",
+  puMenuDesc: "A team that falls clearly behind gets one about every {n} questions, a stronger one when far behind.",
+  puOffShort: "power-ups off",
+  puOffToast: "Catch-up power-ups off",
+  puOnShort: "power-ups on",
+  puOnToast: "Catch-up power-ups on",
+  puSecond: "Second chance",
+  puSecondDesc: "After a wrong answer, before the solution is shown: the team may answer once more. Not for true/false questions.",
+  puSecondOn: "Second chance: {name} may answer again!",
+  puSecondShort: "2nd chance",
+  puSeen: "already seen",
+  puStrongTag: "far behind",
+  puSwap: "Swap question",
+  puSwapDesc: "Use while the question is shown: another question is drawn. It counts as much as the one chosen. The first question stays open.",
+  puSwapOn: "Question swapped! It counts {n} points.",
+  puSwapShort: "Swap",
+  puTakeBack: "Take back",
+  puTurbo: "Turbo ×2",
+  puTurboDesc: "Use before choosing a question: the next question counts double for the team if it answers correctly. If it lands on a joker, the turbo is kept for later.",
+  puTurboKept: "Turbo kept for later",
+  puTurboOn: "Turbo for {name}: the next question counts double!",
+  puUseNow: "Use now",
+  puWhyBoard: "Can be used before the next question is opened.",
+  puWhyJoker: "Joker questions cannot be swapped.",
+  puWhyMode: "Not available in the “All teams answer” mode.",
+  puWhyNone: "No other question is left open.",
+  puWhyQuestion: "Can be used when it is {name}’s turn and the question is shown, before the solution appears.",
+  puWhyTf: "Not possible for true/false questions.",
+  puWhyTurn: "Can be used when it is {name}’s turn and no question is open.",
   questionImage: "Image for the question",
   questionLabel: "Question",
   questionPh: "Enter question",
@@ -1319,7 +1426,6 @@ fr: {
   catsN_1: "1 catégorie",
   ceremony: "Remise des prix",
   close: "Fermer",
-  comingSoon: "Bientôt",
   copyManual: "La copie automatique n’est pas possible ici. Sélectionnez le texte et copiez-le manuellement.",
   copyManualTitle: "Copie manuelle",
   copySuffix: "(copie)",
@@ -1401,7 +1507,6 @@ fr: {
   modeQ: "Qui répond ?",
   more: "Plus",
   morePoints: "Plus d’options",
-  morePowerUps: "Autres power-ups",
   moveDown: "Descendre",
   moveUp: "Monter",
   myQuizzes: "Mes quiz",
@@ -1438,10 +1543,48 @@ fr: {
   pointsN: "{n} points",
   pointsN_1: "1 point",
   pointsWord: "points",
+  powerUps: "Power-ups de rattrapage",
   previousAward: "Déjà attribué : {list}. Une nouvelle attribution la remplace.",
   print: "Imprimer / enregistrer en PDF",
   progressLabel: "{n} questions jouées sur {total}",
   promptCopied: "Consigne copiée. Collez-la dans l’IA, puis collez le tableau de sa réponse à l’étape 3.",
+  puArmed: "Déjà activé. Agit sur la question suivante.",
+  puArmedShort: "activé",
+  puExtra: "Tour bonus",
+  puExtraDesc: "À utiliser avant de choisir une question : après cette question, l’équipe rejoue immédiatement.",
+  puExtraNow: "{name} rejoue !",
+  puExtraOn: "Tour bonus : {name} rejoue après cette question !",
+  puExtraShort: "Tour bonus",
+  puGot: "{name} reçoit un bonus : {pu} !",
+  puLater: "Plus tard",
+  puMenuDesc: "Une équipe nettement distancée en reçoit un environ toutes les {n} questions, un plus fort si l’écart est grand.",
+  puOffShort: "power-ups désactivés",
+  puOffToast: "Power-ups de rattrapage désactivés",
+  puOnShort: "power-ups activés",
+  puOnToast: "Power-ups de rattrapage activés",
+  puSecond: "Seconde chance",
+  puSecondDesc: "Après une mauvaise réponse, avant d’afficher la solution : l’équipe peut répondre une nouvelle fois. Pas pour les questions vrai/faux.",
+  puSecondOn: "Seconde chance : {name} peut répondre à nouveau !",
+  puSecondShort: "2e chance",
+  puSeen: "déjà vue",
+  puStrongTag: "gros retard",
+  puSwap: "Changer de question",
+  puSwapDesc: "À utiliser quand la question est affichée : une autre question est tirée au sort. Elle vaut autant que celle choisie. La première question reste ouverte.",
+  puSwapOn: "Question échangée ! Elle vaut {n} points.",
+  puSwapShort: "Échange",
+  puTakeBack: "Annuler",
+  puTurbo: "Turbo ×2",
+  puTurboDesc: "À utiliser avant de choisir une question : la question suivante compte double pour l’équipe si elle répond correctement. Si elle tombe sur un joker, le turbo est conservé pour plus tard.",
+  puTurboKept: "Turbo gardé pour plus tard",
+  puTurboOn: "Turbo pour {name} : la question suivante compte double !",
+  puUseNow: "Utiliser maintenant",
+  puWhyBoard: "Utilisable avant l’ouverture de la question suivante.",
+  puWhyJoker: "Les questions joker ne peuvent pas être échangées.",
+  puWhyMode: "Indisponible en mode « Toutes les équipes répondent ».",
+  puWhyNone: "Il ne reste aucune autre question ouverte.",
+  puWhyQuestion: "Utilisable quand c’est le tour de {name} et que la question est affichée, avant la solution.",
+  puWhyTf: "Impossible pour les questions vrai/faux.",
+  puWhyTurn: "Utilisable quand c’est le tour de {name} et qu’aucune question n’est ouverte.",
   questionImage: "Image de la question",
   questionLabel: "Question",
   questionPh: "Saisir la question",
@@ -1585,7 +1728,6 @@ es: {
   catsN_1: "1 categoría",
   ceremony: "Entrega de premios",
   close: "Cerrar",
-  comingSoon: "Próximamente",
   copyManual: "Aquí no es posible copiar automáticamente. Selecciona el texto y cópialo a mano.",
   copyManualTitle: "Copiar a mano",
   copySuffix: "(copia)",
@@ -1667,7 +1809,6 @@ es: {
   modeQ: "¿Quién responde?",
   more: "Más",
   morePoints: "Más opciones",
-  morePowerUps: "Más power-ups",
   moveDown: "Bajar",
   moveUp: "Subir",
   myQuizzes: "Mis quizzes",
@@ -1704,10 +1845,48 @@ es: {
   pointsN: "{n} puntos",
   pointsN_1: "1 punto",
   pointsWord: "puntos",
+  powerUps: "Potenciadores para remontar",
   previousAward: "Asignado antes: {list}. Una nueva asignación lo sustituye.",
   print: "Imprimir / guardar como PDF",
   progressLabel: "{n} de {total} preguntas jugadas",
   promptCopied: "Encargo copiado. Pégalo en la IA y luego pega la tabla de su respuesta en el paso 3.",
+  puArmed: "Ya activado. Actúa en la siguiente pregunta.",
+  puArmedShort: "activado",
+  puExtra: "Turno extra",
+  puExtraDesc: "Úsalo antes de elegir una pregunta: después de esa pregunta, el equipo vuelve a jugar enseguida.",
+  puExtraNow: "¡{name} vuelve a jugar!",
+  puExtraOn: "¡Turno extra: {name} vuelve a jugar después de esta pregunta!",
+  puExtraShort: "Turno extra",
+  puGot: "¡{name} recibe un impulso: {pu}!",
+  puLater: "Más tarde",
+  puMenuDesc: "Un equipo que se queda claramente atrás recibe uno cada {n} preguntas aproximadamente, y uno más fuerte si va muy atrás.",
+  puOffShort: "potenciadores no",
+  puOffToast: "Potenciadores para remontar desactivados",
+  puOnShort: "potenciadores sí",
+  puOnToast: "Potenciadores para remontar activados",
+  puSecond: "Segunda oportunidad",
+  puSecondDesc: "Tras una respuesta incorrecta, antes de mostrar la solución: el equipo puede responder otra vez. No en preguntas de verdadero/falso.",
+  puSecondOn: "¡Segunda oportunidad: {name} puede responder otra vez!",
+  puSecondShort: "Otro intento",
+  puSeen: "ya vista",
+  puStrongTag: "muy atrás",
+  puSwap: "Cambiar pregunta",
+  puSwapDesc: "Úsalo cuando se vea la pregunta: se sortea otra pregunta. Vale lo mismo que la elegida. La primera pregunta sigue abierta.",
+  puSwapOn: "¡Pregunta cambiada! Vale {n} puntos.",
+  puSwapShort: "Cambio",
+  puTakeBack: "Deshacer",
+  puTurbo: "Turbo ×2",
+  puTurboDesc: "Úsalo antes de elegir una pregunta: la siguiente pregunta vale el doble para el equipo si responde bien. Si cae en un comodín, el turbo se guarda para más tarde.",
+  puTurboKept: "Turbo guardado para después",
+  puTurboOn: "¡Turbo para {name}: la siguiente pregunta vale el doble!",
+  puUseNow: "Usar ahora",
+  puWhyBoard: "Se puede usar antes de abrir la siguiente pregunta.",
+  puWhyJoker: "Las preguntas con comodín no se pueden cambiar.",
+  puWhyMode: "No disponible en el modo «Todos los equipos responden».",
+  puWhyNone: "No queda ninguna otra pregunta abierta.",
+  puWhyQuestion: "Se puede usar cuando sea el turno de {name} y se vea la pregunta, antes de mostrar la solución.",
+  puWhyTf: "No es posible en preguntas de verdadero/falso.",
+  puWhyTurn: "Se puede usar cuando sea el turno de {name} y no haya ninguna pregunta abierta.",
   questionImage: "Imagen de la pregunta",
   questionLabel: "Pregunta",
   questionPh: "Escribir la pregunta",
@@ -1888,6 +2067,9 @@ const ICONS = {
   ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
   half: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/>',
   bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+  // Power-ups: second chance (an extra life), a seen question (swapped away).
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
   gem: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4L8 9l4 11 4-11-1.5-5"/>',
   fire: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.2 3.6-8.3.4 2 1.6 3.1 2.6 3.6.2-2.8 1.6-5.2 3.8-6.6-.4 3 1.4 4.7 2.4 6.4.9 1.5 1.1 2.8 1.1 4.9C19 18.4 15.9 21 12 21z"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
@@ -2027,7 +2209,7 @@ const Store = (() => {
 // ---------------------------------------------------------------- state
 const store = { order: [], activeId: null };
 const quizzes = {}, games = {};
-const settings = { sound: true, timer: 0, jokers: true, allAnswer: false };
+const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true };
 // Jokers are a global setting: always double points, count follows the board size.
 const JOKER_FACTOR = 2;
 // The joker star as it appears in the game (reveal card); also used on the joker settings page.
@@ -2046,7 +2228,7 @@ function flush() {
   saving = saving.then(async () => {
     for (const k of keys) {
       let v;
-      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, seed: SEED_VERSION };
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, powerUps: settings.powerUps, seed: SEED_VERSION };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
       catch (e) { if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); } }
@@ -2119,10 +2301,17 @@ function sanitizeGame(raw, q) {
       if (v.jk === true) e.jk = true;
       if (typeof v.turn === 'string') e.turn = v.turn;
       if (v.all === true) e.all = true;
+      // Power-ups on this question: turbo teams (doubled), swapped-in question (counts the chosen question's value), second chance, extra turn.
+      if (Array.isArray(v.tb)) { const tb = v.tb.filter(x => typeof x === 'string'); if (tb.length) e.tb = tb; }
+      if (Number.isSafeInteger(v.base) && v.base > 0) e.base = v.base;
+      if (typeof v.sw === 'string') e.sw = v.sw;
+      if (typeof v.sc === 'string') e.sc = v.sc;
+      if (v.xt === true) e.xt = true;
       g.played[k] = e;
     }
   }
   if (raw && Array.isArray(raw.jokers)) g.jokers = raw.jokers.filter(x => typeof x === 'string');
+  readPowerUps(raw, g);
   g.finishedShown = !!(raw && raw.finishedShown);
   g.decidedShown = !!(raw && raw.decidedShown);
   g.ended = !!(raw && raw.ended);
@@ -2157,11 +2346,11 @@ function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (
 function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc12:' + rgba(c, 0.12) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
-function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; clearPowerUps(g); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
 let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
 // Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones
@@ -2213,7 +2402,12 @@ function ensureJokers(q, g, deal) {
 
 function reindex() { itemIndex = new Map(); quiz.categories.forEach((c, ci) => c.items.forEach((it, ri) => itemIndex.set(it.id, { item: it, c: ci, r: ri }))); }
 function isJoker(id) { const e = game.played[id]; return e ? !!e.jk || game.jokers.includes(id) : settings.jokers && game.jokers.includes(id); }
-function baseValue(id) { const p = itemIndex.get(id); return p ? quiz.points[p.r] : 0; }
+// A swapped-in question counts the value of the question that was chosen first.
+function baseValue(id) {
+  const e = game.played[id]; if (e && e.base) return e.base;
+  if (!e && game.swap && game.swap.to === id) return game.swap.base;
+  const p = itemIndex.get(id); return p ? quiz.points[p.r] : 0;
+}
 function valueOf(id) { return baseValue(id) * (isJoker(id) ? JOKER_FACTOR : 1); }
 function allocOf(entry, tid) { return entry && entry.alloc && Number.isSafeInteger(entry.alloc[tid]) ? entry.alloc[tid] : 0; }
 function awardedTo(tid) { let s = 0; for (const k in game.played) s += allocOf(game.played[k], tid); return s; }
@@ -2312,6 +2506,8 @@ const Sound = (() => {
     turn() { tone(988, 0, 0.12, { g: 0.05 }); tone(1319, 0.07, 0.18, { g: 0.05 }); },
     roll(k) { tone(880 + 440 * (k || 0), 0, 0.07, { type: 'triangle', g: 0.05, lp: 5000 }); },
     undo() { tone(1046.5, 0, 0.12, { type: 'triangle', g: 0.06 }); tone(784, 0.07, 0.18, { type: 'triangle', g: 0.06 }); },
+    // Power-up: a quick rising sweep with a sparkle on top.
+    power() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.045, 0.2, { type: 'triangle', g: 0.06, echo: 0.1 })); tone(2093, 0.24, 0.3, { g: 0.03 }); },
     lead() { [783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', g: 0.07, echo: 0.12 })); },
     drumroll(sec) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(i * 0.06, 0.07, 0.02 + 0.05 * (i / n), 'bandpass', 1800); },
     fanfare() {
@@ -2442,6 +2638,7 @@ function renderTeams(opts) {
     card.querySelector('.team-name-text').textContent = tm.name;
     card.querySelector('.team-turn').textContent = tg('turnLabel');
     card.classList.toggle('active', turnOn && game.started && game.turn === tm.id && !rolling);
+    renderPuBadge(card, tm);
     const sc = teamScore(tm), el = card.querySelector('.team-score'), prev = shownScores.has(tm.id) ? shownScores.get(tm.id) : sc;
     card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
     if (sc !== prev) {
@@ -2534,13 +2731,15 @@ function renderBoard(intro) {
   let n = 0, flipEl = null;
   quiz.points.forEach((p, r) => quiz.categories.forEach((c, ci) => {
     const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img;
+    // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
+    const seen = !done && settings.powerUps && game.seen.includes(it.id);
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
-      class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : ''),
+      class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
-      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : ''),
+      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
-    }, h('span', { class: 'tile-num' }, String(p)));
+    }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen', title: tg('puSeen') }, icon('eye')) : null);
     if (it.id === justPlayed) flipEl = btn;
     b.append(btn);
   }));
@@ -2651,7 +2850,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   renderOptions($('answerOpts'), item, true);
   setImg($('answerImage'), item.aimg);
   $('customAward').classList.add('hidden');
-  renderAwards(); show($('quizOverlay'));
+  renderAwards(); show($('quizOverlay')); renderPuCard();
   $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
   zoomIn(card, fromEl); Sound.play('open');
@@ -2678,6 +2877,7 @@ function flipCard(toBack) {
   if (card.classList.contains('flipped') === on) return;
   card.classList.toggle('flipped', on); stopTimer(true);
   if (on && qTiming && qTiming.id === activeItem && !qTiming.flip) qTiming.flip = Date.now();
+  renderPuCard();
   Sound.play('flip');
 }
 // Countdown (optional): a thin line along the card header, very quiet until the last 5 s.
@@ -2705,11 +2905,11 @@ function renderAwards() {
   if (settings.allAnswer) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
-  (active ? [active] : game.teams).forEach(tm => main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) },
-    h('span', { class: 'award-pts' }, '+' + val), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))));
+  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+    h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
   bar.append(main);
   const rest = h('div', { class: 'award-rest' });
-  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) }, h('i', { class: 'dot' }), tm.name)));
+  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: valueFor(activeItem, tm.id) })) }, h('i', { class: 'dot' }), tm.name)));
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);
@@ -2720,13 +2920,13 @@ function renderAllAwards(bar, val) {
   const prev = game.played[activeItem];
   const picked = new Set(prev ? game.teams.filter(tm => allocOf(prev, tm.id) > 0).map(tm => tm.id) : []);
   const n = game.teams.length, main = h('div', { class: 'award-main all', style: '--cols:' + (n <= 3 ? n : n === 4 ? 2 : 3) });
-  const confirm = h('button', { class: 'achip primary', onclick: () => { const m = {}; picked.forEach(id => { m[id] = val; }); record(allocFor(m)); } }, icon('check'), tg('allAward'));
+  const confirm = h('button', { class: 'achip primary', onclick: () => { const m = {}; picked.forEach(id => { m[id] = valueFor(activeItem, id); }); record(allocFor(m)); } }, icon('check'), tg('allAward'));
   const sync = () => {
     main.querySelectorAll('.award-btn').forEach(b => { const on = picked.has(b.dataset.team); b.classList.toggle('picked', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     confirm.disabled = !picked.size;
   };
   game.teams.forEach(tm => main.append(h('button', { class: 'award-btn', 'data-team': tm.id, style: teamVars(tm), onclick: () => { if (picked.has(tm.id)) picked.delete(tm.id); else picked.add(tm.id); sync(); } },
-    h('span', { class: 'award-tick' }, icon('check')), h('span', { class: 'award-name' }, tm.name), h('span', { class: 'award-pts' }, '+' + val))));
+    h('span', { class: 'award-tick' }, icon('check')), h('span', { class: 'award-name' }, tm.name), h('span', { class: 'award-pts' }, '+' + valueFor(activeItem, tm.id)))));
   const rest = h('div', { class: 'award-rest' }, confirm,
     h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')),
     h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
@@ -2771,23 +2971,30 @@ function record(alloc) {
   const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
-  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
-  if (prev) game.played[id] = Object.assign(prev.at ? { at: prev.at } : {}, prev.rt != null ? { rt: prev.rt } : {}, prev.jk ? { jk: true } : {}, prev.turn ? { turn: prev.turn } : {}, prev.all ? { all: true } : {}, { alloc });
+  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null, pu: puSnapshot() };
+  let keepTurn = false;
+  // A correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
+  if (prev) game.played[id] = Object.assign({}, prev, { alloc });
   else {
     const e = { alloc, at: Date.now() };
     if (qTiming && qTiming.id === id) e.rt = Math.max(0, (qTiming.flip || e.at) - qTiming.open);
     if (isJoker(id)) e.jk = true;
     if (turnsActive() && game.turn) e.turn = game.turn;
     if (settings.allAnswer) e.all = true;
+    puRecord(id, e);
+    keepTurn = turnsActive() && puKeepsTurn(e);
     game.played[id] = e; game.ended = false;
   }
-  if (!prev && turnsActive()) advanceTurn();
+  if (!prev && turnsActive() && !keepTurn) advanceTurn();
   const justCompleted = isComplete() && !game.finishedShown;
   if (justCompleted) game.finishedShown = true;
   const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
+  // Catch-up power-up: checked after new answers only, not while the game is over or decided.
+  const gift = !prev && !justCompleted && !decided && !game.ended ? puCheck() : null;
+  puHiddenFor = gift ? gift.tm.id : null;
   markGame(); flush();
   const deltas = game.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
-  const joker = !prev && isJoker(id) && deltas.some(x => x.d > 0);
+  const cur = game.played[id], joker = !prev && (isJoker(id) || !!(cur.tb && cur.tb.length)) && deltas.some(x => x.d > 0);
   closeQuestion();
   justPlayed = id; renderBoard();
   renderTeams({ delay: deltas.length ? 820 : 0 });
@@ -2795,7 +3002,11 @@ function record(alloc) {
   if (prev) Sound.play('soft');
   else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
   showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
-  followUps.push(setTimeout(checkLead, deltas.length ? 1300 : 200));
+  // One message after the other: new leader, extra turn, new power-up.
+  const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
+  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'refresh', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
+  const runStep = i => { if (i < steps.length) { const d = steps[i](); followUps.push(setTimeout(() => runStep(i + 1), d)); } };
+  followUps.push(setTimeout(() => runStep(0), deltas.length ? 1300 : 200));
   if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
   else if (decided) followUps.push(setTimeout(() => showDecided(decided), deltas.length ? 2600 : 900));
 }
@@ -2824,6 +3035,7 @@ function undo() {
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
   if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
+  puRestore(u.pu); puHiddenFor = null;
   game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
   lastLeaderId = u.lastLeaderId;
   markGame(); flush();
@@ -2839,7 +3051,10 @@ function decidedWinner() {
   if (game.teams.length < 2) return null;
   const rest = remainingPoints(); if (rest <= 0) return null;
   const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
-  return ranked[0].s - ranked[1].s > rest ? ranked[0].tm : null;
+  // A team with a turbo (held or switched on) could double the dearest open question once more.
+  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) maxOpen = Math.max(maxOpen, valueOf(id)); });
+  const bonus = tm => { const p = puOf(tm); return p && p.kind === 'turbo' ? maxOpen * (TURBO_FACTOR - 1) : 0; };
+  return ranked.slice(1).every(x => ranked[0].s - x.s > rest + bonus(x.tm)) ? ranked[0].tm : null;
 }
 async function showDecided(tm) {
   // Never interrupt an open question: the check simply runs again after the next award.
@@ -2853,6 +3068,234 @@ async function showDecided(tm) {
 }
 function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideResults(); showResults(); }
 
+// ------------------------------------------------------ catch-up power-ups
+// A team that falls clearly behind gets a power-up now and then. After every (questions / 5)th played question (at least 3),
+// while at least 2 × teams questions are still open, the teams are checked from the last one upwards: the first team without a
+// power-up that trails the leader by at least one average question gets one, a strong one from 2.5 questions behind.
+// One per check, at most one per team (held or switched on). One switch for all quizzes, on by default.
+// Game state: pu {teamId: kind} (held), puDone (checks done), turbo [teamIds] and extra teamId (switched on, not used yet),
+// seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
+const PU = {
+  swap: { ic: 'swap', strong: false, all: true, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc' },
+  second: { ic: 'heart', strong: false, all: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc' },
+  turbo: { ic: 'bolt', strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc' },
+  extra: { ic: 'refresh', strong: true, all: false, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc' }
+};
+const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
+const PU_LIGHT = 1, PU_STRONG = 2.5; // deficit to the leader, in average question values
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
+// Saved games without power-ups (older versions) simply start without any.
+function readPowerUps(raw, g) {
+  clearPowerUps(g);
+  if (!raw) return;
+  if (raw.pu && typeof raw.pu === 'object') for (const k of Object.keys(raw.pu)) if (PU[raw.pu[k]]) g.pu[k] = raw.pu[k];
+  if (Number.isSafeInteger(raw.puDone) && raw.puDone > 0) g.puDone = raw.puDone;
+  if (Array.isArray(raw.turbo)) g.turbo = raw.turbo.filter(x => typeof x === 'string');
+  if (typeof raw.extra === 'string') g.extra = raw.extra;
+  if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
+  const sw = raw.swap;
+  if (sw && typeof sw.from === 'string' && typeof sw.to === 'string' && Number.isSafeInteger(sw.base) && sw.base > 0) g.swap = { from: sw.from, to: sw.to, base: sw.base, team: typeof sw.team === 'string' ? sw.team : null };
+  cleanPowerUps(g);
+}
+// Power-ups of teams that no longer exist are dropped.
+function cleanPowerUps(g) {
+  const ids = new Set(g.teams.map(tm => tm.id));
+  for (const k of Object.keys(g.pu)) if (!ids.has(k)) delete g.pu[k];
+  g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
+  if (g.extra && !ids.has(g.extra)) g.extra = null;
+}
+function puName(kind) { return tg(PU[kind].name); }
+// Messages about power-ups: the usual banner, with the icon in the power-up colours.
+function puBanner(tm, text, ic, ms) { banner(tm, text, ic, ms); $('leadBanner').classList.add('pu-ic'); }
+function puInterval(total) { return Math.max(3, Math.round(total / 5)); }
+// The power-up a team has: held (ready to use) or already switched on (turbo, extra turn).
+function puOf(tm) {
+  if (!settings.powerUps || !tm) return null;
+  if (game.pu[tm.id]) return { kind: game.pu[tm.id], armed: false };
+  if (game.turbo.includes(tm.id)) return { kind: 'turbo', armed: true };
+  if (game.extra === tm.id) return { kind: 'extra', armed: true };
+  return null;
+}
+// Teams whose points for this question are doubled by a turbo. A turbo never doubles a joker: it stays for later.
+function turboTeams(id) {
+  const e = game.played[id];
+  if (e) return e.tb || [];
+  if (!settings.powerUps || isJoker(id)) return [];
+  return settings.allAnswer ? game.turbo.slice() : game.turbo.filter(x => x === game.turn);
+}
+function valueFor(id, tid) { return valueOf(id) * (turboTeams(id).includes(tid) ? TURBO_FACTOR : 1); }
+
+// The check after an answer. Returns { tm, kind } when a team gets a power-up (already stored in the game).
+function puCheck() {
+  if (!settings.powerUps || game.teams.length < 2) return null;
+  const total = itemIndex.size, played = playedCount(), due = Math.floor(played / puInterval(total));
+  if (due <= game.puDone) return null;
+  game.puDone = due;
+  if (total - played < 2 * game.teams.length) return null;
+  const avg = quiz.points.reduce((s, p) => s + p, 0) / quiz.points.length;
+  const ranked = shuffle(game.teams.map(tm => ({ tm, s: teamScore(tm) }))).sort((a, b) => a.s - b.s);
+  const lead = ranked[ranked.length - 1].s;
+  for (const x of ranked) {
+    const behind = (lead - x.s) / avg;
+    if (behind < PU_LIGHT) return null;
+    if (puOf(x.tm)) continue;
+    const strong = behind >= PU_STRONG;
+    const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
+    const kind = pool[Math.floor(Math.random() * pool.length)];
+    game.pu[x.tm.id] = kind;
+    return { tm: x.tm, kind };
+  }
+  return null;
+}
+
+// Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
+// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never a joker (no double bonus).
+function swapCandidates(from) {
+  const pos = itemIndex.get(from); if (!pos) return [];
+  const open = []; itemIndex.forEach((p, id) => { if (id !== from && !game.played[id] && !isJoker(id)) open.push({ id, r: p.r, item: p.item }); });
+  const rows = [pos.r]; for (let r = pos.r - 1; r >= 0; r--) rows.push(r); for (let r = pos.r + 1; r < quiz.points.length; r++) rows.push(r);
+  const tiers = [x => !game.seen.includes(x.id) && (x.item.q.trim() || x.item.img), x => x.item.q.trim() || x.item.img, () => true];
+  for (const ok of tiers) for (const r of rows) { const c = open.filter(x => x.r === r && ok(x)); if (c.length) return c.map(x => x.id); }
+  return [];
+}
+function questionOpen() { return !!activeItem && $('quizOverlay').classList.contains('active'); }
+// Can this team use its power-up right now? { ok } or { ok: false, why }.
+function puUsable(tm, kind) {
+  const onTurn = game.turn === tm.id, busy = rolling || !game.started || $('resultsOverlay').classList.contains('visible');
+  if ((kind === 'second' || kind === 'extra') && settings.allAnswer) return { ok: false, why: tg('puWhyMode') };
+  if (kind === 'turbo' || kind === 'extra') {
+    const ok = !busy && !activeItem && (onTurn || (kind === 'turbo' && settings.allAnswer));
+    return ok ? { ok } : { ok: false, why: kind === 'turbo' && settings.allAnswer ? tg('puWhyBoard') : tg('puWhyTurn', { name: tm.name }) };
+  }
+  // Swap and second chance: on the question card, while the question shows and before the solution was seen.
+  const q = questionOpen() && !game.played[activeItem] && !(qTiming && qTiming.id === activeItem && qTiming.flip) && !$('qcard').classList.contains('flipped');
+  if (!q || !onTurn || busy) return { ok: false, why: tg('puWhyQuestion', { name: tm.name }) };
+  const it = itemIndex.get(activeItem).item;
+  if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && mcOptions(it).length < 3))) return { ok: false, why: tg('puWhyTf') };
+  if (kind === 'swap') {
+    if (isJoker(activeItem)) return { ok: false, why: tg('puWhyJoker') };
+    if (!swapCandidates(activeItem).length) return { ok: false, why: tg('puWhyNone') };
+  }
+  return { ok: true };
+}
+
+// Tapping a badge (team card or question card): what it does, and "Use now" when the moment fits.
+async function openPowerUp(tm) {
+  const p = puOf(tm); if (!p) return;
+  const u = p.armed ? { ok: false, why: tg('puArmed') } : puUsable(tm, p.kind);
+  const body = h('div', { class: 'pu-modal' },
+    h('div', { class: 'pu-modal-ic' }, icon(PU[p.kind].ic)),
+    h('div', { class: 'pu-modal-team', style: teamVars(tm) }, tm.name),
+    h('h3', null, puName(p.kind)),
+    h('p', { class: 'modal-text' }, tg(PU[p.kind].desc)),
+    u.ok ? null : h('p', { class: 'pu-why' }, u.why));
+  const actions = u.ok ? [{ label: tg('puLater'), value: null }, { label: tg('puUseNow'), kind: 'primary', value: 'use' }]
+    : p.armed ? [{ label: tg('puTakeBack'), value: 'back' }, { label: tg('close'), kind: 'primary', value: null }]
+    : [{ label: tg('close'), kind: 'primary', value: null }];
+  const v = await modal({ body, actions, dismiss: null });
+  if (v === 'use') usePowerUp(tm, p.kind);
+  else if (v === 'back') takeBackPowerUp(tm);
+}
+// Switched on by mistake: turbo and extra turn go back to the team as long as they have not worked yet.
+function takeBackPowerUp(tm) {
+  const p = puOf(tm); if (!p || !p.armed || game.pu[tm.id]) return;
+  if (p.kind === 'turbo') game.turbo = game.turbo.filter(x => x !== tm.id); else game.extra = null;
+  game.pu[tm.id] = p.kind; markGame(); flush(); renderTeams(); Sound.play('undo');
+}
+let secondUsed = null;
+function usePowerUp(tm, kind) {
+  if (game.pu[tm.id] !== kind || !puUsable(tm, kind).ok) return;
+  delete game.pu[tm.id];
+  Sound.play('power');
+  if (kind === 'turbo') { game.turbo.push(tm.id); puBanner(tm, tg('puTurboOn', { name: tm.name }), 'bolt', 3400); }
+  else if (kind === 'extra') { game.extra = tm.id; puBanner(tm, tg('puExtraOn', { name: tm.name }), 'refresh', 3400); }
+  else if (kind === 'second') { secondUsed = { id: activeItem, team: tm.id }; startTimer(); puBanner(tm, tg('puSecondOn', { name: tm.name }), 'heart', 3400); }
+  else if (kind === 'swap') { doSwap(tm); return; }
+  markGame(); flush(); renderTeams(); renderPuCard();
+}
+// The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
+function doSwap(tm) {
+  const from = activeItem, cands = swapCandidates(from); if (!cands.length) return;
+  const to = cands[Math.floor(Math.random() * cands.length)], base = baseValue(from);
+  if (!game.seen.includes(from)) game.seen.push(from);
+  game.swap = { from, to, base, team: tm.id };
+  markGame(); flush();
+  closeQuestion(); renderBoard(); renderTeams();
+  puBanner(tm, tg('puSwapOn', { n: base }), 'swap', 3000);
+  const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
+  setTimeout(() => openQuestion(to, tile), reducedMotion() ? 0 : 380);
+}
+// Fields of a power-up recorded with the answer (called before the turn moves on).
+function puRecord(id, e) {
+  const tb = turboTeams(id);
+  if (tb.length) { e.tb = tb; game.turbo = game.turbo.filter(x => !tb.includes(x)); }
+  if (game.swap && game.swap.to === id) { e.base = game.swap.base; e.sw = game.swap.from; }
+  game.swap = null; // a swap ends with the next answer, whichever question it was
+  game.seen = game.seen.filter(x => x !== id);
+  if (secondUsed && secondUsed.id === id) e.sc = secondUsed.team;
+  secondUsed = null;
+}
+// Extra turn: the team that switched it on stays on turn once.
+function puKeepsTurn(e) {
+  if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
+  game.extra = null; e.xt = true; return true;
+}
+function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
+function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
+
+// Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
+let puHiddenFor = null; // a power-up that was just given shows only together with its announcement
+function renderPuBadge(card, tm) {
+  let b = card.querySelector('.pu-badge');
+  const p = tm.id === puHiddenFor ? null : puOf(tm);
+  if (!p) { if (b) b.remove(); return; }
+  if (!b) {
+    b = h('span', { class: 'pu-badge', role: 'button', tabindex: '0' });
+    const open = e => { e.stopPropagation(); e.preventDefault(); const x = game.teams.find(z => z.id === card.dataset.team); if (x) openPowerUp(x); };
+    b.addEventListener('click', open);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
+    card.append(b);
+  }
+  const key = p.kind + (p.armed ? ':on' : '');
+  if (b.dataset.key !== key) {
+    b.dataset.key = key;
+    b.replaceChildren(icon(PU[p.kind].ic), h('span', { class: 'pu-label' }, tg(PU[p.kind].short)));
+  }
+  b.classList.toggle('armed', p.armed);
+  b.setAttribute('aria-label', tm.name + ': ' + puName(p.kind) + (p.armed ? ' (' + tg('puArmedShort') + ')' : ''));
+}
+function announcePowerUp(gift) {
+  if (!game.teams.includes(gift.tm) || puHiddenFor !== gift.tm.id) return;
+  puHiddenFor = null; renderTeams();
+  puBanner(gift.tm, tg('puGot', { name: gift.tm.name, pu: puName(gift.kind) }), PU[gift.kind].ic, 4200);
+  Sound.play('power');
+  const b = $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
+  if (b && b.animate && !reducedMotion()) b.animate([{ transform: 'scale(0) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.35) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+}
+// Question card: turbo notice in the header, swap / second chance as a button next to "Show answer".
+function renderPuCard() {
+  const note = $('puNotice'), act = $('puAction');
+  note.classList.add('hidden'); act.replaceChildren();
+  if (!activeItem) return;
+  const id = activeItem, e = game.played[id], tb = turboTeams(id);
+  const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
+  if (tb.length) { note.replaceChildren(icon('bolt'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
+  else if (!e && settings.powerUps && isJoker(id)) {
+    const kept = settings.allAnswer ? game.turbo : game.turbo.filter(x => x === game.turn);
+    if (kept.length) { note.replaceChildren(icon('bolt'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
+  }
+  const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
+  if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
+    act.append(h('button', { class: 'qpu-act', style: teamVars(tm), onclick: () => openPowerUp(tm) }, icon(PU[p.kind].ic), h('span', null, puName(p.kind)), h('small', null, tm.name)));
+}
+// Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
+function setPowerUps(on) {
+  settings.powerUps = !!on; markMeta();
+  // Switched on in a running game: the next check comes at the next step, not at once for all the questions already played.
+  if (on) game.puDone = Math.max(game.puDone, Math.floor(playedCount() / puInterval(itemIndex.size)));
+  markGame(); flush(); renderTeams(); drawer.refresh();
+  toast(on ? t('puOnToast') : t('puOffToast'));
+}
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
@@ -2904,7 +3347,7 @@ function burst(rect, color, joker) {
 // Pill that drops in at the top, next to the team cards (new leader, who starts).
 function banner(tm, text, ic, ms) {
   const el = $('leadBanner'), again = el.classList.contains('show');
-  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm);
+  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm); el.classList.remove('pu-ic');
   el.replaceChildren(h('span', { class: 'lb-icon' }, icon(ic)), h('span', null, text));
   if (!again) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   else if (!reducedMotion() && el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
@@ -2912,10 +3355,12 @@ function banner(tm, text, ic, ms) {
   clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
 function hideBanner() { clearTimeout(banner.tm); $('leadBanner').classList.remove('show'); document.body.classList.remove('banner-on'); }
+// Returns true when it showed the "new leader" banner.
 function checkLead() {
-  const lead = leaders(), id = lead.length === 1 ? lead[0].id : null;
-  if (id && id !== lastLeaderId) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
+  const lead = leaders(), id = lead.length === 1 ? lead[0].id : null, shown = !!id && id !== lastLeaderId;
+  if (shown) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
   if (lead.length) lastLeaderId = id;
+  return shown;
 }
 function resetLead() { const lead = leaders(); lastLeaderId = lead.length === 1 ? lead[0].id : null; }
 
@@ -3445,7 +3890,7 @@ const PAGES = {
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
       mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
-      mitem('star', t('jokersMenu'), (settings.allAnswer ? t('modeAllShort') : t('modeOneShort')) + ' · ' + (settings.jokers ? t('jokerOnShort') : t('jokerOffShort')), () => drawer.push('jokers'))
+      mitem('star', t('jokersMenu'), [settings.allAnswer ? t('modeAllShort') : t('modeOneShort'), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -3737,7 +4182,8 @@ const PAGES = {
     return { title: t('aiNewQuiz'), body, wide: true };
   },
 
-  // Game mode (who answers) as two explained choices, then jokers and (later) power-ups: one compact row each, in their game colour, with a switch.
+  // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
+  // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
   jokers() {
     const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
       icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
@@ -3745,13 +4191,16 @@ const PAGES = {
       modeCard(false, 'next', t('modeOne'), t('modeOneDesc')), modeCard(true, 'checks', t('allAnswer'), t('modeAllDesc')));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
+    const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
     const list = h('div', { class: 'mlist' },
       h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
-      h('div', { class: 'mitem pu soon' }, icon('bolt', 'pu-ico'),
-        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('morePowerUps'))), h('span', { class: 'soon-pill' }, t('comingSoon'))));
+      h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc', { n: puInterval(itemIndex.size) }))), puSw),
+      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.map(k => h('div', { class: 'pu-kind' }, h('span', { class: 'pu-kind-ic', 'aria-hidden': 'true' }, icon(PU[k].ic)),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null), h('span', { class: 'pu-desc' }, t(PU[k].desc)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
     return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
   }
@@ -3810,7 +4259,7 @@ async function deleteTeam(tm) {
   if (game.teams.length <= 1) return;
   const sc = teamScore(tm);
   if (sc !== 0 && !(await uiConfirm(t('deleteTeamConfirm', { name: tm.name, score: sc }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
-  game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
+  game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); cleanPowerUps(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
 }
 // Changing a quiz's language also renames teams that still carry a default name ("Team 2" -> "Equipo 2").
 function setGameLang(l) {
@@ -3878,6 +4327,7 @@ async function boot() {
   settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
+  settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
     if (quizzes[id]) return;
     const q = sanitizeQuiz(all['quiz:' + id]);
@@ -3902,7 +4352,8 @@ async function boot() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; } };
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; },
+    puCheck, puInterval, valueFor, swapCandidates, decidedWinner, render() { renderTeams(); renderBoard(); } };
 }
 boot();
 })();

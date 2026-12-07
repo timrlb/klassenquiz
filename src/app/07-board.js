@@ -52,6 +52,7 @@ function renderTeams(opts) {
     card.querySelector('.team-name-text').textContent = tm.name;
     card.querySelector('.team-turn').textContent = tg('turnLabel');
     card.classList.toggle('active', turnOn && game.started && game.turn === tm.id && !rolling);
+    renderPuBadge(card, tm);
     const sc = teamScore(tm), el = card.querySelector('.team-score'), prev = shownScores.has(tm.id) ? shownScores.get(tm.id) : sc;
     card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
     if (sc !== prev) {
@@ -144,13 +145,15 @@ function renderBoard(intro) {
   let n = 0, flipEl = null;
   quiz.points.forEach((p, r) => quiz.categories.forEach((c, ci) => {
     const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img;
+    // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
+    const seen = !done && settings.powerUps && game.seen.includes(it.id);
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
-      class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : ''),
+      class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
-      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : ''),
+      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
-    }, h('span', { class: 'tile-num' }, String(p)));
+    }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen', title: tg('puSeen') }, icon('eye')) : null);
     if (it.id === justPlayed) flipEl = btn;
     b.append(btn);
   }));

@@ -79,6 +79,8 @@ const Sound = (() => {
     turn() { tone(988, 0, 0.12, { g: 0.05 }); tone(1319, 0.07, 0.18, { g: 0.05 }); },
     roll(k) { tone(880 + 440 * (k || 0), 0, 0.07, { type: 'triangle', g: 0.05, lp: 5000 }); },
     undo() { tone(1046.5, 0, 0.12, { type: 'triangle', g: 0.06 }); tone(784, 0.07, 0.18, { type: 'triangle', g: 0.06 }); },
+    // Power-up: a quick rising sweep with a sparkle on top.
+    power() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.045, 0.2, { type: 'triangle', g: 0.06, echo: 0.1 })); tone(2093, 0.24, 0.3, { g: 0.03 }); },
     lead() { [783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', g: 0.07, echo: 0.12 })); },
     drumroll(sec) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(i * 0.06, 0.07, 0.02 + 0.05 * (i / n), 'bandpass', 1800); },
     fanfare() {

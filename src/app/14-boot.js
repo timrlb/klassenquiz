@@ -55,6 +55,7 @@ async function boot() {
   settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
+  settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
     if (quizzes[id]) return;
     const q = sanitizeQuiz(all['quiz:' + id]);
@@ -79,6 +80,7 @@ async function boot() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; } };
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; },
+    puCheck, puInterval, valueFor, swapCandidates, decidedWinner, render() { renderTeams(); renderBoard(); } };
 }
 boot();

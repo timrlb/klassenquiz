@@ -49,7 +49,7 @@ function burst(rect, color, joker) {
 // Pill that drops in at the top, next to the team cards (new leader, who starts).
 function banner(tm, text, ic, ms) {
   const el = $('leadBanner'), again = el.classList.contains('show');
-  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm);
+  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm); el.classList.remove('pu-ic');
   el.replaceChildren(h('span', { class: 'lb-icon' }, icon(ic)), h('span', null, text));
   if (!again) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   else if (!reducedMotion() && el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
@@ -57,10 +57,12 @@ function banner(tm, text, ic, ms) {
   clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
 function hideBanner() { clearTimeout(banner.tm); $('leadBanner').classList.remove('show'); document.body.classList.remove('banner-on'); }
+// Returns true when it showed the "new leader" banner.
 function checkLead() {
-  const lead = leaders(), id = lead.length === 1 ? lead[0].id : null;
-  if (id && id !== lastLeaderId) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
+  const lead = leaders(), id = lead.length === 1 ? lead[0].id : null, shown = !!id && id !== lastLeaderId;
+  if (shown) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
   if (lead.length) lastLeaderId = id;
+  return shown;
 }
 function resetLead() { const lead = leaders(); lastLeaderId = lead.length === 1 ? lead[0].id : null; }
 

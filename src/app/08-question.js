@@ -47,7 +47,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   renderOptions($('answerOpts'), item, true);
   setImg($('answerImage'), item.aimg);
   $('customAward').classList.add('hidden');
-  renderAwards(); show($('quizOverlay'));
+  renderAwards(); show($('quizOverlay')); renderPuCard();
   $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
   zoomIn(card, fromEl); Sound.play('open');
@@ -74,6 +74,7 @@ function flipCard(toBack) {
   if (card.classList.contains('flipped') === on) return;
   card.classList.toggle('flipped', on); stopTimer(true);
   if (on && qTiming && qTiming.id === activeItem && !qTiming.flip) qTiming.flip = Date.now();
+  renderPuCard();
   Sound.play('flip');
 }
 // Countdown (optional): a thin line along the card header, very quiet until the last 5 s.
@@ -101,11 +102,11 @@ function renderAwards() {
   if (settings.allAnswer) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
-  (active ? [active] : game.teams).forEach(tm => main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) },
-    h('span', { class: 'award-pts' }, '+' + val), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))));
+  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+    h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
   bar.append(main);
   const rest = h('div', { class: 'award-rest' });
-  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) }, h('i', { class: 'dot' }), tm.name)));
+  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: valueFor(activeItem, tm.id) })) }, h('i', { class: 'dot' }), tm.name)));
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);
@@ -116,13 +117,13 @@ function renderAllAwards(bar, val) {
   const prev = game.played[activeItem];
   const picked = new Set(prev ? game.teams.filter(tm => allocOf(prev, tm.id) > 0).map(tm => tm.id) : []);
   const n = game.teams.length, main = h('div', { class: 'award-main all', style: '--cols:' + (n <= 3 ? n : n === 4 ? 2 : 3) });
-  const confirm = h('button', { class: 'achip primary', onclick: () => { const m = {}; picked.forEach(id => { m[id] = val; }); record(allocFor(m)); } }, icon('check'), tg('allAward'));
+  const confirm = h('button', { class: 'achip primary', onclick: () => { const m = {}; picked.forEach(id => { m[id] = valueFor(activeItem, id); }); record(allocFor(m)); } }, icon('check'), tg('allAward'));
   const sync = () => {
     main.querySelectorAll('.award-btn').forEach(b => { const on = picked.has(b.dataset.team); b.classList.toggle('picked', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     confirm.disabled = !picked.size;
   };
   game.teams.forEach(tm => main.append(h('button', { class: 'award-btn', 'data-team': tm.id, style: teamVars(tm), onclick: () => { if (picked.has(tm.id)) picked.delete(tm.id); else picked.add(tm.id); sync(); } },
-    h('span', { class: 'award-tick' }, icon('check')), h('span', { class: 'award-name' }, tm.name), h('span', { class: 'award-pts' }, '+' + val))));
+    h('span', { class: 'award-tick' }, icon('check')), h('span', { class: 'award-name' }, tm.name), h('span', { class: 'award-pts' }, '+' + valueFor(activeItem, tm.id)))));
   const rest = h('div', { class: 'award-rest' }, confirm,
     h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')),
     h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
@@ -167,23 +168,30 @@ function record(alloc) {
   const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
-  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
-  if (prev) game.played[id] = Object.assign(prev.at ? { at: prev.at } : {}, prev.rt != null ? { rt: prev.rt } : {}, prev.jk ? { jk: true } : {}, prev.turn ? { turn: prev.turn } : {}, prev.all ? { all: true } : {}, { alloc });
+  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null, pu: puSnapshot() };
+  let keepTurn = false;
+  // A correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
+  if (prev) game.played[id] = Object.assign({}, prev, { alloc });
   else {
     const e = { alloc, at: Date.now() };
     if (qTiming && qTiming.id === id) e.rt = Math.max(0, (qTiming.flip || e.at) - qTiming.open);
     if (isJoker(id)) e.jk = true;
     if (turnsActive() && game.turn) e.turn = game.turn;
     if (settings.allAnswer) e.all = true;
+    puRecord(id, e);
+    keepTurn = turnsActive() && puKeepsTurn(e);
     game.played[id] = e; game.ended = false;
   }
-  if (!prev && turnsActive()) advanceTurn();
+  if (!prev && turnsActive() && !keepTurn) advanceTurn();
   const justCompleted = isComplete() && !game.finishedShown;
   if (justCompleted) game.finishedShown = true;
   const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
+  // Catch-up power-up: checked after new answers only, not while the game is over or decided.
+  const gift = !prev && !justCompleted && !decided && !game.ended ? puCheck() : null;
+  puHiddenFor = gift ? gift.tm.id : null;
   markGame(); flush();
   const deltas = game.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
-  const joker = !prev && isJoker(id) && deltas.some(x => x.d > 0);
+  const cur = game.played[id], joker = !prev && (isJoker(id) || !!(cur.tb && cur.tb.length)) && deltas.some(x => x.d > 0);
   closeQuestion();
   justPlayed = id; renderBoard();
   renderTeams({ delay: deltas.length ? 820 : 0 });
@@ -191,7 +199,11 @@ function record(alloc) {
   if (prev) Sound.play('soft');
   else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
   showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
-  followUps.push(setTimeout(checkLead, deltas.length ? 1300 : 200));
+  // One message after the other: new leader, extra turn, new power-up.
+  const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
+  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'refresh', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
+  const runStep = i => { if (i < steps.length) { const d = steps[i](); followUps.push(setTimeout(() => runStep(i + 1), d)); } };
+  followUps.push(setTimeout(() => runStep(0), deltas.length ? 1300 : 200));
   if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
   else if (decided) followUps.push(setTimeout(() => showDecided(decided), deltas.length ? 2600 : 900));
 }
@@ -220,6 +232,7 @@ function undo() {
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
   if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
+  puRestore(u.pu); puHiddenFor = null;
   game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
   lastLeaderId = u.lastLeaderId;
   markGame(); flush();
@@ -235,7 +248,10 @@ function decidedWinner() {
   if (game.teams.length < 2) return null;
   const rest = remainingPoints(); if (rest <= 0) return null;
   const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
-  return ranked[0].s - ranked[1].s > rest ? ranked[0].tm : null;
+  // A team with a turbo (held or switched on) could double the dearest open question once more.
+  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) maxOpen = Math.max(maxOpen, valueOf(id)); });
+  const bonus = tm => { const p = puOf(tm); return p && p.kind === 'turbo' ? maxOpen * (TURBO_FACTOR - 1) : 0; };
+  return ranked.slice(1).every(x => ranked[0].s - x.s > rest + bonus(x.tm)) ? ranked[0].tm : null;
 }
 async function showDecided(tm) {
   // Never interrupt an open question: the check simply runs again after the next award.

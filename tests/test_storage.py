@@ -20,14 +20,20 @@ G_OLD = {'teams': [{'id': 'tA', 'name': 'Adler', 'adjust': 50}, {'id': 'tB', 'na
 Q_NEW = {'id': 'qNew', 'topic': 'Les couleurs', 'lang': 'fr', 'points': [100], 'updated': 1700000000000,
          'categories': [{'id': 'c9', 'name': 'Couleurs', 'items': [{'id': 'i9', 'q': 'Le ciel est…', 'a': '', 'img': '', 'aimg': '', 'type': 'mc',
                                                                     'opts': [{'t': 'bleu', 'ok': True}, {'t': 'vert', 'ok': False}], 'tf': None}]}]}
+# A game with catch-up power-ups (newer fields): held, switched on, swapped and seen questions, power-ups recorded on an answer.
+# Unknown teams and kinds are dropped, everything else is kept.
+G_NEW = {'teams': [{'id': 'tX', 'name': 'Xénon'}, {'id': 'tY', 'name': 'Yack'}],
+         'played': {'i9': {'alloc': {'tX': 200, 'tY': 0}, 'at': 1700000000000, 'tb': ['tX'], 'base': 100, 'sw': 'iGone', 'sc': 'tX', 'xt': True, 'turn': 'tX'}},
+         'pu': {'tY': 'turbo', 'tZ': 'swap', 'tX': 'bogus'}, 'puDone': 2, 'turbo': ['tX', 'tZ'], 'extra': 'tY', 'seen': ['iGone'],
+         'swap': {'from': 'iGone', 'to': 'i9', 'base': 100, 'team': 'tX'}, 'started': True, 'turn': 'tY'}
 OLD_EXPORT = {'app': 'classroom-quiz', 'format': 1, 'quiz': {'title': 'Englisch', 'subtitle': 'Unit 4 Vokabeln', 'points': [100],
               'categories': [{'name': 'Food', 'items': [{'q': 'Apfel?', 'a': 'apple'}]}]}}
 
-SEED_IDB = '''async ([meta, qOld, gOld, qNew]) => {
+SEED_IDB = '''async ([meta, qOld, gOld, qNew, gNew]) => {
   await new Promise((res, rej) => { const r = indexedDB.open('classroom-quiz', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => { const db = r.result, tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
-      st.clear(); st.put(meta, 'meta'); st.put(qOld, 'quiz:qOld'); st.put(gOld, 'game:qOld'); st.put(qNew, 'quiz:qNew');
+      st.clear(); st.put(meta, 'meta'); st.put(qOld, 'quiz:qOld'); st.put(gOld, 'game:qOld'); st.put(qNew, 'quiz:qNew'); st.put(gNew, 'game:qNew');
       tx.oncomplete = () => { db.close(); res(); }; tx.onerror = rej; };
     r.onerror = rej; });
 }'''
@@ -57,12 +63,12 @@ async def main():
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
         await pg.goto(SAME_ORIGIN)
-        await pg.evaluate(SEED_IDB, [META, Q_OLD, G_OLD, Q_NEW])
+        await pg.evaluate(SEED_IDB, [META, Q_OLD, G_OLD, Q_NEW, G_NEW])
         await pg.goto(URL); await ready(pg)
         await pg.screenshot(path=SH + '01_old_install.png')
         check(errors, 'storage mode is IndexedDB', await pg.evaluate('__cq.mode') == 'idb')
         check(errors, 'quiz order kept, no samples added (seed is current)', await pg.evaluate('__cq.store.order') == ['qOld', 'qNew'])
-        check(errors, 'settings kept, "all answer" off for old installs', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers, __cq.settings.allAnswer]') == [False, 45, True, False])
+        check(errors, 'settings kept, "all answer" off and power-ups on for old installs', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers, __cq.settings.allAnswer, __cq.settings.powerUps]') == [False, 45, True, False, True])
         q = await pg.evaluate('__cq.quizzes.qOld')
         check(errors, 'old title/subtitle becomes the topic', q['topic'] == 'Bruchrechnung 5b', q['topic'])
         check(errors, 'old quiz: points and texts kept', q['points'] == [100, 200, 300] and q['categories'][0]['items'][0]['q'] == '1/2 + 1/4?' and q['categories'][1]['items'][0]['a'] == '1/2')
@@ -73,12 +79,18 @@ async def main():
         check(errors, 'old game counts as started, turn falls back to team 1', g['started'] is True and g['turn'] == 'tA')
         check(errors, 'reload of an old game adds no jokers', g['jokers'] == [], g['jokers'])
         check(errors, '"all answer" mark kept only where it was', g['played']['i2'].get('all') is True and 'all' not in g['played']['i1'])
+        check(errors, 'old game: no power-ups', [g['pu'], g['puDone'], g['turbo'], g['extra'], g['seen'], g['swap']] == [{}, 0, [], None, [], None])
+        gn = await pg.evaluate('__cq.games.qNew')
+        check(errors, 'power-up game: held, switched on and seen kept, unknown teams and kinds dropped',
+              [gn['pu'], gn['puDone'], gn['turbo'], gn['extra'], gn['seen'], gn['swap']] == [{'tY': 'turbo'}, 2, ['tX'], 'tY', ['iGone'], {'from': 'iGone', 'to': 'i9', 'base': 100, 'team': 'tX'}], gn)
+        e9 = gn['played']['i9']
+        check(errors, 'power-up game: answer keeps turbo, swap value, second chance and extra turn', [e9.get('tb'), e9.get('base'), e9.get('sw'), e9.get('sc'), e9.get('xt'), e9['alloc']] == [['tX'], 100, 'iGone', 'tX', True, {'tX': 200, 'tY': 0}], e9)
         check(errors, 'new-format quiz kept', await pg.evaluate('[__cq.quizzes.qNew.lang, __cq.quizzes.qNew.categories[0].items[0].type, __cq.quizzes.qNew.categories[0].items[0].opts.length]') == ['fr', 'mc', 2])
         await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(400)
         raw = await pg.evaluate(READ_IDB)
         check(errors, 'database name, version and store unchanged', raw['version'] == 1 and raw['stores'] == ['kv'])
-        check(errors, 'storage keys unchanged', sorted(raw['data'].keys()) == ['__probe', 'game:qOld', 'meta', 'quiz:qNew', 'quiz:qOld'], sorted(raw['data'].keys()))
-        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'allAnswer', 'jokers', 'order', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
+        check(errors, 'storage keys unchanged', sorted(raw['data'].keys()) == ['__probe', 'game:qNew', 'game:qOld', 'meta', 'quiz:qNew', 'quiz:qOld'], sorted(raw['data'].keys()))
+        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'allAnswer', 'jokers', 'order', 'powerUps', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
 
         # one more answer on the old game, then reload: everything still there
         await play_first_open(pg, 2, 0)

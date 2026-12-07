@@ -1,0 +1,241 @@
+"""Catch-up power-ups: who gets one when (interval, deficit, order from the last team up, light/strong, mode), and each power-up
+in the game: Turbo ×2 (doubles, kept on a joker, undo), extra turn, second chance (not for true/false), swap question (same row,
+cheaper row, dearer row at the chosen value, first question stays open and marked), correction, the menu switch and the
+"cannot be caught" message with a turbo."""
+import asyncio
+from playwright.async_api import async_playwright
+from _common import URL, SHOTS, CHROME, check
+SH = SHOTS + 'powerups_'
+errors = []
+
+# Scores via "adjust", played fields without points: the check only looks at scores and how many fields were played.
+SETUP = '''([played, adj, allAnswer]) => { const g = __cq.game, ids = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id));
+  g.played = {}; ids.slice(0, played).forEach(id => { g.played[id] = { alloc: {} }; });
+  g.teams.forEach((t, i) => { t.adjust = adj[i] || 0; }); g.pu = {}; g.puDone = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null;
+  __cq.settings.allAnswer = !!allAnswer; return __cq.puCheck(); }'''
+GIFT = '(r) => r ? [__cq.game.teams.indexOf(r.tm), r.kind] : null'
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
+        pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
+        wait = pg.wait_for_timeout
+        scores = lambda: pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
+        await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(500)
+        await pg.evaluate('__cq.settings.timer=0')
+        check(errors, 'power-ups on by default', await pg.evaluate('__cq.settings.powerUps') is True)
+        check(errors, 'interval = questions / 5, at least 3', await pg.evaluate('[30,25,20,12,10,6].map(n=>__cq.puInterval(n))') == [6, 5, 4, 3, 3, 3])
+
+        # ------------------------------------------------------------ who gets one (2 teams, 30 questions, average value 300)
+        async def gift(played, adj, all_answer=False):
+            return await pg.evaluate('(a) => { const r = (' + SETUP + ')(a); return r ? [__cq.game.teams.indexOf(r.tm), r.kind] : null; }', [played, adj, all_answer])
+        check(errors, 'no check before the 6th question', await gift(5, [0, 900]) is None)
+        light = await gift(6, [0, 600])
+        check(errors, '600 behind (2 questions): the last team gets a light one', light and light[0] == 0 and light[1] in ('swap', 'second'), light)
+        check(errors, 'only once per step', await pg.evaluate('__cq.puCheck()') is None)
+        strong = await gift(6, [0, 750])
+        check(errors, '750 behind (2.5 questions): a strong one', strong and strong[0] == 0 and strong[1] in ('turbo', 'extra'), strong)
+        check(errors, 'less than one question behind: none', await gift(6, [0, 290]) is None)
+        check(errors, 'too few questions left (fewer than 2 × teams): none', await gift(27, [0, 2000]) is None)
+        kinds = set()
+        for _ in range(40):
+            r = await gift(6, [0, 600], True); kinds.add(r[1] if r else None)
+            r = await gift(6, [0, 1500], True); kinds.add(r[1] if r else None)
+        check(errors, '"all answer" mode: only swap (light) and turbo (strong)', kinds == {'swap', 'turbo'}, kinds)
+        kinds = set()
+        for _ in range(60): r = await gift(6, [0, 600]); kinds.add(r[1])
+        for _ in range(60): r = await gift(6, [0, 900]); kinds.add(r[1])
+        check(errors, '"one team" mode: all four kinds come up', kinds == {'swap', 'second', 'turbo', 'extra'}, kinds)
+        # three teams: last one already has one -> the next one up, if it is far enough behind
+        await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tC', name: 'Team 3', adjust: 0 }); __cq.render(); }''')
+        r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 300, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; const x = __cq.puCheck(); return x ? [g.teams.indexOf(x.tm), x.kind] : null; }''')
+        check(errors, 'last team holds one: the second-to-last gets one (strong, 900 behind)', r and r[0] == 1 and r[1] in ('turbo', 'extra'), r)
+        r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 1000, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; return __cq.puCheck(); }''')
+        check(errors, 'second-to-last close to the leader: nobody gets one', r is None)
+        await pg.evaluate('''() => { const g = __cq.game; g.teams = g.teams.filter(t => t.id !== 'tC'); g.pu = {}; __cq.render(); }''')
+
+        # ------------------------------------------------------------ start a real game; checks off (puDone high) until the last part
+        await pg.evaluate('() => { const g = __cq.game; g.played = {}; g.teams.forEach(t => t.adjust = 0); g.pu = {}; g.puDone = 0; }')
+        await pg.evaluate('__cq.startGame()'); await wait(4600)
+        await pg.evaluate('() => { const g = __cq.game; g.turn = g.teams[0].id; g.puDone = 99; __cq.render(); }')
+        jokers = await pg.evaluate('__cq.game.jokers')
+        pts = await pg.evaluate('__cq.quiz.points')
+        ids = await pg.evaluate('__cq.quiz.categories.map(c => c.items.map(i => i.id))')   # [col][row]
+        cols = len(ids)
+        tile = lambda iid: pg.locator('.tile[data-id="%s"]' % iid)
+        plain = [ids[c][r] for r in range(5) for c in range(cols) if ids[c][r] not in jokers]
+        t1 = await pg.evaluate('__cq.game.teams[0].id'); t2 = await pg.evaluate('__cq.game.teams[1].id')
+        played = lambda iid: pg.evaluate('(id) => !!__cq.game.played[id]', iid)
+        async def open_q(iid, reveal=True):
+            await tile(iid).click(); await wait(1000)
+            if await pg.locator('#jokerReveal.visible').count(): await pg.locator('#jokerReveal').click(); await wait(700)
+            if reveal: await pg.click('#revealBtn'); await wait(700)
+        async def award(name, ms=2300):
+            main = pg.locator('#awardBar .award-btn', has_text=name)
+            await (main.first if await main.count() else pg.locator('#awardBar .achip', has_text=name).first).click(); await wait(ms)
+        await pg.evaluate('(t) => { __cq.game.pu[t] = "turbo"; __cq.render(); }', t1); await wait(500)
+        badge = pg.locator('.team[data-team="%s"] .pu-badge' % t1)
+        check(errors, 'badge on the team card', await badge.count() == 1 and 'TURBO' in (await badge.inner_text()).upper())
+        await pg.screenshot(path=SH + '01_badge.png')
+        await badge.click(); await wait(500)
+        await pg.screenshot(path=SH + '02_modal.png')
+        check(errors, 'tapping the badge explains it and offers "Jetzt einsetzen"', 'doppelt' in await pg.inner_text('#modalBox') and await pg.locator('#modalBox .btn.primary', has_text='Jetzt einsetzen').count() == 1)
+        await pg.locator('#modalBox .btn.primary').click(); await wait(600)
+        check(errors, 'turbo switched on: no longer held, badge shows it is active', await pg.evaluate('[__cq.game.pu, __cq.game.turbo]') == [{}, [t1]] and await pg.locator('.team[data-team="%s"] .pu-badge.armed' % t1).count() == 1)
+        await pg.screenshot(path=SH + '03_armed.png')
+        await pg.locator('.team[data-team="%s"] .pu-badge' % t1).click(); await wait(400)
+        await pg.locator('#modalBox .btn', has_text='Zurücknehmen').click(); await wait(400)
+        check(errors, 'switched on by mistake: "Zurücknehmen" gives it back', await pg.evaluate('[__cq.game.pu, __cq.game.turbo]') == [{t1: 'turbo'}, []])
+        await badge.click(); await wait(400); await pg.locator('#modalBox .btn.primary').click(); await wait(500)
+        # the other team cannot use a power-up out of turn
+        await pg.evaluate('(t) => { __cq.game.pu[t] = "extra"; __cq.render(); }', t2); await wait(300)
+        await pg.locator('.team[data-team="%s"] .pu-badge' % t2).click(); await wait(400)
+        check(errors, 'not on turn: explained, no "Jetzt einsetzen"', 'dran' in await pg.inner_text('#modalBox .pu-why') and await pg.locator('#modalBox .btn', has_text='Jetzt einsetzen').count() == 0)
+        await pg.locator('#modalBox .btn.primary').click(); await wait(400)
+        await pg.evaluate('(t) => { delete __cq.game.pu[t]; __cq.render(); }', t2)
+        # a 200 question with turbo
+        q1 = [x for x in plain if x in [ids[c][1] for c in range(cols)]][0]
+        await open_q(q1, False)
+        check(errors, 'question card shows "Turbo ×2" for the team', await pg.locator('#puNotice:not(.hidden)').count() == 1 and 'turbo' in (await pg.inner_text('#puNotice')).lower())
+        await pg.screenshot(path=SH + '04_turbo_card.png')
+        await pg.click('#revealBtn'); await wait(700)
+        check(errors, 'award button shows the doubled value', ('+%d' % (pts[1] * 2)) in await pg.locator('.award-btn').first.inner_text())
+        await award('Team 1')
+        check(errors, 'turbo doubles, recorded, used up', await scores() == [pts[1] * 2, 0] and await pg.evaluate('(id) => [__cq.game.played[id].tb, __cq.game.turbo]', q1) == [[t1], []])
+        # corrections keep the turbo with the team that switched it on
+        await open_q(q1); await award('Team 2')
+        check(errors, 'correction to the other team: normal value for them, turbo stays recorded', await scores() == [0, pts[1]] and await pg.evaluate('(id) => __cq.game.played[id].tb', q1) == [t1])
+        await open_q(q1); await award('Team 1')
+        check(errors, 'correction back: turbo team gets double again', await scores() == [pts[1] * 2, 0])
+        # undo
+        await pg.evaluate('(t) => { __cq.game.turn = t; __cq.game.turbo = [t]; __cq.render(); }', t1)
+        q2 = [x for x in plain if x in [ids[c][0] for c in range(cols)]][0]
+        await open_q(q2); await award('Team 1', 700)
+        s_after = pts[1] * 2 + pts[0] * 2
+        check(errors, 'turbo on the cheapest row', await scores() == [s_after, 0])
+        await pg.click('#snackUndo'); await wait(1300)
+        check(errors, 'undo takes the points back and returns the turbo', await scores() == [pts[1] * 2, 0] and await pg.evaluate('__cq.game.turbo') == [t1] and not await played(q2))
+        await award('Team 1')
+        check(errors, 'after undo the turbo works again', await scores() == [s_after, 0])
+        # turbo on a joker: kept
+        await pg.evaluate('(t) => { __cq.game.turn = t; __cq.game.turbo = [t]; __cq.render(); }', t1)
+        jk = jokers[0]
+        jrow = [r for r in range(5) for c in range(cols) if ids[c][r] == jk][0]
+        await open_q(jk, False)
+        check(errors, 'joker with turbo: notice says the turbo is kept', 'später' in (await pg.inner_text('#puNotice')).lower() and await pg.locator('#jokerNotice:not(.hidden)').count() == 1, await pg.inner_text('#puNotice'))
+        await pg.screenshot(path=SH + '05_turbo_joker.png')
+        await pg.click('#revealBtn'); await wait(700); await award('Team 1', 3200)
+        s_after += pts[jrow] * 2
+        check(errors, 'joker counts ×2 only, turbo stays switched on', await scores() == [s_after, 0] and await pg.evaluate('__cq.game.turbo') == [t1], await scores())
+        await pg.evaluate('__cq.game.turbo = []; __cq.render()')
+
+        # ------------------------------------------------------------ extra turn
+        await pg.evaluate('(t) => { __cq.game.turn = t; __cq.game.pu[t] = "extra"; __cq.render(); }', t2); await wait(300)
+        await pg.locator('.team[data-team="%s"] .pu-badge' % t2).click(); await wait(400)
+        await pg.locator('#modalBox .btn.primary').click(); await wait(400)
+        check(errors, 'extra turn switched on', await pg.evaluate('__cq.game.extra') == t2)
+        open_plain = lambda: pg.evaluate('(ids) => ids.filter(id => !__cq.game.played[id] && !__cq.game.jokers.includes(id))', plain)
+        q3 = (await open_plain())[0]
+        await open_q(q3); await award('Team 2', 1500)
+        check(errors, 'extra turn: the same team stays on turn once, recorded', await pg.evaluate('__cq.game.turn') == t2 and await pg.evaluate('(id) => __cq.game.played[id].xt', q3) is True and await pg.evaluate('__cq.game.extra') is None)
+        await wait(1500); await pg.screenshot(path=SH + '06_extra_turn.png'); await wait(1500)
+        q4 = (await open_plain())[0]
+        await open_q(q4); await award('Keine Punkte')
+        check(errors, 'after that the turn moves on as usual', await pg.evaluate('__cq.game.turn') == t1)
+
+        # ------------------------------------------------------------ second chance (team 1 on turn)
+        types = await pg.evaluate('(ids) => Object.fromEntries(ids.map(id => { const it = __cq.quiz.categories.flatMap(c => c.items).find(i => i.id === id); return [id, it.type + ":" + (it.opts || []).length]; }))', plain)
+        await pg.evaluate('(t) => { __cq.game.pu[t] = "second"; __cq.render(); }', t1)
+        tf = [x for x in await open_plain() if types[x].startswith('tf')]
+        if tf:
+            await open_q(tf[0], False)
+            check(errors, 'true/false question: no second-chance button', await pg.locator('#puAction .qpu-act').count() == 0)
+            await pg.click('#closeQuestion'); await wait(700)
+        else: print('note: no true/false question in the sample quiz')
+        q5 = [x for x in await open_plain() if types[x].startswith('open') or (types[x].startswith('mc') and int(types[x].split(':')[1]) >= 3)][0]
+        await open_q(q5, False)
+        check(errors, 'second chance offered on the question card', await pg.locator('#puAction .qpu-act').count() == 1)
+        await pg.screenshot(path=SH + '07_second_button.png')
+        await pg.locator('#puAction .qpu-act').click(); await wait(400); await pg.locator('#modalBox .btn.primary').click(); await wait(500)
+        check(errors, 'second chance used: button gone, power-up gone', await pg.locator('#puAction .qpu-act').count() == 0 and await pg.evaluate('__cq.game.pu') == {})
+        await pg.click('#revealBtn'); await wait(700); await award('Team 1')
+        check(errors, 'second chance recorded with the answer', await pg.evaluate('(id) => __cq.game.played[id].sc', q5) == t1)
+
+        # ------------------------------------------------------------ swap: same row first; the first question stays open and is marked
+        await pg.evaluate('(t) => { __cq.game.turn = t; __cq.game.pu[t] = "swap"; __cq.render(); }', t2)
+        row2 = [x for x in await open_plain() if x in [ids[c][2] for c in range(cols)]]
+        check(errors, 'swap never draws a joker', not any(x in jokers for x in await pg.evaluate('(id) => __cq.swapCandidates(id)', row2[0])))
+        await open_q(row2[0], False)
+        await pg.locator('#puAction .qpu-act').click(); await wait(400)
+        await pg.screenshot(path=SH + '08_swap_modal.png')
+        await pg.locator('#modalBox .btn.primary').click(); await wait(1800)
+        sw = await pg.evaluate('__cq.game.swap')
+        new_row = [r for r in range(5) for c in range(cols) if ids[c][r] == sw['to']][0]
+        check(errors, 'swap: another question of the same row, same value', sw['from'] == row2[0] and sw['to'] != row2[0] and new_row == 2 and sw['base'] == pts[2], sw)
+        check(errors, 'the new question is open on the card', await pg.evaluate('() => document.getElementById("quizOverlay").classList.contains("active")') and await pg.evaluate('(id) => __cq.game.swap.to === id', sw['to']))
+        check(errors, 'swapped question stays open and is marked as seen', await pg.evaluate('(id) => [!__cq.game.played[id], __cq.game.seen.includes(id)]', row2[0]) == [True, True] and await pg.locator('.tile.seen[data-id="%s"] .tile-seen' % row2[0]).count() == 1)
+        await pg.screenshot(path=SH + '09_swapped_card.png')
+        await pg.click('#revealBtn'); await wait(700); await award('Team 2')
+        e = await pg.evaluate('(id) => __cq.game.played[id]', sw['to'])
+        check(errors, 'swapped-in question recorded with value and origin', e.get('base') == pts[2] and e.get('sw') == row2[0] and await pg.evaluate('__cq.game.swap') is None, e)
+        await pg.screenshot(path=SH + '10_board_seen.png')
+
+        # ------------------------------------------------------------ "cannot be caught" counts a turbo of the team behind
+        dec = await pg.evaluate('''() => { const g = __cq.game, open = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id)).filter(id => !g.played[id]);
+          g.teams[0].adjust = 0; g.teams[1].adjust = 0; const s = g.teams.map(t => __cq.teamScore(t)); let rest = 0, max = 0; open.forEach(id => { const v = __cq.valueFor(id, 'x'); rest += v; max = Math.max(max, v); });
+          g.teams[0].adjust = s[1] + rest + Math.round(max / 2) - s[0]; g.pu = {}; g.turbo = [];
+          const plain = __cq.decidedWinner() === g.teams[0]; g.pu[g.teams[1].id] = 'turbo'; const withTurbo = __cq.decidedWinner(); g.pu = {}; g.teams[0].adjust = 0; return [plain, withTurbo === null]; }''')
+        check(errors, 'a turbo of the team behind keeps the game open a little longer', dec == [True, True], dec)
+
+        # ------------------------------------------------------------ menu: one switch, the four explained; off hides the badges
+        await pg.evaluate('(t) => { __cq.game.pu[t] = "extra"; __cq.render(); }', t2)
+        await pg.click('#menuBtn'); await wait(400)
+        row = pg.locator('.mitem', has_text='Spielmodus & Joker')
+        check(errors, 'menu row tells that power-ups are on', 'Power-Ups an' in await row.inner_text(), await row.inner_text())
+        await row.click(); await wait(450)
+        await pg.screenshot(path=SH + '11_menu.png')
+        check(errors, 'one switch for power-ups, the four listed with explanations', await pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups').count() == 1 and await pg.locator('#drawerBody .pu-kind').count() == 4)
+        await pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups').click(); await wait(400)
+        check(errors, 'switched off: no badges, nothing given', await pg.evaluate('__cq.settings.powerUps') is False and await pg.locator('.pu-badge').count() == 0 and await pg.evaluate('__cq.puCheck()') is None)
+        await pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups').click(); await wait(400)
+        check(errors, 'switched on again: the held power-up is back', await pg.locator('.pu-badge').count() == 1)
+        await pg.click('#drawerClose'); await wait(400)
+        await pg.evaluate('__cq.flush()'); await wait(300)
+        await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(600)
+        check(errors, 'held power-up and the seen mark survive a reload', await pg.evaluate('(t) => __cq.game.pu[t]', t2) == 'extra' and await pg.locator('.pu-badge').count() == 1 and await pg.locator('.tile.seen').count() == 1)
+        await pg.evaluate('__cq.settings.timer=0')
+
+        # ------------------------------------------------------------ only cheaper rows played out: a dearer question counts the chosen value
+        keep = [ids[0][1], ids[1][4], ids[2][4]]
+        await pg.evaluate('''([ids, keep]) => { const g = __cq.game; g.jokers = g.jokers.filter(id => !keep.includes(id)); ids.flat().forEach(id => { if (keep.includes(id)) delete g.played[id]; else if (!g.played[id]) g.played[id] = { alloc: {} }; });
+          g.turn = g.teams[0].id; g.pu = { [g.teams[0].id]: 'swap' }; g.decidedShown = true; __cq.render(); }''', [ids, keep]); await wait(300)
+        cand = await pg.evaluate('(id) => __cq.swapCandidates(id)', ids[0][1])
+        check(errors, 'no question of the same or a cheaper row left: candidates come from the dearer row', sorted(cand) == sorted(keep[1:]), cand)
+        await open_q(ids[0][1], False)
+        await pg.locator('#puAction .qpu-act').click(); await wait(400); await pg.locator('#modalBox .btn.primary').click(); await wait(1800)
+        sw = await pg.evaluate('__cq.game.swap')
+        check(errors, 'card of the dearer question shows the chosen value', sw['to'] in keep[1:] and str(pts[1]) in await pg.inner_text('#questionValue'), await pg.inner_text('#questionValue'))
+        s0 = await scores()
+        await pg.click('#revealBtn'); await wait(700); await award('Team 1')
+        s1 = await scores()
+        check(errors, 'it counts the chosen value', s1[0] - s0[0] == pts[1], [s0, s1])
+
+        # ------------------------------------------------------------ a real catch-up: given after the 6th answer with banner and badge
+        await pg.evaluate('''() => { const g = __cq.game; g.played = {}; g.pu = {}; g.puDone = 0; g.turbo = []; g.extra = null; g.seen = []; g.decidedShown = false;
+          g.teams[0].adjust = 0; g.teams[1].adjust = 900; g.turn = g.teams[0].id; __cq.render(); }'''); await wait(300)
+        free = [x for x in plain if x not in await pg.evaluate('__cq.game.jokers')]
+        for i in range(6):
+            await open_q(free[i]); await award('Keine Punkte', 600 if i < 5 else 0)
+        hidden = await pg.locator('.team[data-team="%s"] .pu-badge' % t1).count() == 0
+        got = await pg.evaluate('(t) => __cq.game.pu[t]', t1)
+        check(errors, 'after the 6th answer: team 1 (3 questions behind) gets a strong one', got in ('turbo', 'extra'), got)
+        check(errors, 'badge waits for the announcement', hidden)
+        await wait(1500)
+        await pg.screenshot(path=SH + '12_given.png')
+        check(errors, 'announced with banner and badge', await pg.locator('.team[data-team="%s"] .pu-badge' % t1).count() == 1 and 'holt auf' in await pg.inner_text('#leadBanner'), await pg.inner_text('#leadBanner'))
+        print('errors', errors)
+        await b.close()
+asyncio.run(main())
