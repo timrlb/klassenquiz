@@ -92,6 +92,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - **Knöpfe nebeneinander** sind gleich groß; der Hauptknopf unterscheidet sich nur durch die Farbe (z. B. Siegerehrung: „Zurück zum Spielbrett“ und „Neues Spiel“).
 - **Symbole:** Linien-Icons in `ICONS` (24er-Raster, Strich 2, runde Enden). Gefüllt sind nur das Start-Dreieck und der goldene Joker-Stern; der Menü-Stern hat dieselbe Form.
 - **Menü:** Zeilen mit Indigo-Icon-Kachel. Jede Zeile, die etwas öffnet, hat einen Pfeil; Zeilen mit Schalter haben keinen. Überschriften einheitlich (`.msec-title` / `.sublabel`). Auf der Seite „Joker & Power-Ups“ erscheint jedes Element in seiner Spielfarbe (Joker gold), eine kompakte Zeile mit Schalter.
+- **Spielbrett (Entscheidung Dez. 2026, Variante A):** „KLASSENQUIZ“ bleibt groß, das Quizthema steht darunter in normaler Schreibung, dunkel (`--ink2`), ohne Sperrung. Kategorien groß (bis 28 px, Zeile bis 132 px hoch), weil die Teams nach Kategorie wählen; Punktzahlen höchstens 50 px; Teamnamen 15–22 px. Verworfen: Thema als große Überschrift mit kleinem App-Namen darüber (Variante B).
 - **Zielgerät** iPad Pro 12,9" quer (1366×1024); schmale Breiten (≤ 640 px) mitprüfen. `prefers-reduced-motion` beachten.
 - **App-Icon:** `tools/icon.svg` (kein „K“ wie bei Kahoot, keine Sternchen in den Ecken), PNGs mit `tools/icons.py`.
 

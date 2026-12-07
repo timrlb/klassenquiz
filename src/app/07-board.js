@@ -131,7 +131,8 @@ function renderBoard(intro) {
   b.classList.toggle('intro', !!intro && !reducedMotion());
   const cols = quiz.categories.length, rows = quiz.points.length;
   b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
-  b.style.gridTemplateRows = 'clamp(54px,' + (rows > 6 ? 10 : 12) + '%,100px) repeat(' + rows + ',minmax(0,1fr))';
+  // Category row: room for two lines of large labels (the teams choose by category).
+  b.style.gridTemplateRows = 'clamp(54px,' + (rows > 6 ? 13 : 16) + '%,132px) repeat(' + rows + ',minmax(0,1fr))';
   b.style.setProperty('--cols', cols); b.style.setProperty('--rows', rows);
   b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p).length)));
   quiz.categories.forEach((c, ci) => b.append(h('div', { class: 'category', style: sliceVars(ci, cols) }, h('span', { class: 'cat-text' }, c.name.trim() || '—'))));
