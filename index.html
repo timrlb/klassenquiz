@@ -294,7 +294,7 @@ body.ready .app{opacity:1}
 .dbtn .ico{width:21px;height:21px}
 .drawer-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
 
-.langrow{display:flex;gap:6px;margin:0 0 22px;padding:5px;background:#eceff6;border-radius:16px}
+.langrow{display:flex;gap:6px;margin:0;padding:5px;background:#eceff6;border-radius:16px}
 .langbtn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;min-height:42px;border:0;border-radius:12px;background:transparent;font-size:13px;font-weight:800;color:var(--ink2)}
 .langbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .langbtn.active{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
@@ -537,11 +537,11 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
       <button class="glassbtn" id="fullBtn" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><span class="ico" id="fullIcon"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span></button>
     </div>
   </header>
-  <section class="scorebar" id="scorebar" data-i18n-aria="teamScores"></section>
-  <section class="board" id="board" data-i18n-aria="gameBoard"></section>
+  <section class="scorebar" id="scorebar" data-game data-i18n-aria="teamScores"></section>
+  <section class="board" id="board" data-game data-i18n-aria="gameBoard"></section>
 </main>
 
-<section class="overlay" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="questionText">
+<section class="overlay" id="quizOverlay" data-game role="dialog" aria-modal="true" aria-labelledby="questionText">
   <div class="ov-actions">
     <button class="glassbtn dark" id="editQuestionBtn" data-i18n-aria="editThisQuestion" data-i18n-title="editThisQuestion"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span></button>
     <button class="glassbtn dark" id="closeQuestion" data-i18n-aria="backToBoard" data-i18n-title="backToBoard"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
@@ -596,12 +596,12 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
   </div>
 </section>
 
-<section class="joker-reveal" id="jokerReveal" role="status" aria-live="assertive">
+<section class="joker-reveal" id="jokerReveal" data-game role="status" aria-live="assertive">
   <div class="celebration-confetti" id="jokerRevealConfetti" aria-hidden="true"></div>
   <div class="joker-card"><div class="joker-rays" aria-hidden="true"></div><div class="joker-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div><div class="joker-title" id="jokerRevealTitle"></div><div class="joker-sub" id="jokerRevealSub"></div></div>
 </section>
 
-<section class="results-overlay" id="resultsOverlay" role="dialog" aria-modal="true" aria-labelledby="resultsHeading">
+<section class="results-overlay" id="resultsOverlay" data-game role="dialog" aria-modal="true" aria-labelledby="resultsHeading">
   <div class="celebration-confetti" id="resultsConfetti" aria-hidden="true"></div>
   <div class="results-panel">
     <div class="results-kicker" id="resultsKicker"></div>
@@ -613,7 +613,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
   </div>
 </section>
 
-<div class="leadbanner" id="leadBanner" role="status" aria-live="polite"></div>
+<div class="leadbanner" id="leadBanner" data-game role="status" aria-live="polite"></div>
 <div class="fxlayer" id="fxLayer" aria-hidden="true"></div>
 <section class="lightbox" id="lightbox" role="dialog" aria-modal="true"><img id="lightboxImg" alt="" /></section>
 
@@ -629,7 +629,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box" id="modalBox"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button id="snackUndo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span data-i18n="undo"></span></button><i></i></div>
+<div class="snack" id="snack" data-game role="status" aria-live="polite"><span id="snackText"></span><button id="snackUndo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span data-i18n="undo"></span></button><i></i></div>
 <input type="file" id="importInput" class="vh" accept=".json,application/json,.csv,.tsv,.txt,text/plain,text/csv" tabindex="-1" aria-hidden="true" />
 <div id="printable" aria-hidden="true"></div>
 
@@ -663,7 +663,6 @@ de: {
   answerLabel: "Musterantwort",
   answerMissing: "Musterantwort fehlt",
   answerPh: "Musterantwort (erscheint erst auf Knopfdruck)",
-  appName: "Klassenquiz",
   applyPoints: "Punkte übernehmen",
   applyTable: "Übernehmen",
   asNewQuiz: "Als neues Quiz",
@@ -727,6 +726,8 @@ de: {
   fullscreen: "Vollbild",
   fullscreenUnavailable: "Vollbild wird hier nicht unterstützt. Tipp: Öffne das Quiz in Safari und wähle „Teilen → Zum Home-Bildschirm“. Dann startet es wie eine App ohne Browserleiste.",
   gameBoard: "Spielbrett",
+  gameLanguage: "Spielsprache",
+  gameLanguageHint: "Sprache von Spielbrett, Fragekarte und Siegerehrung. Das Menü bleibt auf Deutsch.",
   giveTo: "für {name}",
   imageError: "Das Bild konnte nicht geladen werden. Bitte ein anderes Foto oder eine JPG/PNG-Datei wählen.",
   imageOnly: "(nur Bild)",
@@ -744,7 +745,6 @@ de: {
   jokers: "Joker",
   keepPlaying: "Weiterspielen",
   langSelf: "Deutsch",
-  language: "Sprache",
   leader: "{name} führt!",
   makeActive: "Ist jetzt dran",
   markCorrect: "Als richtig markieren",
@@ -915,7 +915,6 @@ en: {
   answerLabel: "Model answer",
   answerMissing: "Model answer missing",
   answerPh: "Model answer (shown only when revealed)",
-  appName: "Classroom Quiz",
   applyPoints: "Apply points",
   applyTable: "Apply",
   asNewQuiz: "As new quiz",
@@ -979,6 +978,8 @@ en: {
   fullscreen: "Fullscreen",
   fullscreenUnavailable: "Fullscreen isn't supported here. Tip: open the quiz in Safari and choose “Share → Add to Home Screen”. It then starts like an app without the browser bar.",
   gameBoard: "Game board",
+  gameLanguage: "Game language",
+  gameLanguageHint: "Language of the board, question card and award ceremony. The menu stays in German.",
   giveTo: "to {name}",
   imageError: "The image could not be loaded. Please choose another photo or a JPG/PNG file.",
   imageOnly: "(image only)",
@@ -996,7 +997,6 @@ en: {
   jokers: "Jokers",
   keepPlaying: "Keep playing",
   langSelf: "English",
-  language: "Language",
   leader: "{name} is in the lead!",
   makeActive: "Make it their turn",
   markCorrect: "Mark as correct",
@@ -1167,7 +1167,6 @@ fr: {
   answerLabel: "Réponse modèle",
   answerMissing: "Réponse modèle manquante",
   answerPh: "Réponse modèle (affichée seulement sur demande)",
-  appName: "Quiz de classe",
   applyPoints: "Valider les points",
   applyTable: "Appliquer",
   asNewQuiz: "Nouveau quiz",
@@ -1231,6 +1230,8 @@ fr: {
   fullscreen: "Plein écran",
   fullscreenUnavailable: "Le plein écran n’est pas pris en charge ici. Astuce : ouvrez le quiz dans Safari et choisissez « Partager → Sur l’écran d’accueil ». Il s’ouvre alors comme une app, sans barre de navigateur.",
   gameBoard: "Plateau de jeu",
+  gameLanguage: "Langue du jeu",
+  gameLanguageHint: "Langue du plateau, des cartes et de la remise des prix. Le menu reste en allemand.",
   giveTo: "pour {name}",
   imageError: "Impossible de charger l’image. Choisissez une autre photo ou un fichier JPG/PNG.",
   imageOnly: "(image seule)",
@@ -1248,7 +1249,6 @@ fr: {
   jokers: "Jokers",
   keepPlaying: "Continuer",
   langSelf: "Français",
-  language: "Langue",
   leader: "{name} mène !",
   makeActive: "À cette équipe de jouer",
   markCorrect: "Marquer comme correcte",
@@ -1419,7 +1419,6 @@ es: {
   answerLabel: "Respuesta modelo",
   answerMissing: "Falta la respuesta modelo",
   answerPh: "Respuesta modelo (solo se muestra al revelarla)",
-  appName: "Quiz de clase",
   applyPoints: "Aplicar puntos",
   applyTable: "Aplicar",
   asNewQuiz: "Como quiz nuevo",
@@ -1483,6 +1482,8 @@ es: {
   fullscreen: "Pantalla completa",
   fullscreenUnavailable: "La pantalla completa no está disponible aquí. Consejo: abre el quiz en Safari y elige «Compartir → Añadir a pantalla de inicio». Así se abre como una app, sin barra del navegador.",
   gameBoard: "Tablero",
+  gameLanguage: "Idioma del juego",
+  gameLanguageHint: "Idioma del tablero, las tarjetas y la entrega de premios. El menú sigue en alemán.",
   giveTo: "para {name}",
   imageError: "No se pudo cargar la imagen. Elige otra foto o un archivo JPG/PNG.",
   imageOnly: "(solo imagen)",
@@ -1500,7 +1501,6 @@ es: {
   jokers: "Comodines",
   keepPlaying: "Seguir jugando",
   langSelf: "Español",
-  language: "Idioma",
   leader: "¡{name} va en cabeza!",
   makeActive: "Ahora le toca",
   markCorrect: "Marcar como correcta",
@@ -1645,7 +1645,7 @@ es: {
 }
 };
 
-const DEFAULT_QUIZZES = [{"topic":"Wortarten, Satzglieder & Kommas (Deutsch 6)","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Wortarten","items":[{"q":"Wahr oder falsch?\nVerben kann man konjugieren: ich laufe, du läufst, er läuft.","a":"Verben verändern ihre Form nach Person und Zahl (Konjugation).","type":"tf","tf":true},{"q":"Welches Wort ist ein Nomen?\n„Im Sommer schwimmen wir gern.“","a":"Nomen schreibt man groß, und man kann einen Artikel davorsetzen: der Sommer.","type":"mc","opts":[{"t":"Sommer","ok":true},{"t":"schwimmen","ok":false},{"t":"wir","ok":false},{"t":"gern","ok":false}]},{"q":"Welches Wort ist eine Konjunktion?","a":"„weil“ verbindet Sätze → Konjunktion.\n„unter“, „wegen“ und „mit“ stehen vor einem Nomen und bestimmen den Fall → Präpositionen.","type":"mc","opts":[{"t":"unter","ok":false},{"t":"weil","ok":true},{"t":"wegen","ok":false},{"t":"mit","ok":false}]},{"q":"Bestimme die Wortart jedes Wortes:\n„Die Katze schläft auf dem Sofa.“","a":"Die – Artikel\nKatze – Nomen\nschläft – Verb\nauf – Präposition\ndem – Artikel\nSofa – Nomen"},{"q":"Steigere die Adjektive „gut“ und „viel“.","a":"gut – besser – am besten\nviel – mehr – am meisten\n(Positiv – Komparativ – Superlativ; beide sind unregelmäßig.)"}]},{"name":"Satzglieder","items":[{"q":"Wahr oder falsch?\nDas Subjekt erfragt man mit „Wer oder was?“.","a":"Beispiel: Wer oder was bellt? – Der Hund.","type":"tf","tf":true},{"q":"Was ist das Prädikat?\n„Morgen fährt meine Klasse ins Museum.“","a":"Das Prädikat ist die gebeugte Verbform. Im Aussagesatz steht es an zweiter Satzgliedstelle.","type":"mc","opts":[{"t":"Morgen","ok":false},{"t":"fährt","ok":true},{"t":"meine Klasse","ok":false},{"t":"ins Museum","ok":false}]},{"q":"Welches Satzglied ist „dem Lehrer“?\n„Tim gibt dem Lehrer das Heft.“","a":"Wem gibt Tim das Heft? – dem Lehrer → Dativobjekt.\nWen oder was gibt er? – das Heft → Akkusativobjekt.","type":"mc","opts":[{"t":"Akkusativobjekt","ok":false},{"t":"Subjekt","ok":false},{"t":"Dativobjekt","ok":true},{"t":"Adverbiale","ok":false}]},{"q":"Mache die Umstellprobe: Aus wie vielen Satzgliedern besteht der Satz?\n„Am Montag schreibt die 6b einen Test.“","a":"Aus vier: Am Montag | schreibt | die 6b | einen Test.\nZum Beispiel: Die 6b schreibt am Montag einen Test."},{"q":"Bestimme alle Satzglieder:\n„Nach der Schule schenkt Mia ihrer Oma einen Blumenstrauß.“","a":"Nach der Schule – Adverbiale der Zeit (Wann?)\nschenkt – Prädikat\nMia – Subjekt (Wer?)\nihrer Oma – Dativobjekt (Wem?)\neinen Blumenstrauß – Akkusativobjekt (Wen oder was?)"}]},{"name":"Zeitformen","items":[{"q":"In welcher Zeitform steht der Satz?\n„Wir spielten Fußball.“","a":"spielten = Präteritum (einfache Vergangenheit).","type":"mc","opts":[{"t":"Perfekt","ok":false},{"t":"Präteritum","ok":true},{"t":"Präsens","ok":false},{"t":"Plusquamperfekt","ok":false}]},{"q":"Wahr oder falsch?\n„Ich bin nach Hause gegangen.“ steht im Perfekt.","a":"Perfekt = „haben“ oder „sein“ im Präsens + Partizip II (gegangen).","type":"tf","tf":true},{"q":"Setze ins Perfekt:\n„Er läuft zur Schule.“","a":"Er ist zur Schule gelaufen.\nBei Bewegung von einem Ort zum anderen bildet man das Perfekt mit „sein“."},{"q":"Welche Form ist das Plusquamperfekt von „ich esse“?","a":"Plusquamperfekt = „hatte“ oder „war“ + Partizip II.\nEs zeigt, was noch vor einer anderen vergangenen Handlung geschah.","type":"mc","opts":[{"t":"ich habe gegessen","ok":false},{"t":"ich aß","ok":false},{"t":"ich hatte gegessen","ok":true},{"t":"ich werde essen","ok":false}]},{"q":"Setze den Satz in alle drei Zeitformen der Vergangenheit:\n„Der Zug kommt an.“","a":"Präteritum: Der Zug kam an.\nPerfekt: Der Zug ist angekommen.\nPlusquamperfekt: Der Zug war angekommen."}]},{"name":"Haupt- & Nebensätze","items":[{"q":"Wahr oder falsch?\nIn einem Nebensatz mit „weil“ oder „dass“ steht das gebeugte Verb am Ende.","a":"Beispiel: …, weil es heute regnet.","type":"tf","tf":true},{"q":"Welcher Teil ist der Nebensatz?\n„Wir bleiben drinnen, weil es stark regnet.“","a":"Der Nebensatz beginnt mit der Konjunktion „weil“, und das gebeugte Verb steht am Ende.","type":"mc","opts":[{"t":"Wir bleiben drinnen","ok":false},{"t":"weil es stark regnet","ok":true},{"t":"Wir bleiben","ok":false},{"t":"stark regnet","ok":false}]},{"q":"Welche Konjunktion leitet KEINEN Nebensatz ein?","a":"„denn“ verbindet zwei Hauptsätze: Ich bleibe zu Hause, denn ich bin krank.\nNach „weil“, „obwohl“ und „dass“ steht das Verb am Ende.","type":"mc","opts":[{"t":"weil","ok":false},{"t":"obwohl","ok":false},{"t":"dass","ok":false},{"t":"denn","ok":true}]},{"q":"Verbinde die beiden Sätze mit „obwohl“:\n„Es ist kalt. Wir gehen baden.“","a":"Obwohl es kalt ist, gehen wir baden.\n(auch: Wir gehen baden, obwohl es kalt ist.)\nIm Nebensatz rückt das Verb ans Ende."},{"q":"Verbinde die Sätze mit einem Relativsatz:\n„Das ist der Hund. Er hat meinen Schuh geklaut.“","a":"Das ist der Hund, der meinen Schuh geklaut hat.\nDas Relativpronomen „der“ ersetzt „er“, das gebeugte Verb rückt ans Ende, und vor dem Relativsatz steht ein Komma."}]},{"name":"Kommasetzung","items":[{"q":"Wahr oder falsch?\nIn einer Aufzählung steht vor „und“ kein Komma.","a":"Beispiel: Ich kaufe Äpfel, Birnen und Bananen.","type":"tf","tf":true},{"q":"Welcher Satz ist richtig?","a":"Zwischen Hauptsatz und Nebensatz steht ein Komma – vor der Konjunktion „dass“.","type":"mc","opts":[{"t":"Ich hoffe dass, du kommst.","ok":false},{"t":"Ich hoffe, dass du kommst.","ok":true},{"t":"Ich hoffe dass du kommst.","ok":false},{"t":"Ich, hoffe dass du kommst.","ok":false}]},{"q":"Wo fehlt das Komma?\n„Als wir nach Hause kamen war das Essen schon fertig.“","a":"Der Nebensatz „Als wir nach Hause kamen“ wird durch ein Komma vom Hauptsatz getrennt:\nAls wir nach Hause kamen, war das Essen schon fertig.","type":"mc","opts":[{"t":"nach „Als“","ok":false},{"t":"nach „Hause“","ok":false},{"t":"nach „kamen“","ok":true},{"t":"Es fehlt keines.","ok":false}]},{"q":"Setze die fehlenden Kommas:\n„Lisa die neben mir sitzt hat heute Geburtstag.“","a":"Lisa, die neben mir sitzt, hat heute Geburtstag.\nEin eingeschobener Relativsatz wird vorne und hinten durch Kommas abgetrennt."},{"q":"Setze die drei fehlenden Kommas:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“","a":"Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.\n(Nebensatz · Aufzählung · vor „aber“)"}]},{"name":"das oder dass?","items":[{"q":"Wahr oder falsch?\n„Das Buch, dass ich lese, ist spannend.“ ist richtig geschrieben.","a":"Falsch. Hier ist „das“ ein Relativpronomen – man kann „welches“ einsetzen:\nDas Buch, das ich lese, ist spannend.","type":"tf","tf":false},{"q":"Ergänze:\n„Ich hoffe, ___ morgen die Sonne scheint.“","a":"Man kann weder „dieses“ noch „welches“ einsetzen → Konjunktion „dass“.","type":"mc","opts":[{"t":"das","ok":false},{"t":"dass","ok":true}]},{"q":"In welchem Satz ist „das“ richtig?","a":"Ersatzprobe: Kann man „dieses“, „welches“ oder „es“ einsetzen, schreibt man „das“. Sonst „dass“.","type":"mc","opts":[{"t":"Ich glaube, das er kommt.","ok":false},{"t":"Das Fahrrad, das ich mir wünsche, ist rot.","ok":true},{"t":"Sie sagt, das sie müde ist.","ok":false},{"t":"Es ist schön, das du da bist.","ok":false}]},{"q":"Setze „das“ oder „dass“ ein:\n„___ Pferd, ___ dort steht, gehört meiner Tante. Ich wusste nicht, ___ sie ein Pferd hat.“","a":"Das Pferd, das dort steht, gehört meiner Tante. Ich wusste nicht, dass sie ein Pferd hat.\n(Artikel · Relativpronomen · Konjunktion)"},{"q":"Bestimme die Wortarten von „dass“ und „das“ und begründe:\n„Ich hoffe, dass das Wetter hält.“","a":"dass – Konjunktion: leitet den Nebensatz ein und lässt sich nicht ersetzen.\ndas – Artikel: gehört zum Nomen „Wetter“ (dieses Wetter)."}]}]},{"topic":"Passive & Relative Clauses (English 7)","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Present Passive","items":[{"q":"True or false?\nThis sentence is in the passive:\n“My mum makes pizza every Friday.”","a":"It's active – my mum does the action.\nPassive: Pizza is made by my mum every Friday.","type":"tf","tf":false},{"q":"Football ___ in almost every country in the world.","a":"Football = one thing → is.\nPassive: is + past participle (played).","type":"mc","opts":[{"t":"is played","ok":true},{"t":"plays","ok":false},{"t":"is playing","ok":false},{"t":"are played","ok":false}]},{"q":"Which sentence is correct?","a":"emails = plural → are.\nsend – sent – sent (irregular!)","type":"mc","opts":[{"t":"Millions of emails is sent every minute.","ok":false},{"t":"Millions of emails are send every minute.","ok":false},{"t":"Millions of emails are sent every minute.","ok":true},{"t":"Millions of emails are sended every minute.","ok":false}]},{"q":"Find and correct the TWO mistakes:\n“The dishes is wash after dinner.”","a":"The dishes are washed after dinner.\n(dishes = plural → are; the passive needs the past participle → washed)"},{"q":"Make it passive:\n“They don't usually give homework on Fridays.”","a":"Homework isn't usually given on Fridays.\n(also: is not usually given)\nTraps: homework has no plural → is; give → given; “usually” comes after isn't; no “by them”."}]},{"name":"Past Passive","items":[{"q":"Give the past participle:\nwrite → ?\nbuild → ?","a":"written\nbuilt\n(write – wrote – written, build – built – built)"},{"q":"The Harry Potter books ___ by J. K. Rowling.","a":"books = plural → were.\nwrite – wrote – written","type":"mc","opts":[{"t":"was written","ok":false},{"t":"were written","ok":true},{"t":"are writing","ok":false},{"t":"were wrote","ok":false}]},{"q":"Which sentence is NOT correct?","a":"eat – ate – eaten\n→ The cake was eaten in five minutes.","type":"mc","opts":[{"t":"My bike was stolen last night.","ok":false},{"t":"The windows were cleaned on Monday.","ok":false},{"t":"The letters were sent yesterday.","ok":false},{"t":"The cake was ate in five minutes.","ok":true}]},{"q":"Ask a question in the simple past passive:\n(when / the Eiffel Tower / build)","a":"When was the Eiffel Tower built?\n(It was built from 1887 to 1889.)"},{"q":"Make it passive – but keep the meaning!\n“Nobody invited Tom to the party.”","a":"Tom wasn't invited to the party.\n(also: was not invited)\nnobody → not, and no by-agent. “Tom was invited by nobody” sounds very strange."}]},{"name":"By-agent","items":[{"q":"True or false?\nIn “The window was broken by Max.”, Max broke the window.","a":"by + Max = the by-agent: the person who does the action.","type":"tf","tf":true},{"q":"In which sentence should you leave out the by-agent?","a":"“by people / by someone / by them” gives no new information → leave it out:\nRice is grown in China.","type":"mc","opts":[{"t":"Romeo and Juliet was written by Shakespeare.","ok":false},{"t":"Rice is grown by people in China.","ok":true},{"t":"This song was written by my brother.","ok":false},{"t":"The match was won by our team.","ok":false}]},{"q":"Active: “My grandma made this cake.”\nWhich passive sentence is correct?","a":"Keep the tense: made → was made.\nUse “by” – not “from” (German: “von”).","type":"mc","opts":[{"t":"This cake was made by my grandma.","ok":true},{"t":"This cake was made from my grandma.","ok":false},{"t":"My grandma was made by this cake.","ok":false},{"t":"This cake is made by my grandma.","ok":false}]},{"q":"Make both sentences passive. Use a by-agent only if it is important!\n(a) Leonardo da Vinci painted the Mona Lisa.\n(b) Somebody painted our classroom last summer.","a":"(a) The Mona Lisa was painted by Leonardo da Vinci.\n(b) Our classroom was painted last summer.\n(“by somebody” gives no information.)"},{"q":"Make it passive:\n“She saw us.”","a":"We were seen by her.\nTraps: us → we, she → her, we → were, see – saw – seen.\nNOT: “Us were seen by she.”"}]},{"name":"Who, which, that","items":[{"q":"who or which?\n(a) the girl ___ lives next door\n(b) the bus ___ goes to school","a":"(a) who – people\n(b) which – things\n(“that” is correct in both.)"},{"q":"A dentist is a person ___ looks after your teeth.","a":"person → who (or that).\n“what” and “he” are wrong here.","type":"mc","opts":[{"t":"which","ok":false},{"t":"what","ok":false},{"t":"who","ok":true},{"t":"he","ok":false}]},{"q":"Which word can NOT go in the gap?\n“The phone ___ I bought last week is broken.”","a":"phone = thing → which or that.\nYou can also leave it out (contact clause), because “I” follows.\n“who” is only for people.","type":"mc","opts":[{"t":"who","ok":true},{"t":"which","ok":false},{"t":"that","ok":false},{"t":"(no word)","ok":false}]},{"q":"Make one sentence with a relative clause:\n“This is the boy. He won the race.”","a":"This is the boy who won the race.\n(also: that)\nNOT: “… the boy who he won …” – “who” replaces “he”."},{"q":"Make one sentence:\n“The woman is my aunt. You met her at the party.”","a":"The woman (who/that) you met at the party is my aunt.\nTraps: the relative clause goes in the middle, and “her” disappears."}]},{"name":"Contact clauses","items":[{"q":"True or false?\n“The film we watched was boring.” is a correct sentence.","a":"It's a contact clause:\nThe film (which/that) we watched …","type":"tf","tf":true},{"q":"In which sentence can you leave out the relative pronoun?","a":"After “that” comes a new subject (I) → you can leave it out:\nThe book I'm reading is exciting.","type":"mc","opts":[{"t":"The girl who sits next to me is funny.","ok":false},{"t":"The train which leaves at 8 is late.","ok":false},{"t":"The man who works here is a doctor.","ok":false},{"t":"The book that I'm reading is exciting.","ok":true}]},{"q":"Which sentence is wrong?","a":"A verb (lives) comes right after “boy” → you need who/that:\nThe boy who lives next door …","type":"mc","opts":[{"t":"The jacket I bought was cheap.","ok":false},{"t":"The boy lives next door is my best friend.","ok":true},{"t":"The people we met were nice.","ok":false},{"t":"The game you gave me is great.","ok":false}]},{"q":"Can you leave out “that”? Say yes or no and explain.\n(a) The song that I like best is old.\n(b) The song that won the contest is new.","a":"(a) Yes → The song I like best is old. (a subject, “I”, follows)\n(b) No → a verb (“won”) follows; “that” is the subject."},{"q":"Make ONE sentence with a contact clause:\n“This is the girl. I told you about her.”","a":"This is the girl I told you about.\nTraps: “about” stays at the end, “her” disappears.\n(With who/that it's correct, too – but then it's not a contact clause.)"}]},{"name":"Mix it up","items":[{"q":"True or false?\n“The photo who was taken by my dad is great.” is correct.","a":"photo = thing → which or that:\nThe photo which was taken by my dad is great.","type":"tf","tf":false},{"q":"Smartphones are things ___ by millions of people every day.","a":"things → which (or that).\nPassive: are + used.","type":"mc","opts":[{"t":"who are used","ok":false},{"t":"which used","ok":false},{"t":"are used","ok":false},{"t":"which are used","ok":true}]},{"q":"Can you leave out “that” here?\n“The bag that was found in the gym is mine.”","a":"“that” is the subject of the relative clause (that was found …) → it must stay.","type":"mc","opts":[{"t":"Yes, because a bag is a thing.","ok":false},{"t":"Yes, you can always leave it out.","ok":false},{"t":"No, because a verb (was) comes right after “that”.","ok":true},{"t":"No, because the sentence is in the past.","ok":false}]},{"q":"Make one sentence with “which” and a passive:\n“Tea is a drink. People drink it all over the world.”","a":"Tea is a drink which is drunk all over the world.\n(also: that is drunk)\ndrink – drank – drunk; no “by people”."},{"q":"Find and correct THREE mistakes:\n“The house who was build by my grandpa are very old.”","a":"The house which was built by my grandpa is very old.\n(who → which/that, build → built, are → is)"}]}]},{"topic":"Passé composé, pronoms & plus (Français 8)","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Passé composé","items":[{"q":"Hier, j'___ un film. (regarder)","a":"avoir + participe passé (-er → -é).","type":"mc","opts":[{"t":"ai regardé","ok":true},{"t":"suis regardé","ok":false},{"t":"ai regarder","ok":false},{"t":"a regardé","ok":false}]},{"q":"L'année dernière, elle ___ à Paris. (aller)","a":"aller bildet das passé composé mit être. Mit être wird das Partizip angeglichen: elle est allée.","type":"mc","opts":[{"t":"a allé","ok":false},{"t":"est allé","ok":false},{"t":"est allée","ok":true},{"t":"a allée","ok":false}]},{"q":"Vrai ou faux ?\n« Nous avons pris le bus. » est correct.","a":"Richtig: prendre → pris (unregelmäßig).","type":"tf","tf":true},{"q":"Donne le participe passé :\nfaire · voir · mettre · venir","a":"fait · vu · mis · venu\n(venir bildet das passé composé mit être: je suis venu(e).)"},{"q":"Mets au passé composé :\n« Les filles se lèvent tôt et elles partent à 8 heures. »","a":"Les filles se sont levées tôt et elles sont parties à 8 heures.\nReflexive Verben und partir → être; Angleichung: -es (feminin Plural)."}]},{"name":"Imparfait","items":[{"q":"Quand j'étais petit, je ___ au foot tous les samedis. (jouer)","a":"Gewohnheit in der Vergangenheit → imparfait.\nEndungen: -ais, -ais, -ait, -ions, -iez, -aient","type":"mc","opts":[{"t":"ai joué","ok":false},{"t":"jouais","ok":true},{"t":"joue","ok":false},{"t":"jouait","ok":false}]},{"q":"Vrai ou faux ?\nL'imparfait se forme à partir de la forme « nous » du présent: nous finissons → je finissais.","a":"Richtig: Stamm der nous-Form + Endung. Einzige Ausnahme: être → j'étais.","type":"tf","tf":true},{"q":"Il ___ quand le téléphone a sonné. (dormir)","a":"Hintergrund / laufende Handlung → imparfait.\nNeu eintretende Handlung (a sonné) → passé composé.","type":"mc","opts":[{"t":"a dormi","ok":false},{"t":"dort","ok":false},{"t":"dormais","ok":false},{"t":"dormait","ok":true}]},{"q":"Mets à l'imparfait :\nêtre (nous) · avoir (ils) · faire (je)","a":"nous étions · ils avaient · je faisais"},{"q":"Imparfait ou passé composé ? Mets le texte au passé :\n« Il fait beau. Nous sommes dans le parc. Tout à coup, il commence à pleuvoir. »","a":"Il faisait beau. Nous étions dans le parc. Tout à coup, il a commencé à pleuvoir.\nBeschreibung → imparfait; plötzliches Ereignis (tout à coup) → passé composé."}]},{"name":"Pronoms","items":[{"q":"Tu regardes la télé ? – Oui, je ___ regarde.","a":"la télé = direktes Objekt, feminin Singular → la.","type":"mc","opts":[{"t":"le","ok":false},{"t":"la","ok":true},{"t":"lui","ok":false},{"t":"les","ok":false}]},{"q":"Tu téléphones à ta grand-mère ? – Oui, je ___ téléphone.","a":"téléphoner à qn → indirektes Objekt → lui (Singular), leur (Plural).","type":"mc","opts":[{"t":"la","ok":false},{"t":"leur","ok":false},{"t":"lui","ok":true},{"t":"y","ok":false}]},{"q":"Vrai ou faux ?\n« Je les ai vus hier. » (les = mes amis) est correct.","a":"Richtig: Das direkte Objekt « les » steht vor avoir → das Partizip wird angeglichen: vus.","type":"tf","tf":true},{"q":"Remplace par y ou en :\n(a) Tu vas à la piscine ? – Oui, j'___ vais.\n(b) Tu veux du gâteau ? – Oui, j'___ veux.","a":"(a) j'y vais – y ersetzt eine Ortsangabe mit à.\n(b) j'en veux – en ersetzt du / de la / des + Nomen."},{"q":"Réponds avec deux pronoms :\n« Tu donnes le livre à Paul ? » – « Oui, … »","a":"Oui, je le lui donne.\nReihenfolge: le / la / les vor lui / leur."}]},{"name":"La négation","items":[{"q":"Je ___ aime ___ les épinards.","a":"Vor Vokal wird ne zu n': Je n'aime pas les épinards.","type":"mc","opts":[{"t":"ne … pas","ok":false},{"t":"n' … pas","ok":true},{"t":"pas … n'","ok":false},{"t":"n' … personne","ok":false}]},{"q":"Vrai ou faux ?\n« Il ne mange plus de viande. » veut dire: Er isst kein Fleisch mehr.","a":"Richtig: ne … plus = nicht mehr. Nach der Verneinung wird du / de la / des zu de.","type":"tf","tf":true},{"q":"Tu as vu quelqu'un ? – Non, je n'ai vu ___.","a":"ne … personne = niemand. Im passé composé steht personne nach dem Partizip: je n'ai vu personne.","type":"mc","opts":[{"t":"rien","ok":false},{"t":"pas","ok":false},{"t":"personne","ok":true},{"t":"quelqu'un","ok":false}]},{"q":"Mets à la forme négative avec « ne … jamais » :\n« Elle est allée à Londres. »","a":"Elle n'est jamais allée à Londres.\nIm passé composé umschließt die Verneinung das Hilfsverb."},{"q":"Corrige les deux erreurs :\n« Je n'ai pas des frères et je mange jamais de poisson. »","a":"Je n'ai pas de frères et je ne mange jamais de poisson.\n(pas des → pas de · vor « mange » fehlt ne)"}]},{"name":"Articles & quantités","items":[{"q":"Je voudrais ___ eau, s'il vous plaît.","a":"Teilungsartikel vor Vokal: de l'eau.","type":"mc","opts":[{"t":"du","ok":false},{"t":"de l'","ok":true},{"t":"de la","ok":false},{"t":"des","ok":false}]},{"q":"J'achète un kilo ___ pommes.","a":"Nach Mengenangaben (un kilo, beaucoup, un peu) steht nur de.","type":"mc","opts":[{"t":"des","ok":false},{"t":"du","ok":false},{"t":"de","ok":true},{"t":"de la","ok":false}]},{"q":"Vrai ou faux ?\n« Il boit beaucoup du lait. » est correct.","a":"Falsch. Nach beaucoup steht de: Il boit beaucoup de lait.","type":"tf","tf":false},{"q":"Complète avec l'article :\n« Au petit-déjeuner, je mange ___ pain avec ___ confiture et je bois ___ jus d'orange. »","a":"du pain · de la confiture · du jus d'orange\nTeilungsartikel: du (m.), de la (f.), de l' (vor Vokal)."},{"q":"Explique la différence :\n« J'aime le chocolat. » – « Je mange du chocolat. »","a":"aimer (Vorliebe, allgemein) → bestimmter Artikel: le chocolat.\nmanger (eine unbestimmte Menge) → Teilungsartikel: du chocolat.\nEbenso: adorer, détester, préférer + le / la / les."}]},{"name":"Mélange","items":[{"q":"C'est la fille ___ habite à côté.","a":"qui = Subjekt des Relativsatzes – danach folgt direkt das Verb.","type":"mc","opts":[{"t":"que","ok":false},{"t":"qui","ok":true},{"t":"où","ok":false},{"t":"qu'","ok":false}]},{"q":"Le film ___ j'ai vu hier était génial.","a":"que = direktes Objekt des Relativsatzes – danach folgt ein Subjekt (j').","type":"mc","opts":[{"t":"qui","ok":false},{"t":"où","ok":false},{"t":"que","ok":true},{"t":"dont","ok":false}]},{"q":"Vrai ou faux ?\n« Marie est plus grande que Paul. » est correct.","a":"Richtig: plus / aussi / moins + Adjektiv + que. Das Adjektiv wird angeglichen: grande.","type":"tf","tf":true},{"q":"Complète avec beau, nouveau et vieux :\n« un ___ appartement · une ___ maison · un ___ homme »","a":"un bel appartement · une nouvelle maison · un vieil homme\nVor Vokal oder stummem h im Maskulin: bel, nouvel, vieil."},{"q":"Relie les phrases avec qui, que ou où :\n« C'est la ville. J'ai passé mes vacances dans cette ville. »","a":"C'est la ville où j'ai passé mes vacances.\noù steht für eine Orts- (oder Zeit-)angabe."}]}]},{"topic":"Ser, estar, pasado & más (Español 9)","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Ser o estar","items":[{"q":"Madrid ___ la capital de España.","a":"Definition / Identität → ser.","type":"mc","opts":[{"t":"es","ok":true},{"t":"está","ok":false},{"t":"son","ok":false},{"t":"hay","ok":false}]},{"q":"¿Dónde ___ el Museo del Prado?","a":"Lage eines Ortes oder Gebäudes → estar.","type":"mc","opts":[{"t":"es","ok":false},{"t":"está","ok":true},{"t":"hay","ok":false},{"t":"son","ok":false}]},{"q":"Verdadero o falso:\n«Hoy estoy muy cansado.» es correcto.","a":"Richtig: vorübergehender Zustand → estar.","type":"tf","tf":true},{"q":"Completa con ser o estar:\n«La fiesta ___ en casa de Ana. Todos ___ muy contentos.»","a":"La fiesta es en casa de Ana. Todos están muy contentos.\nOrt einer Veranstaltung → ser; Gefühl / Zustand → estar."},{"q":"Explica la diferencia:\n«Pablo es aburrido.» – «Pablo está aburrido.»","a":"Pablo es aburrido = Pablo ist langweilig (Eigenschaft).\nPablo está aburrido = Pablo langweilt sich (Zustand im Moment).\nEbenso: ser listo (klug) – estar listo (fertig)."}]},{"name":"Indefinido o imperfecto","items":[{"q":"Ayer ___ al cine con mis amigos. (ir)","a":"Abgeschlossene Handlung zu einem bestimmten Zeitpunkt (ayer) → indefinido.\nir: fui, fuiste, fue, fuimos, fuisteis, fueron","type":"mc","opts":[{"t":"iba","ok":false},{"t":"fui","ok":true},{"t":"voy","ok":false},{"t":"fue","ok":false}]},{"q":"Verdadero o falso:\nEn «De pequeño siempre jugaba en el parque.» el imperfecto es correcto.","a":"Richtig: Gewohnheit in der Vergangenheit (siempre, de pequeño) → imperfecto.","type":"tf","tf":true},{"q":"Cuando ___ el teléfono, yo me duchaba.","a":"Hintergrund / laufende Handlung (me duchaba) → imperfecto.\nNeu eintretende Handlung (sonó) → indefinido.","type":"mc","opts":[{"t":"sonaba","ok":false},{"t":"suena","ok":false},{"t":"sonó","ok":true},{"t":"ha sonado","ok":false}]},{"q":"Pon el texto en pasado (indefinido o imperfecto):\n«Hace sol y los niños juegan en la playa. De repente empieza a llover.»","a":"Hacía sol y los niños jugaban en la playa. De repente empezó a llover.\nBeschreibung / Hintergrund → imperfecto; plötzliches Ereignis (de repente) → indefinido."},{"q":"Conjuga en el indefinido (yo / él):\ntener · hacer · poder","a":"tener: tuve / tuvo\nhacer: hice / hizo\npoder: pude / pudo\n(unregelmäßig und ohne Akzent)"}]},{"name":"Pretérito perfecto","items":[{"q":"Esta mañana ___ un bocadillo. (yo, comer)","a":"Pretérito perfecto = haber (he, has, ha, hemos, habéis, han) + participio (-ado / -ido).","type":"mc","opts":[{"t":"he comido","ok":true},{"t":"ha comido","ok":false},{"t":"he comiendo","ok":false},{"t":"hemos comido","ok":false}]},{"q":"¿Cuál es el participio de «escribir»?","a":"Unregelmäßige Partizipien: escribir → escrito, hacer → hecho, ver → visto, decir → dicho, poner → puesto.","type":"mc","opts":[{"t":"escribido","ok":false},{"t":"escribiendo","ok":false},{"t":"escrito","ok":true},{"t":"escribado","ok":false}]},{"q":"Verdadero o falso:\n«Nunca he estado en México.» es correcto.","a":"Richtig: Erfahrung bis heute (nunca, ya, todavía no) → pretérito perfecto.","type":"tf","tf":true},{"q":"Completa con el pretérito perfecto:\n«¿(tú, ver) ___ la nueva película? – No, todavía no la (yo, ver) ___.»","a":"¿Has visto la nueva película? – No, todavía no la he visto.\nver → visto (unregelmäßig); das Pronomen «la» steht vor haber."},{"q":"¿Indefinido o pretérito perfecto? Completa:\n«El año pasado (nosotros, ir) ___ a Sevilla. Este año (nosotros, ir) ___ a Valencia.»","a":"El año pasado fuimos a Sevilla. Este año hemos ido a Valencia.\nAbgeschlossener Zeitraum (el año pasado) → indefinido; Zeitraum, der noch andauert (este año) → pretérito perfecto."}]},{"name":"Pronombres","items":[{"q":"¿Tienes el libro? – Sí, ___ tengo.","a":"el libro = direktes Objekt, maskulin Singular → lo.","type":"mc","opts":[{"t":"le","ok":false},{"t":"lo","ok":true},{"t":"la","ok":false},{"t":"los","ok":false}]},{"q":"A mí ___ gusta mucho el chocolate.","a":"gustar: me, te, le, nos, os, les + gusta / gustan.","type":"mc","opts":[{"t":"mi","ok":false},{"t":"yo","ok":false},{"t":"me","ok":true},{"t":"le","ok":false}]},{"q":"Verdadero o falso:\n«A mis padres les gustan los perros.» es correcto.","a":"Richtig: les (a mis padres) + gustan, weil «los perros» im Plural steht.","type":"tf","tf":true},{"q":"Sustituye «las fotos» y «a Marta» por pronombres:\n«Doy las fotos a Marta.»","a":"Se las doy.\nVor lo, la, los, las wird le / les zu se."},{"q":"Sustituye «el regalo» por un pronombre. Escribe las dos posibilidades:\n«Voy a comprar el regalo mañana.»","a":"Lo voy a comprar mañana.\nVoy a comprarlo mañana.\nMit Infinitiv: vor dem konjugierten Verb oder an den Infinitiv angehängt."}]},{"name":"Imperativo","items":[{"q":"(tú, hablar) ¡___ más alto, por favor!","a":"Bejahter Imperativ (tú) = 3. Person Singular Präsens: habla, come, escribe.","type":"mc","opts":[{"t":"Hablas","ok":false},{"t":"Habla","ok":true},{"t":"Hable","ok":false},{"t":"Hablad","ok":false}]},{"q":"¿Cuál es el imperativo (tú) de «hacer»?","a":"Unregelmäßig: hacer → haz, tener → ten, poner → pon, salir → sal, venir → ven, decir → di, ir → ve, ser → sé.","type":"mc","opts":[{"t":"hace","ok":false},{"t":"haces","ok":false},{"t":"haz","ok":true},{"t":"haga","ok":false}]},{"q":"Verdadero o falso:\nEl imperativo negativo de «comer» (tú) es «¡No come!».","a":"Falsch. Der verneinte Imperativ wird mit dem subjuntivo gebildet: ¡No comas!","type":"tf","tf":false},{"q":"Forma el imperativo (vosotros):\nescuchar · abrir · sentarse","a":"¡Escuchad! · ¡Abrid! · ¡Sentaos!\nBei reflexiven Verben fällt das -d weg: sentad + os → sentaos."},{"q":"Pon la frase en negativo:\n«¡Dímelo!»","a":"¡No me lo digas!\nVerneint: Pronomen vor das Verb, Verb im subjuntivo (decir → digas)."}]},{"name":"¡Mezcla!","items":[{"q":"Este regalo es ___ ti.","a":"Empfänger / Zweck → para.","type":"mc","opts":[{"t":"por","ok":false},{"t":"para","ok":true},{"t":"a","ok":false},{"t":"de","ok":false}]},{"q":"Ana es ___ alta ___ su hermana.","a":"Vergleich: más + Adjektiv + que (größer als); tan + Adjektiv + como (so groß wie).","type":"mc","opts":[{"t":"más … como","ok":false},{"t":"tan … que","ok":false},{"t":"más … que","ok":true},{"t":"muy … que","ok":false}]},{"q":"Verdadero o falso:\n«Están muchos turistas en la playa.» es correcto.","a":"Falsch. Unbestimmte Menge → hay: Hay muchos turistas en la playa.\nMit bestimmtem Subjekt → estar: Los turistas están en la playa.","type":"tf","tf":false},{"q":"¿Por o para? Completa:\n«Gracias ___ tu ayuda. Estudio mucho ___ aprobar el examen.»","a":"Gracias por tu ayuda. Estudio mucho para aprobar el examen.\npor = Grund / Dank; para = Ziel / Zweck."},{"q":"Corrige los tres errores:\n«Mi hermano es en el jardín. A él le gusta los perros. Ayer él juega al fútbol.»","a":"Mi hermano está en el jardín. A él le gustan los perros. Ayer él jugó al fútbol.\n(Ort → estar · Plural → gustan · ayer → indefinido)"}]}]},{"topic":"Short Stories & Arrival (English K2)","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Who Am I?","items":[{"q":"I leave Nigeria after winning a U.S. visa lottery and later work as a waitress in Connecticut. Who am I?","a":"Akunna, the protagonist of Chimamanda Ngozi Adichie’s “The Thing Around Your Neck”."},{"q":"I am a 103-year-old landlady fascinated by the Moon landing. I repeatedly insist that my tenant share my enthusiasm. Who am I?","a":"Mrs Croft in Jhumpa Lahiri’s “The Third and Final Continent”."},{"q":"Identify the former Eritrean soldier whose asylum application is examined by a British official. What must the official decide about his case?","a":"Salim in Neel Mukherjee’s “The Soldier’s Tale”. The Home Office caseworker has to assess the credibility of his asylum claim and whether he qualifies for protection in Britain."},{"q":"Which two young characters illustrate the contrast between feeling American and legally being American? Identify them and explain the contrast.","a":"The unnamed U.S.-born girl in Sefi Atta’s “Green” is an American citizen, while her Nigerian parents await green cards. Shadow García in Luis Alberto Urrea’s “The Southside Raza Image Federation Corps of Discovery” feels American but lacks U.S. citizenship and lawful immigration status."},{"q":"Which three protagonists illustrate, respectively, a largely successful, a disillusioning and a legally obstructed version of the American Dream?","a":"Successful: the unnamed narrator of “The Third and Final Continent”, who establishes a stable family life in the USA. Disillusioning: Akunna in “The Thing Around Your Neck”, who encounters isolation, prejudice and exploitation. Legally obstructed: Shadow García in “The Southside Raza Image Federation Corps of Discovery”, whose immigration status threatens the life he knows."}]},{"name":"What Happened?","items":[{"q":"What small but urgent problem causes the narrator to meet Laylor in “Loose Change”?","a":"She lacks coins to buy a tampon from a vending machine at the National Portrait Gallery. Laylor gives her the change."},{"q":"What does Fatou do when the youngest child of the Derawal family starts choking?","a":"She saves the child from choking on a marble. Despite this, the family later dismisses her."},{"q":"How does Akunna’s supposed uncle betray her expectations, and how does she respond? Name the incident and its immediate consequence.","a":"The man she calls her uncle, who was expected to provide safety and support in Maine, makes sexual advances towards her. Akunna leaves his home and eventually finds work in Connecticut."},{"q":"In which two stories does a vulnerable migrant woman help someone better off without receiving comparable kindness or protection in return? Explain both situations.","a":"“Loose Change”: Laylor gives the narrator coins, but the narrator eventually walks away rather than helping her. “The Embassy of Cambodia”: Fatou saves one of the Derawals’ children from choking, but the family continues exploiting her and ultimately dismisses her."},{"q":"Name three stories in which reaching the destination country does not bring the hoped-for safety or opportunities. Identify one decisive setback in each.","a":"Possible answer: “The Thing Around Your Neck” — Akunna’s supposed uncle tries to exploit her sexually. “The Soldier’s Tale” — Salim faces immigration detention and uncertainty over his asylum claim. “The Embassy of Cambodia” — Fatou’s employers withhold her passport and wages and eventually dismiss her. Other text-supported combinations may receive credit."}]},{"name":"Words & Voices","items":[{"q":"Who repeatedly exclaims “Splendid!” about the Moon landing, and in which story?","a":"Mrs Croft in “The Third and Final Continent”."},{"q":"Who says “Red sells.”, and to whom is this advice addressed?","a":"Mike Baxter, the estate agent in “Exterior Paint”, says this to Alfonse Maynard about the colour of his front door."},{"q":"Who says “Louie and Clark, homes.”, and what adventure does he have in mind?","a":"Shadow García in “The Southside Raza Image Federation Corps of Discovery”. He wants to explore in a canoe with Junior, inspired by Lewis and Clark."},{"q":"In which two works do the words “Go back home!” and “Use weapon.” become part of a hostile reaction to outsiders? Explain the common underlying problem.","a":"“Go back home!” is shouted by racist protesters in “Exterior Paint”. “Use weapon” is an alarming interpretation of the heptapods’ message in “Arrival”. Both show outsiders being construed as threats, though one involves racism and the other a dangerous linguistic misunderstanding."},{"q":"In “Arrival”, Louise describes language as the foundation of civilisation, whereas Ian argues that science is its cornerstone. Which short story shows how interpreting another person’s account can determine whether that person receives protection?","a":"“The Soldier’s Tale”. The Home Office caseworker interprets and evaluates Salim’s account, and the official assessment of his asylum claim may determine whether he is granted protection. In both works, interpretation and communication have serious consequences."}]},{"name":"Where in the World?","items":[{"q":"In which British city is “The Embassy of Cambodia” set?","a":"London (specifically the district of Willesden)."},{"q":"Which famous London art institution is the main setting of “Loose Change”?","a":"The National Portrait Gallery."},{"q":"Which three continents does the narrator of “The Third and Final Continent” live on? Why is the third continent also his “final” one?","a":"Asia (India), Europe (the United Kingdom) and North America (the United States). The USA becomes his lasting home, where he establishes his married life, family and career."},{"q":"Name three stories set primarily in Britain that challenge the idea of Britain as a welcoming destination. Identify a different barrier shown by each.","a":"Any three: “Exterior Paint” — racism and hostility towards an interracial couple; “Loose Change” — indifference to refugees; “The Embassy of Cambodia” — exploitation and inequality; “The Soldier’s Tale” — asylum detention and institutional barriers."},{"q":"Which four short stories take place primarily in the USA? Explain how each represents a different relationship between legal status and belonging.","a":"“Green”: an American-born girl whose Nigerian parents await permanent residency. “The Third and Final Continent”: an Indian migrant who builds a lasting home in the USA. “The Thing Around Your Neck”: a Nigerian visa-lottery winner who experiences social alienation. “The Southside Raza Image Federation Corps of Discovery”: a Mexican-born young man who feels American but lacks legal status."}]},{"name":"Read Between the Lines","items":[{"q":"In Sefi Atta’s “Green”, what does the colour in the title refer to in the context of immigration?","a":"A green card: the U.S. permanent-residence document that the narrator’s Nigerian parents are seeking. The colour green also has other associations in the story."},{"q":"The badminton shuttlecock is repeatedly hit back and forth behind the embassy wall. What might this suggest about Fatou’s situation?","a":"One defensible reading: the shuttlecock suggests powerlessness and being pushed around by others. The wall also evokes social separation and hidden suffering. Reasoned alternatives are acceptable."},{"q":"What unusual narrative perspective is used in “The Thing Around Your Neck”, and how does it influence the reader?","a":"The story uses second-person narration (“you”), which places the reader unusually close to Akunna’s experiences, increasing immediacy and identification while conveying alienation."},{"q":"How do the titles “The Thing Around Your Neck” and “Loose Change” convey more than their literal meanings? Explain what each reveals about the experience of a migrant or refugee.","a":"“The Thing Around Your Neck” evokes Akunna’s almost physical feeling of suffocation through loneliness and alienation. In “Loose Change”, the coins are trivial to the comfortable narrator but important to Laylor’s survival; the title highlights the unequal value of money and the contrast between Laylor’s generosity and the narrator’s reluctance to help."},{"q":"Which three stories present migrants through the restricted perspectives of (a) a child, (b) a prejudiced observer and (c) a government official? What do these perspectives have in common?","a":"(a) “Green”: the nine-year-old narrator. (b) “Loose Change”: the first-person narrator observing Laylor. (c) “The Soldier’s Tale”: the Home Office caseworker reconstructing Salim’s experience. Each perspective limits or filters what the reader knows and invites reflection on how migrants are perceived and judged."}]},{"name":"Alien Territory","items":[{"q":"What is Dr Louise Banks’s profession?","a":"She is a linguist and university professor."},{"q":"How many extraterrestrial spacecraft appear at different locations around Earth?","a":"Twelve."},{"q":"Which brief heptapod message is perceived as a possible threat, and why is that interpretation misleading?","a":"The message is interpreted as “Offer weapon” or “Use weapon”. The word translated as “weapon” is ambiguous and may mean “tool” or “gift”. The heptapods offer their language, which changes humans’ perception of time."},{"q":"How do “Arrival” and “The Embassy of Cambodia” both conceal crucial information despite showing apparently ordinary events? Give one example from each.","a":"In “Arrival”, scenes of Louise’s daughter initially appear to be memories but are glimpses of her future. In “The Embassy of Cambodia”, the shuttlecock is visible above the wall while the players and the game remain hidden. Both encourage us to question what can be inferred from partial evidence."},{"q":"“Arrival” suggests that learning another being’s language can overcome barriers. Which two short stories show that speaking a shared language does not guarantee empathy or understanding? Explain.","a":"“The Thing Around Your Neck”: Akunna and her American boyfriend can converse in English but social privilege and stereotypes still create cultural distance. “Loose Change”: the narrator and Laylor communicate, yet prejudice, unequal circumstances and unwillingness to help prevent real solidarity. The central barriers are not merely linguistic."}]}]}];
+const DEFAULT_QUIZZES = [{"topic":"Wortarten, Satzglieder & Kommas (Deutsch 6)","lang":"de","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Wortarten","items":[{"q":"Wahr oder falsch?\nVerben kann man konjugieren: ich laufe, du läufst, er läuft.","a":"Verben verändern ihre Form nach Person und Zahl (Konjugation).","type":"tf","tf":true},{"q":"Welches Wort ist ein Nomen?\n„Im Sommer schwimmen wir gern.“","a":"Nomen schreibt man groß, und man kann einen Artikel davorsetzen: der Sommer.","type":"mc","opts":[{"t":"Sommer","ok":true},{"t":"schwimmen","ok":false},{"t":"wir","ok":false},{"t":"gern","ok":false}]},{"q":"Welches Wort ist eine Konjunktion?","a":"„weil“ verbindet Sätze → Konjunktion.\n„unter“, „wegen“ und „mit“ stehen vor einem Nomen und bestimmen den Fall → Präpositionen.","type":"mc","opts":[{"t":"unter","ok":false},{"t":"weil","ok":true},{"t":"wegen","ok":false},{"t":"mit","ok":false}]},{"q":"Bestimme die Wortart jedes Wortes:\n„Die Katze schläft auf dem Sofa.“","a":"Die – Artikel\nKatze – Nomen\nschläft – Verb\nauf – Präposition\ndem – Artikel\nSofa – Nomen"},{"q":"Steigere die Adjektive „gut“ und „viel“.","a":"gut – besser – am besten\nviel – mehr – am meisten\n(Positiv – Komparativ – Superlativ; beide sind unregelmäßig.)"}]},{"name":"Satzglieder","items":[{"q":"Wahr oder falsch?\nDas Subjekt erfragt man mit „Wer oder was?“.","a":"Beispiel: Wer oder was bellt? – Der Hund.","type":"tf","tf":true},{"q":"Was ist das Prädikat?\n„Morgen fährt meine Klasse ins Museum.“","a":"Das Prädikat ist die gebeugte Verbform. Im Aussagesatz steht es an zweiter Satzgliedstelle.","type":"mc","opts":[{"t":"Morgen","ok":false},{"t":"fährt","ok":true},{"t":"meine Klasse","ok":false},{"t":"ins Museum","ok":false}]},{"q":"Welches Satzglied ist „dem Lehrer“?\n„Tim gibt dem Lehrer das Heft.“","a":"Wem gibt Tim das Heft? – dem Lehrer → Dativobjekt.\nWen oder was gibt er? – das Heft → Akkusativobjekt.","type":"mc","opts":[{"t":"Akkusativobjekt","ok":false},{"t":"Subjekt","ok":false},{"t":"Dativobjekt","ok":true},{"t":"Adverbiale","ok":false}]},{"q":"Mache die Umstellprobe: Aus wie vielen Satzgliedern besteht der Satz?\n„Am Montag schreibt die 6b einen Test.“","a":"Aus vier: Am Montag | schreibt | die 6b | einen Test.\nZum Beispiel: Die 6b schreibt am Montag einen Test."},{"q":"Bestimme alle Satzglieder:\n„Nach der Schule schenkt Mia ihrer Oma einen Blumenstrauß.“","a":"Nach der Schule – Adverbiale der Zeit (Wann?)\nschenkt – Prädikat\nMia – Subjekt (Wer?)\nihrer Oma – Dativobjekt (Wem?)\neinen Blumenstrauß – Akkusativobjekt (Wen oder was?)"}]},{"name":"Zeitformen","items":[{"q":"In welcher Zeitform steht der Satz?\n„Wir spielten Fußball.“","a":"spielten = Präteritum (einfache Vergangenheit).","type":"mc","opts":[{"t":"Perfekt","ok":false},{"t":"Präteritum","ok":true},{"t":"Präsens","ok":false},{"t":"Plusquamperfekt","ok":false}]},{"q":"Wahr oder falsch?\n„Ich bin nach Hause gegangen.“ steht im Perfekt.","a":"Perfekt = „haben“ oder „sein“ im Präsens + Partizip II (gegangen).","type":"tf","tf":true},{"q":"Setze ins Perfekt:\n„Er läuft zur Schule.“","a":"Er ist zur Schule gelaufen.\nBei Bewegung von einem Ort zum anderen bildet man das Perfekt mit „sein“."},{"q":"Welche Form ist das Plusquamperfekt von „ich esse“?","a":"Plusquamperfekt = „hatte“ oder „war“ + Partizip II.\nEs zeigt, was noch vor einer anderen vergangenen Handlung geschah.","type":"mc","opts":[{"t":"ich habe gegessen","ok":false},{"t":"ich aß","ok":false},{"t":"ich hatte gegessen","ok":true},{"t":"ich werde essen","ok":false}]},{"q":"Setze den Satz in alle drei Zeitformen der Vergangenheit:\n„Der Zug kommt an.“","a":"Präteritum: Der Zug kam an.\nPerfekt: Der Zug ist angekommen.\nPlusquamperfekt: Der Zug war angekommen."}]},{"name":"Haupt- & Nebensätze","items":[{"q":"Wahr oder falsch?\nIn einem Nebensatz mit „weil“ oder „dass“ steht das gebeugte Verb am Ende.","a":"Beispiel: …, weil es heute regnet.","type":"tf","tf":true},{"q":"Welcher Teil ist der Nebensatz?\n„Wir bleiben drinnen, weil es stark regnet.“","a":"Der Nebensatz beginnt mit der Konjunktion „weil“, und das gebeugte Verb steht am Ende.","type":"mc","opts":[{"t":"Wir bleiben drinnen","ok":false},{"t":"weil es stark regnet","ok":true},{"t":"Wir bleiben","ok":false},{"t":"stark regnet","ok":false}]},{"q":"Welche Konjunktion leitet KEINEN Nebensatz ein?","a":"„denn“ verbindet zwei Hauptsätze: Ich bleibe zu Hause, denn ich bin krank.\nNach „weil“, „obwohl“ und „dass“ steht das Verb am Ende.","type":"mc","opts":[{"t":"weil","ok":false},{"t":"obwohl","ok":false},{"t":"dass","ok":false},{"t":"denn","ok":true}]},{"q":"Verbinde die beiden Sätze mit „obwohl“:\n„Es ist kalt. Wir gehen baden.“","a":"Obwohl es kalt ist, gehen wir baden.\n(auch: Wir gehen baden, obwohl es kalt ist.)\nIm Nebensatz rückt das Verb ans Ende."},{"q":"Verbinde die Sätze mit einem Relativsatz:\n„Das ist der Hund. Er hat meinen Schuh geklaut.“","a":"Das ist der Hund, der meinen Schuh geklaut hat.\nDas Relativpronomen „der“ ersetzt „er“, das gebeugte Verb rückt ans Ende, und vor dem Relativsatz steht ein Komma."}]},{"name":"Kommasetzung","items":[{"q":"Wahr oder falsch?\nIn einer Aufzählung steht vor „und“ kein Komma.","a":"Beispiel: Ich kaufe Äpfel, Birnen und Bananen.","type":"tf","tf":true},{"q":"Welcher Satz ist richtig?","a":"Zwischen Hauptsatz und Nebensatz steht ein Komma – vor der Konjunktion „dass“.","type":"mc","opts":[{"t":"Ich hoffe dass, du kommst.","ok":false},{"t":"Ich hoffe, dass du kommst.","ok":true},{"t":"Ich hoffe dass du kommst.","ok":false},{"t":"Ich, hoffe dass du kommst.","ok":false}]},{"q":"Wo fehlt das Komma?\n„Als wir nach Hause kamen war das Essen schon fertig.“","a":"Der Nebensatz „Als wir nach Hause kamen“ wird durch ein Komma vom Hauptsatz getrennt:\nAls wir nach Hause kamen, war das Essen schon fertig.","type":"mc","opts":[{"t":"nach „Als“","ok":false},{"t":"nach „Hause“","ok":false},{"t":"nach „kamen“","ok":true},{"t":"Es fehlt keines.","ok":false}]},{"q":"Setze die fehlenden Kommas:\n„Lisa die neben mir sitzt hat heute Geburtstag.“","a":"Lisa, die neben mir sitzt, hat heute Geburtstag.\nEin eingeschobener Relativsatz wird vorne und hinten durch Kommas abgetrennt."},{"q":"Setze die drei fehlenden Kommas:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“","a":"Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.\n(Nebensatz · Aufzählung · vor „aber“)"}]},{"name":"das oder dass?","items":[{"q":"Wahr oder falsch?\n„Das Buch, dass ich lese, ist spannend.“ ist richtig geschrieben.","a":"Falsch. Hier ist „das“ ein Relativpronomen – man kann „welches“ einsetzen:\nDas Buch, das ich lese, ist spannend.","type":"tf","tf":false},{"q":"Ergänze:\n„Ich hoffe, ___ morgen die Sonne scheint.“","a":"Man kann weder „dieses“ noch „welches“ einsetzen → Konjunktion „dass“.","type":"mc","opts":[{"t":"das","ok":false},{"t":"dass","ok":true}]},{"q":"In welchem Satz ist „das“ richtig?","a":"Ersatzprobe: Kann man „dieses“, „welches“ oder „es“ einsetzen, schreibt man „das“. Sonst „dass“.","type":"mc","opts":[{"t":"Ich glaube, das er kommt.","ok":false},{"t":"Das Fahrrad, das ich mir wünsche, ist rot.","ok":true},{"t":"Sie sagt, das sie müde ist.","ok":false},{"t":"Es ist schön, das du da bist.","ok":false}]},{"q":"Setze „das“ oder „dass“ ein:\n„___ Pferd, ___ dort steht, gehört meiner Tante. Ich wusste nicht, ___ sie ein Pferd hat.“","a":"Das Pferd, das dort steht, gehört meiner Tante. Ich wusste nicht, dass sie ein Pferd hat.\n(Artikel · Relativpronomen · Konjunktion)"},{"q":"Bestimme die Wortarten von „dass“ und „das“ und begründe:\n„Ich hoffe, dass das Wetter hält.“","a":"dass – Konjunktion: leitet den Nebensatz ein und lässt sich nicht ersetzen.\ndas – Artikel: gehört zum Nomen „Wetter“ (dieses Wetter)."}]}]},{"topic":"Passive & Relative Clauses (English 7)","lang":"en","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Present Passive","items":[{"q":"True or false?\nThis sentence is in the passive:\n“My mum makes pizza every Friday.”","a":"It's active – my mum does the action.\nPassive: Pizza is made by my mum every Friday.","type":"tf","tf":false},{"q":"Football ___ in almost every country in the world.","a":"Football = one thing → is.\nPassive: is + past participle (played).","type":"mc","opts":[{"t":"is played","ok":true},{"t":"plays","ok":false},{"t":"is playing","ok":false},{"t":"are played","ok":false}]},{"q":"Which sentence is correct?","a":"emails = plural → are.\nsend – sent – sent (irregular!)","type":"mc","opts":[{"t":"Millions of emails is sent every minute.","ok":false},{"t":"Millions of emails are send every minute.","ok":false},{"t":"Millions of emails are sent every minute.","ok":true},{"t":"Millions of emails are sended every minute.","ok":false}]},{"q":"Find and correct the TWO mistakes:\n“The dishes is wash after dinner.”","a":"The dishes are washed after dinner.\n(dishes = plural → are; the passive needs the past participle → washed)"},{"q":"Make it passive:\n“They don't usually give homework on Fridays.”","a":"Homework isn't usually given on Fridays.\n(also: is not usually given)\nTraps: homework has no plural → is; give → given; “usually” comes after isn't; no “by them”."}]},{"name":"Past Passive","items":[{"q":"Give the past participle:\nwrite → ?\nbuild → ?","a":"written\nbuilt\n(write – wrote – written, build – built – built)"},{"q":"The Harry Potter books ___ by J. K. Rowling.","a":"books = plural → were.\nwrite – wrote – written","type":"mc","opts":[{"t":"was written","ok":false},{"t":"were written","ok":true},{"t":"are writing","ok":false},{"t":"were wrote","ok":false}]},{"q":"Which sentence is NOT correct?","a":"eat – ate – eaten\n→ The cake was eaten in five minutes.","type":"mc","opts":[{"t":"My bike was stolen last night.","ok":false},{"t":"The windows were cleaned on Monday.","ok":false},{"t":"The letters were sent yesterday.","ok":false},{"t":"The cake was ate in five minutes.","ok":true}]},{"q":"Ask a question in the simple past passive:\n(when / the Eiffel Tower / build)","a":"When was the Eiffel Tower built?\n(It was built from 1887 to 1889.)"},{"q":"Make it passive – but keep the meaning!\n“Nobody invited Tom to the party.”","a":"Tom wasn't invited to the party.\n(also: was not invited)\nnobody → not, and no by-agent. “Tom was invited by nobody” sounds very strange."}]},{"name":"By-agent","items":[{"q":"True or false?\nIn “The window was broken by Max.”, Max broke the window.","a":"by + Max = the by-agent: the person who does the action.","type":"tf","tf":true},{"q":"In which sentence should you leave out the by-agent?","a":"“by people / by someone / by them” gives no new information → leave it out:\nRice is grown in China.","type":"mc","opts":[{"t":"Romeo and Juliet was written by Shakespeare.","ok":false},{"t":"Rice is grown by people in China.","ok":true},{"t":"This song was written by my brother.","ok":false},{"t":"The match was won by our team.","ok":false}]},{"q":"Active: “My grandma made this cake.”\nWhich passive sentence is correct?","a":"Keep the tense: made → was made.\nUse “by” – not “from” (German: “von”).","type":"mc","opts":[{"t":"This cake was made by my grandma.","ok":true},{"t":"This cake was made from my grandma.","ok":false},{"t":"My grandma was made by this cake.","ok":false},{"t":"This cake is made by my grandma.","ok":false}]},{"q":"Make both sentences passive. Use a by-agent only if it is important!\n(a) Leonardo da Vinci painted the Mona Lisa.\n(b) Somebody painted our classroom last summer.","a":"(a) The Mona Lisa was painted by Leonardo da Vinci.\n(b) Our classroom was painted last summer.\n(“by somebody” gives no information.)"},{"q":"Make it passive:\n“She saw us.”","a":"We were seen by her.\nTraps: us → we, she → her, we → were, see – saw – seen.\nNOT: “Us were seen by she.”"}]},{"name":"Who, which, that","items":[{"q":"who or which?\n(a) the girl ___ lives next door\n(b) the bus ___ goes to school","a":"(a) who – people\n(b) which – things\n(“that” is correct in both.)"},{"q":"A dentist is a person ___ looks after your teeth.","a":"person → who (or that).\n“what” and “he” are wrong here.","type":"mc","opts":[{"t":"which","ok":false},{"t":"what","ok":false},{"t":"who","ok":true},{"t":"he","ok":false}]},{"q":"Which word can NOT go in the gap?\n“The phone ___ I bought last week is broken.”","a":"phone = thing → which or that.\nYou can also leave it out (contact clause), because “I” follows.\n“who” is only for people.","type":"mc","opts":[{"t":"who","ok":true},{"t":"which","ok":false},{"t":"that","ok":false},{"t":"(no word)","ok":false}]},{"q":"Make one sentence with a relative clause:\n“This is the boy. He won the race.”","a":"This is the boy who won the race.\n(also: that)\nNOT: “… the boy who he won …” – “who” replaces “he”."},{"q":"Make one sentence:\n“The woman is my aunt. You met her at the party.”","a":"The woman (who/that) you met at the party is my aunt.\nTraps: the relative clause goes in the middle, and “her” disappears."}]},{"name":"Contact clauses","items":[{"q":"True or false?\n“The film we watched was boring.” is a correct sentence.","a":"It's a contact clause:\nThe film (which/that) we watched …","type":"tf","tf":true},{"q":"In which sentence can you leave out the relative pronoun?","a":"After “that” comes a new subject (I) → you can leave it out:\nThe book I'm reading is exciting.","type":"mc","opts":[{"t":"The girl who sits next to me is funny.","ok":false},{"t":"The train which leaves at 8 is late.","ok":false},{"t":"The man who works here is a doctor.","ok":false},{"t":"The book that I'm reading is exciting.","ok":true}]},{"q":"Which sentence is wrong?","a":"A verb (lives) comes right after “boy” → you need who/that:\nThe boy who lives next door …","type":"mc","opts":[{"t":"The jacket I bought was cheap.","ok":false},{"t":"The boy lives next door is my best friend.","ok":true},{"t":"The people we met were nice.","ok":false},{"t":"The game you gave me is great.","ok":false}]},{"q":"Can you leave out “that”? Say yes or no and explain.\n(a) The song that I like best is old.\n(b) The song that won the contest is new.","a":"(a) Yes → The song I like best is old. (a subject, “I”, follows)\n(b) No → a verb (“won”) follows; “that” is the subject."},{"q":"Make ONE sentence with a contact clause:\n“This is the girl. I told you about her.”","a":"This is the girl I told you about.\nTraps: “about” stays at the end, “her” disappears.\n(With who/that it's correct, too – but then it's not a contact clause.)"}]},{"name":"Mix it up","items":[{"q":"True or false?\n“The photo who was taken by my dad is great.” is correct.","a":"photo = thing → which or that:\nThe photo which was taken by my dad is great.","type":"tf","tf":false},{"q":"Smartphones are things ___ by millions of people every day.","a":"things → which (or that).\nPassive: are + used.","type":"mc","opts":[{"t":"who are used","ok":false},{"t":"which used","ok":false},{"t":"are used","ok":false},{"t":"which are used","ok":true}]},{"q":"Can you leave out “that” here?\n“The bag that was found in the gym is mine.”","a":"“that” is the subject of the relative clause (that was found …) → it must stay.","type":"mc","opts":[{"t":"Yes, because a bag is a thing.","ok":false},{"t":"Yes, you can always leave it out.","ok":false},{"t":"No, because a verb (was) comes right after “that”.","ok":true},{"t":"No, because the sentence is in the past.","ok":false}]},{"q":"Make one sentence with “which” and a passive:\n“Tea is a drink. People drink it all over the world.”","a":"Tea is a drink which is drunk all over the world.\n(also: that is drunk)\ndrink – drank – drunk; no “by people”."},{"q":"Find and correct THREE mistakes:\n“The house who was build by my grandpa are very old.”","a":"The house which was built by my grandpa is very old.\n(who → which/that, build → built, are → is)"}]}]},{"topic":"Passé composé, pronoms & plus (Français 8)","lang":"fr","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Passé composé","items":[{"q":"Hier, j'___ un film. (regarder)","a":"avoir + participe passé (-er → -é).","type":"mc","opts":[{"t":"ai regardé","ok":true},{"t":"suis regardé","ok":false},{"t":"ai regarder","ok":false},{"t":"a regardé","ok":false}]},{"q":"L'année dernière, elle ___ à Paris. (aller)","a":"aller bildet das passé composé mit être. Mit être wird das Partizip angeglichen: elle est allée.","type":"mc","opts":[{"t":"a allé","ok":false},{"t":"est allé","ok":false},{"t":"est allée","ok":true},{"t":"a allée","ok":false}]},{"q":"Vrai ou faux ?\n« Nous avons pris le bus. » est correct.","a":"Richtig: prendre → pris (unregelmäßig).","type":"tf","tf":true},{"q":"Donne le participe passé :\nfaire · voir · mettre · venir","a":"fait · vu · mis · venu\n(venir bildet das passé composé mit être: je suis venu(e).)"},{"q":"Mets au passé composé :\n« Les filles se lèvent tôt et elles partent à 8 heures. »","a":"Les filles se sont levées tôt et elles sont parties à 8 heures.\nReflexive Verben und partir → être; Angleichung: -es (feminin Plural)."}]},{"name":"Imparfait","items":[{"q":"Quand j'étais petit, je ___ au foot tous les samedis. (jouer)","a":"Gewohnheit in der Vergangenheit → imparfait.\nEndungen: -ais, -ais, -ait, -ions, -iez, -aient","type":"mc","opts":[{"t":"ai joué","ok":false},{"t":"jouais","ok":true},{"t":"joue","ok":false},{"t":"jouait","ok":false}]},{"q":"Vrai ou faux ?\nL'imparfait se forme à partir de la forme « nous » du présent: nous finissons → je finissais.","a":"Richtig: Stamm der nous-Form + Endung. Einzige Ausnahme: être → j'étais.","type":"tf","tf":true},{"q":"Il ___ quand le téléphone a sonné. (dormir)","a":"Hintergrund / laufende Handlung → imparfait.\nNeu eintretende Handlung (a sonné) → passé composé.","type":"mc","opts":[{"t":"a dormi","ok":false},{"t":"dort","ok":false},{"t":"dormais","ok":false},{"t":"dormait","ok":true}]},{"q":"Mets à l'imparfait :\nêtre (nous) · avoir (ils) · faire (je)","a":"nous étions · ils avaient · je faisais"},{"q":"Imparfait ou passé composé ? Mets le texte au passé :\n« Il fait beau. Nous sommes dans le parc. Tout à coup, il commence à pleuvoir. »","a":"Il faisait beau. Nous étions dans le parc. Tout à coup, il a commencé à pleuvoir.\nBeschreibung → imparfait; plötzliches Ereignis (tout à coup) → passé composé."}]},{"name":"Pronoms","items":[{"q":"Tu regardes la télé ? – Oui, je ___ regarde.","a":"la télé = direktes Objekt, feminin Singular → la.","type":"mc","opts":[{"t":"le","ok":false},{"t":"la","ok":true},{"t":"lui","ok":false},{"t":"les","ok":false}]},{"q":"Tu téléphones à ta grand-mère ? – Oui, je ___ téléphone.","a":"téléphoner à qn → indirektes Objekt → lui (Singular), leur (Plural).","type":"mc","opts":[{"t":"la","ok":false},{"t":"leur","ok":false},{"t":"lui","ok":true},{"t":"y","ok":false}]},{"q":"Vrai ou faux ?\n« Je les ai vus hier. » (les = mes amis) est correct.","a":"Richtig: Das direkte Objekt « les » steht vor avoir → das Partizip wird angeglichen: vus.","type":"tf","tf":true},{"q":"Remplace par y ou en :\n(a) Tu vas à la piscine ? – Oui, j'___ vais.\n(b) Tu veux du gâteau ? – Oui, j'___ veux.","a":"(a) j'y vais – y ersetzt eine Ortsangabe mit à.\n(b) j'en veux – en ersetzt du / de la / des + Nomen."},{"q":"Réponds avec deux pronoms :\n« Tu donnes le livre à Paul ? » – « Oui, … »","a":"Oui, je le lui donne.\nReihenfolge: le / la / les vor lui / leur."}]},{"name":"La négation","items":[{"q":"Je ___ aime ___ les épinards.","a":"Vor Vokal wird ne zu n': Je n'aime pas les épinards.","type":"mc","opts":[{"t":"ne … pas","ok":false},{"t":"n' … pas","ok":true},{"t":"pas … n'","ok":false},{"t":"n' … personne","ok":false}]},{"q":"Vrai ou faux ?\n« Il ne mange plus de viande. » veut dire: Er isst kein Fleisch mehr.","a":"Richtig: ne … plus = nicht mehr. Nach der Verneinung wird du / de la / des zu de.","type":"tf","tf":true},{"q":"Tu as vu quelqu'un ? – Non, je n'ai vu ___.","a":"ne … personne = niemand. Im passé composé steht personne nach dem Partizip: je n'ai vu personne.","type":"mc","opts":[{"t":"rien","ok":false},{"t":"pas","ok":false},{"t":"personne","ok":true},{"t":"quelqu'un","ok":false}]},{"q":"Mets à la forme négative avec « ne … jamais » :\n« Elle est allée à Londres. »","a":"Elle n'est jamais allée à Londres.\nIm passé composé umschließt die Verneinung das Hilfsverb."},{"q":"Corrige les deux erreurs :\n« Je n'ai pas des frères et je mange jamais de poisson. »","a":"Je n'ai pas de frères et je ne mange jamais de poisson.\n(pas des → pas de · vor « mange » fehlt ne)"}]},{"name":"Articles & quantités","items":[{"q":"Je voudrais ___ eau, s'il vous plaît.","a":"Teilungsartikel vor Vokal: de l'eau.","type":"mc","opts":[{"t":"du","ok":false},{"t":"de l'","ok":true},{"t":"de la","ok":false},{"t":"des","ok":false}]},{"q":"J'achète un kilo ___ pommes.","a":"Nach Mengenangaben (un kilo, beaucoup, un peu) steht nur de.","type":"mc","opts":[{"t":"des","ok":false},{"t":"du","ok":false},{"t":"de","ok":true},{"t":"de la","ok":false}]},{"q":"Vrai ou faux ?\n« Il boit beaucoup du lait. » est correct.","a":"Falsch. Nach beaucoup steht de: Il boit beaucoup de lait.","type":"tf","tf":false},{"q":"Complète avec l'article :\n« Au petit-déjeuner, je mange ___ pain avec ___ confiture et je bois ___ jus d'orange. »","a":"du pain · de la confiture · du jus d'orange\nTeilungsartikel: du (m.), de la (f.), de l' (vor Vokal)."},{"q":"Explique la différence :\n« J'aime le chocolat. » – « Je mange du chocolat. »","a":"aimer (Vorliebe, allgemein) → bestimmter Artikel: le chocolat.\nmanger (eine unbestimmte Menge) → Teilungsartikel: du chocolat.\nEbenso: adorer, détester, préférer + le / la / les."}]},{"name":"Mélange","items":[{"q":"C'est la fille ___ habite à côté.","a":"qui = Subjekt des Relativsatzes – danach folgt direkt das Verb.","type":"mc","opts":[{"t":"que","ok":false},{"t":"qui","ok":true},{"t":"où","ok":false},{"t":"qu'","ok":false}]},{"q":"Le film ___ j'ai vu hier était génial.","a":"que = direktes Objekt des Relativsatzes – danach folgt ein Subjekt (j').","type":"mc","opts":[{"t":"qui","ok":false},{"t":"où","ok":false},{"t":"que","ok":true},{"t":"dont","ok":false}]},{"q":"Vrai ou faux ?\n« Marie est plus grande que Paul. » est correct.","a":"Richtig: plus / aussi / moins + Adjektiv + que. Das Adjektiv wird angeglichen: grande.","type":"tf","tf":true},{"q":"Complète avec beau, nouveau et vieux :\n« un ___ appartement · une ___ maison · un ___ homme »","a":"un bel appartement · une nouvelle maison · un vieil homme\nVor Vokal oder stummem h im Maskulin: bel, nouvel, vieil."},{"q":"Relie les phrases avec qui, que ou où :\n« C'est la ville. J'ai passé mes vacances dans cette ville. »","a":"C'est la ville où j'ai passé mes vacances.\noù steht für eine Orts- (oder Zeit-)angabe."}]}]},{"topic":"Ser, estar, pasado & más (Español 9)","lang":"es","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Ser o estar","items":[{"q":"Madrid ___ la capital de España.","a":"Definition / Identität → ser.","type":"mc","opts":[{"t":"es","ok":true},{"t":"está","ok":false},{"t":"son","ok":false},{"t":"hay","ok":false}]},{"q":"¿Dónde ___ el Museo del Prado?","a":"Lage eines Ortes oder Gebäudes → estar.","type":"mc","opts":[{"t":"es","ok":false},{"t":"está","ok":true},{"t":"hay","ok":false},{"t":"son","ok":false}]},{"q":"Verdadero o falso:\n«Hoy estoy muy cansado.» es correcto.","a":"Richtig: vorübergehender Zustand → estar.","type":"tf","tf":true},{"q":"Completa con ser o estar:\n«La fiesta ___ en casa de Ana. Todos ___ muy contentos.»","a":"La fiesta es en casa de Ana. Todos están muy contentos.\nOrt einer Veranstaltung → ser; Gefühl / Zustand → estar."},{"q":"Explica la diferencia:\n«Pablo es aburrido.» – «Pablo está aburrido.»","a":"Pablo es aburrido = Pablo ist langweilig (Eigenschaft).\nPablo está aburrido = Pablo langweilt sich (Zustand im Moment).\nEbenso: ser listo (klug) – estar listo (fertig)."}]},{"name":"Indefinido o imperfecto","items":[{"q":"Ayer ___ al cine con mis amigos. (ir)","a":"Abgeschlossene Handlung zu einem bestimmten Zeitpunkt (ayer) → indefinido.\nir: fui, fuiste, fue, fuimos, fuisteis, fueron","type":"mc","opts":[{"t":"iba","ok":false},{"t":"fui","ok":true},{"t":"voy","ok":false},{"t":"fue","ok":false}]},{"q":"Verdadero o falso:\nEn «De pequeño siempre jugaba en el parque.» el imperfecto es correcto.","a":"Richtig: Gewohnheit in der Vergangenheit (siempre, de pequeño) → imperfecto.","type":"tf","tf":true},{"q":"Cuando ___ el teléfono, yo me duchaba.","a":"Hintergrund / laufende Handlung (me duchaba) → imperfecto.\nNeu eintretende Handlung (sonó) → indefinido.","type":"mc","opts":[{"t":"sonaba","ok":false},{"t":"suena","ok":false},{"t":"sonó","ok":true},{"t":"ha sonado","ok":false}]},{"q":"Pon el texto en pasado (indefinido o imperfecto):\n«Hace sol y los niños juegan en la playa. De repente empieza a llover.»","a":"Hacía sol y los niños jugaban en la playa. De repente empezó a llover.\nBeschreibung / Hintergrund → imperfecto; plötzliches Ereignis (de repente) → indefinido."},{"q":"Conjuga en el indefinido (yo / él):\ntener · hacer · poder","a":"tener: tuve / tuvo\nhacer: hice / hizo\npoder: pude / pudo\n(unregelmäßig und ohne Akzent)"}]},{"name":"Pretérito perfecto","items":[{"q":"Esta mañana ___ un bocadillo. (yo, comer)","a":"Pretérito perfecto = haber (he, has, ha, hemos, habéis, han) + participio (-ado / -ido).","type":"mc","opts":[{"t":"he comido","ok":true},{"t":"ha comido","ok":false},{"t":"he comiendo","ok":false},{"t":"hemos comido","ok":false}]},{"q":"¿Cuál es el participio de «escribir»?","a":"Unregelmäßige Partizipien: escribir → escrito, hacer → hecho, ver → visto, decir → dicho, poner → puesto.","type":"mc","opts":[{"t":"escribido","ok":false},{"t":"escribiendo","ok":false},{"t":"escrito","ok":true},{"t":"escribado","ok":false}]},{"q":"Verdadero o falso:\n«Nunca he estado en México.» es correcto.","a":"Richtig: Erfahrung bis heute (nunca, ya, todavía no) → pretérito perfecto.","type":"tf","tf":true},{"q":"Completa con el pretérito perfecto:\n«¿(tú, ver) ___ la nueva película? – No, todavía no la (yo, ver) ___.»","a":"¿Has visto la nueva película? – No, todavía no la he visto.\nver → visto (unregelmäßig); das Pronomen «la» steht vor haber."},{"q":"¿Indefinido o pretérito perfecto? Completa:\n«El año pasado (nosotros, ir) ___ a Sevilla. Este año (nosotros, ir) ___ a Valencia.»","a":"El año pasado fuimos a Sevilla. Este año hemos ido a Valencia.\nAbgeschlossener Zeitraum (el año pasado) → indefinido; Zeitraum, der noch andauert (este año) → pretérito perfecto."}]},{"name":"Pronombres","items":[{"q":"¿Tienes el libro? – Sí, ___ tengo.","a":"el libro = direktes Objekt, maskulin Singular → lo.","type":"mc","opts":[{"t":"le","ok":false},{"t":"lo","ok":true},{"t":"la","ok":false},{"t":"los","ok":false}]},{"q":"A mí ___ gusta mucho el chocolate.","a":"gustar: me, te, le, nos, os, les + gusta / gustan.","type":"mc","opts":[{"t":"mi","ok":false},{"t":"yo","ok":false},{"t":"me","ok":true},{"t":"le","ok":false}]},{"q":"Verdadero o falso:\n«A mis padres les gustan los perros.» es correcto.","a":"Richtig: les (a mis padres) + gustan, weil «los perros» im Plural steht.","type":"tf","tf":true},{"q":"Sustituye «las fotos» y «a Marta» por pronombres:\n«Doy las fotos a Marta.»","a":"Se las doy.\nVor lo, la, los, las wird le / les zu se."},{"q":"Sustituye «el regalo» por un pronombre. Escribe las dos posibilidades:\n«Voy a comprar el regalo mañana.»","a":"Lo voy a comprar mañana.\nVoy a comprarlo mañana.\nMit Infinitiv: vor dem konjugierten Verb oder an den Infinitiv angehängt."}]},{"name":"Imperativo","items":[{"q":"(tú, hablar) ¡___ más alto, por favor!","a":"Bejahter Imperativ (tú) = 3. Person Singular Präsens: habla, come, escribe.","type":"mc","opts":[{"t":"Hablas","ok":false},{"t":"Habla","ok":true},{"t":"Hable","ok":false},{"t":"Hablad","ok":false}]},{"q":"¿Cuál es el imperativo (tú) de «hacer»?","a":"Unregelmäßig: hacer → haz, tener → ten, poner → pon, salir → sal, venir → ven, decir → di, ir → ve, ser → sé.","type":"mc","opts":[{"t":"hace","ok":false},{"t":"haces","ok":false},{"t":"haz","ok":true},{"t":"haga","ok":false}]},{"q":"Verdadero o falso:\nEl imperativo negativo de «comer» (tú) es «¡No come!».","a":"Falsch. Der verneinte Imperativ wird mit dem subjuntivo gebildet: ¡No comas!","type":"tf","tf":false},{"q":"Forma el imperativo (vosotros):\nescuchar · abrir · sentarse","a":"¡Escuchad! · ¡Abrid! · ¡Sentaos!\nBei reflexiven Verben fällt das -d weg: sentad + os → sentaos."},{"q":"Pon la frase en negativo:\n«¡Dímelo!»","a":"¡No me lo digas!\nVerneint: Pronomen vor das Verb, Verb im subjuntivo (decir → digas)."}]},{"name":"¡Mezcla!","items":[{"q":"Este regalo es ___ ti.","a":"Empfänger / Zweck → para.","type":"mc","opts":[{"t":"por","ok":false},{"t":"para","ok":true},{"t":"a","ok":false},{"t":"de","ok":false}]},{"q":"Ana es ___ alta ___ su hermana.","a":"Vergleich: más + Adjektiv + que (größer als); tan + Adjektiv + como (so groß wie).","type":"mc","opts":[{"t":"más … como","ok":false},{"t":"tan … que","ok":false},{"t":"más … que","ok":true},{"t":"muy … que","ok":false}]},{"q":"Verdadero o falso:\n«Están muchos turistas en la playa.» es correcto.","a":"Falsch. Unbestimmte Menge → hay: Hay muchos turistas en la playa.\nMit bestimmtem Subjekt → estar: Los turistas están en la playa.","type":"tf","tf":false},{"q":"¿Por o para? Completa:\n«Gracias ___ tu ayuda. Estudio mucho ___ aprobar el examen.»","a":"Gracias por tu ayuda. Estudio mucho para aprobar el examen.\npor = Grund / Dank; para = Ziel / Zweck."},{"q":"Corrige los tres errores:\n«Mi hermano es en el jardín. A él le gusta los perros. Ayer él juega al fútbol.»","a":"Mi hermano está en el jardín. A él le gustan los perros. Ayer él jugó al fútbol.\n(Ort → estar · Plural → gustan · ayer → indefinido)"}]}]},{"topic":"Short Stories & Arrival (English K2)","lang":"en","points":[100,200,300,400,500],"jokers":{"count":5,"factor":2},"categories":[{"name":"Who Am I?","items":[{"q":"I leave Nigeria after winning a U.S. visa lottery and later work as a waitress in Connecticut. Who am I?","a":"Akunna, the protagonist of Chimamanda Ngozi Adichie’s “The Thing Around Your Neck”."},{"q":"I am a 103-year-old landlady fascinated by the Moon landing. I repeatedly insist that my tenant share my enthusiasm. Who am I?","a":"Mrs Croft in Jhumpa Lahiri’s “The Third and Final Continent”."},{"q":"Identify the former Eritrean soldier whose asylum application is examined by a British official. What must the official decide about his case?","a":"Salim in Neel Mukherjee’s “The Soldier’s Tale”. The Home Office caseworker has to assess the credibility of his asylum claim and whether he qualifies for protection in Britain."},{"q":"Which two young characters illustrate the contrast between feeling American and legally being American? Identify them and explain the contrast.","a":"The unnamed U.S.-born girl in Sefi Atta’s “Green” is an American citizen, while her Nigerian parents await green cards. Shadow García in Luis Alberto Urrea’s “The Southside Raza Image Federation Corps of Discovery” feels American but lacks U.S. citizenship and lawful immigration status."},{"q":"Which three protagonists illustrate, respectively, a largely successful, a disillusioning and a legally obstructed version of the American Dream?","a":"Successful: the unnamed narrator of “The Third and Final Continent”, who establishes a stable family life in the USA. Disillusioning: Akunna in “The Thing Around Your Neck”, who encounters isolation, prejudice and exploitation. Legally obstructed: Shadow García in “The Southside Raza Image Federation Corps of Discovery”, whose immigration status threatens the life he knows."}]},{"name":"What Happened?","items":[{"q":"What small but urgent problem causes the narrator to meet Laylor in “Loose Change”?","a":"She lacks coins to buy a tampon from a vending machine at the National Portrait Gallery. Laylor gives her the change."},{"q":"What does Fatou do when the youngest child of the Derawal family starts choking?","a":"She saves the child from choking on a marble. Despite this, the family later dismisses her."},{"q":"How does Akunna’s supposed uncle betray her expectations, and how does she respond? Name the incident and its immediate consequence.","a":"The man she calls her uncle, who was expected to provide safety and support in Maine, makes sexual advances towards her. Akunna leaves his home and eventually finds work in Connecticut."},{"q":"In which two stories does a vulnerable migrant woman help someone better off without receiving comparable kindness or protection in return? Explain both situations.","a":"“Loose Change”: Laylor gives the narrator coins, but the narrator eventually walks away rather than helping her. “The Embassy of Cambodia”: Fatou saves one of the Derawals’ children from choking, but the family continues exploiting her and ultimately dismisses her."},{"q":"Name three stories in which reaching the destination country does not bring the hoped-for safety or opportunities. Identify one decisive setback in each.","a":"Possible answer: “The Thing Around Your Neck” — Akunna’s supposed uncle tries to exploit her sexually. “The Soldier’s Tale” — Salim faces immigration detention and uncertainty over his asylum claim. “The Embassy of Cambodia” — Fatou’s employers withhold her passport and wages and eventually dismiss her. Other text-supported combinations may receive credit."}]},{"name":"Words & Voices","items":[{"q":"Who repeatedly exclaims “Splendid!” about the Moon landing, and in which story?","a":"Mrs Croft in “The Third and Final Continent”."},{"q":"Who says “Red sells.”, and to whom is this advice addressed?","a":"Mike Baxter, the estate agent in “Exterior Paint”, says this to Alfonse Maynard about the colour of his front door."},{"q":"Who says “Louie and Clark, homes.”, and what adventure does he have in mind?","a":"Shadow García in “The Southside Raza Image Federation Corps of Discovery”. He wants to explore in a canoe with Junior, inspired by Lewis and Clark."},{"q":"In which two works do the words “Go back home!” and “Use weapon.” become part of a hostile reaction to outsiders? Explain the common underlying problem.","a":"“Go back home!” is shouted by racist protesters in “Exterior Paint”. “Use weapon” is an alarming interpretation of the heptapods’ message in “Arrival”. Both show outsiders being construed as threats, though one involves racism and the other a dangerous linguistic misunderstanding."},{"q":"In “Arrival”, Louise describes language as the foundation of civilisation, whereas Ian argues that science is its cornerstone. Which short story shows how interpreting another person’s account can determine whether that person receives protection?","a":"“The Soldier’s Tale”. The Home Office caseworker interprets and evaluates Salim’s account, and the official assessment of his asylum claim may determine whether he is granted protection. In both works, interpretation and communication have serious consequences."}]},{"name":"Where in the World?","items":[{"q":"In which British city is “The Embassy of Cambodia” set?","a":"London (specifically the district of Willesden)."},{"q":"Which famous London art institution is the main setting of “Loose Change”?","a":"The National Portrait Gallery."},{"q":"Which three continents does the narrator of “The Third and Final Continent” live on? Why is the third continent also his “final” one?","a":"Asia (India), Europe (the United Kingdom) and North America (the United States). The USA becomes his lasting home, where he establishes his married life, family and career."},{"q":"Name three stories set primarily in Britain that challenge the idea of Britain as a welcoming destination. Identify a different barrier shown by each.","a":"Any three: “Exterior Paint” — racism and hostility towards an interracial couple; “Loose Change” — indifference to refugees; “The Embassy of Cambodia” — exploitation and inequality; “The Soldier’s Tale” — asylum detention and institutional barriers."},{"q":"Which four short stories take place primarily in the USA? Explain how each represents a different relationship between legal status and belonging.","a":"“Green”: an American-born girl whose Nigerian parents await permanent residency. “The Third and Final Continent”: an Indian migrant who builds a lasting home in the USA. “The Thing Around Your Neck”: a Nigerian visa-lottery winner who experiences social alienation. “The Southside Raza Image Federation Corps of Discovery”: a Mexican-born young man who feels American but lacks legal status."}]},{"name":"Read Between the Lines","items":[{"q":"In Sefi Atta’s “Green”, what does the colour in the title refer to in the context of immigration?","a":"A green card: the U.S. permanent-residence document that the narrator’s Nigerian parents are seeking. The colour green also has other associations in the story."},{"q":"The badminton shuttlecock is repeatedly hit back and forth behind the embassy wall. What might this suggest about Fatou’s situation?","a":"One defensible reading: the shuttlecock suggests powerlessness and being pushed around by others. The wall also evokes social separation and hidden suffering. Reasoned alternatives are acceptable."},{"q":"What unusual narrative perspective is used in “The Thing Around Your Neck”, and how does it influence the reader?","a":"The story uses second-person narration (“you”), which places the reader unusually close to Akunna’s experiences, increasing immediacy and identification while conveying alienation."},{"q":"How do the titles “The Thing Around Your Neck” and “Loose Change” convey more than their literal meanings? Explain what each reveals about the experience of a migrant or refugee.","a":"“The Thing Around Your Neck” evokes Akunna’s almost physical feeling of suffocation through loneliness and alienation. In “Loose Change”, the coins are trivial to the comfortable narrator but important to Laylor’s survival; the title highlights the unequal value of money and the contrast between Laylor’s generosity and the narrator’s reluctance to help."},{"q":"Which three stories present migrants through the restricted perspectives of (a) a child, (b) a prejudiced observer and (c) a government official? What do these perspectives have in common?","a":"(a) “Green”: the nine-year-old narrator. (b) “Loose Change”: the first-person narrator observing Laylor. (c) “The Soldier’s Tale”: the Home Office caseworker reconstructing Salim’s experience. Each perspective limits or filters what the reader knows and invites reflection on how migrants are perceived and judged."}]},{"name":"Alien Territory","items":[{"q":"What is Dr Louise Banks’s profession?","a":"She is a linguist and university professor."},{"q":"How many extraterrestrial spacecraft appear at different locations around Earth?","a":"Twelve."},{"q":"Which brief heptapod message is perceived as a possible threat, and why is that interpretation misleading?","a":"The message is interpreted as “Offer weapon” or “Use weapon”. The word translated as “weapon” is ambiguous and may mean “tool” or “gift”. The heptapods offer their language, which changes humans’ perception of time."},{"q":"How do “Arrival” and “The Embassy of Cambodia” both conceal crucial information despite showing apparently ordinary events? Give one example from each.","a":"In “Arrival”, scenes of Louise’s daughter initially appear to be memories but are glimpses of her future. In “The Embassy of Cambodia”, the shuttlecock is visible above the wall while the players and the game remain hidden. Both encourage us to question what can be inferred from partial evidence."},{"q":"“Arrival” suggests that learning another being’s language can overcome barriers. Which two short stories show that speaking a shared language does not guarantee empathy or understanding? Explain.","a":"“The Thing Around Your Neck”: Akunna and her American boyfriend can converse in English but social privilege and stereotypes still create cultural distance. “Loose Change”: the narrator and Laylor communicate, yet prejudice, unequal circumstances and unwillingness to help prevent real solidarity. The central barriers are not merely linguistic."}]}]}];
 'use strict';
 (function () {
 // ======================================================================
@@ -1748,23 +1748,51 @@ const FLAGS = {
 };
 
 // ----------------------------------------------------------------- i18n
-let lang = 'en';
-function t(key, vars) {
-  let s = I18N[lang] && I18N[lang][key];
-  if (s == null) s = I18N.en[key];
+// The app's name is the same in every language.
+const APP_NAME = 'Klassenquiz';
+// Two languages: the menu (and every teacher dialog) is always German; the game itself
+// (board, question card, banners, ceremony) speaks the language of the current quiz.
+const lang = 'de';
+const LANG_NAMES_DE = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch' };
+function gameLang() { return typeof quiz !== 'undefined' && quiz && LANGS.includes(quiz.lang) ? quiz.lang : 'de'; }
+function tr(l, key, vars) {
+  let s = I18N[l] && I18N[l][key];
+  if (s == null) s = I18N.de[key];
   if (s == null) s = key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
   return s;
 }
-function tn(key, n, vars) {
-  const one = n === 1 && ((I18N[lang] && I18N[lang][key + '_1'] != null) || I18N.en[key + '_1'] != null);
-  return t(one ? key + '_1' : key, Object.assign({ n }, vars || {}));
+function trn(l, key, n, vars) {
+  const one = n === 1 && ((I18N[l] && I18N[l][key + '_1'] != null) || I18N.de[key + '_1'] != null);
+  return tr(l, one ? key + '_1' : key, Object.assign({ n }, vars || {}));
 }
+function t(key, vars) { return tr(lang, key, vars); }
+function tn(key, n, vars) { return trn(lang, key, n, vars); }
+function tg(key, vars) { return tr(gameLang(), key, vars); }
+function tng(key, n, vars) { return trn(gameLang(), key, n, vars); }
 function applyStaticI18n() {
+  const gl = gameLang();
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-game]').forEach(el => { el.lang = gl; });
+  const pick = el => (el.closest('[data-game]') ? tg : t);
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = pick(el)(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = pick(el)(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', pick(el)(el.dataset.i18nAria)); });
+}
+// Language of a quiz without a stored language (older files): a quick look at its most common little words.
+const LANG_HINTS = {
+  de: 'der die das und ist nicht ein eine mit von zu den im auf für sich auch wie wer was welche welcher welches wird sind oder',
+  en: 'the and is are of to in you was were what which who this that with for it does do how why your',
+  fr: 'le les et est une des du qui dans pour pas avec au ce sont où quel quelle vrai faux',
+  es: 'el los las y es una del por para con se lo no está son cuál qué verdadero falso'
+};
+function guessLang(q) {
+  const words = (q.topic + ' ' + q.categories.map(c => c.name + ' ' + c.items.map(it => it.q + ' ' + (it.opts || []).map(o => o.t).join(' ')).join(' ')).join(' ')).toLowerCase().match(/[a-zäöüßàâçéèêëîïôûùœñáíóú]+/g) || [];
+  const score = {}, sets = {};
+  LANGS.forEach(l => { score[l] = 0; sets[l] = new Set(LANG_HINTS[l].split(' ')); });
+  words.forEach(w => LANGS.forEach(l => { if (sets[l].has(w)) score[l]++; }));
+  const best = LANGS.slice().sort((a, b) => score[b] - score[a])[0];
+  return score[best] > 0 ? best : 'de';
 }
 
 // -------------------------------------------------------------- storage
@@ -1843,7 +1871,7 @@ function flush() {
   saving = saving.then(async () => {
     for (const k of keys) {
       let v;
-      if (k === 'meta') v = { order: store.order, activeId: store.activeId, lang, sound: settings.sound, timer: settings.timer, seed: SEED_VERSION };
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, seed: SEED_VERSION };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
       catch (e) { if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); } }
@@ -1891,11 +1919,13 @@ function sanitizeQuiz(raw, opts) {
     const sub = str(raw.subtitle, 80).trim(), ti = str(raw.title, 80).trim();
     topic = sub || (DEFAULT_TITLES.includes(ti.toLowerCase()) ? '' : ti);
   }
-  return {
+  const q = {
     id: fresh(raw.id, 'q'), topic, points, categories: cats,
     jokers: { count: Number.isSafeInteger(count) ? clamp(count, 0, 64) : 0, factor: [2, 3].includes(Number(jk.factor)) ? Number(jk.factor) : 2 },
     updated: Number(raw.updated) || Date.now()
   };
+  q.lang = LANGS.includes(raw.lang) ? raw.lang : guessLang(q);
+  return q;
 }
 function sanitizeGame(raw, q) {
   const g = { teams: [], played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false };
@@ -1938,7 +1968,7 @@ function makeQuiz(topic) {
 // Bump SEED_VERSION when DEFAULT_QUIZZES gains new quizzes: existing installations then get the missing ones once.
 const SEED_VERSION = 2;
 function defaultQuizzes() { return DEFAULT_QUIZZES.map(raw => sanitizeQuiz(clone(raw), { newIds: true })).filter(Boolean); }
-function defaultTeams() { return [1, 2].map(n => ({ id: uid('t'), name: t('teamN', { n }), adjust: 0 })); }
+function defaultTeams(l) { return [1, 2].map(n => ({ id: uid('t'), name: tr(l || 'de', 'teamN', { n }), adjust: 0 })); }
 // A team's colour follows its position in the list: no settings, always distinct.
 function teamColor(tm) { const i = game ? game.teams.indexOf(tm) : -1; return TEAM_COLORS[Math.max(0, i) % TEAM_COLORS.length]; }
 function hexRgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -1948,7 +1978,7 @@ function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (
 function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc12:' + rgba(c, 0.12) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
-function newGame(q, teams) { const g = { teams: teams || defaultTeams(), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.jokers = []; g.turn = randomTeam(g); }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
@@ -2166,15 +2196,15 @@ function copyWithFeedback(text, okMsg) {
 // ------------------------------------------------------------ rendering
 function renderAll() { applyStaticI18n(); renderHeader(); renderTeams(); renderBoard(); }
 function renderHeader() {
-  $('quizTitle').textContent = t('appName');
+  $('quizTitle').textContent = APP_NAME;
   const topic = quiz.topic.trim(), sub = $('quizSubtitle'); sub.textContent = topic;
   sub.classList.toggle('hidden', !topic);
-  document.title = t('appName') + (topic ? ' – ' + topic : '');
+  document.title = APP_NAME + (topic ? ' – ' + topic : '');
 }
 function updateProgress() {
   const used = playedCount(), total = itemIndex.size, C = 2 * Math.PI * 19, arc = $('progressArc');
   arc.style.strokeDasharray = String(C); arc.style.strokeDashoffset = String(C * (1 - (total ? used / total : 0)));
-  const label = t('progressLabel', { n: used, total }) + ' · ' + t('results');
+  const label = tg('progressLabel', { n: used, total }) + ' · ' + tg('results');
   $('resultsBtn').setAttribute('aria-label', label); $('resultsBtn').title = label;
 }
 // Each category column shows its own slice of the brand gradient.
@@ -2204,7 +2234,7 @@ function renderTeams(opts) {
     game.teams.forEach(tm => {
       const id = tm.id;
       sb.append(h('button', { class: 'team', 'data-team': id, onclick: () => { const x = game.teams.find(z => z.id === id); if (x) teamActions(x); } },
-        h('span', { class: 'team-turn' }, t('turnLabel')),
+        h('span', { class: 'team-turn' }, tg('turnLabel')),
         h('span', { class: 'team-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'team-name-text' })),
         h('span', { class: 'team-score' }, String(teamScore(tm)))));
     });
@@ -2215,10 +2245,10 @@ function renderTeams(opts) {
     const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (!card) return;
     card.setAttribute('style', teamVars(tm));
     card.querySelector('.team-name-text').textContent = tm.name;
-    card.querySelector('.team-turn').textContent = t('turnLabel');
+    card.querySelector('.team-turn').textContent = tg('turnLabel');
     card.classList.toggle('active', turnOn && game.turn === tm.id && !rolling);
     const sc = teamScore(tm), el = card.querySelector('.team-score'), prev = shownScores.has(tm.id) ? shownScores.get(tm.id) : sc;
-    card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + t('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + t('turnLabel') : ''));
+    card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
     if (sc !== prev) {
       const run = () => { countUp(el, prev, sc, 800); if (sc > prev) bump(card); };
       if (opts.delay && !reducedMotion()) { el.textContent = String(prev); setTimeout(run, opts.delay); } else run();
@@ -2257,12 +2287,12 @@ function rollStart() {
   const target = game.teams.findIndex(tm => tm.id === game.turn), starter = game.teams[target];
   const announce = () => {
     rolling = false; sb.classList.remove('rolling'); cards.forEach(c => c && c.classList.remove('pick')); renderTeams();
-    Sound.play('lead'); if (starter) banner(starter, t('startsFirst', { name: starter.name }), 'next', 3000);
+    Sound.play('lead'); if (starter) banner(starter, tg('startsFirst', { name: starter.name }), 'next', 3000);
     if (cards[target]) bump(cards[target]);
   };
   if (!turnsActive() || target < 0) return;
   rolling = true; sb.classList.add('rolling'); renderTeams();
-  banner(null, t('whoStarts'), 'shuffle', 8000);
+  banner(null, tg('whoStarts'), 'shuffle', 8000);
   // A few full rounds, slowing down like a wheel, ending on the starting team.
   const n = cards.length, rounds = n === 2 ? 4 : n === 3 ? 3 : 2, steps = rounds * n + target;
   let tAcc = 450;
@@ -2305,7 +2335,7 @@ function renderBoard(intro) {
     const btn = h('button', {
       class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : ''),
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
-      'aria-label': (c.name || '—') + ', ' + p + ' ' + t('pointsWord') + (done ? ', ' + t('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : ''),
+      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : ''),
       onclick: e => openQuestion(it.id, e.currentTarget)
     }, h('span', { class: 'tile-num' }, String(p)));
     if (it.id === justPlayed) flipEl = btn;
@@ -2365,7 +2395,7 @@ function renderOptions(box, item, reveal) {
   box.replaceChildren();
   if (item.type === 'open') { box.classList.add('hidden'); return; }
   const tf = item.type === 'tf';
-  const list = tf ? [{ t: t('trueWord'), ok: item.tf === true }, { t: t('falseWord'), ok: item.tf === false }] : mcOptions(item);
+  const list = tf ? [{ t: tg('trueWord'), ok: item.tf === true }, { t: tg('falseWord'), ok: item.tf === false }] : mcOptions(item);
   if (!list.length) { box.classList.add('hidden'); return; }
   box.className = 'qopts' + (reveal ? ' reveal' : '') + (tf ? ' tf' : '');
   list.forEach((o, i) => box.append(h('div', { class: 'qopt' + (reveal ? (o.ok ? ' right' : ' wrong') : ''), style: '--ac:' + (tf ? ['#10b981', '#ef4444'][i] : ANSWER_COLORS[i]) },
@@ -2385,23 +2415,23 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = valueOf(id);
   const card = $('qcard'); card.classList.remove('flipped', 'shake'); card.setAttribute('style', sliceVars(c, quiz.categories.length));
   $('questionCategory').textContent = catLabel(c); $('answerCategory').textContent = catLabel(c);
-  const valText = tn('pointsN', val);
+  const valText = tng('pointsN', val);
   $('questionValue').textContent = valText; $('answerValue').textContent = valText;
-  $('jokerNotice').textContent = '★ ' + t('jokerX' + quiz.jokers.factor); $('jokerNotice').classList.toggle('hidden', !joker);
+  $('jokerNotice').textContent = '★ ' + tg('jokerX' + quiz.jokers.factor); $('jokerNotice').classList.toggle('hidden', !joker);
   const qt = $('questionText'), hasQ = !!item.q.trim();
-  qt.textContent = hasQ ? item.q : (item.img ? '' : t('emptyQuestion'));
+  qt.textContent = hasQ ? item.q : (item.img ? '' : tg('emptyQuestion'));
   qt.classList.toggle('placeholder', !hasQ); qt.classList.toggle('hidden', !hasQ && !!item.img);
   sizeClass(qt, item.q.length);
   setImg($('questionImage'), item.img);
   renderOptions($('questionOpts'), item, false);
   // Back side
-  const at = $('answerText'), note = $('answerNote'); $('answerLabel').textContent = t('solution');
+  const at = $('answerText'), note = $('answerNote'); $('answerLabel').textContent = tg('solution');
   if (item.type === 'open') {
-    at.textContent = item.a.trim() ? item.a : (item.aimg ? '' : t('noAnswer')); at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
+    at.textContent = item.a.trim() ? item.a : (item.aimg ? '' : tg('noAnswer')); at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
     sizeClass(at, item.a.length); note.classList.add('hidden');
   } else {
-    const right = item.type === 'tf' ? (item.tf === null ? '' : t(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
-    at.textContent = right || t('noAnswer'); at.classList.remove('hidden'); sizeClass(at, right.length);
+    const right = item.type === 'tf' ? (item.tf === null ? '' : tg(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
+    at.textContent = right || tg('noAnswer'); at.classList.remove('hidden'); sizeClass(at, right.length);
     note.textContent = item.a; note.classList.toggle('hidden', !item.a.trim());
   }
   renderOptions($('answerOpts'), item, true);
@@ -2461,47 +2491,47 @@ function renderAwards() {
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
   (active ? [active] : game.teams).forEach(tm => main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) },
-    h('span', { class: 'award-pts' }, '+' + val), h('span', { class: 'award-name' }, active ? t('giveTo', { name: tm.name }) : tm.name))));
+    h('span', { class: 'award-pts' }, '+' + val), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))));
   bar.append(main);
   const rest = h('div', { class: 'award-rest' });
   if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) }, h('i', { class: 'dot' }), tm.name)));
-  rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), t('noPoints')));
-  rest.append(h('button', { class: 'achip neutral', 'aria-label': t('morePoints'), title: t('morePoints'), onclick: toggleCustomAward }, icon('more')));
+  rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
+  rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);
   const prev = game.played[activeItem];
   if (prev) {
     const parts = game.teams.map(tm => ({ n: tm.name, p: allocOf(prev, tm.id) })).filter(x => x.p !== 0);
-    $('previousAward').textContent = t('previousAward', { list: parts.length ? parts.map(x => x.n + ' ' + (x.p > 0 ? '+' : '') + x.p).join(' · ') : t('noPoints') });
+    $('previousAward').textContent = tg('previousAward', { list: parts.length ? parts.map(x => x.n + ' ' + (x.p > 0 ? '+' : '') + x.p).join(' · ') : tg('noPoints') });
   } else $('previousAward').textContent = '';
 }
 function toggleCustomAward() {
   const panel = $('customAward');
   if (!panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
   const val = valueOf(activeItem), prev = game.played[activeItem]; panel.replaceChildren();
-  panel.append(h('h3', null, t('customTitle')), h('p', null, t('customHelp', { val })));
+  panel.append(h('h3', null, tg('customTitle')), h('p', null, tg('customHelp', { val })));
   const grid = h('div', { class: 'custom-award-grid' });
   game.teams.forEach(team => grid.append(h('label', { class: 'custom-field' }, h('span', null, team.name),
-    h('input', { type: 'number', step: '1', 'data-team': team.id, value: String(allocOf(prev, team.id)), 'aria-label': t('pointsFor', { name: team.name }) }))));
+    h('input', { type: 'number', step: '1', 'data-team': team.id, value: String(allocOf(prev, team.id)), 'aria-label': tg('pointsFor', { name: team.name }) }))));
   panel.append(grid);
   const row = h('div', { class: 'btnrow' },
     h('button', { class: 'btn primary', onclick: () => {
       const map = {}; let ok = true;
       grid.querySelectorAll('input').forEach(inp => { const v = inp.value.trim() === '' ? 0 : Number(inp.value); if (!Number.isSafeInteger(v)) ok = false; map[inp.dataset.team] = v; });
-      if (!ok) { uiAlert(t('wholeNumbers')); return; }
+      if (!ok) { uiAlert(tg('wholeNumbers')); return; }
       record(allocFor(map));
-    } }, t('applyPoints')));
+    } }, tg('applyPoints')));
   if (game.teams.length >= 2) {
     const share = Math.round(val / game.teams.length);
-    row.append(h('button', { class: 'btn', onclick: () => { const m = {}; game.teams.forEach(tm => { m[tm.id] = share; }); record(allocFor(m)); } }, icon('half'), t('splitAll', { n: share })));
+    row.append(h('button', { class: 'btn', onclick: () => { const m = {}; game.teams.forEach(tm => { m[tm.id] = share; }); record(allocFor(m)); } }, icon('half'), tg('splitAll', { n: share })));
   }
-  row.append(h('button', { class: 'btn', onclick: () => panel.classList.add('hidden') }, t('cancel')));
+  row.append(h('button', { class: 'btn', onclick: () => panel.classList.add('hidden') }, tg('cancel')));
   panel.append(row); panel.classList.remove('hidden');
   setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
 }
 let lastLeaderId = null, undoState = null, followUps = [];
 function record(alloc) {
   if (!activeItem) return;
-  for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(t('wholeNumbers')); return; }
+  for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(tg('wholeNumbers')); return; }
   const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
@@ -2527,7 +2557,7 @@ function record(alloc) {
   if (deltas.length) flyPoints(from, deltas, joker);
   if (prev) Sound.play('soft');
   else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(prev ? t('pointsCorrected') : snackText(alloc));
+  showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
   followUps.push(setTimeout(checkLead, deltas.length ? 1300 : 200));
   if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
   else if (decided) followUps.push(setTimeout(() => showDecided(decided), deltas.length ? 2600 : 900));
@@ -2535,9 +2565,9 @@ function record(alloc) {
 function clearFollowUps() { followUps.forEach(clearTimeout); followUps = []; }
 function snackText(alloc) {
   const won = game.teams.filter(tm => (alloc[tm.id] || 0) !== 0);
-  if (!won.length) return t('snackNone');
-  if (won.length === 1) { const v = alloc[won[0].id]; return t('snackAward', { n: (v > 0 ? '+' : '') + v, name: won[0].name }); }
-  return t('snackSplit');
+  if (!won.length) return tg('snackNone');
+  if (won.length === 1) { const v = alloc[won[0].id]; return tg('snackAward', { n: (v > 0 ? '+' : '') + v, name: won[0].name }); }
+  return tg('snackSplit');
 }
 // Undo bar: visible for 5 seconds after points were given.
 let snackTimer = null;
@@ -2577,9 +2607,9 @@ async function showDecided(tm) {
   if (!game.teams.includes(tm) || activeItem || modalClose || game.decidedShown || $('jokerReveal').classList.contains('visible') || $('resultsOverlay').classList.contains('visible') || decidedWinner() !== tm) return;
   game.decidedShown = true; markGame(); flush();
   Sound.play('lead');
-  const body = h('div', { class: 'decided', style: teamVars(tm) }, h('div', { class: 'decided-badge' }, icon('trophy')), h('h3', null, t('decidedTitle')), h('p', { class: 'modal-text' }, t('decidedText', { name: tm.name })));
+  const body = h('div', { class: 'decided', style: teamVars(tm) }, h('div', { class: 'decided-badge' }, icon('trophy')), h('h3', null, tg('decidedTitle')), h('p', { class: 'modal-text' }, tg('decidedText', { name: tm.name })));
   const go = await modal({ body, dismiss: false,
-    actions: [{ label: t('keepPlaying'), value: false }, { label: t('ceremony'), kind: 'primary', value: true }] });
+    actions: [{ label: tg('keepPlaying'), value: false }, { label: tg('ceremony'), kind: 'primary', value: true }] });
   if (go) endGame();
 }
 function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideResults(); showResults(); }
@@ -2645,7 +2675,7 @@ function banner(tm, text, ic, ms) {
 function hideBanner() { clearTimeout(banner.tm); $('leadBanner').classList.remove('show'); document.body.classList.remove('banner-on'); }
 function checkLead() {
   const lead = leaders(), id = lead.length === 1 ? lead[0].id : null;
-  if (id && id !== lastLeaderId) { banner(lead[0], t('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
+  if (id && id !== lastLeaderId) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
   if (lead.length) lastLeaderId = id;
 }
 function resetLead() { const lead = leaders(); lastLeaderId = lead.length === 1 ? lead[0].id : null; }
@@ -2653,8 +2683,8 @@ function resetLead() { const lead = leaders(); lastLeaderId = lead.length === 1 
 let revealTimer = null, revealNext = null;
 function showJokerReveal(next) {
   const ov = $('jokerReveal');
-  $('jokerRevealTitle').textContent = t('jokerRevealTitle');
-  $('jokerRevealSub').textContent = t('jokerX' + quiz.jokers.factor);
+  $('jokerRevealTitle').textContent = tg('jokerRevealTitle');
+  $('jokerRevealSub').textContent = tg('jokerX' + quiz.jokers.factor);
   revealNext = next; ov.classList.add('visible');
   spawnConfetti($('jokerRevealConfetti'), 26);
   Sound.play('tease');
@@ -2673,10 +2703,10 @@ function showResults() {
   entries.forEach(e => { e.rank = 1 + entries.filter(x => x.score > e.score).length; });
   const top = entries.filter(e => e.rank === 1);
   let heading;
-  if (top.length === 1) heading = complete ? t('winner', { name: top[0].team.name }) : t('leader', { name: top[0].team.name });
-  else if (top.length === entries.length) heading = t('tieAll');
-  else heading = t('tieTop', { names: top.map(e => e.team.name).join(' & ') });
-  $('resultsKicker').textContent = complete ? t('finalScore') : t('standings');
+  if (top.length === 1) heading = complete ? tg('winner', { name: top[0].team.name }) : tg('leader', { name: top[0].team.name });
+  else if (top.length === entries.length) heading = tg('tieAll');
+  else heading = tg('tieTop', { names: top.map(e => e.team.name).join(' & ') });
+  $('resultsKicker').textContent = complete ? tg('finalScore') : tg('standings');
   $('resultsHeading').textContent = heading;
   let podiumEntries = entries.filter(e => e.rank <= 3);
   if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
@@ -2719,18 +2749,18 @@ function highlights(entries) {
   const winnerTeam = entries.length > 1 && entries[0].score > entries[1].score ? entries[0].team : null;
   // Fastest answer (question opened -> answer shown)
   const fast = plays.filter(p => p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
-  if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: t('statFastT'), text: t('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
+  if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: tg('statFastT'), text: tg('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
   // Biggest single catch
   const big = plays.filter(p => soleWinner(p.e)).map(p => ({ p, v: allocOf(p.e, soleWinner(p.e).id) })).sort((a, b) => b.v - a.v)[0];
-  if (big && big.v >= Math.max(...quiz.points)) out.push({ ic: 'gem', tm: soleWinner(big.p.e), title: t('statBigT'), text: t('statBigX', { name: soleWinner(big.p.e).name, n: big.v, cat: catLabel(big.p.pos.c) }) });
+  if (big && big.v >= Math.max(...quiz.points)) out.push({ ic: 'gem', tm: soleWinner(big.p.e), title: tg('statBigT'), text: tg('statBigX', { name: soleWinner(big.p.e).name, n: big.v, cat: catLabel(big.p.pos.c) }) });
   // Joker luck
   const jk = new Map(); plays.forEach(p => { const w = soleWinner(p.e); if (p.e.jk && w) jk.set(w.id, (jk.get(w.id) || 0) + 1); });
   const jBest = [...jk.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (jBest && (jk.size === 1 || jBest[1] > [...jk.values()].sort((a, b) => b - a)[1])) out.push({ ic: 'star', tm: byId.get(jBest[0]), title: t('statJokerT'), text: tn('statJokerX', jBest[1], { name: byId.get(jBest[0]).name }) });
+  if (jBest && (jk.size === 1 || jBest[1] > [...jk.values()].sort((a, b) => b - a)[1])) out.push({ ic: 'star', tm: byId.get(jBest[0]), title: tg('statJokerT'), text: tng('statJokerX', jBest[1], { name: byId.get(jBest[0]).name }) });
   // Winning streak
   let run = 0, runTm = null, best = { n: 0, tm: null };
   plays.forEach(p => { const w = soleWinner(p.e); if (w && w === runTm) run++; else { run = w ? 1 : 0; runTm = w; } if (run > best.n) best = { n: run, tm: runTm }; });
-  if (best.n >= 3) out.push({ ic: 'fire', tm: best.tm, title: t('statStreakT'), text: t('statStreakX', { name: best.tm.name, n: best.n }) });
+  if (best.n >= 3) out.push({ ic: 'fire', tm: best.tm, title: tg('statStreakT'), text: tg('statStreakX', { name: best.tm.name, n: best.n }) });
   // Category expert
   let cat = null;
   quiz.categories.forEach((c, ci) => {
@@ -2738,11 +2768,11 @@ function highlights(entries) {
     c.items.forEach(it => { const e = game.played[it.id]; if (!e) return; total++; const w = soleWinner(e); if (w) counts.set(w.id, (counts.get(w.id) || 0) + 1); });
     counts.forEach((n, tid) => { if (n >= 3 && n / c.items.length > 0.5 && (!cat || n / c.items.length > cat.share)) cat = { tm: byId.get(tid), n, total: c.items.length, ci, share: n / c.items.length }; });
   });
-  if (cat) out.push({ ic: 'target', tm: cat.tm, title: t('statCatT'), text: t(cat.n === cat.total ? 'statCatAllX' : 'statCatX', { name: cat.tm.name, n: cat.n, total: cat.total, cat: catLabel(cat.ci) }) });
+  if (cat) out.push({ ic: 'target', tm: cat.tm, title: tg('statCatT'), text: tg(cat.n === cat.total ? 'statCatAllX' : 'statCatX', { name: cat.tm.name, n: cat.n, total: cat.total, cat: catLabel(cat.ci) }) });
   // Points "stolen" on another team's turn
   const steal = new Map(); plays.forEach(p => { if (!p.e.turn) return; game.teams.forEach(tm => { if (tm.id !== p.e.turn && allocOf(p.e, tm.id) > 0) steal.set(tm.id, (steal.get(tm.id) || 0) + 1); }); });
   const sBest = [...steal.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (sBest && sBest[1] >= 2) out.push({ ic: 'swap', tm: byId.get(sBest[0]), title: t('statStealT'), text: tn('statStealX', sBest[1], { name: byId.get(sBest[0]).name }) });
+  if (sBest && sBest[1] >= 2) out.push({ ic: 'swap', tm: byId.get(sBest[0]), title: tg('statStealT'), text: tng('statStealX', sBest[1], { name: byId.get(sBest[0]).name }) });
   // Comeback and lead changes (replaying the awarded points in order)
   const run2 = new Map(game.teams.map(tm => [tm.id, 0])); let leader = null, changes = 0, deficit = 0;
   plays.forEach(p => {
@@ -2751,15 +2781,15 @@ function highlights(entries) {
     if (vals[0][1] > vals[1][1] && vals[0][0] !== leader) { if (leader) changes++; leader = vals[0][0]; }
     if (winnerTeam) deficit = Math.max(deficit, vals[0][1] - run2.get(winnerTeam.id));
   });
-  if (winnerTeam && deficit >= Math.max(...quiz.points)) out.push({ ic: 'up', tm: winnerTeam, title: t('statComebackT'), text: t('statComebackX', { name: winnerTeam.name, n: deficit }) });
-  if (changes >= 3) out.push({ ic: 'bolt', tm: null, title: t('statLeadT'), text: t('statLeadX', { n: changes }) });
+  if (winnerTeam && deficit >= Math.max(...quiz.points)) out.push({ ic: 'up', tm: winnerTeam, title: tg('statComebackT'), text: tg('statComebackX', { name: winnerTeam.name, n: deficit }) });
+  if (changes >= 3) out.push({ ic: 'bolt', tm: null, title: tg('statLeadT'), text: tg('statLeadX', { n: changes }) });
   // Spread the glory: prefer facts about teams that have not been mentioned yet.
   const pick = [], seen = new Set();
   shuffle(out).forEach(x => { if (pick.length < 3 && (!x.tm || !seen.has(x.tm.id))) { pick.push(x); if (x.tm) seen.add(x.tm.id); } });
   out.forEach(x => { if (pick.length < 3 && !pick.includes(x)) pick.push(x); });
   // Playing time as a calm fallback
   const times = plays.map(p => p.e.at).filter(Boolean);
-  if (pick.length < 3 && times.length >= 3) { const min = Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60000)); pick.push({ ic: 'clock', tm: null, title: t('statTimeT'), text: t('statTimeX', { n: plays.length, m: min }) }); }
+  if (pick.length < 3 && times.length >= 3) { const min = Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60000)); pick.push({ ic: 'clock', tm: null, title: tg('statTimeT'), text: tg('statTimeX', { n: plays.length, m: min }) }); }
   return pick;
 }
 function hideResults() { podiumTimers.forEach(clearTimeout); podiumTimers = []; $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
@@ -2770,7 +2800,7 @@ async function newGameFlow() {
   hideSnack(); clearFollowUps(); stopRoll();
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll(); renderBoard(true);
-  if (turnsActive()) rollTimers.push(setTimeout(rollStart, 600)); else toast(t('newGameStarted'));
+  if (turnsActive()) rollTimers.push(setTimeout(rollStart, 600)); else toast(tg('newGameStarted'));
 }
 function openScoreEditor() {
   const list = h('div', { class: 'score-edit-list' });
@@ -2812,7 +2842,7 @@ function buildKeys() {
   const kl = $('keylist'), pr = $('printable'); kl.replaceChildren(); pr.replaceChildren();
   const jokerTxt = quiz.jokers.count ? tn('jokerKeyInfo', Math.min(quiz.jokers.count, itemIndex.size), { factor: quiz.jokers.factor }) : t('noJokers');
   $('teacherJokerInfo').textContent = jokerTxt;
-  pr.append(h('h1', null, t('appName') + (quiz.topic.trim() ? ' – ' + quiz.topic.trim() : '')), h('p', null, t('teacherTitle') + ' · ' + jokerTxt));
+  pr.append(h('h1', null, APP_NAME + (quiz.topic.trim() ? ' – ' + quiz.topic.trim() : '')), h('p', null, t('teacherTitle') + ' · ' + jokerTxt));
   quiz.categories.forEach((c, ci) => {
     kl.append(h('h3', null, (ci + 1) + '. ' + (c.name || '—')));
     const ps = h('section', { class: 'print-section' }, h('h2', null, (ci + 1) + '. ' + (c.name || '—')));
@@ -2870,7 +2900,7 @@ function safeFileName(s) {
 }
 function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function exportQuiz(q) {
-  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, points: q.points, jokers: q.jokers, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
+  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, jokers: q.jokers, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
   const json = JSON.stringify(data, null, 1);
   const name = safeFileName('Klassenquiz - ' + quizName(q)) + '.json';
   const blob = new Blob([json], { type: 'application/json' });
@@ -3032,7 +3062,7 @@ let lastAiTopic = '';
 function openAiPrompt() {
   const topic = h('input', { class: 'inp', placeholder: t('aiTopicPh') });
   const audience = h('input', { class: 'inp', placeholder: t('aiAudiencePh') });
-  const qlang = h('input', { class: 'inp', value: t('langSelf') });
+  const qlang = h('input', { class: 'inp', value: LANG_NAMES_DE[gameLang()] });
   const cats = h('input', { class: 'inp', type: 'number', min: '1', max: String(MAX_CATS), value: String(clamp(quiz.categories.length, 1, MAX_CATS)) });
   const pts = h('input', { class: 'inp', value: quiz.points.join(', '), inputmode: 'numeric' });
   let mixed = true;
@@ -3123,9 +3153,6 @@ function nextButton(label, onClick) { return h('button', { class: 'nextbtn', onc
 const PAGES = {
   home() {
     const body = h('div');
-    body.append(h('div', { class: 'langrow', role: 'group', 'aria-label': t('language') }, LANGS.map(l =>
-      h('button', { class: 'langbtn' + (l === lang ? ' active' : ''), 'aria-pressed': l === lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setLang(l) },
-        flagImg(l), h('span', null, I18N[l].langSelf)))));
     if (Store.mode === 'memory') body.append(h('div', { class: 'warn' }, t('noStorage')));
     body.append(section(t('secQuiz'), quizName(quiz), [
       mitem('edit', t('editQuiz'), filledCount(quiz) + '/' + itemIndex.size, () => drawer.push('edit')),
@@ -3151,6 +3178,11 @@ const PAGES = {
     const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
     if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
     wrap.append(fieldC(t('topicLabel'), topic, LIMITS.topic, h('small', { class: 'field-hint' }, t('topicHint'))));
+    wrap.append(h('div', { class: 'field' }, h('span', null, t('gameLanguage')),
+      h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
+        h('button', { class: 'langbtn' + (l === quiz.lang ? ' active' : ''), 'aria-pressed': l === quiz.lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setGameLang(l) },
+          flagImg(l), h('span', null, I18N[l].langSelf)))),
+      h('small', { class: 'field-hint' }, t('gameLanguageHint'))));
 
     wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
     wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
@@ -3300,14 +3332,14 @@ const PAGES = {
           tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
         } });
       list.append(h('div', { class: 'rowedit' },
-        h('input', { class: 'inp team-inp', style: teamVars(tm), value: tm.name, maxlength: String(Math.max(LIMITS.team, tm.name.length)), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || t('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
+        h('input', { class: 'inp team-inp', style: teamVars(tm), value: tm.name, maxlength: String(Math.max(LIMITS.team, tm.name.length)), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || tg('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
         sc,
         h('button', { class: 'sbtn danger', disabled: game.teams.length <= 1, 'aria-label': t('deleteTeam'), title: t('deleteTeam'), onclick: () => deleteTeam(tm) }, icon('trash'))));
     });
     const body = h('div', null,
       h('div', { class: 'colheads' }, h('span', null, t('teamName')), h('span', null, t('pointsWord'))),
       list,
-      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: t('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
+      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
       h('p', { class: 'hint', style: 'margin-top:16px' }, t('turnHint')),
       h('p', { class: 'hint' }, t('teamsHint')));
     return { title: t('teamsScores'), body };
@@ -3410,7 +3442,14 @@ async function deleteTeam(tm) {
   if (sc !== 0 && !(await uiConfirm(t('deleteTeamConfirm', { name: tm.name, score: sc }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
   game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
 }
-function setLang(l) { if (!LANGS.includes(l)) return; lang = l; markMeta(); renderAll(); drawer.refresh(); }
+// Changing a quiz's language also renames teams that still carry a default name ("Team 2" -> "Equipo 2").
+function setGameLang(l) {
+  if (!LANGS.includes(l) || quiz.lang === l) return;
+  quiz.lang = l; markQuiz();
+  const words = LANGS.map(x => I18N[x].teamN.replace('{n}', '').trim());
+  game.teams.forEach(tm => { const m = tm.name.match(/^(.+) (\d+)$/); if (m && words.includes(m[1])) tm.name = tr(l, 'teamN', { n: m[2] }); });
+  markGame(); renderAll(); drawer.refresh();
+}
 
 // ============================================================== BOOT
 function bindStatic() {
@@ -3464,7 +3503,6 @@ async function boot() {
   try { all = await Store.getAll(); } catch (e) {}
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
   // First start: German, 30-second countdown.
-  lang = LANGS.includes(meta.lang) ? meta.lang : 'de';
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
   settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {

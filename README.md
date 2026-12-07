@@ -21,7 +21,7 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **Mehrere Quizze** mit jeweils eigenem Spielstand, Export/Import als Datei
 - **Fragen aus Tabelle oder KI einfügen** (Excel, Numbers, Word, Google Tabellen), inklusive fertigem KI-Auftrag für gemischte Fragetypen
 - **Lehrerschlüssel** mit Druck-/PDF-Ansicht
-- **Oberfläche und Titel** auf Deutsch, Englisch, Französisch und Spanisch
+- **Spielsprache pro Quiz:** Spielbrett, Fragekarte und Siegerehrung auf Deutsch, Englisch, Französisch oder Spanisch; das Menü bleibt immer auf Deutsch
 - **Startet mit fünf Beispielquizzen** (Grammatik Deutsch 6, Englisch 7, Französisch 8, Spanisch 9 sowie Short Stories Englisch K2), auf Deutsch und mit 30-Sekunden-Countdown
 
 ## Schrift
