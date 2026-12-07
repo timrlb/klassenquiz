@@ -664,7 +664,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
   <div class="dialog">
     <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close">×</button></div>
     <div class="hintpill" data-i18n="teacherHint"></div>
-    <div class="btnrow"><button class="btn primary" id="printBtn" data-i18n="print"></button></div>
+    <div class="btnrow"><button class="btn primary" id="shareKeyBtn" data-i18n="shareKey"></button><button class="btn" id="printBtn" data-i18n="print"></button></div>
     <div class="keylist" id="keylist"></div>
   </div>
 </section>
@@ -822,6 +822,7 @@ de: {
   jokersMenu: "Joker & Power-Ups",
   jokersRemoved: "Joker entfernt",
   keepPlaying: "Weiterspielen",
+  keySaved: "Lösung gespeichert: {name}",
   langSelf: "Deutsch",
   leader: "{name} führt!",
   makeActive: "Ist jetzt dran",
@@ -893,6 +894,7 @@ de: {
   secGame: "Spiel",
   secQuiz: "Aktuelles Quiz",
   seconds: "{n} s",
+  shareKey: "Aufs Handy schicken",
   snackAward: "{n} für {name}",
   snackNone: "Keine Punkte vergeben",
   snackSplit: "Punkte verteilt",
@@ -927,7 +929,7 @@ de: {
   storageFull: "Speichern fehlgeschlagen, vermutlich ist der Speicher voll. Bitte Bilder entfernen oder das Quiz als Datei sichern.",
   tableCreated: "Neues Quiz mit {n} Fragen erstellt",
   teacherEyebrow: "Lehrerschlüssel",
-  teacherHint: "Bei gespiegeltem Bildschirm sieht die Klasse diese Übersicht. Am besten vor oder nach dem Spiel nutzen.",
+  teacherHint: "Bei gespiegeltem Bildschirm sieht die Klasse diese Übersicht. Tipp: „Aufs Handy schicken“ (z. B. per AirDrop), dann hast du die Lösungen während des Spiels in der Hand.",
   teacherKey: "Lehrerschlüssel & Drucken",
   teacherTitle: "Alle Fragen & Antworten",
   teamN: "Team {n}",
@@ -1071,6 +1073,7 @@ en: {
   jokersMenu: "Jokers & power-ups",
   jokersRemoved: "Jokers removed",
   keepPlaying: "Keep playing",
+  keySaved: "Key saved: {name}",
   langSelf: "English",
   leader: "{name} is in the lead!",
   makeActive: "Make it their turn",
@@ -1142,6 +1145,7 @@ en: {
   secGame: "Game",
   secQuiz: "Current quiz",
   seconds: "{n} s",
+  shareKey: "Send to my phone",
   snackAward: "{n} for {name}",
   snackNone: "No points given",
   snackSplit: "Points shared",
@@ -1176,7 +1180,7 @@ en: {
   storageFull: "Saving failed, probably because storage is full. Please remove images or save the quiz as a file.",
   tableCreated: "New quiz with {n} questions created",
   teacherEyebrow: "Teacher key",
-  teacherHint: "If your screen is mirrored, the class can see this overview. Best used before or after the game.",
+  teacherHint: "If your screen is mirrored, the class can see this overview. Tip: “Send to my phone” (e.g. via AirDrop) puts the answers in your hand during the game.",
   teacherKey: "Teacher key & print",
   teacherTitle: "All questions & answers",
   teamN: "Team {n}",
@@ -1320,6 +1324,7 @@ fr: {
   jokersMenu: "Jokers et power-ups",
   jokersRemoved: "Jokers retirés",
   keepPlaying: "Continuer",
+  keySaved: "Corrigé enregistré : {name}",
   langSelf: "Français",
   leader: "{name} mène !",
   makeActive: "À cette équipe de jouer",
@@ -1391,6 +1396,7 @@ fr: {
   secGame: "Partie",
   secQuiz: "Quiz actuel",
   seconds: "{n} s",
+  shareKey: "Envoyer sur mon téléphone",
   snackAward: "{n} pour {name}",
   snackNone: "Aucun point attribué",
   snackSplit: "Points partagés",
@@ -1425,7 +1431,7 @@ fr: {
   storageFull: "Échec de l’enregistrement, probablement par manque de place. Retirez des images ou enregistrez le quiz dans un fichier.",
   tableCreated: "Nouveau quiz avec {n} questions créé",
   teacherEyebrow: "Corrigé",
-  teacherHint: "Si l’écran est projeté, la classe voit ce corrigé. À utiliser avant ou après la partie.",
+  teacherHint: "Si l’écran est projeté, la classe voit ce corrigé. Astuce : « Envoyer sur mon téléphone » (par ex. via AirDrop) et vous avez les réponses en main pendant la partie.",
   teacherKey: "Corrigé et impression",
   teacherTitle: "Toutes les questions et réponses",
   teamN: "Équipe {n}",
@@ -1569,6 +1575,7 @@ es: {
   jokersMenu: "Comodines y power-ups",
   jokersRemoved: "Comodines retirados",
   keepPlaying: "Seguir jugando",
+  keySaved: "Clave guardada: {name}",
   langSelf: "Español",
   leader: "¡{name} va en cabeza!",
   makeActive: "Ahora le toca",
@@ -1640,6 +1647,7 @@ es: {
   secGame: "Partida",
   secQuiz: "Quiz actual",
   seconds: "{n} s",
+  shareKey: "Enviar a mi móvil",
   snackAward: "{n} para {name}",
   snackNone: "Sin puntos",
   snackSplit: "Puntos repartidos",
@@ -1674,7 +1682,7 @@ es: {
   storageFull: "No se pudo guardar, probablemente por falta de espacio. Quita imágenes o guarda el quiz como archivo.",
   tableCreated: "Quiz nuevo con {n} preguntas creado",
   teacherEyebrow: "Clave del profesor",
-  teacherHint: "Si la pantalla está proyectada, la clase verá esta vista. Úsala antes o después de la partida.",
+  teacherHint: "Si la pantalla está proyectada, la clase verá esta vista. Consejo: «Enviar a mi móvil» (p. ej. por AirDrop) y tendrás las respuestas a mano durante la partida.",
   teacherKey: "Clave del profesor e impresión",
   teacherTitle: "Todas las preguntas y respuestas",
   teamN: "Equipo {n}",
@@ -2992,6 +3000,32 @@ function buildKeys() {
     kl.append(screen); pr.append(paper);
   });
 }
+// The key as a file for the teacher's phone (AirDrop, mail, messages): answers in hand while the projector shows the game.
+// Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
+const KEY_FILE_CSS = 'body{margin:0;background:#fff;-webkit-text-size-adjust:100%}' +
+  '#printable{display:block;max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 40px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}' +
+  '@media(max-width:480px){#printable .k-opts{grid-template-columns:1fr}#printable .k-q{grid-template-columns:1.25cm minmax(0,1fr)}}';
+function keyFileCss() {
+  // Screen styles of the key entries and icons, plus the print layout of #printable (without its @media print wrapper).
+  const out = [];
+  const walk = (rules, print) => {
+    for (const r of rules) {
+      if (r.cssRules && r.media) { walk(r.cssRules, /\bprint\b/.test(r.media.mediaText)); continue; }
+      const sel = r.selectorText || '';
+      if (print ? sel.indexOf('#printable') >= 0 : sel === ':root' || /(^|[\s,])\.(k-|ico\b)/.test(sel)) out.push(r.cssText);
+    }
+  };
+  for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, false); } catch (e) {} }
+  return out.join('\n') + '\n' + KEY_FILE_CSS;
+}
+function shareKey() {
+  buildKeys();
+  const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
+  const html = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    h('title', null, title).outerHTML + '<style>' + keyFileCss() + '</style></head><body><div id="printable">' + $('printable').innerHTML + '</div></body></html>\n';
+  const name = safeFileName('Klassenquiz - ' + t('answerLabel') + ' - ' + quizName(quiz)) + '.html';
+  shareFile(html, name, 'text/html', t('keySaved', { name }));
+}
 
 // ------------------------------------------------------- quiz library ops
 function activate(id) {
@@ -3036,17 +3070,21 @@ function exportQuiz(q) {
   const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
   const json = JSON.stringify(data, null, 1);
   const name = safeFileName('Klassenquiz - ' + quizName(q)) + '.json';
-  const blob = new Blob([json], { type: 'application/json' });
+  shareFile(json, name, 'application/json', t('exported', { name }));
+}
+// iPad/iPhone: share sheet (AirDrop, Files, mail). Elsewhere a download with a short confirmation.
+function shareFile(content, name, type, done) {
+  const blob = new Blob([content], { type });
   if (isIOS() && navigator.canShare && navigator.share && typeof File === 'function') {
     try {
-      const file = new File([blob], name, { type: 'application/json' });
+      const file = new File([blob], name, { type });
       if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
     } catch (e) {}
   }
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: name, style: 'display:none' }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
-  toast(t('exported', { name }), 4000);
+  if (done) toast(done, 4000);
 }
 function importFile(file) {
   if (!file) return;
@@ -3648,6 +3686,7 @@ function bindStatic() {
   $('lightbox').onclick = () => hide($('lightbox'));
   $('closeTeacher').onclick = () => hide($('teacherOverlay'));
   $('printBtn').onclick = () => window.print();
+  $('shareKeyBtn').onclick = shareKey;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
   $('resultsBack').onclick = hideResults;
   $('resultsNewGame').onclick = newGameFlow;

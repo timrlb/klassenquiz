@@ -79,7 +79,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
   - Ausschalten entfernt offene Joker; gespielte behalten ihre Punkte.
 - **Countdown** Standard 30 s, Töne Standard an, **keine Hintergrundmusik**. iOS: Web Audio mit `navigator.audioSession = 'playback'`, Freischaltung bei Berührung.
 - **Neues Quiz mit KI** (in „Meine Quizze“): Formular mit Thema und Klasse (Pflicht), Spielsprache, Kategorien (Standard 6), Punktwerten (Standard 100–500), Fragetypen und Hinweisen. Daraus entsteht ein deutscher KI-Auftrag; die Antworttabelle (Markdown, TSV, CSV oder HTML-Tabelle) wird eingefügt und ergibt **immer ein neues Quiz**. Entwurf in localStorage `klassenquiz-ai-draft`. CSV-Dateien über „Datei öffnen“ werden ebenfalls direkt ein neues Quiz.
-- **Lehrerschlüssel** am Bildschirm und zum Drucken (sparsam mit Druckerfarbe, keine gefüllten Flächen); Überschrift „Lösung“, nicht „Musterantwort“.
+- **Lehrerschlüssel** am Bildschirm und zum Drucken (sparsam mit Druckerfarbe, keine gefüllten Flächen); Überschrift „Lösung“, nicht „Musterantwort“. „Aufs Handy schicken“ erzeugt dieselbe Papier-Ansicht als HTML-Datei ohne Skripte („Klassenquiz - Lösung - <Thema>.html“, iPad: Teilen-Menü/AirDrop, sonst Download), damit die Lehrkraft bei gespiegeltem Bildschirm die Lösungen auf dem Handy hat. Verworfen: Lehreransicht im zweiten Fenster oder per Server (Hardware-abhängig bzw. nicht offline/privat).
 - **Meine Quizze:** Spielsprache als kleine Flaggen-Ecke oben links (`CORNER_FLAGS`).
 
 ## Design

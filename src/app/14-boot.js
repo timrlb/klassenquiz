@@ -15,6 +15,7 @@ function bindStatic() {
   $('lightbox').onclick = () => hide($('lightbox'));
   $('closeTeacher').onclick = () => hide($('teacherOverlay'));
   $('printBtn').onclick = () => window.print();
+  $('shareKeyBtn').onclick = shareKey;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
   $('resultsBack').onclick = hideResults;
   $('resultsNewGame').onclick = newGameFlow;

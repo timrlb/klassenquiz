@@ -41,17 +41,21 @@ function exportQuiz(q) {
   const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
   const json = JSON.stringify(data, null, 1);
   const name = safeFileName('Klassenquiz - ' + quizName(q)) + '.json';
-  const blob = new Blob([json], { type: 'application/json' });
+  shareFile(json, name, 'application/json', t('exported', { name }));
+}
+// iPad/iPhone: share sheet (AirDrop, Files, mail). Elsewhere a download with a short confirmation.
+function shareFile(content, name, type, done) {
+  const blob = new Blob([content], { type });
   if (isIOS() && navigator.canShare && navigator.share && typeof File === 'function') {
     try {
-      const file = new File([blob], name, { type: 'application/json' });
+      const file = new File([blob], name, { type });
       if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
     } catch (e) {}
   }
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: name, style: 'display:none' }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
-  toast(t('exported', { name }), 4000);
+  if (done) toast(done, 4000);
 }
 function importFile(file) {
   if (!file) return;

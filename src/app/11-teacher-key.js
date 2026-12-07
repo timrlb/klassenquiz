@@ -39,4 +39,30 @@ function buildKeys() {
     kl.append(screen); pr.append(paper);
   });
 }
+// The key as a file for the teacher's phone (AirDrop, mail, messages): answers in hand while the projector shows the game.
+// Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
+const KEY_FILE_CSS = 'body{margin:0;background:#fff;-webkit-text-size-adjust:100%}' +
+  '#printable{display:block;max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 40px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}' +
+  '@media(max-width:480px){#printable .k-opts{grid-template-columns:1fr}#printable .k-q{grid-template-columns:1.25cm minmax(0,1fr)}}';
+function keyFileCss() {
+  // Screen styles of the key entries and icons, plus the print layout of #printable (without its @media print wrapper).
+  const out = [];
+  const walk = (rules, print) => {
+    for (const r of rules) {
+      if (r.cssRules && r.media) { walk(r.cssRules, /\bprint\b/.test(r.media.mediaText)); continue; }
+      const sel = r.selectorText || '';
+      if (print ? sel.indexOf('#printable') >= 0 : sel === ':root' || /(^|[\s,])\.(k-|ico\b)/.test(sel)) out.push(r.cssText);
+    }
+  };
+  for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, false); } catch (e) {} }
+  return out.join('\n') + '\n' + KEY_FILE_CSS;
+}
+function shareKey() {
+  buildKeys();
+  const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
+  const html = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    h('title', null, title).outerHTML + '<style>' + keyFileCss() + '</style></head><body><div id="printable">' + $('printable').innerHTML + '</div></body></html>\n';
+  const name = safeFileName('Klassenquiz - ' + t('answerLabel') + ' - ' + quizName(quiz)) + '.html';
+  shareFile(html, name, 'text/html', t('keySaved', { name }));
+}
 

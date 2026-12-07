@@ -87,6 +87,19 @@ async def main():
         await pg.locator('.mitem', has_text='Lehrerschlüssel').click(); await pg.wait_for_timeout(500)
         print('key meta', await pg.locator('#printable .k-meta').inner_text())
         print('key joker tags', await pg.locator('#keylist .k-tags', has_text='JOKER').count())
+        # key as a file for the phone: plain HTML, no scripts, all answers, readable on a phone
+        await pg.screenshot(path=SH+'10_key_overlay.png')
+        async with pg.expect_download() as dl:
+            await pg.click('#shareKeyBtn')
+        d = await dl.value; html = open(await d.path(), encoding='utf-8').read()
+        check(errors, 'key file name', d.suggested_filename == 'Klassenquiz - Lösung - Animals and food.html', d.suggested_filename)
+        answers = await pg.evaluate('__cq.quiz.categories.flatMap(c=>c.items.filter(i=>i.type==="open").map(i=>i.a))')
+        check(errors, 'key file: topic and every open answer, no script', 'Animals and food' in html and all(a in html for a in answers) and '<script' not in html.lower(), answers)
+        ph = await (await b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, java_script_enabled=False)).new_page()
+        await ph.set_content(html); await ph.wait_for_timeout(300); await ph.screenshot(path=SH+'11_key_phone.png', full_page=True)
+        check(errors, 'key file fits a phone (no sideways scrolling)', await ph.evaluate('document.documentElement.scrollWidth') <= 390, await ph.evaluate('document.documentElement.scrollWidth'))
+        check(errors, 'key file uses the paper layout', await ph.evaluate('getComputedStyle(document.querySelector("#printable .k-sol")).borderLeftStyle') == 'solid' and await ph.evaluate('getComputedStyle(document.querySelector("#printable .k-q")).boxShadow') == 'none')
+        await ph.context.close()
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         # reload: settings and quiz persisted
         await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(300)
