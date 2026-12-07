@@ -269,13 +269,29 @@ body.ready .app{opacity:1}
 .hintpill{background:#eef0ff;border-radius:12px;padding:9px 12px;color:#3730a3;font-size:13px;font-weight:650}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .subtle{color:var(--muted);font-size:13px}
-.keylist{display:grid;gap:10px}
-.keylist h3{margin:12px 0 0;font-weight:900;color:var(--ink)}
-.keycard{padding:12px 14px;border-radius:14px;background:#f7f9fc;box-shadow:inset 0 0 0 1px var(--line)}
-.keycard h4{margin:0 0 6px;color:#b45309;font-size:14px}
-.keycard p{margin:0 0 6px;font-size:15px;line-height:1.4;white-space:pre-line}
-.keycard .keyanswer{color:#0b4f47;font-size:14px}
-.keycard img{max-width:220px;max-height:140px;border-radius:10px;display:block;margin:4px 0 8px}
+.keylist{display:grid;gap:18px}
+/* Teacher key (screen) */
+.k-section{display:grid;gap:10px}
+.k-cat{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:20px;font-weight:900;color:var(--ink)}
+.k-catno{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:#fff;font-family:var(--fnum);font-size:16px;flex:none}
+.k-q{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line),var(--sh1)}
+.k-q.played{opacity:.62}
+.k-pts{align-self:start;text-align:center;padding:6px 0;border-radius:12px;border:2px solid #c7c9f6;color:var(--g2);font-family:var(--fnum);font-weight:900;font-size:18px}
+.k-body{min-width:0;display:grid;gap:8px}
+.k-tags{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.k-question{margin:0;font-size:16px;font-weight:750;line-height:1.4;color:var(--ink);white-space:pre-line}
+.k-question.empty{color:var(--muted)}
+.k-body img{max-width:220px;max-height:140px;border-radius:10px;display:block}
+.k-sol{border-left:4px solid #10b981;padding:6px 0 6px 14px;display:grid;gap:6px}
+.k-sol-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#047857}
+.k-sol-label .ico{width:15px;height:15px}
+.k-ans{font-size:16px;font-weight:850;color:var(--ink);line-height:1.4;white-space:pre-line}
+.k-note{font-size:14px;color:var(--ink2);line-height:1.45;white-space:pre-line}
+.k-opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 18px}
+.k-opts li{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--muted);line-height:1.35}
+.k-opts li.ok{color:var(--ink);font-weight:850}
+.k-letter{flex:none;width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;font-size:12px;font-weight:900;border:1.5px solid currentColor;transform:translateY(-1px)}
+.k-opts li.ok .k-letter{color:#047857;border-color:#10b981;background:#ecfdf5}
 
 .lightbox{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.88);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .lightbox.active{display:flex}
@@ -467,17 +483,34 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 @media(prefers-reduced-motion:reduce){.aurora i,.joker-rays{animation:none}.board.intro .tile,.board.intro .category,.joker-card,.joker-star,.results-panel,.modal-box{animation:none!important}.qcard-inner,.pod,.pod.in{transition:none!important}.pod{opacity:1;transform:none}.confetti-piece{display:none}.drawer,.scrim,.team{transition:none}}
 
 @media print{
+@page{margin:1.4cm 1.5cm}
 html,body{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}
-.app,.overlay,.drawer,.scrim,.modal,.toast,.results-overlay,.lightbox,.joker-reveal,.aurora,.fxlayer,.leadbanner{display:none!important}
-#printable{display:block!important;font-family:Arial,sans-serif;font-size:10.3pt;line-height:1.34;padding:1cm}
-#printable h1{font-size:16pt;margin:0 0 4px}
-.print-entry{page-break-inside:avoid;break-inside:avoid;margin:0 0 12px}
-.print-entry b{font-size:10pt}
-.print-entry img{max-width:6cm;max-height:4cm;display:block;margin:4px 0}
-.print-section{page-break-before:always;break-before:page}
-.print-section:first-of-type{page-break-before:auto;break-before:auto}
-#printable h2{margin:18px 0 12px}
-#printable p{margin:4px 0;white-space:pre-line}
+.app,.overlay,.drawer,.scrim,.modal,.toast,.snack,.results-overlay,.lightbox,.joker-reveal,.aurora,.fxlayer,.leadbanner{display:none!important}
+/* Printed teacher key: lines and coloured text only, no filled areas. */
+#printable{display:block!important;font-family:var(--f);font-size:10.5pt;line-height:1.38;color:#111}
+#printable .k-head{border-bottom:1.5pt solid #3730a3;padding-bottom:8pt;margin-bottom:12pt}
+#printable .k-brand{font-size:8.5pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#4f46e5}
+#printable h1{font-size:19pt;font-weight:900;margin:3pt 0 3pt;color:#111}
+#printable .k-meta{font-size:9pt;color:#555}
+#printable .k-section{display:block;margin:0 0 6pt}
+#printable .k-cat{display:flex;align-items:center;gap:8pt;font-size:13pt;font-weight:900;margin:14pt 0 6pt;padding-bottom:4pt;border-bottom:.75pt solid #c7c9f6;break-after:avoid;page-break-after:avoid;color:#111}
+#printable .k-catno{width:auto;height:auto;background:none;border:1.2pt solid #4f46e5;color:#3730a3;border-radius:5pt;padding:0 5pt;font-size:10.5pt}
+#printable .k-q{display:grid;grid-template-columns:1.45cm minmax(0,1fr);gap:9pt;padding:6pt 0;border-radius:0;background:none;box-shadow:none;border-bottom:.5pt solid #ddd;break-inside:avoid;page-break-inside:avoid;opacity:1}
+#printable .k-pts{border:1.2pt solid #4f46e5;color:#3730a3;border-radius:6pt;font-size:11pt;padding:2pt 0}
+#printable .k-body{gap:4pt}
+#printable .k-tags{font-size:7.5pt;color:#666;letter-spacing:.08em}
+#printable .k-question{font-size:10.5pt;font-weight:700;color:#111}
+#printable .k-body img{max-width:5.5cm;max-height:3.8cm;border-radius:4pt}
+#printable .k-sol{border-left:2.2pt solid #059669;padding:2pt 0 2pt 9pt;gap:3pt}
+#printable .k-sol-label{font-size:7.5pt;color:#047857;letter-spacing:.16em}
+#printable .k-sol-label .ico{width:9pt;height:9pt}
+#printable .k-ans{font-size:10.5pt;font-weight:800;color:#111}
+#printable .k-note{font-size:9.5pt;color:#333}
+#printable .k-opts{grid-template-columns:1fr 1fr;gap:1pt 14pt}
+#printable .k-opts li{font-size:10pt;color:#666}
+#printable .k-opts li.ok{color:#111;font-weight:800}
+#printable .k-letter{width:13pt;height:13pt;border-radius:3pt;font-size:7.5pt;border-width:.8pt}
+#printable .k-opts li.ok .k-letter{background:none;color:#047857;border-color:#059669}
 }
 
 /* ---------- v5: highlights, snackbar ---------- */
@@ -682,7 +715,7 @@ de: {
   aiTypesMixed: "Gemischt",
   aiTypesOpen: "Nur offene",
   answerImage: "Bild zur Antwort",
-  answerLabel: "Musterantwort",
+  answerLabel: "Lösung",
   answerMissing: "Musterantwort fehlt",
   answerPh: "Musterantwort (erscheint erst auf Knopfdruck)",
   applyPoints: "Punkte übernehmen",
@@ -697,6 +730,8 @@ de: {
   categoryN: "Kategorie {n}",
   categoryName: "Name der Kategorie",
   catsAndQuestions: "Kategorien & Fragen",
+  catsN: "{n} Kategorien",
+  catsN_1: "1 Kategorie",
   ceremony: "Zur Siegerehrung",
   close: "Schließen",
   colAnswer: "Antwort",
@@ -940,7 +975,7 @@ en: {
   aiTypesMixed: "Mixed",
   aiTypesOpen: "Open only",
   answerImage: "Image for the answer",
-  answerLabel: "Model answer",
+  answerLabel: "Answer",
   answerMissing: "Model answer missing",
   answerPh: "Model answer (shown only when revealed)",
   applyPoints: "Apply points",
@@ -955,6 +990,8 @@ en: {
   categoryN: "Category {n}",
   categoryName: "Category name",
   catsAndQuestions: "Categories & questions",
+  catsN: "{n} categories",
+  catsN_1: "1 category",
   ceremony: "Award ceremony",
   close: "Close",
   colAnswer: "Answer",
@@ -1198,7 +1235,7 @@ fr: {
   aiTypesMixed: "Mélangés",
   aiTypesOpen: "Ouvertes seulement",
   answerImage: "Image de la réponse",
-  answerLabel: "Réponse modèle",
+  answerLabel: "Réponse",
   answerMissing: "Réponse modèle manquante",
   answerPh: "Réponse modèle (affichée seulement sur demande)",
   applyPoints: "Valider les points",
@@ -1213,6 +1250,8 @@ fr: {
   categoryN: "Catégorie {n}",
   categoryName: "Nom de la catégorie",
   catsAndQuestions: "Catégories et questions",
+  catsN: "{n} catégories",
+  catsN_1: "1 catégorie",
   ceremony: "Remise des prix",
   close: "Fermer",
   colAnswer: "Réponse",
@@ -1456,7 +1495,7 @@ es: {
   aiTypesMixed: "Mezclados",
   aiTypesOpen: "Solo abiertas",
   answerImage: "Imagen de la respuesta",
-  answerLabel: "Respuesta modelo",
+  answerLabel: "Respuesta",
   answerMissing: "Falta la respuesta modelo",
   answerPh: "Respuesta modelo (solo se muestra al revelarla)",
   applyPoints: "Aplicar puntos",
@@ -1471,6 +1510,8 @@ es: {
   categoryN: "Categoría {n}",
   categoryName: "Nombre de la categoría",
   catsAndQuestions: "Categorías y preguntas",
+  catsN: "{n} categorías",
+  catsN_1: "1 categoría",
   ceremony: "Entrega de premios",
   close: "Cerrar",
   colAnswer: "Respuesta",
@@ -2920,30 +2961,45 @@ function openCountdownPicker() {
 }
 
 // ------------------------------------------------------------ teacher key
-function answerSummary(it) {
-  if (it.type === 'mc') return mcOptions(it).map((o, i) => (o.ok ? '✓ ' : '   ') + 'ABCD'[i] + ') ' + o.t).join('\n') + (it.a.trim() ? '\n' + it.a : '');
-  if (it.type === 'tf') return (it.tf === null ? '—' : t(it.tf ? 'trueWord' : 'falseWord')) + (it.a.trim() ? '\n' + it.a : '');
-  return it.a.trim() || '—';
+// Teacher key: the same entries on screen and on paper. Print uses lines and text colour only (little ink).
+function keyEntry(it, r) {
+  const tags = [];
+  if (it.type === 'mc') tags.push(t('typeMC')); else if (it.type === 'tf') tags.push(t('typeTF'));
+  if (isJoker(it.id)) tags.push('★ ' + t('jokerTag', { factor: quiz.jokers.factor }));
+  if (game.played[it.id]) tags.push('✓ ' + t('played'));
+  const sol = h('div', { class: 'k-sol' }, h('div', { class: 'k-sol-label' }, icon('check'), t('answerLabel')));
+  if (it.type === 'mc') {
+    const opts = mcOptions(it);
+    sol.append(h('ol', { class: 'k-opts' }, opts.map((o, i) => h('li', { class: o.ok ? 'ok' : '' }, h('span', { class: 'k-letter' }, 'ABCD'[i]), h('span', null, o.t)))));
+    if (!opts.some(o => o.ok)) sol.append(h('div', { class: 'k-ans' }, '—'));
+    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, it.a));
+  } else if (it.type === 'tf') {
+    sol.append(h('div', { class: 'k-ans' }, it.tf === null ? '—' : t(it.tf ? 'trueWord' : 'falseWord')));
+    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, it.a));
+  } else sol.append(h('div', { class: 'k-ans' }, it.a.trim() || '—'));
+  if (it.aimg) sol.append(h('img', { src: it.aimg, alt: '' }));
+  return h('article', { class: 'k-q' + (game.played[it.id] ? ' played' : '') },
+    h('div', { class: 'k-pts' }, String(quiz.points[r])),
+    h('div', { class: 'k-body' },
+      tags.length ? h('div', { class: 'k-tags' }, tags.join(' · ')) : null,
+      h('p', { class: 'k-question' + (it.q.trim() ? '' : ' empty') }, it.q.trim() || '—'),
+      it.img ? h('img', { src: it.img, alt: '' }) : null,
+      sol));
 }
 function buildKeys() {
   const kl = $('keylist'), pr = $('printable'); kl.replaceChildren(); pr.replaceChildren();
   const jokerTxt = quiz.jokers.count ? tn('jokerKeyInfo', Math.min(quiz.jokers.count, itemIndex.size), { factor: quiz.jokers.factor }) : t('noJokers');
   $('teacherJokerInfo').textContent = jokerTxt;
-  pr.append(h('h1', null, APP_NAME + (quiz.topic.trim() ? ' – ' + quiz.topic.trim() : '')), h('p', null, t('teacherTitle') + ' · ' + jokerTxt));
+  const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  pr.append(h('header', { class: 'k-head' },
+    h('div', { class: 'k-brand' }, APP_NAME + ' · ' + t('teacherTitle')),
+    h('h1', null, quiz.topic.trim() || t('untitledTopic')),
+    h('div', { class: 'k-meta' }, [tn('catsN', quiz.categories.length), tn('questionsN', itemIndex.size), jokerTxt, LANG_NAMES_DE[gameLang()], date].join('  ·  '))));
   quiz.categories.forEach((c, ci) => {
-    kl.append(h('h3', null, (ci + 1) + '. ' + (c.name || '—')));
-    const ps = h('section', { class: 'print-section' }, h('h2', null, (ci + 1) + '. ' + (c.name || '—')));
-    c.items.forEach((it, r) => {
-      const typeTxt = it.type === 'mc' ? ' · ' + t('typeMC') : it.type === 'tf' ? ' · ' + t('typeTF') : '';
-      const head = tn('pointsN', quiz.points[r]) + typeTxt + (isJoker(it.id) ? ' ★ ' + t('jokerTag', { factor: quiz.jokers.factor }) : '') + (game.played[it.id] ? ' · ✓ ' + t('played') : '');
-      const ans = answerSummary(it);
-      kl.append(h('article', { class: 'keycard' }, h('h4', null, head),
-        it.img ? h('img', { src: it.img, alt: '' }) : null,
-        h('p', null, it.q.trim() || '—'), h('p', { class: 'keyanswer' }, h('b', null, t('answerLabel') + ': '), ans),
-        it.aimg ? h('img', { src: it.aimg, alt: '' }) : null));
-      ps.append(h('div', { class: 'print-entry' }, h('b', null, head + ' — ' + (it.q.trim() || '—')), it.img ? h('img', { src: it.img, alt: '' }) : null, h('p', null, ans), it.aimg ? h('img', { src: it.aimg, alt: '' }) : null));
-    });
-    pr.append(ps);
+    const head = () => h('h2', { class: 'k-cat' }, h('span', { class: 'k-catno' }, String(ci + 1)), h('span', null, c.name.trim() || '—'));
+    const screen = h('section', { class: 'k-section' }, head()), paper = h('section', { class: 'k-section' }, head());
+    c.items.forEach((it, r) => { screen.append(keyEntry(it, r)); paper.append(keyEntry(it, r)); });
+    kl.append(screen); pr.append(paper);
   });
 }
 
@@ -3264,7 +3320,8 @@ const PAGES = {
     const wrap = h('div');
     const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
     if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
-    wrap.append(fieldC(t('topicLabel'), topic, LIMITS.topic, h('small', { class: 'field-hint' }, t('topicHint'))));
+    wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), h('div', { class: 'msec-note' }, counter(topic, LIMITS.topic))));
+    wrap.append(h('label', { class: 'field' }, topic, h('small', { class: 'field-hint' }, t('topicHint'))));
     wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('gameLanguage'))));
     wrap.append(h('div', { class: 'field' },
       h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
