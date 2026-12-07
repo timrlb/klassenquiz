@@ -40,3 +40,7 @@ In Safari öffnen und **Teilen → Zum Home-Bildschirm** wählen. Das Quiz start
 ## Weiterentwickeln
 
 Der Quellcode liegt in `src/`, gebaut wird die `index.html` mit `python3 tools/build.py`. Aufbau, Regeln, Designentscheidungen und Testablauf stehen in der [CLAUDE.md](CLAUDE.md).
+
+## Lizenz
+
+Der Code der App steht unter der [MIT-Lizenz](LICENSE): Kolleginnen, Kollegen und Schulen dürfen ihn frei verwenden, verändern und weitergeben, solange der Lizenzhinweis erhalten bleibt. Für die eingebetteten Schriften gilt die SIL Open Font License 1.1 (siehe „Schrift“).

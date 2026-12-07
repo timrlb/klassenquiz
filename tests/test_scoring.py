@@ -18,6 +18,8 @@ async def main():
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         await pg.goto(URL); await _started(pg)
         await settle(pg, 1500); await pg.screenshot(path=SH+'01_board.png')
+        faces = await pg.evaluate('document.fonts.ready.then(() => [...document.fonts].map(f => [f.family.replace(/"/g, ""), f.weight, f.status]))')
+        check(errors, 'embedded fonts (WOFF2) load without errors', all(f[2] != 'error' for f in faces) and {('KQ Num', 'loaded'), ('KQ Text', 'loaded')} <= {(f[0], f[2]) for f in faces}, faces)
         jk = await pg.evaluate('(()=>{const ids=__cq.quiz.categories.map(c=>c.items.map(i=>i.id));const out=[];ids.forEach((c,ci)=>c.forEach((id,ri)=>{if(__cq.game.jokers.includes(id))out.push(ri*ids.length+ci)}));return out})()')
         normal = [i for i in range(30) if i not in jk]
         pts = await pg.evaluate('__cq.quiz.points'); cols = await pg.evaluate('__cq.quiz.categories.length')

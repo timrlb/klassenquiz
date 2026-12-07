@@ -24,6 +24,7 @@ Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner
 | `index.html` | **gebaute** App, wird von Pages ausgeliefert. Nie direkt bearbeiten. |
 | `src/sw.js` → `sw.js` | Service Worker für den Offline-Start, ebenfalls von `build.py` gebaut (Version = Hash der index.html, Dateiliste aus Template und Manifest). |
 | `manifest.webmanifest`, `*.png` | Home-Bildschirm-App und Icons |
+| `LICENSE` | MIT für den Code (Entscheidung Dez. 2026, damit Kolleginnen und Schulen die App weiterverwenden dürfen); Schriften unter OFL |
 | `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `fonts.py`, `icons.py` + `icon.svg` |
 | `tests/` | Browser-Tests (Playwright) mit echten Prüfungen (`check()` aus `_common.py`), Start mit `tests/run.py` |
 
@@ -85,7 +86,9 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 
 - Moderner, hochwertiger **Game-App-Look, überall einheitlich**.
 - **Indigo** für Struktur (`--g1 #2a2672`, `--g2 #3730a3`, `--g3 #4f46e5`, Verlauf `--brand`); **Gold** (`--gold`, `--goldl`, `--goldd`) **nur für Belohnungen** (Joker, Führung, Sieg).
-- **Schriften eingebettet**, keine Systemschrift: „KQ Text“ = Inter 400–900 für alle Texte, „KQ Num“ = Montserrat Black nur für Ziffern, ohne Tabellenziffern (schlanke 1). Neu erzeugen mit `tools/fonts.py` (braucht fontTools und die Systemschriften Inter/Montserrat).
+- **Schriften eingebettet** als WOFF2, keine Systemschrift: „KQ Text“ = Inter 400/700/800/900 für alle Texte (Zwischenwerte wie 650 oder 850 nehmen die nächst fettere Stufe; 600 ist bewusst weggelassen, spart 30 KB), „KQ Num“ = Montserrat Black nur für Ziffern, ohne Tabellenziffern (schlanke 1). Neu erzeugen mit `tools/fonts.py` (braucht fontTools, brotli und die Systemschriften Inter/Montserrat).
+- **Kontrast:** Texte mindestens 4,5 : 1 (WCAG AA), Symbole mindestens 3 : 1. Grauer Text immer `--muted` (#646883), keine helleren Grautöne für Text. Ausnahme: absichtlich ausgegraute, inaktive Elemente (z. B. Felder vor Spielbeginn).
+- **Knöpfe nebeneinander** sind gleich groß; der Hauptknopf unterscheidet sich nur durch die Farbe (z. B. Siegerehrung: „Zurück zum Spielbrett“ und „Neues Spiel“).
 - **Symbole:** Linien-Icons in `ICONS` (24er-Raster, Strich 2, runde Enden). Gefüllt sind nur das Start-Dreieck und der goldene Joker-Stern; der Menü-Stern hat dieselbe Form.
 - **Menü:** Zeilen mit Indigo-Icon-Kachel. Jede Zeile, die etwas öffnet, hat einen Pfeil; Zeilen mit Schalter haben keinen. Überschriften einheitlich (`.msec-title` / `.sublabel`). Auf der Seite „Joker & Power-Ups“ erscheint jedes Element in seiner Spielfarbe (Joker gold), eine kompakte Zeile mit Schalter.
 - **Zielgerät** iPad Pro 12,9" quer (1366×1024); schmale Breiten (≤ 640 px) mitprüfen. `prefers-reduced-motion` beachten.
