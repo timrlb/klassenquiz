@@ -99,8 +99,10 @@ function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' 
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
 function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+// Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
+let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
 // Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones

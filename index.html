@@ -850,6 +850,7 @@ de: {
   jokersAdded: "{n} Joker versteckt",
   jokersAdded_1: "1 Joker versteckt",
   jokersMenu: "Spielmodus & Joker",
+  jokersNoneLeft: "Joker an. In diesem Spiel sind zu wenige Fragen offen, ab dem nächsten Spiel sind sie dabei.",
   jokersRemoved: "Joker entfernt",
   keepPlaying: "Weiterspielen",
   keySaved: "Lösung gespeichert: {name}",
@@ -1115,6 +1116,7 @@ en: {
   jokersAdded: "{n} jokers hidden",
   jokersAdded_1: "1 joker hidden",
   jokersMenu: "Game mode & jokers",
+  jokersNoneLeft: "Jokers on. Too few questions are left in this game, they will be there from the next game.",
   jokersRemoved: "Jokers removed",
   keepPlaying: "Keep playing",
   keySaved: "Key saved: {name}",
@@ -1380,6 +1382,7 @@ fr: {
   jokersAdded: "{n} jokers cachés",
   jokersAdded_1: "1 joker caché",
   jokersMenu: "Mode de jeu et jokers",
+  jokersNoneLeft: "Jokers activés. Il reste trop peu de questions dans cette partie, ils seront là dès la prochaine partie.",
   jokersRemoved: "Jokers retirés",
   keepPlaying: "Continuer",
   keySaved: "Corrigé enregistré : {name}",
@@ -1645,6 +1648,7 @@ es: {
   jokersAdded: "{n} comodines escondidos",
   jokersAdded_1: "1 comodín escondido",
   jokersMenu: "Modo de juego y comodines",
+  jokersNoneLeft: "Comodines activados. Quedan muy pocas preguntas en esta partida, estarán en la próxima.",
   jokersRemoved: "Comodines retirados",
   keepPlaying: "Seguir jugando",
   keySaved: "Clave guardada: {name}",
@@ -2154,8 +2158,10 @@ function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' 
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
 function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+// Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
+let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
 // Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones
@@ -3752,11 +3758,19 @@ const PAGES = {
 };
 
 // Global joker switch: adds jokers to the open fields of the current game or takes them away. Other games follow when opened.
+// Off and on again (without reloading) brings back the very same open jokers; only a shortfall is topped up in proportion.
 function setJokers(on) {
   settings.jokers = !!on; markMeta();
+  if (!on) parkedJokers = { game, ids: game.jokers.filter(id => !game.played[id]) };
+  else {
+    if (parkedJokers && parkedJokers.game === game) game.jokers = game.jokers.concat(parkedJokers.ids.filter(id => !game.played[id] && !game.jokers.includes(id)));
+    parkedJokers = null;
+  }
   ensureJokers(quiz, game, true); markGame(); flush();
   renderBoard(); drawer.refresh();
-  toast(on ? tn('jokersAdded', game.jokers.filter(id => !game.played[id]).length) : t('jokersRemoved'));
+  const open = game.jokers.filter(id => !game.played[id]).length;
+  // Near the end too few fields may be left for a fair share (10 fields, 8 played: 2 × 2/10 = 0.4 → none): say so.
+  toast(!on ? t('jokersRemoved') : open ? tn('jokersAdded', open) : t('jokersNoneLeft'), on && !open ? 4200 : 0);
 }
 
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.

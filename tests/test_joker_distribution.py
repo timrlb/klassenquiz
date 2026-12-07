@@ -33,6 +33,28 @@ async def main():
         check(errors, 'off removes open jokers', await pg.evaluate('[__cq.settings.jokers,__cq.game.jokers.length]') == [False, 0])
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)
         check(errors, 'on deals them again', await pg.evaluate('[__cq.settings.jokers,__cq.game.jokers.length]') == [True, 5])
+        # Small quiz (10 fields, 2 jokers): switching on late only adds jokers in proportion to the open fields.
+        small = await pg.evaluate('''(()=>{const q={points:[100,200,300,400,500],categories:[0,1].map(c=>({id:'c'+c,items:[0,1,2,3,4].map(r=>({id:'s'+c+r}))}))};
+          const ids=q.categories.flatMap(c=>c.items.map(i=>i.id));const out={};
+          for(const played of [0,5,7,8,9,10]){const g={jokers:[],played:{}};ids.slice(0,played).forEach(id=>g.played[id]={alloc:{}});__cq.ensureJokers(q,g,true);out[played]=g.jokers.length;}
+          return out;})()''')
+        print('10 fields, switch on after n played', small)
+        check(errors, '10 fields: switching on after 0/5/7/8/9/10 played hides 2/1/1/0/0/0', [small[k] for k in ('0', '5', '7', '8', '9', '10')] == [2, 1, 1, 0, 0, 0], small)
+        # Off and on again restores the very same open jokers (more than the proportional share of 1 for 5 open fields).
+        await pg.evaluate('''(()=>{const g=__cq.game,jk=g.jokers.slice(),rest=__cq.quiz.categories.flatMap(c=>c.items.map(i=>i.id)).filter(id=>!jk.includes(id));
+          jk.slice(0,3).forEach(id=>g.played[id]={alloc:{},jk:true});rest.slice(0,22).forEach(id=>g.played[id]={alloc:{}});})()''')
+        before = await pg.evaluate('__cq.game.jokers.filter(id=>!__cq.game.played[id]).sort()')
+        await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)
+        await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)
+        after = await pg.evaluate('__cq.game.jokers.filter(id=>!__cq.game.played[id]).sort()')
+        check(errors, '25 of 30 played: off and on again keeps the same 2 open jokers', len(before) == 2 and after == before, before, after)
+        # Too few open fields: the switch is on, no joker is added, and the message says why.
+        await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)
+        await pg.evaluate('''(()=>{const g=__cq.game,open=__cq.quiz.categories.flatMap(c=>c.items.map(i=>i.id)).filter(id=>!g.played[id]);open.slice(0,3).forEach(id=>g.played[id]={alloc:{}});})()''')
+        await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(400)
+        late = await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.filter(id=>!__cq.game.played[id]).length, document.getElementById("toast").textContent]')
+        await pg.screenshot(path=SH+'04_too_few_open.png')
+        check(errors, '28 of 30 played: switching on adds none and says so', late[0] is True and late[1] == 0 and 'zu wenige Fragen offen' in late[2], late)
         counts = await pg.evaluate('[4,6,9,12,20,25,30,36,48,64].map(n=>__cq.jokerCount(n))')
         check(errors, 'joker count = round(fields / 6), at most 10', counts == [1, 1, 2, 2, 3, 4, 5, 6, 8, 10], counts)
         print('errors', errors); await b.close()

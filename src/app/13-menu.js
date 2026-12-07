@@ -372,11 +372,19 @@ const PAGES = {
 };
 
 // Global joker switch: adds jokers to the open fields of the current game or takes them away. Other games follow when opened.
+// Off and on again (without reloading) brings back the very same open jokers; only a shortfall is topped up in proportion.
 function setJokers(on) {
   settings.jokers = !!on; markMeta();
+  if (!on) parkedJokers = { game, ids: game.jokers.filter(id => !game.played[id]) };
+  else {
+    if (parkedJokers && parkedJokers.game === game) game.jokers = game.jokers.concat(parkedJokers.ids.filter(id => !game.played[id] && !game.jokers.includes(id)));
+    parkedJokers = null;
+  }
   ensureJokers(quiz, game, true); markGame(); flush();
   renderBoard(); drawer.refresh();
-  toast(on ? tn('jokersAdded', game.jokers.filter(id => !game.played[id]).length) : t('jokersRemoved'));
+  const open = game.jokers.filter(id => !game.played[id]).length;
+  // Near the end too few fields may be left for a fair share (10 fields, 8 played: 2 × 2/10 = 0.4 → none): say so.
+  toast(!on ? t('jokersRemoved') : open ? tn('jokersAdded', open) : t('jokersNoneLeft'), on && !open ? 4200 : 0);
 }
 
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
