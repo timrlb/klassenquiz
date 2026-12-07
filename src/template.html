@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Klassenquiz" />
+<meta name="application-name" content="Klassenquiz" />
+<meta name="theme-color" content="#f4f4fb" />
+<meta name="color-scheme" content="only light" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" />
+<link rel="manifest" href="manifest.webmanifest?v=3" />
+<title>Klassenquiz</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="app" id="app">
+  <header class="top">
+    <button class="glassbtn menubtn" id="menuBtn" data-i18n-aria="menu" data-i18n-title="menu"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
+    <div class="wordmark"><h1 id="quizTitle"></h1><div class="strap" id="quizSubtitle"></div></div>
+    <div class="top-right">
+      <button class="glassbtn ringbtn" id="resultsBtn">
+        <svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset=".7" stop-color="#6366f1"/><stop offset="1" stop-color="#f5b301"/></linearGradient></defs><circle cx="23" cy="23" r="19" class="ring-track"/><circle cx="23" cy="23" r="19" class="ring-arc" id="progressArc"/></svg>
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 4M16 6h2.5a2.5 2.5 0 0 1-2.6 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg></span>
+      </button>
+      <button class="glassbtn" id="fullBtn" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><span class="ico" id="fullIcon"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span></button>
+    </div>
+  </header>
+  <section class="scorebar" id="scorebar" data-game data-i18n-aria="teamScores"></section>
+  <section class="board" id="board" data-game data-i18n-aria="gameBoard"></section>
+</main>
+
+<section class="overlay" id="quizOverlay" data-game role="dialog" aria-modal="true" aria-labelledby="questionText">
+  <div class="ov-actions">
+    <button class="glassbtn dark" id="editQuestionBtn" data-i18n-aria="editThisQuestion" data-i18n-title="editThisQuestion"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span></button>
+    <button class="glassbtn dark" id="closeQuestion" data-i18n-aria="backToBoard" data-i18n-title="backToBoard"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+  </div>
+  <div class="qcard" id="qcard">
+    <div class="qcard-inner">
+      <article class="qface qfront">
+        <header class="qhead">
+          <span class="qcatlabel" id="questionCategory"></span>
+          <span class="qpts" id="questionValue"></span>
+          <span class="qjoker hidden" id="jokerNotice"></span>
+          <div class="qtimer hidden" id="qtimer"><i id="qtimerBar"></i></div>
+        </header>
+        <div class="qbody" id="qbodyFront">
+          <div class="qcenter">
+            <h2 class="qtext" id="questionText"></h2>
+            <img class="qimage hidden" id="questionImage" alt="" />
+            <div class="qopts hidden" id="questionOpts"></div>
+          </div>
+        </div>
+        <footer class="qfoot"><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
+      </article>
+      <article class="qface qback">
+        <header class="qhead">
+          <span class="qcatlabel" id="answerCategory"></span>
+          <span class="qpts" id="answerValue"></span>
+          <button class="qflipback" id="flipBackBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><span data-i18n="backToQuestion"></span></button>
+        </header>
+        <div class="qbody" id="qbodyBack">
+          <div class="alabel" id="answerLabel"></div>
+          <div class="atext" id="answerText"></div>
+          <div class="qopts reveal hidden" id="answerOpts"></div>
+          <div class="anote hidden" id="answerNote"></div>
+          <img class="qimage hidden" id="answerImage" alt="" />
+        </div>
+        <div class="qaward">
+          <div class="award" id="awardBar"></div>
+          <div class="custom-award hidden" id="customAward"></div>
+          <div class="statusline" id="previousAward"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="overlay" id="teacherOverlay" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close">×</button></div>
+    <div class="hintpill" data-i18n="teacherHint"></div>
+    <div class="btnrow"><button class="btn primary" id="printBtn" data-i18n="print"></button></div>
+    <div class="keylist" id="keylist"></div>
+  </div>
+</section>
+
+<section class="joker-reveal" id="jokerReveal" data-game role="status" aria-live="assertive">
+  <div class="celebration-confetti" id="jokerRevealConfetti" aria-hidden="true"></div>
+  <div class="joker-card"><div class="joker-rays" aria-hidden="true"></div><div class="joker-star" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div><div class="joker-title" id="jokerRevealTitle"></div><div class="joker-sub" id="jokerRevealSub"></div></div>
+</section>
+
+<section class="results-overlay" id="resultsOverlay" data-game role="dialog" aria-modal="true" aria-labelledby="resultsHeading">
+  <div class="celebration-confetti" id="resultsConfetti" aria-hidden="true"></div>
+  <div class="results-panel">
+    <div class="results-kicker" id="resultsKicker"></div>
+    <h2 class="results-heading" id="resultsHeading"></h2>
+    <div class="podium" id="podium"></div>
+    <ol class="results-rest" id="resultsRest"></ol>
+    <div class="stats" id="resultsStats"></div>
+    <div class="results-actions"><button class="btn" id="resultsBack" data-i18n="backToBoard"></button><button class="btn cta" id="resultsEnd" data-i18n="endGame"></button><button class="btn cta" id="resultsNewGame" data-i18n="newGame"></button></div>
+  </div>
+</section>
+
+<div class="leadbanner" id="leadBanner" data-game role="status" aria-live="polite"></div>
+<div class="fxlayer" id="fxLayer" aria-hidden="true"></div>
+<section class="lightbox" id="lightbox" role="dialog" aria-modal="true"><img id="lightboxImg" alt="" /></section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header class="drawer-head">
+    <button class="dbtn hidden" id="drawerBack" data-i18n-aria="back"><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+    <h2 id="drawerTitle"></h2>
+    <button class="dbtn" id="drawerClose" data-i18n-aria="close"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+  </header>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="snack" id="snack" data-game role="status" aria-live="polite"><span id="snackText"></span><button id="snackUndo"><span class="ico"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span data-i18n="undo"></span></button><i></i></div>
+<input type="file" id="importInput" class="vh" accept=".json,application/json,.csv,.tsv,.txt,text/plain,text/csv" tabindex="-1" aria-hidden="true" />
+<div id="printable" aria-hidden="true"></div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

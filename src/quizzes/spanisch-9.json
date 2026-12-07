@@ -1,0 +1,403 @@
+{
+ "topic": "Ser, estar, pasado & más (Español 9)",
+ "lang": "es",
+ "points": [
+  100,
+  200,
+  300,
+  400,
+  500
+ ],
+ "categories": [
+  {
+   "name": "Ser o estar",
+   "items": [
+    {
+     "q": "Madrid ___ la capital de España.",
+     "a": "Definition / Identität → ser.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "es",
+       "ok": true
+      },
+      {
+       "t": "está",
+       "ok": false
+      },
+      {
+       "t": "son",
+       "ok": false
+      },
+      {
+       "t": "hay",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "¿Dónde ___ el Museo del Prado?",
+     "a": "Lage eines Ortes oder Gebäudes → estar.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "es",
+       "ok": false
+      },
+      {
+       "t": "está",
+       "ok": true
+      },
+      {
+       "t": "hay",
+       "ok": false
+      },
+      {
+       "t": "son",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Verdadero o falso:\n«Hoy estoy muy cansado.» es correcto.",
+     "a": "Richtig: vorübergehender Zustand → estar.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Completa con ser o estar:\n«La fiesta ___ en casa de Ana. Todos ___ muy contentos.»",
+     "a": "La fiesta es en casa de Ana. Todos están muy contentos.\nOrt einer Veranstaltung → ser; Gefühl / Zustand → estar."
+    },
+    {
+     "q": "Explica la diferencia:\n«Pablo es aburrido.» – «Pablo está aburrido.»",
+     "a": "Pablo es aburrido = Pablo ist langweilig (Eigenschaft).\nPablo está aburrido = Pablo langweilt sich (Zustand im Moment).\nEbenso: ser listo (klug) – estar listo (fertig)."
+    }
+   ]
+  },
+  {
+   "name": "Indefinido o imperfecto",
+   "items": [
+    {
+     "q": "Ayer ___ al cine con mis amigos. (ir)",
+     "a": "Abgeschlossene Handlung zu einem bestimmten Zeitpunkt (ayer) → indefinido.\nir: fui, fuiste, fue, fuimos, fuisteis, fueron",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "iba",
+       "ok": false
+      },
+      {
+       "t": "fui",
+       "ok": true
+      },
+      {
+       "t": "voy",
+       "ok": false
+      },
+      {
+       "t": "fue",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Verdadero o falso:\nEn «De pequeño siempre jugaba en el parque.» el imperfecto es correcto.",
+     "a": "Richtig: Gewohnheit in der Vergangenheit (siempre, de pequeño) → imperfecto.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Cuando ___ el teléfono, yo me duchaba.",
+     "a": "Hintergrund / laufende Handlung (me duchaba) → imperfecto.\nNeu eintretende Handlung (sonó) → indefinido.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "sonaba",
+       "ok": false
+      },
+      {
+       "t": "suena",
+       "ok": false
+      },
+      {
+       "t": "sonó",
+       "ok": true
+      },
+      {
+       "t": "ha sonado",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Pon el texto en pasado (indefinido o imperfecto):\n«Hace sol y los niños juegan en la playa. De repente empieza a llover.»",
+     "a": "Hacía sol y los niños jugaban en la playa. De repente empezó a llover.\nBeschreibung / Hintergrund → imperfecto; plötzliches Ereignis (de repente) → indefinido."
+    },
+    {
+     "q": "Conjuga en el indefinido (yo / él):\ntener · hacer · poder",
+     "a": "tener: tuve / tuvo\nhacer: hice / hizo\npoder: pude / pudo\n(unregelmäßig und ohne Akzent)"
+    }
+   ]
+  },
+  {
+   "name": "Pretérito perfecto",
+   "items": [
+    {
+     "q": "Esta mañana ___ un bocadillo. (yo, comer)",
+     "a": "Pretérito perfecto = haber (he, has, ha, hemos, habéis, han) + participio (-ado / -ido).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "he comido",
+       "ok": true
+      },
+      {
+       "t": "ha comido",
+       "ok": false
+      },
+      {
+       "t": "he comiendo",
+       "ok": false
+      },
+      {
+       "t": "hemos comido",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "¿Cuál es el participio de «escribir»?",
+     "a": "Unregelmäßige Partizipien: escribir → escrito, hacer → hecho, ver → visto, decir → dicho, poner → puesto.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "escribido",
+       "ok": false
+      },
+      {
+       "t": "escribiendo",
+       "ok": false
+      },
+      {
+       "t": "escrito",
+       "ok": true
+      },
+      {
+       "t": "escribado",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Verdadero o falso:\n«Nunca he estado en México.» es correcto.",
+     "a": "Richtig: Erfahrung bis heute (nunca, ya, todavía no) → pretérito perfecto.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Completa con el pretérito perfecto:\n«¿(tú, ver) ___ la nueva película? – No, todavía no la (yo, ver) ___.»",
+     "a": "¿Has visto la nueva película? – No, todavía no la he visto.\nver → visto (unregelmäßig); das Pronomen «la» steht vor haber."
+    },
+    {
+     "q": "¿Indefinido o pretérito perfecto? Completa:\n«El año pasado (nosotros, ir) ___ a Sevilla. Este año (nosotros, ir) ___ a Valencia.»",
+     "a": "El año pasado fuimos a Sevilla. Este año hemos ido a Valencia.\nAbgeschlossener Zeitraum (el año pasado) → indefinido; Zeitraum, der noch andauert (este año) → pretérito perfecto."
+    }
+   ]
+  },
+  {
+   "name": "Pronombres",
+   "items": [
+    {
+     "q": "¿Tienes el libro? – Sí, ___ tengo.",
+     "a": "el libro = direktes Objekt, maskulin Singular → lo.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "le",
+       "ok": false
+      },
+      {
+       "t": "lo",
+       "ok": true
+      },
+      {
+       "t": "la",
+       "ok": false
+      },
+      {
+       "t": "los",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "A mí ___ gusta mucho el chocolate.",
+     "a": "gustar: me, te, le, nos, os, les + gusta / gustan.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "mi",
+       "ok": false
+      },
+      {
+       "t": "yo",
+       "ok": false
+      },
+      {
+       "t": "me",
+       "ok": true
+      },
+      {
+       "t": "le",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Verdadero o falso:\n«A mis padres les gustan los perros.» es correcto.",
+     "a": "Richtig: les (a mis padres) + gustan, weil «los perros» im Plural steht.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Sustituye «las fotos» y «a Marta» por pronombres:\n«Doy las fotos a Marta.»",
+     "a": "Se las doy.\nVor lo, la, los, las wird le / les zu se."
+    },
+    {
+     "q": "Sustituye «el regalo» por un pronombre. Escribe las dos posibilidades:\n«Voy a comprar el regalo mañana.»",
+     "a": "Lo voy a comprar mañana.\nVoy a comprarlo mañana.\nMit Infinitiv: vor dem konjugierten Verb oder an den Infinitiv angehängt."
+    }
+   ]
+  },
+  {
+   "name": "Imperativo",
+   "items": [
+    {
+     "q": "(tú, hablar) ¡___ más alto, por favor!",
+     "a": "Bejahter Imperativ (tú) = 3. Person Singular Präsens: habla, come, escribe.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Hablas",
+       "ok": false
+      },
+      {
+       "t": "Habla",
+       "ok": true
+      },
+      {
+       "t": "Hable",
+       "ok": false
+      },
+      {
+       "t": "Hablad",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "¿Cuál es el imperativo (tú) de «hacer»?",
+     "a": "Unregelmäßig: hacer → haz, tener → ten, poner → pon, salir → sal, venir → ven, decir → di, ir → ve, ser → sé.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "hace",
+       "ok": false
+      },
+      {
+       "t": "haces",
+       "ok": false
+      },
+      {
+       "t": "haz",
+       "ok": true
+      },
+      {
+       "t": "haga",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Verdadero o falso:\nEl imperativo negativo de «comer» (tú) es «¡No come!».",
+     "a": "Falsch. Der verneinte Imperativ wird mit dem subjuntivo gebildet: ¡No comas!",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Forma el imperativo (vosotros):\nescuchar · abrir · sentarse",
+     "a": "¡Escuchad! · ¡Abrid! · ¡Sentaos!\nBei reflexiven Verben fällt das -d weg: sentad + os → sentaos."
+    },
+    {
+     "q": "Pon la frase en negativo:\n«¡Dímelo!»",
+     "a": "¡No me lo digas!\nVerneint: Pronomen vor das Verb, Verb im subjuntivo (decir → digas)."
+    }
+   ]
+  },
+  {
+   "name": "¡Mezcla!",
+   "items": [
+    {
+     "q": "Este regalo es ___ ti.",
+     "a": "Empfänger / Zweck → para.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "por",
+       "ok": false
+      },
+      {
+       "t": "para",
+       "ok": true
+      },
+      {
+       "t": "a",
+       "ok": false
+      },
+      {
+       "t": "de",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ana es ___ alta ___ su hermana.",
+     "a": "Vergleich: más + Adjektiv + que (größer als); tan + Adjektiv + como (so groß wie).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "más … como",
+       "ok": false
+      },
+      {
+       "t": "tan … que",
+       "ok": false
+      },
+      {
+       "t": "más … que",
+       "ok": true
+      },
+      {
+       "t": "muy … que",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Verdadero o falso:\n«Están muchos turistas en la playa.» es correcto.",
+     "a": "Falsch. Unbestimmte Menge → hay: Hay muchos turistas en la playa.\nMit bestimmtem Subjekt → estar: Los turistas están en la playa.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "¿Por o para? Completa:\n«Gracias ___ tu ayuda. Estudio mucho ___ aprobar el examen.»",
+     "a": "Gracias por tu ayuda. Estudio mucho para aprobar el examen.\npor = Grund / Dank; para = Ziel / Zweck."
+    },
+    {
+     "q": "Corrige los tres errores:\n«Mi hermano es en el jardín. A él le gusta los perros. Ayer él juega al fútbol.»",
+     "a": "Mi hermano está en el jardín. A él le gustan los perros. Ayer él jugó al fútbol.\n(Ort → estar · Plural → gustan · ayer → indefinido)"
+    }
+   ]
+  }
+ ]
+}

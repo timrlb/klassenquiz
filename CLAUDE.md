@@ -1,0 +1,99 @@
+# Klassenquiz – Arbeitsanleitung für Claude
+
+Team-Quiz im Stil von „Jeopardy“ für den Unterricht. Die Lehrkraft moderiert es live auf einem **iPad Pro 12,9"** (Safari, auch als Home-Bildschirm-App) per Beamer vor der Klasse.
+Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner `/`). Die App ist **eine einzige HTML-Datei**, läuft offline und speichert alles lokal im Browser.
+
+## Zusammenarbeit
+
+- Antworten auf **Deutsch, in Du-Form, knapp und handyfreundlich**. Kein Nacherzählen der Arbeitsschritte, sondern: was geändert wurde und warum, plus offene Fragen.
+- Klare Aufträge direkt umsetzen. Nur bei echten Zielkonflikten oder unklarer Absicht kurz nachfragen (dann mit Empfehlung).
+- Design kommt in Feedback-Runden: Vorschläge begründen, Entscheidungen der Lehrkraft übernehmen und hier dokumentieren.
+- Nach jeder Änderung: bauen → prüfen → testen → Screenshots ansehen → committen → pushen → Deploy prüfen → die fertige `index.html` als **`Klassenquiz.html`** an die Lehrkraft schicken.
+- Neue Regeln, Designentscheidungen und verworfene Ideen hier in die passenden Abschnitte eintragen.
+
+## Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `src/template.html` | HTML-Gerüst mit Platzhaltern `/*__CSS__*/` und `/*__JS__*/` |
+| `src/style.css` | gesamtes Design |
+| `src/fonts.css` | eingebettete Schriften (generiert von `tools/fonts.py`, nicht von Hand ändern) |
+| `src/i18n.js` | alle Texte in de/en/fr/es, Schlüssel alphabetisch |
+| `src/app.js` | gesamte Logik (ein IIFE, ~2000 Zeilen) |
+| `src/quizzes/*.json` | Beispielquizze für neue Geräte (Reihenfolge in `tools/build.py`, `DEFAULTS`) |
+| `index.html` | **gebaute** App, wird von Pages ausgeliefert. Nie direkt bearbeiten. |
+| `manifest.webmanifest`, `*.png` | Home-Bildschirm-App und Icons |
+| `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `fonts.py`, `icons.py` + `icon.svg` |
+| `tests/` | Browser-Tests (Playwright), Start mit `tests/run.py` |
+
+## Befehle
+
+```bash
+python3 tools/build.py                      # src/ -> index.html
+node tools/check_i18n.js                    # alle Schlüssel in allen 4 Sprachen, Platzhalter gleich
+node tools/i18n.js set key "de" "en" "fr" "es"   # Text setzen (Plural: zweiter Schlüssel key_1)
+node tools/i18n.js del key1 key2            # Texte löschen
+python3 tests/run.py                        # alle Tests parallel, eigener Server auf Port 8765
+python3 tests/run.py ai_quiz joker_scoring  # nur einzelne Tests
+git push origin main                        # Pages baut automatisch
+gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0] | [.head_sha[0:7], .status, .conclusion]'
+```
+
+- Tests brauchen Playwright (Python) und Chrome/Chromium. Screenshots landen in `shots/` (nicht im Repo) und sollten bei UI-Änderungen angesehen werden, Viewport 1366×1024 = iPad quer.
+- `window.__cq` stellt für Tests Interna bereit: `quiz`, `game`, `settings`, `store`, `quizzes`, `games`, `teamScore`, `isComplete`, `startGame`, `flush`, `parseTable`, `ensureJokers`, `jokerCount`, `mode`.
+- Pages und Safari cachen bis ca. 10 Minuten. Bei geänderten Icons oder Manifest `?v=N` in `src/template.html` und `manifest.webmanifest` hochzählen.
+- Commit-Nachrichten auf Englisch.
+
+## Daten (Vorsicht: echte Daten auf den Geräten der Lehrkraft)
+
+- IndexedDB `classroom-quiz`, Store `kv`, Schlüssel `meta`, `quiz:<id>`, `game:<id>`; Ausweichlösung localStorage bzw. nur Arbeitsspeicher. **Namen nie ändern.**
+- Änderungen über `markMeta()`, `markQuiz()`, `markGame()` vormerken, `flush()` schreibt.
+- `sanitizeQuiz`/`sanitizeGame` müssen **alte Formate weiter lesen** (z. B. `title`/`subtitle`, alte `jokers`-Felder je Quiz). Nichts darf verloren gehen.
+- meta: `{order, activeId, sound, timer, jokers, seed}`
+- Quiz: `{id, topic, lang, points[], categories[{id, name, items[{id, q, a, img, aimg, type: 'open'|'mc'|'tf', opts[{t, ok}], tf}]}], updated}`
+- Spiel: `{teams[{id, name, adjust}], played{itemId: {alloc{teamId: punkte}, at, rt, jk, turn}}, jokers[itemIds], started, turnSet, turn, finishedShown, decidedShown, ended}`. Teamstand = `adjust` + Summe der `alloc`.
+- Export: `{app: 'classroom-quiz', format: 2, quiz: {topic, lang, points, categories}}`, Dateiname immer „Klassenquiz - <Thema>.json“.
+- Neue Beispielquizze: JSON in `src/quizzes`, in `DEFAULTS` eintragen, `SEED_VERSION` in `app.js` erhöhen (bestehende Geräte bekommen fehlende Quizze einmalig, Abgleich über das Thema).
+
+## Sprachen
+
+- **Menü und alle Lehrer-Dialoge immer Deutsch**: `t()` / `tn()`.
+- **Spielbildschirm in der Sprache des Quiz** (`quiz.lang`, de/en/fr/es): `tg()` / `tng()`. Elemente mit `data-game` im Template folgen der Spielsprache.
+- Alle vier Sprachen immer vollständig pflegen (`check_i18n.js`). Französisch in Sie-Form, Spanisch in Du-Form.
+
+## Spielregeln und Entscheidungen
+
+- **Startbildschirm:** Kategorien lesbar, Felder ausgegraut; „Spiel starten“ (Pill-Button mit weißem Dreieck) lost per Roulette „Wer beginnt?“ aus. „Spiel zurücksetzen“ im Menü führt dorthin zurück.
+- **„Wer ist dran?“** ist immer an (nicht abschaltbar); nach jeder Frage ist das nächste Team dran.
+- **Teams:** 1–6, Farben fest nach Position: Koralle, Himmelblau, Grün, Orange, Türkis, Violett (`TEAM_COLORS`). Keine freie Farbwahl, kein Farbpunkt vor den Namen, Namenslänge begrenzt.
+- **Punktwertung muss fehlerfrei sein:** 5 s „Rückgängig“, spätere Korrektur über das Feld, Teil- und Minuspunkte über freie Verteilung, Gesamtstand direkt änderbar.
+- **Spielende:** Meldung, sobald ein Team uneinholbar ist; Siegerehrung mit Podest (bessere Plätze eher links) und Highlights. Beenden jederzeit über den Pokal.
+- **Joker** (Menü „Joker & Power-Ups“, ein Schalter für alle Quizze, Standard an):
+  - immer ×2, Anzahl `round(Fragen / 6)`, höchstens 10 (25 → 4, 30 → 5);
+  - eher auf niedrigen Punktwerten (Gewicht je Zeile (Zeilen − Index)^1,5; Joker auf dem höchsten Wert nur in ca. 20 % der Spiele);
+  - höchstens 2 je Zeile und je Spalte;
+  - vor der ersten Antwort wird voll verteilt. Im laufenden Spiel kommen Joker nur bei Einschalten oder Brettänderung dazu, und nur anteilig zu den offenen Feldern (25 von 30 gespielt → 1). Neuladen fügt nie welche hinzu;
+  - Ausschalten entfernt offene Joker; gespielte behalten ihre Punkte.
+- **Countdown** Standard 30 s, Töne Standard an, **keine Hintergrundmusik**. iOS: Web Audio mit `navigator.audioSession = 'playback'`, Freischaltung bei Berührung.
+- **Neues Quiz mit KI** (in „Meine Quizze“): Formular mit Thema und Klasse (Pflicht), Spielsprache, Kategorien (Standard 6), Punktwerten (Standard 100–500), Fragetypen und Hinweisen. Daraus entsteht ein deutscher KI-Auftrag; die Antworttabelle (Markdown, TSV, CSV oder HTML-Tabelle) wird eingefügt und ergibt **immer ein neues Quiz**. Entwurf in localStorage `klassenquiz-ai-draft`. CSV-Dateien über „Datei öffnen“ werden ebenfalls direkt ein neues Quiz.
+- **Lehrerschlüssel** am Bildschirm und zum Drucken (sparsam mit Druckerfarbe, keine gefüllten Flächen); Überschrift „Lösung“, nicht „Musterantwort“.
+- **Meine Quizze:** Spielsprache als kleine Flaggen-Ecke oben links (`CORNER_FLAGS`).
+
+## Design
+
+- Moderner, hochwertiger **Game-App-Look, überall einheitlich**.
+- **Indigo** für Struktur (`--g1 #2a2672`, `--g2 #3730a3`, `--g3 #4f46e5`, Verlauf `--brand`); **Gold** (`--gold`, `--goldl`, `--goldd`) **nur für Belohnungen** (Joker, Führung, Sieg).
+- **Schriften eingebettet**, keine Systemschrift: „KQ Text“ = Inter 400–900 für alle Texte, „KQ Num“ = Montserrat Black nur für Ziffern, ohne Tabellenziffern (schlanke 1). Neu erzeugen mit `tools/fonts.py` (braucht fontTools und die Systemschriften Inter/Montserrat).
+- **Symbole:** Linien-Icons in `ICONS` (24er-Raster, Strich 2, runde Enden). Gefüllt sind nur das Start-Dreieck und der goldene Joker-Stern; der Menü-Stern hat dieselbe Form.
+- **Menü:** Zeilen mit Indigo-Icon-Kachel. Jede Zeile, die etwas öffnet, hat einen Pfeil; Zeilen mit Schalter haben keinen. Überschriften einheitlich (`.msec-title` / `.sublabel`). Auf der Seite „Joker & Power-Ups“ erscheint jedes Element in seiner Spielfarbe (Joker gold), eine kompakte Zeile mit Schalter.
+- **Zielgerät** iPad Pro 12,9" quer (1366×1024); schmale Breiten (≤ 640 px) mitprüfen. `prefers-reduced-motion` beachten.
+- **App-Icon:** `tools/icon.svg` (kein „K“ wie bei Kahoot, keine Sternchen in den Ecken), PNGs mit `tools/icons.py`.
+
+## Offene Themen
+
+- **App-Name** noch offen, vorerst „Klassenquiz“ (eine Konstante `APP_NAME` plus Manifest). Wunsch: griffig, ohne Übersetzung in jede Sprache. Verworfen: Qlasse (klingt im Satz merkwürdig), Qlash (Esport-Marke), Quizlieb (zu niedlich), Kletti/Qlettgau (Klett-Assoziation). Diskutiert: Quizzly (US-Marke existiert; Idee: Grizzly als Maskottchen).
+- **Power-Ups** (nächster Ausbau, Entscheidung der Lehrkraft steht aus). Vorschlag:
+  - Vergabe als Aufholbonus: nach jeder 6. gespielten Frage bekommt das letzte Team ein zufälliges Power-Up. Das gilt nur bei echtem Rückstand, und jedes Team hält höchstens eins. So kommen etwa 5 pro Spiel zusammen, unabhängig von der Teamzahl.
+  - Einlösen mit einem Tippen; die App bietet ein Power-Up nur im passenden Moment an.
+  - Kandidaten: Turbo ×2 (vor dem Aufdecken), Frage tauschen, Zweiter Versuch, Einklinken (nach falscher Antwort eines anderen Teams), Doppelzug, Schatzkarte (zeigt beim eigenen Zug kurz einen Joker).
+  - Abgeraten: Angriffe auf andere Teams (½×, Punkteklau, Schutzschild), Wetten mit Minuspunkten, versteckte Pechfelder, 50:50 (nur bei Multiple Choice).

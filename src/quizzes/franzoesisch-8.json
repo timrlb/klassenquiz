@@ -1,0 +1,403 @@
+{
+ "topic": "Passé composé, pronoms & plus (Français 8)",
+ "lang": "fr",
+ "points": [
+  100,
+  200,
+  300,
+  400,
+  500
+ ],
+ "categories": [
+  {
+   "name": "Passé composé",
+   "items": [
+    {
+     "q": "Hier, j'___ un film. (regarder)",
+     "a": "avoir + participe passé (-er → -é).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ai regardé",
+       "ok": true
+      },
+      {
+       "t": "suis regardé",
+       "ok": false
+      },
+      {
+       "t": "ai regarder",
+       "ok": false
+      },
+      {
+       "t": "a regardé",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "L'année dernière, elle ___ à Paris. (aller)",
+     "a": "aller bildet das passé composé mit être. Mit être wird das Partizip angeglichen: elle est allée.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "a allé",
+       "ok": false
+      },
+      {
+       "t": "est allé",
+       "ok": false
+      },
+      {
+       "t": "est allée",
+       "ok": true
+      },
+      {
+       "t": "a allée",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Vrai ou faux ?\n« Nous avons pris le bus. » est correct.",
+     "a": "Richtig: prendre → pris (unregelmäßig).",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Donne le participe passé :\nfaire · voir · mettre · venir",
+     "a": "fait · vu · mis · venu\n(venir bildet das passé composé mit être: je suis venu(e).)"
+    },
+    {
+     "q": "Mets au passé composé :\n« Les filles se lèvent tôt et elles partent à 8 heures. »",
+     "a": "Les filles se sont levées tôt et elles sont parties à 8 heures.\nReflexive Verben und partir → être; Angleichung: -es (feminin Plural)."
+    }
+   ]
+  },
+  {
+   "name": "Imparfait",
+   "items": [
+    {
+     "q": "Quand j'étais petit, je ___ au foot tous les samedis. (jouer)",
+     "a": "Gewohnheit in der Vergangenheit → imparfait.\nEndungen: -ais, -ais, -ait, -ions, -iez, -aient",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ai joué",
+       "ok": false
+      },
+      {
+       "t": "jouais",
+       "ok": true
+      },
+      {
+       "t": "joue",
+       "ok": false
+      },
+      {
+       "t": "jouait",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Vrai ou faux ?\nL'imparfait se forme à partir de la forme « nous » du présent: nous finissons → je finissais.",
+     "a": "Richtig: Stamm der nous-Form + Endung. Einzige Ausnahme: être → j'étais.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Il ___ quand le téléphone a sonné. (dormir)",
+     "a": "Hintergrund / laufende Handlung → imparfait.\nNeu eintretende Handlung (a sonné) → passé composé.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "a dormi",
+       "ok": false
+      },
+      {
+       "t": "dort",
+       "ok": false
+      },
+      {
+       "t": "dormais",
+       "ok": false
+      },
+      {
+       "t": "dormait",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "q": "Mets à l'imparfait :\nêtre (nous) · avoir (ils) · faire (je)",
+     "a": "nous étions · ils avaient · je faisais"
+    },
+    {
+     "q": "Imparfait ou passé composé ? Mets le texte au passé :\n« Il fait beau. Nous sommes dans le parc. Tout à coup, il commence à pleuvoir. »",
+     "a": "Il faisait beau. Nous étions dans le parc. Tout à coup, il a commencé à pleuvoir.\nBeschreibung → imparfait; plötzliches Ereignis (tout à coup) → passé composé."
+    }
+   ]
+  },
+  {
+   "name": "Pronoms",
+   "items": [
+    {
+     "q": "Tu regardes la télé ? – Oui, je ___ regarde.",
+     "a": "la télé = direktes Objekt, feminin Singular → la.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "le",
+       "ok": false
+      },
+      {
+       "t": "la",
+       "ok": true
+      },
+      {
+       "t": "lui",
+       "ok": false
+      },
+      {
+       "t": "les",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Tu téléphones à ta grand-mère ? – Oui, je ___ téléphone.",
+     "a": "téléphoner à qn → indirektes Objekt → lui (Singular), leur (Plural).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "la",
+       "ok": false
+      },
+      {
+       "t": "leur",
+       "ok": false
+      },
+      {
+       "t": "lui",
+       "ok": true
+      },
+      {
+       "t": "y",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Vrai ou faux ?\n« Je les ai vus hier. » (les = mes amis) est correct.",
+     "a": "Richtig: Das direkte Objekt « les » steht vor avoir → das Partizip wird angeglichen: vus.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Remplace par y ou en :\n(a) Tu vas à la piscine ? – Oui, j'___ vais.\n(b) Tu veux du gâteau ? – Oui, j'___ veux.",
+     "a": "(a) j'y vais – y ersetzt eine Ortsangabe mit à.\n(b) j'en veux – en ersetzt du / de la / des + Nomen."
+    },
+    {
+     "q": "Réponds avec deux pronoms :\n« Tu donnes le livre à Paul ? » – « Oui, … »",
+     "a": "Oui, je le lui donne.\nReihenfolge: le / la / les vor lui / leur."
+    }
+   ]
+  },
+  {
+   "name": "La négation",
+   "items": [
+    {
+     "q": "Je ___ aime ___ les épinards.",
+     "a": "Vor Vokal wird ne zu n': Je n'aime pas les épinards.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ne … pas",
+       "ok": false
+      },
+      {
+       "t": "n' … pas",
+       "ok": true
+      },
+      {
+       "t": "pas … n'",
+       "ok": false
+      },
+      {
+       "t": "n' … personne",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Vrai ou faux ?\n« Il ne mange plus de viande. » veut dire: Er isst kein Fleisch mehr.",
+     "a": "Richtig: ne … plus = nicht mehr. Nach der Verneinung wird du / de la / des zu de.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Tu as vu quelqu'un ? – Non, je n'ai vu ___.",
+     "a": "ne … personne = niemand. Im passé composé steht personne nach dem Partizip: je n'ai vu personne.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "rien",
+       "ok": false
+      },
+      {
+       "t": "pas",
+       "ok": false
+      },
+      {
+       "t": "personne",
+       "ok": true
+      },
+      {
+       "t": "quelqu'un",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Mets à la forme négative avec « ne … jamais » :\n« Elle est allée à Londres. »",
+     "a": "Elle n'est jamais allée à Londres.\nIm passé composé umschließt die Verneinung das Hilfsverb."
+    },
+    {
+     "q": "Corrige les deux erreurs :\n« Je n'ai pas des frères et je mange jamais de poisson. »",
+     "a": "Je n'ai pas de frères et je ne mange jamais de poisson.\n(pas des → pas de · vor « mange » fehlt ne)"
+    }
+   ]
+  },
+  {
+   "name": "Articles & quantités",
+   "items": [
+    {
+     "q": "Je voudrais ___ eau, s'il vous plaît.",
+     "a": "Teilungsartikel vor Vokal: de l'eau.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "du",
+       "ok": false
+      },
+      {
+       "t": "de l'",
+       "ok": true
+      },
+      {
+       "t": "de la",
+       "ok": false
+      },
+      {
+       "t": "des",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "J'achète un kilo ___ pommes.",
+     "a": "Nach Mengenangaben (un kilo, beaucoup, un peu) steht nur de.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "des",
+       "ok": false
+      },
+      {
+       "t": "du",
+       "ok": false
+      },
+      {
+       "t": "de",
+       "ok": true
+      },
+      {
+       "t": "de la",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Vrai ou faux ?\n« Il boit beaucoup du lait. » est correct.",
+     "a": "Falsch. Nach beaucoup steht de: Il boit beaucoup de lait.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Complète avec l'article :\n« Au petit-déjeuner, je mange ___ pain avec ___ confiture et je bois ___ jus d'orange. »",
+     "a": "du pain · de la confiture · du jus d'orange\nTeilungsartikel: du (m.), de la (f.), de l' (vor Vokal)."
+    },
+    {
+     "q": "Explique la différence :\n« J'aime le chocolat. » – « Je mange du chocolat. »",
+     "a": "aimer (Vorliebe, allgemein) → bestimmter Artikel: le chocolat.\nmanger (eine unbestimmte Menge) → Teilungsartikel: du chocolat.\nEbenso: adorer, détester, préférer + le / la / les."
+    }
+   ]
+  },
+  {
+   "name": "Mélange",
+   "items": [
+    {
+     "q": "C'est la fille ___ habite à côté.",
+     "a": "qui = Subjekt des Relativsatzes – danach folgt direkt das Verb.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "que",
+       "ok": false
+      },
+      {
+       "t": "qui",
+       "ok": true
+      },
+      {
+       "t": "où",
+       "ok": false
+      },
+      {
+       "t": "qu'",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Le film ___ j'ai vu hier était génial.",
+     "a": "que = direktes Objekt des Relativsatzes – danach folgt ein Subjekt (j').",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "qui",
+       "ok": false
+      },
+      {
+       "t": "où",
+       "ok": false
+      },
+      {
+       "t": "que",
+       "ok": true
+      },
+      {
+       "t": "dont",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Vrai ou faux ?\n« Marie est plus grande que Paul. » est correct.",
+     "a": "Richtig: plus / aussi / moins + Adjektiv + que. Das Adjektiv wird angeglichen: grande.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Complète avec beau, nouveau et vieux :\n« un ___ appartement · une ___ maison · un ___ homme »",
+     "a": "un bel appartement · une nouvelle maison · un vieil homme\nVor Vokal oder stummem h im Maskulin: bel, nouvel, vieil."
+    },
+    {
+     "q": "Relie les phrases avec qui, que ou où :\n« C'est la ville. J'ai passé mes vacances dans cette ville. »",
+     "a": "C'est la ville où j'ai passé mes vacances.\noù steht für eine Orts- (oder Zeit-)angabe."
+    }
+   ]
+  }
+ ]
+}

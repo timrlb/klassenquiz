@@ -2,7 +2,7 @@
 
 Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die Live-Moderation auf dem iPad oder am Beamer. Die ganze App ist eine einzige Datei (`index.html`) und läuft ohne Installation und ohne Server im Browser.
 
-**Spielen:** https://timrlb.github.io/klassenquiz/ (sobald GitHub Pages aktiviert ist, siehe unten)
+**Spielen:** https://timrlb.github.io/klassenquiz/
 
 ## Funktionen
 
@@ -12,7 +12,7 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **Startbildschirm:** Vor Spielbeginn sind die Kategorien lesbar und die Felder ausgegraut; „Spiel starten“ lost per Leucht-Animation („Wer beginnt?“) das Startteam aus. „Spiel zurücksetzen“ im Menü führt wieder dorthin
 - **„Wer ist dran?“:** Das aktive Team leuchtet in seiner Farbe; danach ist automatisch das nächste Team dran
 - **Bepunktung:** großer Knopf für das aktive Team, andere Teams, keine Punkte, Aufteilen oder freie Verteilung (auch Teil- und Minuspunkte); 5 Sekunden lang „Rückgängig“, später über das Feld korrigierbar
-- **Versteckte Joker** (Anzahl und ×2/×3 einstellbar) mit eigener Joker-Karte
+- **Versteckte Joker** (×2, zentral ein- und ausschaltbar): Anzahl passend zur Zahl der Fragen, eher auf niedrigen Punktwerten, mit eigener Joker-Karte
 - **Optionaler Countdown** als dezente Linie auf der Fragekarte
 - **Spielende:** Meldung, sobald ein Team nicht mehr einzuholen ist (Weiterspielen oder Siegerehrung); über den Pokal lässt sich das Spiel jederzeit beenden
 - **Siegerehrung** mit Podest und wechselnden Highlights (z. B. Blitzantwort, Siegesserie, Joker-Glück, Punkteklau, Aufholjagd)
@@ -20,7 +20,7 @@ Ein Team-Quiz im Stil von „Jeopardy“ für den Unterricht, gemacht für die L
 - **1–6 Teams** mit fest zugeordneten, gut unterscheidbaren Farben (Koralle, Himmelblau, Grün, Orange, Türkis, Violett)
 - **Frei einstellbar:** Thema, 1–8 Kategorien, 1–8 Punktwerte; Zeichenzähler und Warnung bei zu langen Kategorienamen
 - **Mehrere Quizze** mit jeweils eigenem Spielstand, Export/Import als Datei
-- **Fragen aus Tabelle oder KI einfügen** (Excel, Numbers, Word, Google Tabellen), inklusive fertigem KI-Auftrag für gemischte Fragetypen
+- **Neues Quiz mit KI:** Eckdaten eingeben, fertigen Auftrag in ChatGPT, Claude o. Ä. einfügen, Antwort-Tabelle zurückkopieren; Tabellen aus Excel, Numbers oder Google Tabellen funktionieren ebenso
 - **Lehrerschlüssel** mit Druck-/PDF-Ansicht
 - **Spielsprache pro Quiz:** Spielbrett, Fragekarte und Siegerehrung auf Deutsch, Englisch, Französisch oder Spanisch; das Menü bleibt immer auf Deutsch
 - **Startet mit fünf Beispielquizzen** (Grammatik Deutsch 6, Englisch 7, Französisch 8, Spanisch 9 sowie Short Stories Englisch K2), auf Deutsch und mit 30-Sekunden-Countdown
@@ -37,6 +37,6 @@ Alle Quizze und Spielstände werden **nur lokal im Browser des jeweiligen Gerät
 
 In Safari öffnen und **Teilen → Zum Home-Bildschirm** wählen. Das Quiz startet dann wie eine App im Vollbild ohne Browserleiste.
 
-## GitHub Pages aktivieren
+## Weiterentwickeln
 
-Im Repository unter **Settings → Pages** bei „Build and deployment“ die Quelle **Deploy from a branch**, Branch **main** und Ordner **/ (root)** wählen und speichern. Nach ein bis zwei Minuten ist das Quiz unter der oben genannten Adresse erreichbar.
+Der Quellcode liegt in `src/`, gebaut wird die `index.html` mit `python3 tools/build.py`. Aufbau, Regeln, Designentscheidungen und Testablauf stehen in der [CLAUDE.md](CLAUDE.md).

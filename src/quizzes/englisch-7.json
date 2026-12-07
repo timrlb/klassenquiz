@@ -1,0 +1,399 @@
+{
+ "topic": "Passive & Relative Clauses (English 7)",
+ "lang": "en",
+ "points": [
+  100,
+  200,
+  300,
+  400,
+  500
+ ],
+ "categories": [
+  {
+   "name": "Present Passive",
+   "items": [
+    {
+     "q": "True or false?\nThis sentence is in the passive:\n“My mum makes pizza every Friday.”",
+     "a": "It's active – my mum does the action.\nPassive: Pizza is made by my mum every Friday.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Football ___ in almost every country in the world.",
+     "a": "Football = one thing → is.\nPassive: is + past participle (played).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "is played",
+       "ok": true
+      },
+      {
+       "t": "plays",
+       "ok": false
+      },
+      {
+       "t": "is playing",
+       "ok": false
+      },
+      {
+       "t": "are played",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Which sentence is correct?",
+     "a": "emails = plural → are.\nsend – sent – sent (irregular!)",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Millions of emails is sent every minute.",
+       "ok": false
+      },
+      {
+       "t": "Millions of emails are send every minute.",
+       "ok": false
+      },
+      {
+       "t": "Millions of emails are sent every minute.",
+       "ok": true
+      },
+      {
+       "t": "Millions of emails are sended every minute.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Find and correct the TWO mistakes:\n“The dishes is wash after dinner.”",
+     "a": "The dishes are washed after dinner.\n(dishes = plural → are; the passive needs the past participle → washed)"
+    },
+    {
+     "q": "Make it passive:\n“They don't usually give homework on Fridays.”",
+     "a": "Homework isn't usually given on Fridays.\n(also: is not usually given)\nTraps: homework has no plural → is; give → given; “usually” comes after isn't; no “by them”."
+    }
+   ]
+  },
+  {
+   "name": "Past Passive",
+   "items": [
+    {
+     "q": "Give the past participle:\nwrite → ?\nbuild → ?",
+     "a": "written\nbuilt\n(write – wrote – written, build – built – built)"
+    },
+    {
+     "q": "The Harry Potter books ___ by J. K. Rowling.",
+     "a": "books = plural → were.\nwrite – wrote – written",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "was written",
+       "ok": false
+      },
+      {
+       "t": "were written",
+       "ok": true
+      },
+      {
+       "t": "are writing",
+       "ok": false
+      },
+      {
+       "t": "were wrote",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Which sentence is NOT correct?",
+     "a": "eat – ate – eaten\n→ The cake was eaten in five minutes.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "My bike was stolen last night.",
+       "ok": false
+      },
+      {
+       "t": "The windows were cleaned on Monday.",
+       "ok": false
+      },
+      {
+       "t": "The letters were sent yesterday.",
+       "ok": false
+      },
+      {
+       "t": "The cake was ate in five minutes.",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "q": "Ask a question in the simple past passive:\n(when / the Eiffel Tower / build)",
+     "a": "When was the Eiffel Tower built?\n(It was built from 1887 to 1889.)"
+    },
+    {
+     "q": "Make it passive – but keep the meaning!\n“Nobody invited Tom to the party.”",
+     "a": "Tom wasn't invited to the party.\n(also: was not invited)\nnobody → not, and no by-agent. “Tom was invited by nobody” sounds very strange."
+    }
+   ]
+  },
+  {
+   "name": "By-agent",
+   "items": [
+    {
+     "q": "True or false?\nIn “The window was broken by Max.”, Max broke the window.",
+     "a": "by + Max = the by-agent: the person who does the action.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "In which sentence should you leave out the by-agent?",
+     "a": "“by people / by someone / by them” gives no new information → leave it out:\nRice is grown in China.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Romeo and Juliet was written by Shakespeare.",
+       "ok": false
+      },
+      {
+       "t": "Rice is grown by people in China.",
+       "ok": true
+      },
+      {
+       "t": "This song was written by my brother.",
+       "ok": false
+      },
+      {
+       "t": "The match was won by our team.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Active: “My grandma made this cake.”\nWhich passive sentence is correct?",
+     "a": "Keep the tense: made → was made.\nUse “by” – not “from” (German: “von”).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "This cake was made by my grandma.",
+       "ok": true
+      },
+      {
+       "t": "This cake was made from my grandma.",
+       "ok": false
+      },
+      {
+       "t": "My grandma was made by this cake.",
+       "ok": false
+      },
+      {
+       "t": "This cake is made by my grandma.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Make both sentences passive. Use a by-agent only if it is important!\n(a) Leonardo da Vinci painted the Mona Lisa.\n(b) Somebody painted our classroom last summer.",
+     "a": "(a) The Mona Lisa was painted by Leonardo da Vinci.\n(b) Our classroom was painted last summer.\n(“by somebody” gives no information.)"
+    },
+    {
+     "q": "Make it passive:\n“She saw us.”",
+     "a": "We were seen by her.\nTraps: us → we, she → her, we → were, see – saw – seen.\nNOT: “Us were seen by she.”"
+    }
+   ]
+  },
+  {
+   "name": "Who, which, that",
+   "items": [
+    {
+     "q": "who or which?\n(a) the girl ___ lives next door\n(b) the bus ___ goes to school",
+     "a": "(a) who – people\n(b) which – things\n(“that” is correct in both.)"
+    },
+    {
+     "q": "A dentist is a person ___ looks after your teeth.",
+     "a": "person → who (or that).\n“what” and “he” are wrong here.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "which",
+       "ok": false
+      },
+      {
+       "t": "what",
+       "ok": false
+      },
+      {
+       "t": "who",
+       "ok": true
+      },
+      {
+       "t": "he",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Which word can NOT go in the gap?\n“The phone ___ I bought last week is broken.”",
+     "a": "phone = thing → which or that.\nYou can also leave it out (contact clause), because “I” follows.\n“who” is only for people.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "who",
+       "ok": true
+      },
+      {
+       "t": "which",
+       "ok": false
+      },
+      {
+       "t": "that",
+       "ok": false
+      },
+      {
+       "t": "(no word)",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Make one sentence with a relative clause:\n“This is the boy. He won the race.”",
+     "a": "This is the boy who won the race.\n(also: that)\nNOT: “… the boy who he won …” – “who” replaces “he”."
+    },
+    {
+     "q": "Make one sentence:\n“The woman is my aunt. You met her at the party.”",
+     "a": "The woman (who/that) you met at the party is my aunt.\nTraps: the relative clause goes in the middle, and “her” disappears."
+    }
+   ]
+  },
+  {
+   "name": "Contact clauses",
+   "items": [
+    {
+     "q": "True or false?\n“The film we watched was boring.” is a correct sentence.",
+     "a": "It's a contact clause:\nThe film (which/that) we watched …",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "In which sentence can you leave out the relative pronoun?",
+     "a": "After “that” comes a new subject (I) → you can leave it out:\nThe book I'm reading is exciting.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "The girl who sits next to me is funny.",
+       "ok": false
+      },
+      {
+       "t": "The train which leaves at 8 is late.",
+       "ok": false
+      },
+      {
+       "t": "The man who works here is a doctor.",
+       "ok": false
+      },
+      {
+       "t": "The book that I'm reading is exciting.",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "q": "Which sentence is wrong?",
+     "a": "A verb (lives) comes right after “boy” → you need who/that:\nThe boy who lives next door …",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "The jacket I bought was cheap.",
+       "ok": false
+      },
+      {
+       "t": "The boy lives next door is my best friend.",
+       "ok": true
+      },
+      {
+       "t": "The people we met were nice.",
+       "ok": false
+      },
+      {
+       "t": "The game you gave me is great.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Can you leave out “that”? Say yes or no and explain.\n(a) The song that I like best is old.\n(b) The song that won the contest is new.",
+     "a": "(a) Yes → The song I like best is old. (a subject, “I”, follows)\n(b) No → a verb (“won”) follows; “that” is the subject."
+    },
+    {
+     "q": "Make ONE sentence with a contact clause:\n“This is the girl. I told you about her.”",
+     "a": "This is the girl I told you about.\nTraps: “about” stays at the end, “her” disappears.\n(With who/that it's correct, too – but then it's not a contact clause.)"
+    }
+   ]
+  },
+  {
+   "name": "Mix it up",
+   "items": [
+    {
+     "q": "True or false?\n“The photo who was taken by my dad is great.” is correct.",
+     "a": "photo = thing → which or that:\nThe photo which was taken by my dad is great.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Smartphones are things ___ by millions of people every day.",
+     "a": "things → which (or that).\nPassive: are + used.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "who are used",
+       "ok": false
+      },
+      {
+       "t": "which used",
+       "ok": false
+      },
+      {
+       "t": "are used",
+       "ok": false
+      },
+      {
+       "t": "which are used",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "q": "Can you leave out “that” here?\n“The bag that was found in the gym is mine.”",
+     "a": "“that” is the subject of the relative clause (that was found …) → it must stay.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Yes, because a bag is a thing.",
+       "ok": false
+      },
+      {
+       "t": "Yes, you can always leave it out.",
+       "ok": false
+      },
+      {
+       "t": "No, because a verb (was) comes right after “that”.",
+       "ok": true
+      },
+      {
+       "t": "No, because the sentence is in the past.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Make one sentence with “which” and a passive:\n“Tea is a drink. People drink it all over the world.”",
+     "a": "Tea is a drink which is drunk all over the world.\n(also: that is drunk)\ndrink – drank – drunk; no “by people”."
+    },
+    {
+     "q": "Find and correct THREE mistakes:\n“The house who was build by my grandpa are very old.”",
+     "a": "The house which was built by my grandpa is very old.\n(who → which/that, build → built, are → is)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,395 @@
+{
+ "topic": "Wortarten, Satzglieder & Kommas (Deutsch 6)",
+ "lang": "de",
+ "points": [
+  100,
+  200,
+  300,
+  400,
+  500
+ ],
+ "categories": [
+  {
+   "name": "Wortarten",
+   "items": [
+    {
+     "q": "Wahr oder falsch?\nVerben kann man konjugieren: ich laufe, du läufst, er läuft.",
+     "a": "Verben verändern ihre Form nach Person und Zahl (Konjugation).",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Welches Wort ist ein Nomen?\n„Im Sommer schwimmen wir gern.“",
+     "a": "Nomen schreibt man groß, und man kann einen Artikel davorsetzen: der Sommer.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Sommer",
+       "ok": true
+      },
+      {
+       "t": "schwimmen",
+       "ok": false
+      },
+      {
+       "t": "wir",
+       "ok": false
+      },
+      {
+       "t": "gern",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welches Wort ist eine Konjunktion?",
+     "a": "„weil“ verbindet Sätze → Konjunktion.\n„unter“, „wegen“ und „mit“ stehen vor einem Nomen und bestimmen den Fall → Präpositionen.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "unter",
+       "ok": false
+      },
+      {
+       "t": "weil",
+       "ok": true
+      },
+      {
+       "t": "wegen",
+       "ok": false
+      },
+      {
+       "t": "mit",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Bestimme die Wortart jedes Wortes:\n„Die Katze schläft auf dem Sofa.“",
+     "a": "Die – Artikel\nKatze – Nomen\nschläft – Verb\nauf – Präposition\ndem – Artikel\nSofa – Nomen"
+    },
+    {
+     "q": "Steigere die Adjektive „gut“ und „viel“.",
+     "a": "gut – besser – am besten\nviel – mehr – am meisten\n(Positiv – Komparativ – Superlativ; beide sind unregelmäßig.)"
+    }
+   ]
+  },
+  {
+   "name": "Satzglieder",
+   "items": [
+    {
+     "q": "Wahr oder falsch?\nDas Subjekt erfragt man mit „Wer oder was?“.",
+     "a": "Beispiel: Wer oder was bellt? – Der Hund.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Was ist das Prädikat?\n„Morgen fährt meine Klasse ins Museum.“",
+     "a": "Das Prädikat ist die gebeugte Verbform. Im Aussagesatz steht es an zweiter Satzgliedstelle.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Morgen",
+       "ok": false
+      },
+      {
+       "t": "fährt",
+       "ok": true
+      },
+      {
+       "t": "meine Klasse",
+       "ok": false
+      },
+      {
+       "t": "ins Museum",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welches Satzglied ist „dem Lehrer“?\n„Tim gibt dem Lehrer das Heft.“",
+     "a": "Wem gibt Tim das Heft? – dem Lehrer → Dativobjekt.\nWen oder was gibt er? – das Heft → Akkusativobjekt.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Akkusativobjekt",
+       "ok": false
+      },
+      {
+       "t": "Subjekt",
+       "ok": false
+      },
+      {
+       "t": "Dativobjekt",
+       "ok": true
+      },
+      {
+       "t": "Adverbiale",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Mache die Umstellprobe: Aus wie vielen Satzgliedern besteht der Satz?\n„Am Montag schreibt die 6b einen Test.“",
+     "a": "Aus vier: Am Montag | schreibt | die 6b | einen Test.\nZum Beispiel: Die 6b schreibt am Montag einen Test."
+    },
+    {
+     "q": "Bestimme alle Satzglieder:\n„Nach der Schule schenkt Mia ihrer Oma einen Blumenstrauß.“",
+     "a": "Nach der Schule – Adverbiale der Zeit (Wann?)\nschenkt – Prädikat\nMia – Subjekt (Wer?)\nihrer Oma – Dativobjekt (Wem?)\neinen Blumenstrauß – Akkusativobjekt (Wen oder was?)"
+    }
+   ]
+  },
+  {
+   "name": "Zeitformen",
+   "items": [
+    {
+     "q": "In welcher Zeitform steht der Satz?\n„Wir spielten Fußball.“",
+     "a": "spielten = Präteritum (einfache Vergangenheit).",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Perfekt",
+       "ok": false
+      },
+      {
+       "t": "Präteritum",
+       "ok": true
+      },
+      {
+       "t": "Präsens",
+       "ok": false
+      },
+      {
+       "t": "Plusquamperfekt",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wahr oder falsch?\n„Ich bin nach Hause gegangen.“ steht im Perfekt.",
+     "a": "Perfekt = „haben“ oder „sein“ im Präsens + Partizip II (gegangen).",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Setze ins Perfekt:\n„Er läuft zur Schule.“",
+     "a": "Er ist zur Schule gelaufen.\nBei Bewegung von einem Ort zum anderen bildet man das Perfekt mit „sein“."
+    },
+    {
+     "q": "Welche Form ist das Plusquamperfekt von „ich esse“?",
+     "a": "Plusquamperfekt = „hatte“ oder „war“ + Partizip II.\nEs zeigt, was noch vor einer anderen vergangenen Handlung geschah.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ich habe gegessen",
+       "ok": false
+      },
+      {
+       "t": "ich aß",
+       "ok": false
+      },
+      {
+       "t": "ich hatte gegessen",
+       "ok": true
+      },
+      {
+       "t": "ich werde essen",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Setze den Satz in alle drei Zeitformen der Vergangenheit:\n„Der Zug kommt an.“",
+     "a": "Präteritum: Der Zug kam an.\nPerfekt: Der Zug ist angekommen.\nPlusquamperfekt: Der Zug war angekommen."
+    }
+   ]
+  },
+  {
+   "name": "Haupt- & Nebensätze",
+   "items": [
+    {
+     "q": "Wahr oder falsch?\nIn einem Nebensatz mit „weil“ oder „dass“ steht das gebeugte Verb am Ende.",
+     "a": "Beispiel: …, weil es heute regnet.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Welcher Teil ist der Nebensatz?\n„Wir bleiben drinnen, weil es stark regnet.“",
+     "a": "Der Nebensatz beginnt mit der Konjunktion „weil“, und das gebeugte Verb steht am Ende.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Wir bleiben drinnen",
+       "ok": false
+      },
+      {
+       "t": "weil es stark regnet",
+       "ok": true
+      },
+      {
+       "t": "Wir bleiben",
+       "ok": false
+      },
+      {
+       "t": "stark regnet",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welche Konjunktion leitet KEINEN Nebensatz ein?",
+     "a": "„denn“ verbindet zwei Hauptsätze: Ich bleibe zu Hause, denn ich bin krank.\nNach „weil“, „obwohl“ und „dass“ steht das Verb am Ende.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "weil",
+       "ok": false
+      },
+      {
+       "t": "obwohl",
+       "ok": false
+      },
+      {
+       "t": "dass",
+       "ok": false
+      },
+      {
+       "t": "denn",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "q": "Verbinde die beiden Sätze mit „obwohl“:\n„Es ist kalt. Wir gehen baden.“",
+     "a": "Obwohl es kalt ist, gehen wir baden.\n(auch: Wir gehen baden, obwohl es kalt ist.)\nIm Nebensatz rückt das Verb ans Ende."
+    },
+    {
+     "q": "Verbinde die Sätze mit einem Relativsatz:\n„Das ist der Hund. Er hat meinen Schuh geklaut.“",
+     "a": "Das ist der Hund, der meinen Schuh geklaut hat.\nDas Relativpronomen „der“ ersetzt „er“, das gebeugte Verb rückt ans Ende, und vor dem Relativsatz steht ein Komma."
+    }
+   ]
+  },
+  {
+   "name": "Kommasetzung",
+   "items": [
+    {
+     "q": "Wahr oder falsch?\nIn einer Aufzählung steht vor „und“ kein Komma.",
+     "a": "Beispiel: Ich kaufe Äpfel, Birnen und Bananen.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Welcher Satz ist richtig?",
+     "a": "Zwischen Hauptsatz und Nebensatz steht ein Komma – vor der Konjunktion „dass“.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Ich hoffe dass, du kommst.",
+       "ok": false
+      },
+      {
+       "t": "Ich hoffe, dass du kommst.",
+       "ok": true
+      },
+      {
+       "t": "Ich hoffe dass du kommst.",
+       "ok": false
+      },
+      {
+       "t": "Ich, hoffe dass du kommst.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wo fehlt das Komma?\n„Als wir nach Hause kamen war das Essen schon fertig.“",
+     "a": "Der Nebensatz „Als wir nach Hause kamen“ wird durch ein Komma vom Hauptsatz getrennt:\nAls wir nach Hause kamen, war das Essen schon fertig.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "nach „Als“",
+       "ok": false
+      },
+      {
+       "t": "nach „Hause“",
+       "ok": false
+      },
+      {
+       "t": "nach „kamen“",
+       "ok": true
+      },
+      {
+       "t": "Es fehlt keines.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Setze die fehlenden Kommas:\n„Lisa die neben mir sitzt hat heute Geburtstag.“",
+     "a": "Lisa, die neben mir sitzt, hat heute Geburtstag.\nEin eingeschobener Relativsatz wird vorne und hinten durch Kommas abgetrennt."
+    },
+    {
+     "q": "Setze die drei fehlenden Kommas:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“",
+     "a": "Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.\n(Nebensatz · Aufzählung · vor „aber“)"
+    }
+   ]
+  },
+  {
+   "name": "das oder dass?",
+   "items": [
+    {
+     "q": "Wahr oder falsch?\n„Das Buch, dass ich lese, ist spannend.“ ist richtig geschrieben.",
+     "a": "Falsch. Hier ist „das“ ein Relativpronomen – man kann „welches“ einsetzen:\nDas Buch, das ich lese, ist spannend.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Ergänze:\n„Ich hoffe, ___ morgen die Sonne scheint.“",
+     "a": "Man kann weder „dieses“ noch „welches“ einsetzen → Konjunktion „dass“.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "das",
+       "ok": false
+      },
+      {
+       "t": "dass",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "q": "In welchem Satz ist „das“ richtig?",
+     "a": "Ersatzprobe: Kann man „dieses“, „welches“ oder „es“ einsetzen, schreibt man „das“. Sonst „dass“.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Ich glaube, das er kommt.",
+       "ok": false
+      },
+      {
+       "t": "Das Fahrrad, das ich mir wünsche, ist rot.",
+       "ok": true
+      },
+      {
+       "t": "Sie sagt, das sie müde ist.",
+       "ok": false
+      },
+      {
+       "t": "Es ist schön, das du da bist.",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Setze „das“ oder „dass“ ein:\n„___ Pferd, ___ dort steht, gehört meiner Tante. Ich wusste nicht, ___ sie ein Pferd hat.“",
+     "a": "Das Pferd, das dort steht, gehört meiner Tante. Ich wusste nicht, dass sie ein Pferd hat.\n(Artikel · Relativpronomen · Konjunktion)"
+    },
+    {
+     "q": "Bestimme die Wortarten von „dass“ und „das“ und begründe:\n„Ich hoffe, dass das Wetter hält.“",
+     "a": "dass – Konjunktion: leitet den Nebensatz ein und lässt sich nicht ersetzen.\ndas – Artikel: gehört zum Nomen „Wetter“ (dieses Wetter)."
+    }
+   ]
+  }
+ ]
+}
