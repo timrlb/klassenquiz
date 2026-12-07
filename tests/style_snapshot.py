@@ -46,7 +46,7 @@ async def main():
                 await pg.locator('.mitem', has_text='Quiz bearbeiten').click(); await snap('editor')
                 await pg.locator('#drawerBody .qcat').nth(0).locator('.qsum').nth(0).click(); await snap('editor-item')
                 await pg.click('#drawerBack'); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await snap('teams')
-                await pg.click('#drawerBack'); await pg.locator('.mitem', has_text='Joker & Power-Ups').click(); await snap('jokers')
+                await pg.click('#drawerBack'); await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await snap('jokers')
                 await pg.click('#drawerBack'); await pg.locator('.mitem', has_text='Meine Quizze').click(); await snap('quizzes')
                 await pg.click('#drawerClose'); await pg.wait_for_timeout(500)
                 await pg.click('#menuBtn'); await pg.locator('.mitem', has_text='Lehrerschlüssel').click(); await snap('key'); await pg.keyboard.press('Escape')

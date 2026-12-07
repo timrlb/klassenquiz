@@ -106,7 +106,8 @@ async def main():
         await pg.click('#menuBtn'); await settle(pg, 400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await settle(pg, 400)
         await pg.screenshot(path=SH+'22_teams_page.png')
         await pg.click('#drawerClose'); await settle(pg, 400)
-        # play out
+        # play out (the "decided" message is tested in test_game_flow; here it would pop up at a random moment and block clicks)
+        await pg.evaluate('__cq.game.decidedShown = true')
         n = await tiles.count()
         for i in range(n):
             cls = await tiles.nth(i).get_attribute('class')

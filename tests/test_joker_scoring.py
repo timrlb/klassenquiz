@@ -26,7 +26,7 @@ async def main():
         check(errors, 'joker doubles the points', sorted(s1) == [0, pts * 2], s1, 'expected', pts * 2)
         # switch off
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400)
-        await pg.locator('.mitem', has_text='Joker & Power-Ups').click(); await pg.wait_for_timeout(350)
+        await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await pg.wait_for_timeout(350)
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(400)
         check(errors, 'switching off keeps only the played joker', await pg.evaluate('__cq.game.jokers') == [jid], await pg.evaluate('__cq.game.jokers'))
         check(errors, 'switching off keeps the points', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == s1)
@@ -49,7 +49,7 @@ async def main():
         await pg.locator('#modalBox .btn.primary').click(); await pg.wait_for_timeout(600)
         check(errors, 'reset with jokers off: no jokers, zero points', await pg.evaluate('[__cq.game.jokers.length, __cq.game.teams.map(t=>__cq.teamScore(t))]') == [0, [0, 0]])
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400)
-        await pg.locator('.mitem', has_text='Joker & Power-Ups').click(); await pg.wait_for_timeout(350)
+        await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await pg.wait_for_timeout(350)
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(400)
         check(errors, 'switching on before the first answer deals all 5', await pg.evaluate('__cq.game.jokers.length') == 5)
         print('errors', errors)

@@ -28,7 +28,7 @@ async def main():
             n = int(played); want = int(5 * (30 - n) / 30 + 0.5)   # Math.round: in proportion to the open fields
             check(errors, f'{n} of 30 played: switching on deals {want}, reload adds {5 if n == 0 else 0}', deal == want and plain == (5 if n == 0 else 0), [deal, plain])
         await pg.click('#menuBtn'); await pg.wait_for_timeout(450); await pg.screenshot(path=SH+'01_menu.png')
-        await pg.locator('.mitem', has_text='Joker & Power-Ups').click(); await pg.wait_for_timeout(450); await pg.screenshot(path=SH+'02_jokers.png')
+        await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await pg.wait_for_timeout(450); await pg.screenshot(path=SH+'02_jokers.png')
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(450); await pg.screenshot(path=SH+'03_jokers_off.png')
         check(errors, 'off removes open jokers', await pg.evaluate('[__cq.settings.jokers,__cq.game.jokers.length]') == [False, 0])
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)

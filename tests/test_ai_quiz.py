@@ -39,8 +39,8 @@ async def main():
         # menu
         await pg.click('#menuBtn'); await pg.wait_for_timeout(450)
         await pg.screenshot(path=SH+'01_menu.png')
-        print('menu item', await pg.locator('.mitem', has_text='Joker & Power-Ups').inner_text())
-        await pg.locator('.mitem', has_text='Joker & Power-Ups').click(); await pg.wait_for_timeout(450)
+        print('menu item', await pg.locator('.mitem', has_text='Spielmodus & Joker').inner_text())
+        await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await pg.wait_for_timeout(450)
         await pg.screenshot(path=SH+'02_jokers_on.png')
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(450)
         check(errors, 'jokers off', await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.length]') == [False, 0])

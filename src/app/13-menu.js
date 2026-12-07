@@ -59,8 +59,7 @@ const PAGES = {
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
       mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), openCountdownPicker),
-      mitem('star', t('jokersMenu'), settings.jokers ? t('on') : t('off'), () => drawer.push('jokers')),
-      mitem('checks', t('allAnswer'), null, () => setAllAnswer(!settings.allAnswer), { trail: h('span', { class: 'switch' + (settings.allAnswer ? ' on' : ''), role: 'switch', 'aria-checked': settings.allAnswer ? 'true' : 'false' }) })
+      mitem('star', t('jokersMenu'), (settings.allAnswer ? t('modeAllShort') : t('modeOneShort')) + ' · ' + (settings.jokers ? t('jokerOnShort') : t('jokerOffShort')), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -352,8 +351,12 @@ const PAGES = {
     return { title: t('aiNewQuiz'), body, wide: true };
   },
 
-  // Jokers and (later) power-ups: one compact row each, in their game colour, with a switch.
+  // Game mode (who answers) as two explained choices, then jokers and (later) power-ups: one compact row each, in their game colour, with a switch.
   jokers() {
+    const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
+      icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
+    const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') },
+      modeCard(false, 'next', t('modeOne'), t('modeOneDesc')), modeCard(true, 'checks', t('allAnswer'), t('modeAllDesc')));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
@@ -363,7 +366,8 @@ const PAGES = {
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('div', { class: 'mitem pu soon' }, icon('bolt', 'pu-ico'),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('morePowerUps'))), h('span', { class: 'soon-pill' }, t('comingSoon'))));
-    return { title: t('jokersMenu'), body: h('div', null, list) };
+    const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
+    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
   }
 };
 
@@ -377,9 +381,10 @@ function setJokers(on) {
 
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
 function setAllAnswer(on) {
+  if (settings.allAnswer === !!on) return;
   settings.allAnswer = !!on; markMeta(); flush();
   drawer.refresh(); if (activeItem) renderAwards();
-  toast(on ? t('allAnswerOn') : t('allAnswerOff'), 4500);
+  if (!game.started) renderBoard();
 }
 
 function openImport() { $('importInput').value = ''; $('importInput').click(); }

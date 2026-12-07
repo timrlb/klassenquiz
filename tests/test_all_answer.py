@@ -1,4 +1,4 @@
-"""'Alle antworten': menu switch, tapping several teams, each gets the full value (jokers double for all), undo,
+"""'Alle Teams antworten': game mode page (menu and start card), tapping several teams, each gets the full value (jokers double for all), undo,
 correction, turn order, saving, switching off, and highlights without 'Punkteklau' for these questions."""
 import asyncio
 from playwright.async_api import async_playwright
@@ -21,12 +21,21 @@ async def main():
         # three teams, then the switch in the menu
         await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await wait(400)
         await pg.locator('#drawerBody .addbtn').first.click(); await wait(300); await pg.click('#drawerBack'); await wait(400)
-        row = pg.locator('.mitem', has_text='Alle antworten')
-        check(errors, 'menu row with a switch, off by default', await row.count() == 1 and await row.locator('.switch.on').count() == 0 and await row.locator('.chev').count() == 0)
+        # main menu: one row "Spielmodus & Joker" that tells the current mode
+        row = pg.locator('.mitem', has_text='Spielmodus & Joker')
+        check(errors, 'menu row shows mode and jokers, opens a page', await row.count() == 1 and 'Ein Team · Joker an' in await row.inner_text() and await row.locator('.chev').count() == 1, await row.inner_text())
         await row.click(); await wait(400)
-        check(errors, 'switch turns it on', await pg.evaluate('__cq.settings.allAnswer') is True and await pg.locator('.mitem', has_text='Alle antworten').locator('.switch.on').count() == 1)
+        cards = pg.locator('#drawerBody .mitem.mode')
+        check(errors, 'two explained choices, "Ein Team ist dran" is the default', await cards.count() == 2 and await cards.nth(0).get_attribute('aria-checked') == 'true'
+              and 'Standard' in await cards.nth(0).inner_text() and 'Zettel' in await cards.nth(1).inner_text())
+        await cards.nth(1).click(); await wait(400)
+        check(errors, 'choosing "Alle Teams antworten" turns it on', await pg.evaluate('__cq.settings.allAnswer') is True and await cards.nth(1).get_attribute('aria-checked') == 'true' and await cards.nth(0).get_attribute('aria-checked') == 'false')
         await pg.screenshot(path=SH + '01_menu.png')
-        await pg.click('#drawerClose'); await wait(400)
+        await pg.click('#drawerClose'); await wait(500)
+        check(errors, 'start card names the mode', 'Alle Teams antworten' in await pg.inner_text('.startmeta'), await pg.inner_text('.startmeta'))
+        await pg.locator('.startlink', has_text='Spielmodus').click(); await wait(500)
+        check(errors, 'start card link opens the mode page', await pg.inner_text('#drawerTitle') == 'Spielmodus & Joker' and await pg.locator('#drawerBody .mitem.mode').count() == 2)
+        await pg.click('#drawerClose'); await wait(500)
         await pg.evaluate('__cq.startGame()'); await wait(4500)
 
         info = await pg.evaluate('(()=>{const q=__cq.quiz,cols=q.categories.length;const out=[];q.categories.forEach((c,ci)=>c.items.forEach((it,ri)=>out.push({i:ri*cols+ci,id:it.id,pts:q.points[ri],jk:__cq.game.jokers.includes(it.id)})));return out.sort((a,b)=>a.i-b.i)})()')
@@ -103,7 +112,8 @@ async def main():
         await pg.keyboard.press('Escape'); await wait(500)
 
         # off: back to the usual award bar
-        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Alle antworten').click(); await wait(400); await pg.click('#drawerClose'); await wait(500)
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await wait(400)
+        await pg.locator('#drawerBody .mitem.mode').nth(0).click(); await wait(300); await pg.click('#drawerClose'); await wait(500)
         await open_answer(normal[3])
         check(errors, 'switched off: one big button for the active team, no toggles', await pg.locator('.award-hint').count() == 0 and await pg.locator('#awardBar .award-main.all').count() == 0 and await pg.locator('#awardBar .award-btn').count() == 1)
         await pg.keyboard.press('Escape'); await wait(500)

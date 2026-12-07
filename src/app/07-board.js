@@ -161,8 +161,10 @@ function renderBoard(intro) {
     b.append(h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
       h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
       h('div', { class: 'startfoot' },
-        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz))),
-        h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams'))))));
+        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz)) + ' · ' + (settings.allAnswer ? tg('allAnswer') : tg('modeOne'))),
+        h('div', { class: 'startlinks' },
+          h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')),
+          h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode')))))));
   }
   if (flipEl && !reducedMotion() && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
   updateProgress();
