@@ -64,6 +64,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - **Menü und alle Lehrer-Dialoge immer Deutsch**: `t()` / `tn()`.
 - **Spielbildschirm in der Sprache des Quiz** (`quiz.lang`, de/en/fr/es): `tg()` / `tng()`. Elemente mit `data-game` im Template folgen der Spielsprache.
 - Alle vier Sprachen immer vollständig pflegen (`check_i18n.js`). Französisch in Sie-Form, Spanisch in Du-Form.
+- **Sprachwechsel mitten im Spiel** (`setGameLang`, Seite „Quiz bearbeiten“) gilt sofort: Spielbildschirm, Teamkarten (Standardnamen wie „Team 2“ → „Equipo 2“, eigene Namen bleiben), Power-Up-Badges und die Rückgängig-Leiste werden neu gezeichnet, eine noch sichtbare Meldung verschwindet; Punkte und Spielstand bleiben. Wer Text im DOM zwischenspeichert (z. B. Badge über `dataset.key`), nimmt `gameLang()` in den Schlüssel (Fehler Dez. 2026: Badges blieben in der alten Sprache). `tests/test_game_language.py` prüft das.
 
 ## Spielregeln und Entscheidungen
 

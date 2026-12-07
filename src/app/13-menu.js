@@ -448,6 +448,7 @@ function setGameLang(l) {
   quiz.lang = l; markQuiz();
   const words = LANGS.map(x => I18N[x].teamN.replace('{n}', '').trim());
   game.teams.forEach(tm => { const m = tm.name.match(/^(.+) (\d+)$/); if (m && words.includes(m[1])) tm.name = tr(l, 'teamN', { n: m[2] }); });
-  markGame(); renderAll(); drawer.refresh();
+  // Everything on the game screen follows at once (board, team cards, power-up badges); a banner still showing in the old language goes.
+  hideBanner(); markGame(); renderAll(); refreshSnack(); drawer.refresh();
 }
 

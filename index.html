@@ -3107,7 +3107,7 @@ function record(alloc) {
   if (deltas.length) flyPoints(from, deltas, joker);
   if (prev) Sound.play('soft');
   else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
+  showSnack(() => prev ? tg('pointsCorrected') : snackText(alloc));
   // One message after the other: new leader, extra turn, new power-up.
   const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
   const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
@@ -3125,15 +3125,16 @@ function snackText(alloc) {
   if (v > 0 && won.every(tm => alloc[tm.id] === v)) return tg('snackMany', { n: '+' + v, count: won.length });
   return tg('snackSplit');
 }
-// Undo bar: visible for 5 seconds after points were given.
-let snackTimer = null;
-function showSnack(text) {
-  const el = $('snack'); $('snackText').textContent = text;
+// Undo bar: visible for 5 seconds after points were given. Its text is a function, so a language switch can redraw it.
+let snackTimer = null, snackLabel = null;
+function showSnack(label) {
+  const el = $('snack'); snackLabel = label; $('snackText').textContent = label();
   clearTimeout(toastTimer); $('toast').classList.remove('show');
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 5000);
 }
-function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; }
+function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; snackLabel = null; }
+function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
 function undo() {
   const u = undoState; hideSnack();
   if (!u || u.game !== game || !itemIndex.has(u.id)) return;
@@ -3408,7 +3409,8 @@ function renderPuBadge(card, tm) {
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
     card.append(b);
   }
-  const key = p.kind + (p.armed ? ':on' : '');
+  // The label is in the game language: a language switch mid-game must redraw it.
+  const key = gameLang() + ':' + p.kind + (p.armed ? ':on' : '');
   if (b.dataset.key !== key) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
@@ -4628,7 +4630,8 @@ function setGameLang(l) {
   quiz.lang = l; markQuiz();
   const words = LANGS.map(x => I18N[x].teamN.replace('{n}', '').trim());
   game.teams.forEach(tm => { const m = tm.name.match(/^(.+) (\d+)$/); if (m && words.includes(m[1])) tm.name = tr(l, 'teamN', { n: m[2] }); });
-  markGame(); renderAll(); drawer.refresh();
+  // Everything on the game screen follows at once (board, team cards, power-up badges); a banner still showing in the old language goes.
+  hideBanner(); markGame(); renderAll(); refreshSnack(); drawer.refresh();
 }
 
 // ============================================================== BOOT

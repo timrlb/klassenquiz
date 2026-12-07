@@ -198,7 +198,7 @@ function record(alloc) {
   if (deltas.length) flyPoints(from, deltas, joker);
   if (prev) Sound.play('soft');
   else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
+  showSnack(() => prev ? tg('pointsCorrected') : snackText(alloc));
   // One message after the other: new leader, extra turn, new power-up.
   const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
   const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
@@ -216,15 +216,16 @@ function snackText(alloc) {
   if (v > 0 && won.every(tm => alloc[tm.id] === v)) return tg('snackMany', { n: '+' + v, count: won.length });
   return tg('snackSplit');
 }
-// Undo bar: visible for 5 seconds after points were given.
-let snackTimer = null;
-function showSnack(text) {
-  const el = $('snack'); $('snackText').textContent = text;
+// Undo bar: visible for 5 seconds after points were given. Its text is a function, so a language switch can redraw it.
+let snackTimer = null, snackLabel = null;
+function showSnack(label) {
+  const el = $('snack'); snackLabel = label; $('snackText').textContent = label();
   clearTimeout(toastTimer); $('toast').classList.remove('show');
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 5000);
 }
-function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; }
+function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; snackLabel = null; }
+function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
 function undo() {
   const u = undoState; hideSnack();
   if (!u || u.game !== game || !itemIndex.has(u.id)) return;

@@ -232,7 +232,8 @@ function renderPuBadge(card, tm) {
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
     card.append(b);
   }
-  const key = p.kind + (p.armed ? ':on' : '');
+  // The label is in the game language: a language switch mid-game must redraw it.
+  const key = gameLang() + ':' + p.kind + (p.armed ? ':on' : '');
   if (b.dataset.key !== key) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
