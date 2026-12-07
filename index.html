@@ -100,7 +100,7 @@ body.ready .app{opacity:1}
 .scorebar.many .team-name{font-size:clamp(11px,1vw,15px)}
 
 /* ---------- Board ---------- */
-.board{flex:1;min-height:0;display:grid;gap:clamp(7px,1vw,14px);padding:2px}
+.board{position:relative;flex:1;min-height:0;display:grid;gap:clamp(7px,1vw,14px);padding:2px}
 .category{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:18px;padding:8px 10px;min-width:0;overflow:hidden;color:#fff;font-weight:700;letter-spacing:.012em;line-height:1.18;
   font-size:clamp(10px,calc((100vw - 60px) / var(--cols,6) * .086),22px);
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);
@@ -426,8 +426,8 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .colheads{display:flex;justify-content:space-between;margin:0 64px 6px 50px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:var(--muted)}
 .score-inp{flex:0 0 96px!important;max-width:96px;text-align:center;font-weight:900!important}
 .qzlist{display:flex;flex-direction:column;gap:10px}
-.qz{position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:8px 10px 8px 24px;box-shadow:var(--sh1)}
-.qz-lang{position:absolute;left:0;top:0;width:46px;height:46px;background-size:100% 100%;background-repeat:no-repeat;clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}
+.qz{position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:8px 10px 8px 20px;box-shadow:var(--sh1)}
+.qz-lang{position:absolute;left:0;top:0;width:37px;height:37px;background-size:100% 100%;background-repeat:no-repeat;clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}
 .qz.active{box-shadow:0 0 0 2px var(--g2),var(--sh1)}
 .qz-main{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:6px 8px;border-radius:12px}
 .qz-title{font-weight:900;color:var(--ink);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -521,6 +521,20 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .inp.team-inp:focus{box-shadow:inset 0 0 0 2px var(--tc),0 0 0 4px var(--tc30)}
 .qtext.long,.atext.long{font-weight:750;letter-spacing:-.006em}
 .qtext.xlong,.atext.xlong{font-weight:700;letter-spacing:0}
+/* ---------- start screen ---------- */
+.board.prestart .tile{background:rgba(255,255,255,.5);pointer-events:none;box-shadow:0 0 0 1px var(--line)}
+.board.prestart .tile-num{background:none;color:#9aa0b8;opacity:.45}
+.startpanel{position:absolute;left:0;right:0;bottom:0;top:clamp(54px,12%,100px);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:clamp(22px,3vw,36px) clamp(26px,4vw,52px);border-radius:32px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
+.startbtn{display:inline-flex;align-items:center;gap:14px;border:0;border-radius:22px;padding:0 clamp(30px,3.6vw,48px);min-height:clamp(68px,8vh,88px);background:var(--brand);color:#fff;font-weight:900;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.005em;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 36px -14px rgba(55,48,163,.8);transition:transform .25s var(--spring)}
+.startbtn:hover{transform:translateY(-2px) scale(1.02)}
+.startbtn:active{transform:scale(.97)}
+.startbtn .ico{width:1.1em;height:1.1em}
+.startbtn .ico svg{stroke:none}
+.startmeta{color:var(--ink2);font-weight:750;font-size:clamp(14px,1.3vw,17px)}
+.startlink{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--g3);font-weight:850;font-size:clamp(14px,1.25vw,16px);padding:6px 10px;border-radius:12px}
+.startlink:hover{background:#eef0ff}
+.startlink .ico{width:18px;height:18px}
 
 </style>
 </head>
@@ -711,6 +725,7 @@ de: {
   duplicated: "Kopie erstellt und geöffnet",
   editQuiz: "Quiz bearbeiten",
   editScores: "Punktestand korrigieren",
+  editTeams: "Teams anpassen",
   editThisQuestion: "Diese Frage bearbeiten",
   emptyQuestion: "Für dieses Feld wurde noch keine Frage eingegeben.",
   endGame: "Spiel beenden",
@@ -757,8 +772,8 @@ de: {
   moveUp: "Nach oben",
   myQuizzes: "Meine Quizze",
   newGame: "Neues Spiel",
-  newGameConfirm: "Punkte und gespielte Fragen werden zurückgesetzt, die Joker neu versteckt. Teams und Fragen bleiben erhalten. Das Startteam wird ausgelost.",
-  newGameOk: "Neues Spiel starten",
+  newGameConfirm: "Punkte und gespielte Fragen werden zurückgesetzt, die Joker neu versteckt. Teams und Fragen bleiben erhalten. Danach geht es mit „Spiel starten“ weiter – dabei wird das Startteam ausgelost.",
+  newGameOk: "Zurücksetzen",
   newGameStarted: "Neues Spiel gestartet",
   newLead: "{name} übernimmt die Führung!",
   newQuiz: "Neues Quiz",
@@ -797,6 +812,8 @@ de: {
   questionImage: "Bild zur Frage",
   questionLabel: "Frage",
   questionPh: "Frage eingeben",
+  questionsN: "{n} Fragen",
+  questionsN_1: "1 Frage",
   quizDeleted: "Quiz gelöscht",
   quizMeta: "{cats} × {rows} · {filled}/{total} Fragen",
   quizOpened: "„{title}“ geöffnet",
@@ -824,7 +841,8 @@ de: {
   sounds: "Töne",
   splitAll: "Aufteilen · je +{n}",
   standings: "Zwischenstand",
-  startNewGame: "Neues Spiel starten",
+  startGame: "Spiel starten",
+  startNewGame: "Spiel zurücksetzen",
   startsFirst: "{name} beginnt!",
   statBigT: "Dicker Fang",
   statBigX: "{name} holte {n} Punkte mit einer einzigen Frage („{cat}“).",
@@ -864,6 +882,8 @@ de: {
   teamName: "Teamname",
   teamScores: "Punktestände",
   teamsHint: "Tippe oben auf ein Team, um es umzubenennen, seine Punkte zu korrigieren oder es an die Reihe zu nehmen.",
+  teamsN: "{n} Teams",
+  teamsN_1: "1 Team",
   teamsScores: "Teams & Punkte",
   tfShort: "W/F",
   tieAll: "Unentschieden!",
@@ -963,6 +983,7 @@ en: {
   duplicated: "Copy created and opened",
   editQuiz: "Edit quiz",
   editScores: "Correct scores",
+  editTeams: "Edit teams",
   editThisQuestion: "Edit this question",
   emptyQuestion: "No question has been entered for this tile yet.",
   endGame: "End game",
@@ -1009,8 +1030,8 @@ en: {
   moveUp: "Move up",
   myQuizzes: "My quizzes",
   newGame: "New game",
-  newGameConfirm: "Scores and played questions are reset and the jokers are hidden again. Teams and questions are kept. The starting team is drawn at random.",
-  newGameOk: "Start new game",
+  newGameConfirm: "Scores and played questions are reset and the jokers are hidden again. Teams and questions are kept. Then press “Start game” – the starting team is drawn at random.",
+  newGameOk: "Reset",
   newGameStarted: "New game started",
   newLead: "{name} takes the lead!",
   newQuiz: "New quiz",
@@ -1049,6 +1070,8 @@ en: {
   questionImage: "Image for the question",
   questionLabel: "Question",
   questionPh: "Enter question",
+  questionsN: "{n} questions",
+  questionsN_1: "1 question",
   quizDeleted: "Quiz deleted",
   quizMeta: "{cats} × {rows} · {filled}/{total} questions",
   quizOpened: "“{title}” opened",
@@ -1076,7 +1099,8 @@ en: {
   sounds: "Sounds",
   splitAll: "Split · +{n} each",
   standings: "Current standings",
-  startNewGame: "Start a new game",
+  startGame: "Start game",
+  startNewGame: "Reset game",
   startsFirst: "{name} goes first!",
   statBigT: "Big catch",
   statBigX: "{name} won {n} points with a single question (“{cat}”).",
@@ -1116,6 +1140,8 @@ en: {
   teamName: "Team name",
   teamScores: "Team scores",
   teamsHint: "Tap a team on the scoreboard to rename it, correct its score or make it their turn.",
+  teamsN: "{n} teams",
+  teamsN_1: "1 team",
   teamsScores: "Teams & scores",
   tfShort: "T/F",
   tieAll: "It's a draw!",
@@ -1215,6 +1241,7 @@ fr: {
   duplicated: "Copie créée et ouverte",
   editQuiz: "Modifier le quiz",
   editScores: "Corriger les scores",
+  editTeams: "Modifier les équipes",
   editThisQuestion: "Modifier cette question",
   emptyQuestion: "Aucune question n’a encore été saisie pour cette case.",
   endGame: "Terminer la partie",
@@ -1261,8 +1288,8 @@ fr: {
   moveUp: "Monter",
   myQuizzes: "Mes quiz",
   newGame: "Nouvelle partie",
-  newGameConfirm: "Les scores et les questions jouées sont réinitialisés, les jokers cachés à nouveau. Les équipes et les questions sont conservées. L’équipe qui commence est tirée au sort.",
-  newGameOk: "Lancer une nouvelle partie",
+  newGameConfirm: "Les scores et les questions jouées sont réinitialisés, les jokers cachés à nouveau. Les équipes et les questions sont conservées. Appuyez ensuite sur « Lancer la partie » : l’équipe qui commence est tirée au sort.",
+  newGameOk: "Réinitialiser",
   newGameStarted: "Nouvelle partie lancée",
   newLead: "{name} prend la tête !",
   newQuiz: "Nouveau quiz",
@@ -1301,6 +1328,8 @@ fr: {
   questionImage: "Image de la question",
   questionLabel: "Question",
   questionPh: "Saisir la question",
+  questionsN: "{n} questions",
+  questionsN_1: "1 question",
   quizDeleted: "Quiz supprimé",
   quizMeta: "{cats} × {rows} · {filled}/{total} questions",
   quizOpened: "« {title} » ouvert",
@@ -1328,7 +1357,8 @@ fr: {
   sounds: "Sons",
   splitAll: "Partager · +{n} chacun",
   standings: "Classement provisoire",
-  startNewGame: "Lancer une nouvelle partie",
+  startGame: "Lancer la partie",
+  startNewGame: "Réinitialiser la partie",
   startsFirst: "{name} commence !",
   statBigT: "Gros coup",
   statBigX: "{name} a gagné {n} points avec une seule question (« {cat} »).",
@@ -1368,6 +1398,8 @@ fr: {
   teamName: "Nom de l’équipe",
   teamScores: "Scores des équipes",
   teamsHint: "Touchez une équipe sur le tableau des scores pour la renommer, corriger ses points ou lui donner la main.",
+  teamsN: "{n} équipes",
+  teamsN_1: "1 équipe",
   teamsScores: "Équipes et scores",
   tfShort: "V/F",
   tieAll: "Égalité !",
@@ -1467,6 +1499,7 @@ es: {
   duplicated: "Copia creada y abierta",
   editQuiz: "Editar quiz",
   editScores: "Corregir puntuación",
+  editTeams: "Editar equipos",
   editThisQuestion: "Editar esta pregunta",
   emptyQuestion: "Todavía no se ha escrito ninguna pregunta para esta casilla.",
   endGame: "Terminar partida",
@@ -1513,8 +1546,8 @@ es: {
   moveUp: "Subir",
   myQuizzes: "Mis quizzes",
   newGame: "Nueva partida",
-  newGameConfirm: "Se reinician las puntuaciones y las preguntas jugadas, y los comodines se vuelven a esconder. Los equipos y las preguntas se mantienen. El equipo que empieza se sortea.",
-  newGameOk: "Empezar nueva partida",
+  newGameConfirm: "Se reinician las puntuaciones y las preguntas jugadas, y los comodines se vuelven a esconder. Los equipos y las preguntas se mantienen. Después pulsa «Empezar partida»: el equipo que empieza se sortea.",
+  newGameOk: "Reiniciar",
   newGameStarted: "Nueva partida iniciada",
   newLead: "¡{name} toma la delantera!",
   newQuiz: "Nuevo quiz",
@@ -1553,6 +1586,8 @@ es: {
   questionImage: "Imagen de la pregunta",
   questionLabel: "Pregunta",
   questionPh: "Escribir la pregunta",
+  questionsN: "{n} preguntas",
+  questionsN_1: "1 pregunta",
   quizDeleted: "Quiz eliminado",
   quizMeta: "{cats} × {rows} · {filled}/{total} preguntas",
   quizOpened: "«{title}» abierto",
@@ -1580,7 +1615,8 @@ es: {
   sounds: "Sonidos",
   splitAll: "Repartir · +{n} cada uno",
   standings: "Clasificación provisional",
-  startNewGame: "Empezar una nueva partida",
+  startGame: "Empezar partida",
+  startNewGame: "Reiniciar partida",
   startsFirst: "¡Empieza {name}!",
   statBigT: "Gran botín",
   statBigX: "{name} ganó {n} puntos con una sola pregunta («{cat}»).",
@@ -1620,6 +1656,8 @@ es: {
   teamName: "Nombre del equipo",
   teamScores: "Puntuaciones",
   teamsHint: "Toca un equipo en el marcador para cambiarle el nombre, corregir sus puntos o darle el turno.",
+  teamsN: "{n} equipos",
+  teamsN_1: "1 equipo",
   teamsScores: "Equipos y puntos",
   tfShort: "V/F",
   tieAll: "¡Empate!",
@@ -1737,18 +1775,20 @@ const ICONS = {
   fire: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.2 3.6-8.3.4 2 1.6 3.1 2.6 3.6.2-2.8 1.6-5.2 3.8-6.6-.4 3 1.4 4.7 2.4 6.4.9 1.5 1.1 2.8 1.1 4.9C19 18.4 15.9 21 12 21z"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
   swap: '<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',
-  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'
 };
 // Flag corners for the quiz list: colour bands drawn for a triangle (corner at the top left).
 const CORNER_FLAGS = (() => {
   const band = (a, b, c) => '<polygon points="' + [a, 0, b, 0, 0, b, 0, a].join(' ') + '" fill="' + c + '"/>';
   const svg = inner => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34">' + inner + '</svg>';
   return {
-    de: svg(band(0, 15.5, '#000') + band(15.5, 24.8, '#dd0000') + band(24.8, 34, '#ffce00')),
-    fr: svg(band(0, 15.5, '#0055a4') + band(15.5, 24.8, '#fff') + band(24.8, 34, '#ef4135')),
-    es: svg(band(0, 14, '#c60b1e') + band(14, 27, '#ffc400') + band(27, 34, '#c60b1e')),
-    en: svg('<rect width="34" height="34" fill="#012169"/><path d="M0 0L34 34" stroke="#fff" stroke-width="7"/><path d="M-1 1.5L33 35.5" stroke="#c8102e" stroke-width="2.4"/>'
-      + '<rect x="25" width="9" height="34" fill="#fff"/><rect y="25" width="34" height="9" fill="#fff"/><rect x="28" width="6" height="34" fill="#c8102e"/><rect y="28" width="34" height="6" fill="#c8102e"/>')
+    de: svg(band(0, 17, '#000') + band(17, 25.5, '#dd0000') + band(25.5, 34, '#ffce00')),
+    fr: svg(band(0, 17, '#0055a4') + band(17, 25.5, '#fff') + band(25.5, 34, '#ef4135')),
+    es: svg(band(0, 15.5, '#c60b1e') + band(15.5, 28, '#ffc400') + band(28, 34, '#c60b1e')),
+    // Union Jack with its centre at (15|15), so the cross sits inside the visible corner.
+    en: svg('<rect width="34" height="34" fill="#012169"/><path d="M-5-5L35 35M-5 35L35-5" stroke="#fff" stroke-width="6"/><path d="M-5-5L35 35M-5 35L35-5" stroke="#c8102e" stroke-width="2"/>'
+      + '<path d="M15 0V34M0 15H34" stroke="#fff" stroke-width="8"/><path d="M15 0V34M0 15H34" stroke="#c8102e" stroke-width="4.4"/>')
   };
 })();
 function flagImg(l) { return h('img', { class: 'flag', src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FLAGS[l]), alt: '', width: '36', height: '24', draggable: 'false' }); }
@@ -1966,6 +2006,9 @@ function sanitizeGame(raw, q) {
   g.finishedShown = !!(raw && raw.finishedShown);
   g.decidedShown = !!(raw && raw.decidedShown);
   g.ended = !!(raw && raw.ended);
+  // Games from before the start screen count as started as soon as anything happened in them.
+  g.started = raw && typeof raw.started === 'boolean' ? raw.started : Object.keys(g.played).length > 0 || g.teams.some(tm => tm.adjust);
+  g.turnSet = !!(raw && raw.turnSet);
   g.turn = raw && typeof raw.turn === 'string' && g.teams.some(tm => tm.id === raw.turn) ? raw.turn : g.teams[0].id;
   ensureJokers(q, g);
   return g;
@@ -1991,9 +2034,9 @@ function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (
 function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc12:' + rgba(c, 0.12) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
-function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.jokers = []; g.turn = randomTeam(g); }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; g.turn = randomTeam(g); }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
 // Hidden jokers: spread over rows and columns as evenly as possible.
@@ -2259,7 +2302,7 @@ function renderTeams(opts) {
     card.setAttribute('style', teamVars(tm));
     card.querySelector('.team-name-text').textContent = tm.name;
     card.querySelector('.team-turn').textContent = tg('turnLabel');
-    card.classList.toggle('active', turnOn && game.turn === tm.id && !rolling);
+    card.classList.toggle('active', turnOn && game.started && game.turn === tm.id && !rolling);
     const sc = teamScore(tm), el = card.querySelector('.team-score'), prev = shownScores.has(tm.id) ? shownScores.get(tm.id) : sc;
     card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
     if (sc !== prev) {
@@ -2269,6 +2312,8 @@ function renderTeams(opts) {
     shownScores.set(tm.id, sc);
   });
   requestAnimationFrame(fitTeamNames);
+  const sm = $('board').querySelector('.startmeta');
+  if (sm) sm.textContent = tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz));
   // The crown moves only once the numbers have finished counting.
   const crown = () => { const lead = leaders(); game.teams.forEach(tm => { const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (card) card.classList.toggle('lead', lead.includes(tm)); }); };
   clearTimeout(renderTeams.crownTm);
@@ -2349,12 +2394,20 @@ function renderBoard(intro) {
       class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : ''),
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
       'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : ''),
-      onclick: e => openQuestion(it.id, e.currentTarget)
+      disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
     }, h('span', { class: 'tile-num' }, String(p)));
     if (it.id === justPlayed) flipEl = btn;
     b.append(btn);
   }));
   justPlayed = null;
+  // Before the game starts: categories readable, tiles faded, one big start button in the middle.
+  b.classList.toggle('prestart', !game.started);
+  if (!game.started) {
+    b.append(h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
+      h('button', { class: 'startbtn', onclick: startGame }, icon('play'), h('span', null, tg('startGame'))),
+      h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz))),
+      h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')))));
+  }
   if (flipEl && !reducedMotion() && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
   updateProgress();
   requestAnimationFrame(fitBoard);
@@ -2394,7 +2447,7 @@ function teamActions(tm) {
   list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); openScoreEditor(); } }, icon('trophy'), t('editScores')));
   modal({ title: tm.name, body: list, actions: [{ label: t('close'), value: null }], dismiss: null });
 }
-function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; markGame(); renderTeams(); Sound.play('turn'); }
+function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; if (!game.started) game.turnSet = true; markGame(); renderTeams(); Sound.play('turn'); }
 function stopRoll() {
   rollTimers.forEach(clearTimeout); rollTimers = []; if (!rolling) return;
   rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); hideBanner();
@@ -2735,7 +2788,7 @@ function showResults() {
   const inPodium = new Set(podiumEntries);
   $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', { style: teamVars(e.team) }, h('span', null, e.rank + '.', h('i', { class: 'dot' }), e.team.name), h('b', null, String(e.score)))));
   $('resultsNewGame').classList.toggle('hidden', !complete);
-  $('resultsEnd').classList.toggle('hidden', complete);
+  $('resultsEnd').classList.toggle('hidden', complete || !game.started);
   const stats = complete ? highlights(entries) : [];
   const statEls = stats.map(x => h('div', { class: 'stat', style: x.tm ? teamVars(x.tm) : '' }, h('span', { class: 'sic' + (x.tm ? '' : ' gold') }, icon(x.ic)), h('div', null, h('b', null, x.title), h('span', null, x.text))));
   $('resultsStats').replaceChildren(...statEls);
@@ -2808,12 +2861,24 @@ function highlights(entries) {
 function hideResults() { podiumTimers.forEach(clearTimeout); podiumTimers = []; $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 
 // ------------------------------------------------------------ game flow
+// "Spiel zurücksetzen": back to the start screen.
 async function newGameFlow() {
-  if (!(await uiConfirm(t('newGameConfirm'), { title: t('newGame'), ok: t('newGameOk') }))) return;
+  if (!(await uiConfirm(t('newGameConfirm'), { title: t('startNewGame'), ok: t('newGameOk') }))) return;
   hideSnack(); clearFollowUps(); stopRoll();
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
-  hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll(); renderBoard(true);
-  if (turnsActive()) rollTimers.push(setTimeout(rollStart, 600)); else toast(tg('newGameStarted'));
+  hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll();
+}
+// "Spiel starten": the board comes to life and the starting team is drawn.
+function startGame() {
+  if (game.started) return;
+  game.started = true;
+  if (!game.turnSet) game.turn = randomTeam(game);
+  game.turnSet = false; markGame(); flush();
+  Sound.play('open');
+  const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) rollTimers.push(setTimeout(rollStart, 450)); else toast(tg('newGameStarted')); };
+  const panel = $('board').querySelector('.startcard');
+  if (panel && panel.animate && !reducedMotion()) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
+  else go();
 }
 function openScoreEditor() {
   const list = h('div', { class: 'score-edit-list' });
@@ -3191,7 +3256,8 @@ const PAGES = {
     const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
     if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
     wrap.append(fieldC(t('topicLabel'), topic, LIMITS.topic, h('small', { class: 'field-hint' }, t('topicHint'))));
-    wrap.append(h('div', { class: 'field' }, h('span', null, t('gameLanguage')),
+    wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('gameLanguage'))));
+    wrap.append(h('div', { class: 'field' },
       h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
         h('button', { class: 'langbtn' + (l === quiz.lang ? ' active' : ''), 'aria-pressed': l === quiz.lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setGameLang(l) },
           flagImg(l), h('span', null, I18N[l].langSelf)))),
@@ -3542,7 +3608,7 @@ async function boot() {
   document.body.classList.add('ready');
   detectInversion(); setTimeout(detectInversion, 1200);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
-  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, flush, store, quizzes, games, teamScore, isComplete, get mode() { return Store.mode; } };
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; } };
 }
 boot();
 })();
