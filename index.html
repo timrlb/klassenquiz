@@ -646,7 +646,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
   <div class="dialog">
     <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close">×</button></div>
     <div class="hintpill" data-i18n="teacherHint"></div>
-    <div class="btnrow"><button class="btn primary" id="printBtn" data-i18n="print"></button><span class="subtle" id="teacherJokerInfo"></span></div>
+    <div class="btnrow"><button class="btn primary" id="printBtn" data-i18n="print"></button></div>
     <div class="keylist" id="keylist"></div>
   </div>
 </section>
@@ -705,8 +705,8 @@ de: {
   aiIntro: "Erzeugt einen fertigen Auftrag zum Kopieren. Füge ihn in ChatGPT, Claude o. Ä. ein und kopiere danach die Tabelle aus der Antwort in dieses Feld.",
   aiLang: "Sprache der Fragen",
   aiPoints: "Punktwerte",
-  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\nGib zu jeder Frage eine kurze, eindeutige Musterantwort an.\nAusgabe: ausschließlich eine Tabelle mit genau vier Spalten: Kategorie | Punkte | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.",
-  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\nMische die Fragetypen: offene Fragen (Typ „offen“), Multiple Choice (Typ „mc“) und Wahr/Falsch (Typ „wf“).\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Typ | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: bei „offen“ eine kurze, eindeutige Musterantwort; bei „mc“ vier Antwortmöglichkeiten, getrennt durch Semikolon, die richtige mit * markiert (z. B. *Paris; Rom; Madrid; Berlin); bei „wf“ nur „wahr“ oder „falsch“.",
+  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\nGib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau vier Spalten: Kategorie | Punkte | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.",
+  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\nMische die Fragetypen: offene Fragen (Typ „offen“), Multiple Choice (Typ „mc“) und Wahr/Falsch (Typ „wf“).\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Typ | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: bei „offen“ eine kurze, eindeutige Lösung; bei „mc“ vier Antwortmöglichkeiten, getrennt durch Semikolon, die richtige mit * markiert (z. B. *Paris; Rom; Madrid; Berlin); bei „wf“ nur „wahr“ oder „falsch“.",
   aiTitle: "Fragen mit KI erstellen",
   aiTopic: "Thema",
   aiTopicFallback: "[Thema eintragen]",
@@ -716,8 +716,8 @@ de: {
   aiTypesOpen: "Nur offene",
   answerImage: "Bild zur Antwort",
   answerLabel: "Lösung",
-  answerMissing: "Musterantwort fehlt",
-  answerPh: "Musterantwort (erscheint erst auf Knopfdruck)",
+  answerMissing: "Lösung fehlt",
+  answerPh: "Lösung (erscheint erst auf Knopfdruck)",
   applyPoints: "Punkte übernehmen",
   applyTable: "Übernehmen",
   asNewQuiz: "Als neues Quiz",
@@ -821,7 +821,7 @@ de: {
   newQuiz: "Neues Quiz",
   newTotalFor: "Neuer Punktestand für {name}",
   nextQuestion: "Nächste Frage",
-  noAnswer: "Keine Musterantwort hinterlegt.",
+  noAnswer: "Keine Lösung hinterlegt.",
   noJokers: "Keine Joker in diesem Quiz.",
   noPoints: "Keine Punkte",
   noStorage: "Dieser Browser erlaubt kein dauerhaftes Speichern. Änderungen gehen beim Schließen verloren. Bitte das Quiz als Datei sichern.",
@@ -1081,7 +1081,7 @@ en: {
   newQuiz: "New quiz",
   newTotalFor: "New total for {name}",
   nextQuestion: "Next question",
-  noAnswer: "No model answer provided.",
+  noAnswer: "No answer provided.",
   noJokers: "No jokers in this quiz.",
   noPoints: "No points",
   noStorage: "This browser doesn't allow permanent storage. Changes are lost when you close it. Please save the quiz as a file.",
@@ -1341,7 +1341,7 @@ fr: {
   newQuiz: "Nouveau quiz",
   newTotalFor: "Nouveau total pour {name}",
   nextQuestion: "Question suivante",
-  noAnswer: "Aucune réponse modèle.",
+  noAnswer: "Aucune réponse indiquée.",
   noJokers: "Aucun joker dans ce quiz.",
   noPoints: "Aucun point",
   noStorage: "Ce navigateur n’autorise pas l’enregistrement durable. Les modifications seront perdues à la fermeture. Enregistrez le quiz dans un fichier.",
@@ -1496,7 +1496,7 @@ es: {
   aiTypesOpen: "Solo abiertas",
   answerImage: "Imagen de la respuesta",
   answerLabel: "Respuesta",
-  answerMissing: "Falta la respuesta modelo",
+  answerMissing: "Falta la respuesta",
   answerPh: "Respuesta modelo (solo se muestra al revelarla)",
   applyPoints: "Aplicar puntos",
   applyTable: "Aplicar",
@@ -1601,7 +1601,7 @@ es: {
   newQuiz: "Nuevo quiz",
   newTotalFor: "Nuevo total para {name}",
   nextQuestion: "Siguiente pregunta",
-  noAnswer: "No hay respuesta modelo.",
+  noAnswer: "No hay respuesta.",
   noJokers: "Este quiz no tiene comodines.",
   noPoints: "Sin puntos",
   noStorage: "Este navegador no permite guardar de forma permanente. Los cambios se perderán al cerrarlo. Guarda el quiz como archivo.",
@@ -2989,7 +2989,6 @@ function keyEntry(it, r) {
 function buildKeys() {
   const kl = $('keylist'), pr = $('printable'); kl.replaceChildren(); pr.replaceChildren();
   const jokerTxt = quiz.jokers.count ? tn('jokerKeyInfo', Math.min(quiz.jokers.count, itemIndex.size), { factor: quiz.jokers.factor }) : t('noJokers');
-  $('teacherJokerInfo').textContent = jokerTxt;
   const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
   pr.append(h('header', { class: 'k-head' },
     h('div', { class: 'k-brand' }, APP_NAME + ' · ' + t('teacherTitle')),
