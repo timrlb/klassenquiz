@@ -54,6 +54,21 @@ async def main():
         s3 = await scores(); exp = list(s2); exp[a3] += val(jk[0])
         check(errors, 'joker: double value to the active team', s3 == exp, s3, 'expected', exp)
         check(errors, 'joker entry is marked', await pg.evaluate(f'__cq.game.played["{jid}"].jk === true'))
+        # uneven split 90/10: the tile's colours follow the points (band areas, diagonal), the even split stays half/half
+        import re
+        async def seams(i):
+            st = await tiles.nth(i).get_attribute('style')
+            return [round(float(x) + 0.4, 1) for x in re.findall(r'rgba\(255, ?255, ?255, ?0?\.85\) ([\d.]+)%', st)][::2]
+        check(errors, 'even split: seam in the middle', await seams(normal[1]) == [50.0], await seams(normal[1]))
+        s = await scores(); v = val(normal[2]); small = v // 10
+        await tiles.nth(normal[2]).click(); await settle(pg, 700); await pg.click('#revealBtn'); await settle(pg, 900)
+        await pg.locator('.achip.neutral').last.click(); await settle(pg, 300)
+        await pg.locator('#customAward input').nth(0).fill(str(v - small)); await pg.locator('#customAward input').nth(1).fill(str(small))
+        await pg.locator('#customAward .btn.primary').click(); await settle(pg, 2200)
+        check(errors, 'uneven split booked', await scores() == [s[0] + v - small, s[1] + small], await scores())
+        exp_seam = round((1 - ((1 - 0.9) / 2) ** 0.5) * 100, 1)   # band for 90 % of the area
+        check(errors, 'uneven split: tile colours follow the points', await seams(normal[2]) == [exp_seam], await seams(normal[2]), 'expected', exp_seam)
+        await pg.screenshot(path=SH+'10b_uneven_tile.png')
         # make first unplayed question MC via editor, second TF
         await pg.click('#menuBtn'); await settle(pg, 500); await pg.screenshot(path=SH+'11_menu.png')
         await pg.locator('.mitem', has_text='Quiz bearbeiten').click(); await settle(pg, 500)

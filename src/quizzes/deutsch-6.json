@@ -1,5 +1,5 @@
 {
- "topic": "Wortarten, Satzglieder & Kommas (Deutsch 6)",
+ "topic": "Wortarten, Satzglieder & Kommata (Deutsch 6)",
  "lang": "de",
  "points": [
   100,
@@ -325,11 +325,11 @@
      ]
     },
     {
-     "q": "Setze die fehlenden Kommas:\n„Lisa die neben mir sitzt hat heute Geburtstag.“",
-     "a": "Lisa, die neben mir sitzt, hat heute Geburtstag.\nEin eingeschobener Relativsatz wird vorne und hinten durch Kommas abgetrennt."
+     "q": "Setze die fehlenden Kommata:\n„Lisa die neben mir sitzt hat heute Geburtstag.“",
+     "a": "Lisa, die neben mir sitzt, hat heute Geburtstag.\nEin eingeschobener Relativsatz wird vorne und hinten durch Kommata abgetrennt."
     },
     {
-     "q": "Setze die drei fehlenden Kommas:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“",
+     "q": "Setze die drei fehlenden Kommata:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“",
      "a": "Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.\n(Nebensatz · Aufzählung · vor „aber“)"
     }
    ]

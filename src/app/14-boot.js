@@ -65,7 +65,8 @@ async function boot() {
   if (seeded < SEED_VERSION || !store.order.length) {
     const have = new Set(Object.values(quizzes).map(q => q.topic.trim().toLowerCase()));
     defaultQuizzes().forEach(q => {
-      if (have.has(q.topic.trim().toLowerCase())) return;
+      const key = q.topic.trim().toLowerCase();
+      if (have.has(key) || (SEED_OLD_TOPICS[key] || []).some(o => have.has(o))) return;
       quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id);
     });
   }

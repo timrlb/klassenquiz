@@ -99,6 +99,23 @@ async def main():
         check(errors, 'import keeps existing quizzes', order[:2] == ['qOld', 'qNew'])
         await ctx.close()
 
+        # ------------------------------------------------- device from before a default quiz was renamed
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror-seed', str(e))))
+        await pg.goto(SAME_ORIGIN)
+        q_k = {'id': 'qK', 'topic': 'Wortarten, Satzglieder & Kommas (Deutsch 6)', 'points': [100], 'categories': [{'id': 'cK', 'name': 'Kommasetzung', 'items': [{'id': 'iK', 'q': 'Setze die fehlenden Kommas', 'a': 'A'}]}]}
+        await pg.evaluate('''async ([meta, q]) => { await new Promise((res, rej) => { const r = indexedDB.open('classroom-quiz', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('kv');
+          r.onsuccess = () => { const db = r.result, tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+            st.clear(); st.put(meta, 'meta'); st.put(q, 'quiz:qK'); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = rej; }; r.onerror = rej; }); }''',
+                          [{'order': ['qK'], 'activeId': 'qK', 'seed': 1}, q_k])
+        await pg.goto(URL); await ready(pg)
+        topics = await pg.evaluate('__cq.store.order.map(id => __cq.quizzes[id].topic)')
+        check(errors, 'renamed default quiz is not added a second time', topics[0] == q_k['topic'] and not any('Kommata' in t for t in topics), topics)
+        check(errors, 'the other default quizzes are added once', len(topics) == len(set(topics)) and len(topics) > 1, topics)
+        await ctx.close()
+
         # ---------------------------------------------------------------- localStorage fallback
         ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
         await ctx.add_init_script("Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true });")

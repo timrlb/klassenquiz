@@ -56,7 +56,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - Quiz: `{id, topic, lang, points[], categories[{id, name, items[{id, q, a, img, aimg, type: 'open'|'mc'|'tf', opts[{t, ok}], tf}]}], updated}`
 - Spiel: `{teams[{id, name, adjust}], played{itemId: {alloc{teamId: punkte}, at, rt, jk, turn, all}}, jokers[itemIds], started, turnSet, turn, finishedShown, decidedShown, ended}`. Teamstand = `adjust` + Summe der `alloc`.
 - Export: `{app: 'classroom-quiz', format: 2, quiz: {topic, lang, points, categories}}`, Dateiname immer „Klassenquiz - <Thema>.json“.
-- Neue Beispielquizze: JSON in `src/quizzes`, in `DEFAULTS` eintragen, `SEED_VERSION` in `src/app/04-model.js` erhöhen (bestehende Geräte bekommen fehlende Quizze einmalig, Abgleich über das Thema).
+- Neue Beispielquizze: JSON in `src/quizzes`, in `DEFAULTS` eintragen, `SEED_VERSION` in `src/app/04-model.js` erhöhen (bestehende Geräte bekommen fehlende Quizze einmalig, Abgleich über das Thema). Wird das Thema eines Beispielquiz geändert, den alten Titel in `SEED_OLD_TOPICS` eintragen, sonst bekommen alte Geräte es beim nächsten Abgleich doppelt. Vorhandene Quizze auf den Geräten werden nie umbenannt (z. B. „Kommas“ → „Kommata“, Dez. 2026, nur für neue Geräte).
 
 ## Sprachen
 
@@ -70,6 +70,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - **„Wer ist dran?“** ist immer an (nicht abschaltbar); nach jeder Frage ist das nächste Team dran.
 - **Teams:** 1–6, Farben fest nach Position: Koralle, Himmelblau, Grün, Orange, Türkis, Violett (`TEAM_COLORS`). Keine freie Farbwahl, kein Farbpunkt vor den Namen, Namenslänge begrenzt.
 - **Punktwertung muss fehlerfrei sein:** 5 s „Rückgängig“, spätere Korrektur über das Feld, Teil- und Minuspunkte über freie Verteilung, Gesamtstand direkt änderbar.
+- **Gespielte Felder** zeigen die Farbe des Teams, das gepunktet hat. Bei geteilten Punkten diagonale Streifen, Fläche anteilig zu den Punkten (mindestens 4 %, damit kleine Anteile sichtbar bleiben); Minuspunkte färben nicht.
 - **Spielende:** Meldung, sobald ein Team uneinholbar ist; Siegerehrung mit Podest (bessere Plätze eher links) und Highlights. Beenden jederzeit über den Pokal.
 - **Joker** (Menü „Joker & Power-Ups“, ein Schalter für alle Quizze, Standard an):
   - immer ×2, Anzahl `round(Fragen / 6)`, höchstens 10 (25 → 4, 30 → 5);

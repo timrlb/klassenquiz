@@ -111,16 +111,21 @@ function rollStart() {
   rollTimers.push(setTimeout(announce, tAcc + 450));
 }
 
-// Back of a played tile: pale team tint(s), split proportionally when points were shared.
-// Shared points: equal diagonal bands, first team top left, last team bottom right, with a thin white seam.
+// Back of a played tile: pale team tint(s). Shared points: diagonal bands, first team top left, last team bottom right,
+// each band's area in proportion to the team's points (at least 4 % so a small share stays visible), with a thin white seam.
 function playedBackground(entry) {
-  const cols = game.teams.filter(tm => allocOf(entry, tm.id) > 0).map(tm => rgba(teamColor(tm), 0.36));
-  if (!cols.length) return 'none';
-  if (cols.length === 1) return 'linear-gradient(' + cols[0] + ',' + cols[0] + ')';
-  const stops = [], n = cols.length, seam = 'rgba(255,255,255,.85)';
-  cols.forEach((c, i) => {
-    const a = (i / n) * 100, b = ((i + 1) / n) * 100;
-    stops.push(c + ' ' + (i ? a + 0.6 : a).toFixed(2) + '%', c + ' ' + (i < n - 1 ? b - 0.6 : b).toFixed(2) + '%');
+  const parts = game.teams.map(tm => ({ c: rgba(teamColor(tm), 0.36), p: allocOf(entry, tm.id) })).filter(x => x.p > 0);
+  if (!parts.length) return 'none';
+  if (parts.length === 1) return 'linear-gradient(' + parts[0].c + ',' + parts[0].c + ')';
+  const total = parts.reduce((s, x) => s + x.p, 0), MIN = 0.04;
+  const shares = parts.map(x => Math.max(x.p / total, MIN)), sum = shares.reduce((s, x) => s + x, 0);
+  // A diagonal gradient position t covers the area 2t² up to the middle (and 1 - 2(1-t)² after it): invert that.
+  const pos = a => a <= 0.5 ? Math.sqrt(a / 2) : 1 - Math.sqrt((1 - a) / 2);
+  const stops = [], n = parts.length, seam = 'rgba(255,255,255,.85)';
+  let acc = 0;
+  parts.forEach((x, i) => {
+    const a = pos(acc) * 100; acc += shares[i] / sum; const b = i < n - 1 ? pos(acc) * 100 : 100;
+    stops.push(x.c + ' ' + (i ? a + 0.6 : a).toFixed(2) + '%', x.c + ' ' + (i < n - 1 ? b - 0.6 : b).toFixed(2) + '%');
     if (i < n - 1) stops.push(seam + ' ' + (b - 0.4).toFixed(2) + '%', seam + ' ' + (b + 0.4).toFixed(2) + '%');
   });
   return 'linear-gradient(to bottom right,' + stops.join(',') + ')';
