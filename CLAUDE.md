@@ -1,7 +1,7 @@
 # Klassenquiz – Arbeitsanleitung für Claude
 
 Team-Quiz im Stil von „Jeopardy“ für den Unterricht. Die Lehrkraft moderiert es live auf einem **iPad Pro 12,9"** (Safari, auch als Home-Bildschirm-App) per Beamer vor der Klasse.
-Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner `/`). Die App ist **eine einzige HTML-Datei**, läuft offline und speichert alles lokal im Browser.
+Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner `/`). Die App ist **eine einzige HTML-Datei**, läuft offline und speichert alles lokal im Browser. Dazu kommt `sw.js` (Service Worker), damit die gehostete App auch ohne Internet startet.
 
 ## Zusammenarbeit
 
@@ -22,6 +22,7 @@ Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner
 | `src/app/*.js` | gesamte Logik, nach Themen aufgeteilt (`01-core` … `14-boot`). `build.py` hängt die Dateien in Namensreihenfolge aneinander und legt **eine** Funktion darum: alle Teile teilen sich einen Gültigkeitsbereich, Reihenfolge zählt (z. B. `boot()` zuletzt). Neue Datei = neue Nummer. |
 | `src/quizzes/*.json` | Beispielquizze für neue Geräte (Reihenfolge in `tools/build.py`, `DEFAULTS`) |
 | `index.html` | **gebaute** App, wird von Pages ausgeliefert. Nie direkt bearbeiten. |
+| `src/sw.js` → `sw.js` | Service Worker für den Offline-Start, ebenfalls von `build.py` gebaut (Version = Hash der index.html, Dateiliste aus Template und Manifest). |
 | `manifest.webmanifest`, `*.png` | Home-Bildschirm-App und Icons |
 | `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `fonts.py`, `icons.py` + `icon.svg` |
 | `tests/` | Browser-Tests (Playwright) mit echten Prüfungen (`check()` aus `_common.py`), Start mit `tests/run.py` |
@@ -41,6 +42,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 
 - Tests brauchen Playwright (Python) und Chrome/Chromium (gefunden werden `/usr/bin/google-chrome`, `/opt/pw-browsers/chromium` oder `KQ_CHROME`). Jeder Test prüft Erwartungen mit `check(errors, 'Beschreibung', bedingung)`; ein Test gilt nur als bestanden, wenn alle Prüfungen halten und die Seite keinen Fehler warf. Neue Funktionen bekommen neue Prüfungen, besonders alles rund um Punkte und gespeicherte Daten (`test_scoring`, `test_joker_*`, `test_storage`). Screenshots landen in `shots/` (nicht im Repo) und sollten bei UI-Änderungen angesehen werden, Viewport 1366×1024 = iPad quer.
 - `window.__cq` stellt für Tests Interna bereit: `quiz`, `game`, `settings`, `store`, `quizzes`, `games`, `teamScore`, `isComplete`, `startGame`, `flush`, `parseTable`, `ensureJokers`, `jokerCount`, `mode`.
+- **Offline-Start:** `sw.js` holt die Seite immer zuerst aus dem Netz (neue Versionen sofort, ohne Browser-Cache) und nimmt die gespeicherte Kopie, wenn kein Netz da ist oder nach 3 s nichts kommt. Manifest und Icons kommen aus dem Speicher. Der Service Worker fasst IndexedDB/localStorage nie an. Registrierung nur über http(s), nicht bei der Datei „Klassenquiz.html“. `tests/test_offline.py` prüft Offline-Start, Update und hängendes Netz.
 - Pages und Safari cachen bis ca. 10 Minuten. Bei geänderten Icons oder Manifest `?v=N` in `src/template.html` und `manifest.webmanifest` hochzählen.
 - Commit-Nachrichten auf Englisch.
 

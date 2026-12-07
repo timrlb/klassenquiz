@@ -35,7 +35,7 @@ Alle Quizze und Spielstände werden **nur lokal im Browser des jeweiligen Gerät
 
 ## Tipp fürs iPad
 
-In Safari öffnen und **Teilen → Zum Home-Bildschirm** wählen. Das Quiz startet dann wie eine App im Vollbild ohne Browserleiste.
+In Safari öffnen und **Teilen → Zum Home-Bildschirm** wählen. Das Quiz startet dann wie eine App im Vollbild ohne Browserleiste. Nach dem ersten Öffnen mit Internet startet es auch ohne Netz, etwa bei schlechtem Schul-WLAN.
 
 ## Weiterentwickeln
 
