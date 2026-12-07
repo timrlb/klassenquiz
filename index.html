@@ -942,6 +942,10 @@ de: {
   powerUps: "Aufhol-Power-Ups",
   previousAward: "Bisher vergeben: {list}. Eine neue Vergabe ersetzt diese.",
   print: "Drucken / als PDF sichern",
+  printFailed: "Drucken hat nicht geklappt. Öffne die App in Safari und drucke dort.",
+  printPreparing: "Druckansicht wird vorbereitet …",
+  printShareHint: "Tippe im Teilen-Menü auf „Drucken“ oder „In Dateien sichern“.",
+  printTapAgain: "Fertig. Tippe noch einmal auf „Drucken“.",
   progressLabel: "{n} von {total} Fragen gespielt",
   promptCopied: "Auftrag kopiert. In die KI einfügen und danach die Antwort-Tabelle in Schritt 3 einfügen.",
   puArmed: "Schon eingesetzt. Wirkt bei der nächsten Frage.",
@@ -1244,6 +1248,10 @@ en: {
   powerUps: "Catch-up power-ups",
   previousAward: "Previously awarded: {list}. A new allocation replaces it.",
   print: "Print / save as PDF",
+  printFailed: "Printing didn’t work. Open the app in Safari and print there.",
+  printPreparing: "Preparing the print view …",
+  printShareHint: "In the share menu, tap “Print” or “Save to Files”.",
+  printTapAgain: "Ready. Tap “Print” once more.",
   progressLabel: "{n} of {total} questions played",
   promptCopied: "Request copied. Paste it into the AI, then paste the table from its reply in step 3.",
   puArmed: "Already in use. Takes effect on the next question.",
@@ -1546,6 +1554,10 @@ fr: {
   powerUps: "Power-ups de rattrapage",
   previousAward: "Déjà attribué : {list}. Une nouvelle attribution la remplace.",
   print: "Imprimer / enregistrer en PDF",
+  printFailed: "L’impression n’a pas fonctionné. Ouvrez l’application dans Safari et imprimez depuis Safari.",
+  printPreparing: "Préparation de l’aperçu d’impression …",
+  printShareHint: "Dans le menu Partager, touchez « Imprimer » ou « Enregistrer dans Fichiers ».",
+  printTapAgain: "Prêt. Touchez à nouveau « Imprimer ».",
   progressLabel: "{n} questions jouées sur {total}",
   promptCopied: "Consigne copiée. Collez-la dans l’IA, puis collez le tableau de sa réponse à l’étape 3.",
   puArmed: "Déjà activé. Agit sur la question suivante.",
@@ -1848,6 +1860,10 @@ es: {
   powerUps: "Potenciadores para remontar",
   previousAward: "Asignado antes: {list}. Una nueva asignación lo sustituye.",
   print: "Imprimir / guardar como PDF",
+  printFailed: "No se pudo imprimir. Abre la app en Safari e imprime desde allí.",
+  printPreparing: "Preparando la vista de impresión …",
+  printShareHint: "En el menú Compartir, toca «Imprimir» o «Guardar en Archivos».",
+  printTapAgain: "Listo. Toca «Imprimir» otra vez.",
   progressLabel: "{n} de {total} preguntas jugadas",
   promptCopied: "Encargo copiado. Pégalo en la IA y luego pega la tabla de su respuesta en el paso 3.",
   puArmed: "Ya activado. Actúa en la siguiente pregunta.",
@@ -3581,7 +3597,7 @@ function buildKeys() {
 const KEY_FILE_CSS = 'body{margin:0;background:#fff;-webkit-text-size-adjust:100%}' +
   '#printable{display:block;max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 40px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}' +
   '@media(max-width:480px){#printable .k-opts{grid-template-columns:1fr}#printable .k-q{grid-template-columns:1.25cm minmax(0,1fr)}}';
-function keyFileCss() {
+function keyCss() {
   // Screen styles of the key entries and icons, plus the print layout of #printable (without its @media print wrapper).
   const out = [];
   const walk = (rules, print) => {
@@ -3592,8 +3608,9 @@ function keyFileCss() {
     }
   };
   for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, false); } catch (e) {} }
-  return out.join('\n') + '\n' + KEY_FILE_CSS;
+  return out.join('\n');
 }
+function keyFileCss() { return keyCss() + '\n' + KEY_FILE_CSS; }
 function shareKey() {
   buildKeys();
   const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
@@ -3603,6 +3620,206 @@ function shareKey() {
   shareFile(html, name, 'text/html', t('keySaved', { name }));
 }
 
+
+// Printing from the Home Screen app: iOS ignores window.print() there (also inside frames). Instead "Drucken" makes an A4 PDF
+// of the paper layout and opens the share sheet, which offers "Drucken" and "In Dateien sichern". Safari and computers print as before.
+function printBlocked() {
+  if (!isIOS()) return false;
+  try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+}
+// A4 and the @page margins (1.4 cm / 1.5 cm) in CSS px.
+const PAPER = { w: 793.7, h: 1122.52, mx: 56.69, my: 52.91 };
+// Lays out #printable with the print styles in a hidden shadow root, collects what to draw (text, lines, images, icons)
+// and paints page by page into one canvas. Breaks fall between entries, never inside one that fits on a page.
+async function keyPages(scale, each) {
+  const W = PAPER.w - 2 * PAPER.mx, H = PAPER.h - 2 * PAPER.my;
+  const host = h('div', { style: 'position:absolute;left:-20000px;top:0;visibility:hidden;pointer-events:none', 'aria-hidden': 'true' });
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = '<style>' + keyCss().replace(/:root\b/g, ':host') + '\n*{box-sizing:border-box}#printable{width:' + W + 'px;margin:0;padding:0}</style><div id="printable">' + $('printable').innerHTML + '</div>';
+  document.body.append(host);
+  try {
+    const pr = root.getElementById('printable');
+    void pr.offsetHeight;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await Promise.all(Array.from(pr.querySelectorAll('img'), im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
+    const { ops, units, height } = keyDrawOps(pr);
+    if (document.fonts && document.fonts.load) await Promise.all([...new Set(ops.filter(o => o.k === 't').map(o => o.font))].map(f => document.fonts.load(f).catch(() => {})));
+    const starts = pageStarts(ops, units, H);
+    const cv = document.createElement('canvas'); cv.width = Math.round(PAPER.w * scale); cv.height = Math.round(PAPER.h * scale);
+    const ctx = cv.getContext('2d'), out = [];
+    for (let i = 0; i < starts.length; i++) {
+      const top = starts[i], end = i + 1 < starts.length ? starts[i + 1] : height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(scale, 0, 0, scale, scale * PAPER.mx, scale * (PAPER.my - top));
+      ctx.save(); ctx.beginPath(); ctx.rect(-PAPER.mx, top, PAPER.w, end - top); ctx.clip();
+      ops.forEach(o => { if (o.y < end && o.y + o.h > top) drawOp(ctx, o); });
+      ctx.restore();
+      out.push(await each(cv, i));
+      await new Promise(r => setTimeout(r, 0));
+    }
+    cv.width = cv.height = 0;
+    return out;
+  } finally { host.remove(); }
+}
+function keyDrawOps(pr) {
+  const base = pr.getBoundingClientRect(), ops = [], units = [];
+  const box = el => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; };
+  const visible = c => c && !/^(transparent|rgba\(.*,\s*0\))$/.test(c);
+  for (const el of [pr, ...pr.querySelectorAll('*')]) {
+    const tag = el.tagName.toLowerCase();
+    if (tag !== 'svg' && el.closest('svg')) continue;
+    const cs = getComputedStyle(el), b = box(el);
+    if (!b.w || !b.h || cs.display === 'none') continue;
+    const r = parseFloat(cs.borderTopLeftRadius) || 0;
+    if (tag === 'svg') { ops.push(Object.assign({ k: 'icon', el, color: cs.color, lw: parseFloat(cs.strokeWidth) || 2 }, b)); continue; }
+    if (tag === 'img') { ops.push(Object.assign({ k: 'img', el, r }, b)); continue; }
+    if (visible(cs.backgroundColor)) ops.push(Object.assign({ k: 'fill', color: cs.backgroundColor, r }, b));
+    const sides = ['Top', 'Right', 'Bottom', 'Left'].map(s => ({ s, w: cs['border' + s + 'Style'] === 'none' ? 0 : parseFloat(cs['border' + s + 'Width']) || 0, c: cs['border' + s + 'Color'] }));
+    if (sides.every(d => d.w > 0 && d.w === sides[0].w && d.c === sides[0].c)) ops.push(Object.assign({ k: 'stroke', color: sides[0].c, lw: sides[0].w, r }, b));
+    else sides.forEach(d => {
+      if (!d.w || !visible(d.c)) return;
+      const x = d.s === 'Right' ? b.x + b.w - d.w : b.x, y = d.s === 'Bottom' ? b.y + b.h - d.w : b.y;
+      ops.push({ k: 'fill', color: d.c, r: 0, x, y, w: d.s === 'Top' || d.s === 'Bottom' ? b.w : d.w, h: d.s === 'Left' || d.s === 'Right' ? b.h : d.w });
+    });
+    // Page break units: the header, each category title (kept with the entry after it) and each entry.
+    if (el.matches('.k-head,.k-cat,.k-q')) units.push({ y: b.y, bottom: b.y + b.h, keep: el.classList.contains('k-cat') });
+  }
+  // Text, one grapheme at a time at the position the browser laid it out (keeps wrapping, letter spacing and fallback fonts).
+  const seg = typeof Intl === 'object' && Intl.Segmenter ? new Intl.Segmenter() : null;
+  const walker = document.createTreeWalker(pr, NodeFilter.SHOW_TEXT), range = document.createRange();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement; if (!el || el.closest('svg')) continue;
+    // Canvas fonts take full hundreds; 750/850 use the next bolder face, as on screen (Inter has 400/700/800/900).
+    const cs = getComputedStyle(el), wt = parseFloat(cs.fontWeight) || 400, up = cs.textTransform === 'uppercase';
+    const font = [cs.fontStyle, wt > 500 ? Math.ceil(wt / 100) * 100 : Math.round(wt / 100) * 100, cs.fontSize, cs.fontFamily].join(' ');
+    const parts = seg ? Array.from(seg.segment(n.data), s => [s.index, s.segment]) : (() => { let i = 0; return Array.from(n.data, c => { const p = [i, c]; i += c.length; return p; }); })();
+    for (const [i, g] of parts) {
+      if (!g.trim()) continue;
+      range.setStart(n, i); range.setEnd(n, i + g.length);
+      const r = range.getClientRects()[0]; if (!r || !r.height) continue;
+      ops.push({ k: 't', t: up ? g.toUpperCase() : g, font, color: cs.color, x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height });
+    }
+  }
+  units.sort((a, b) => a.y - b.y);
+  return { ops, units, height: pr.getBoundingClientRect().height };
+}
+function pageStarts(ops, units, H) {
+  // A category title stays with the entry after it.
+  const blocks = [];
+  for (const u of units) {
+    const prev = blocks[blocks.length - 1];
+    if (prev && (prev.keep || u.y < prev.bottom - 0.5)) { prev.bottom = Math.max(prev.bottom, u.bottom); prev.keep = u.keep; }
+    else blocks.push(Object.assign({}, u));
+  }
+  const lines = ops.filter(o => o.k === 't' || o.k === 'img');
+  const starts = [0]; let top = 0;
+  for (const b of blocks) {
+    while (b.bottom - top > H + 0.5) {
+      if (b.y > top + 1 && b.bottom - b.y <= H) { top = b.y; starts.push(top); break; }
+      // Taller than a page: cut above the lowest line that still fits, so that no line is split.
+      const band = lines.filter(o => o.y < top + H && o.y + o.h > top);
+      const cands = [...new Set(band.map(o => o.y))].filter(y => y > top + 1 && y <= top + H && !band.some(o => o.y < y - 0.5 && o.y + o.h > y + 0.5));
+      top = cands.length ? Math.max(...cands) : top + H; starts.push(top);
+    }
+  }
+  return starts;
+}
+function roundPath(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const fontAscent = {};
+function drawOp(ctx, o) {
+  if (o.k === 'fill') { ctx.fillStyle = o.color; roundPath(ctx, o.x, o.y, o.w, o.h, o.r); ctx.fill(); }
+  else if (o.k === 'stroke') { ctx.strokeStyle = o.color; ctx.lineWidth = o.lw; roundPath(ctx, o.x + o.lw / 2, o.y + o.lw / 2, o.w - o.lw, o.h - o.lw, o.r - o.lw / 2); ctx.stroke(); }
+  else if (o.k === 't') {
+    ctx.font = o.font; ctx.fillStyle = o.color;
+    let a = fontAscent[o.font];
+    if (!a) { const m = ctx.measureText('Hg'); a = fontAscent[o.font] = m.fontBoundingBoxAscent ? [m.fontBoundingBoxAscent, m.fontBoundingBoxDescent] : null; }
+    ctx.fillText(o.t, o.x, a ? o.y + (o.h - a[0] - a[1]) / 2 + a[0] : o.y + o.h * 0.8);
+  } else if (o.k === 'img') {
+    ctx.save(); roundPath(ctx, o.x, o.y, o.w, o.h, o.r); ctx.clip();
+    try { ctx.drawImage(o.el, o.x, o.y, o.w, o.h); } catch (e) {}
+    ctx.restore();
+  } else if (o.k === 'icon') {
+    const vb = (o.el.getAttribute('viewBox') || '0 0 24 24').split(/[\s,]+/).map(Number);
+    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(o.w / vb[2], o.h / vb[3]); ctx.translate(-vb[0], -vb[1]);
+    ctx.strokeStyle = o.color; ctx.lineWidth = o.lw; ctx.lineCap = ctx.lineJoin = 'round';
+    o.el.querySelectorAll('path,polyline,polygon,line,circle').forEach(s => {
+      const g = n => parseFloat(s.getAttribute(n)) || 0, tag = s.tagName.toLowerCase();
+      let p;
+      if (tag === 'path') p = new Path2D(s.getAttribute('d') || '');
+      else if (tag === 'line') p = new Path2D('M' + g('x1') + ' ' + g('y1') + 'L' + g('x2') + ' ' + g('y2'));
+      else if (tag === 'circle') { p = new Path2D(); p.arc(g('cx'), g('cy'), g('r'), 0, Math.PI * 2); }
+      else p = new Path2D('M' + (s.getAttribute('points') || '').trim() + (tag === 'polygon' ? 'Z' : ''));
+      ctx.stroke(p);
+    });
+    ctx.restore();
+  }
+}
+// One page image per PDF page: lossless (Flate) where the browser can compress, otherwise JPEG.
+async function encodePage(cv) {
+  const w = cv.width, h = cv.height;
+  if (typeof CompressionStream === 'function') {
+    const d = cv.getContext('2d').getImageData(0, 0, w, h).data, rgb = new Uint8Array(w * h * 3);
+    for (let i = 0, j = 0; i < d.length; i += 4, j += 3) { rgb[j] = d[i]; rgb[j + 1] = d[i + 1]; rgb[j + 2] = d[i + 2]; }
+    const data = new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+    return { w, h, filter: 'FlateDecode', data };
+  }
+  const bin = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), data = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+  return { w, h, filter: 'DCTDecode', data };
+}
+function buildPdf(pages, title) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body, stream) => { offs[n] = len; put(n + ' 0 obj\n' + body); if (stream) { put('\nstream\n'); put(stream); put('\nendstream'); } put('\nendobj\n'); };
+  const PW = 595.28, PH = 841.89, n = pages.length, size = 4 + 3 * n;
+  const text = s => '<FEFF' + Array.from({ length: s.length }, (_, i) => s.charCodeAt(i).toString(16).padStart(4, '0')).join('') + '>';
+  put('%PDF-1.4\n%âãÏÓ\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + pages.map((_, i) => (4 + 3 * i) + ' 0 R').join(' ') + '] >>');
+  obj(3, '<< /Title ' + text(title) + ' /Producer ' + text(APP_NAME) + ' >>');
+  pages.forEach((p, i) => {
+    const o = 4 + 3 * i, c = enc.encode('q ' + PW + ' 0 0 ' + PH + ' 0 0 cm /P Do Q');
+    obj(o, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /XObject << /P ' + (o + 2) + ' 0 R >> >> /Contents ' + (o + 1) + ' 0 R >>');
+    obj(o + 1, '<< /Length ' + c.length + ' >>', c);
+    obj(o + 2, '<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /' + p.filter + ' /Length ' + p.data.length + ' >>', p.data);
+  });
+  const xref = len;
+  put('xref\n0 ' + size + '\n0000000000 65535 f \n' + offs.slice(1).map(x => String(x).padStart(10, '0') + ' 00000 n \n').join('') +
+    'trailer\n<< /Size ' + size + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+// The PDF is made when the key opens, so that a tap on "Drucken" can open the share sheet right away (iOS only allows that directly after a tap).
+let keyPdf = null;
+function prepareKeyPdf() {
+  const src = $('printable').innerHTML;
+  if (keyPdf && keyPdf.src === src && !keyPdf.error) return keyPdf;
+  const job = keyPdf = { src, file: null, error: null };
+  const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
+  const name = safeFileName('Klassenquiz - ' + t('answerLabel') + ' - ' + quizName(quiz)) + '.pdf';
+  job.promise = keyPages(2.5, encodePage)
+    .then(pages => { job.file = new File([buildPdf(pages, title)], name, { type: 'application/pdf' }); })
+    .catch(e => { job.error = e || new Error('pdf'); });
+  return job;
+}
+function openTeacherKey() {
+  buildKeys(); show($('teacherOverlay'));
+  if (printBlocked()) setTimeout(() => { if ($('teacherOverlay').classList.contains('active')) prepareKeyPdf(); }, 450);
+}
+function sharePdf(file, late) {
+  if (!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }))) { shareFile(file, file.name, 'application/pdf', t('keySaved', { name: file.name })); return; }
+  toast(t('printShareHint'), 6000);
+  navigator.share({ files: [file] }).catch(e => { if (late && e && e.name === 'NotAllowedError') toast(t('printTapAgain'), 6000); });
+}
+function printKey() {
+  if (!printBlocked()) { window.print(); return; }
+  const job = prepareKeyPdf();
+  if (job.file) { sharePdf(job.file); return; }
+  toast(t('printPreparing'), 15000);
+  job.promise.then(() => { if (job.file) sharePdf(job.file, true); else toast(t('printFailed'), 7000); });
+}
 // ------------------------------------------------------- quiz library ops
 function activate(id) {
   flush();
@@ -3894,7 +4111,7 @@ const PAGES = {
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
-      mitem('book', t('teacherKey'), null, () => { drawer.close(); buildKeys(); show($('teacherOverlay')); }),
+      mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
     body.append(h('button', { class: 'newgame-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
@@ -4286,7 +4503,7 @@ function bindStatic() {
   ['questionImage', 'answerImage'].forEach(k => { $(k).onclick = () => { $('lightboxImg').src = $(k).src; show($('lightbox')); }; });
   $('lightbox').onclick = () => hide($('lightbox'));
   $('closeTeacher').onclick = () => hide($('teacherOverlay'));
-  $('printBtn').onclick = () => window.print();
+  $('printBtn').onclick = printKey;
   $('shareKeyBtn').onclick = shareKey;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
   $('resultsBack').onclick = hideResults;
@@ -4352,7 +4569,7 @@ async function boot() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; },
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
     puCheck, puInterval, valueFor, swapCandidates, decidedWinner, render() { renderTeams(); renderBoard(); } };
 }
 boot();

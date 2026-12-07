@@ -63,7 +63,7 @@ const PAGES = {
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
-      mitem('book', t('teacherKey'), null, () => { drawer.close(); buildKeys(); show($('teacherOverlay')); }),
+      mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
     body.append(h('button', { class: 'newgame-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
