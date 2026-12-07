@@ -201,7 +201,7 @@ function record(alloc) {
   showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
   // One message after the other: new leader, extra turn, new power-up.
   const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
-  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'refresh', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
+  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gift) announcePowerUp(gift); return 0; }];
   const runStep = i => { if (i < steps.length) { const d = steps[i](); followUps.push(setTimeout(() => runStep(i + 1), d)); } };
   followUps.push(setTimeout(() => runStep(0), deltas.length ? 1300 : 200));
   if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
@@ -232,7 +232,7 @@ function undo() {
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
   if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
-  puRestore(u.pu); puHiddenFor = null;
+  puRestore(u.pu); puHiddenFor = null; if ($('puReveal').classList.contains('visible')) { puRevealNext = null; finishPuReveal(); }
   game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
   lastLeaderId = u.lastLeaderId;
   markGame(); flush();

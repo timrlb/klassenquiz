@@ -79,8 +79,18 @@ const Sound = (() => {
     turn() { tone(988, 0, 0.12, { g: 0.05 }); tone(1319, 0.07, 0.18, { g: 0.05 }); },
     roll(k) { tone(880 + 440 * (k || 0), 0, 0.07, { type: 'triangle', g: 0.05, lp: 5000 }); },
     undo() { tone(1046.5, 0, 0.12, { type: 'triangle', g: 0.06 }); tone(784, 0.07, 0.18, { type: 'triangle', g: 0.06 }); },
-    // Power-up: a quick rising sweep with a sparkle on top.
-    power() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.045, 0.2, { type: 'triangle', g: 0.06, echo: 0.1 })); tone(2093, 0.24, 0.3, { g: 0.03 }); },
+    // Power-ups, one sound each. Turbo: engine rising into a launch whoosh.
+    pu_turbo() {
+      tone(110, 0, 0.55, { type: 'sawtooth', to: 440, glide: 0.5, g: 0.05, lp: 1800, lpTo: 5000 });
+      noise(0.25, 0.6, 0.07, 'bandpass', 500, 6000); kick(0.5, 0.4);
+      [783.99, 1046.5, 1567.98].forEach((f, i) => tone(f, 0.52 + i * 0.05, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }));
+    },
+    // Extra turn: the same little run twice ("once more!").
+    pu_extra() { [0, 0.26].forEach(t0 => [659.25, 880, 1318.5].forEach((f, i) => tone(f, t0 + i * 0.055, 0.2, { type: 'triangle', g: 0.065, echo: 0.1 }))); tone(1760, 0.5, 0.35, { g: 0.04 }); },
+    // Second chance: two heartbeats, then a soft sparkle.
+    pu_second() { kick(0, 0.45); kick(0.2, 0.32); kick(0.75, 0.45); kick(0.95, 0.32); [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.15 + i * 0.06, 0.35, { g: 0.04, echo: 0.12 })); },
+    // Swap: two quick swishes back and forth, then a bright ping.
+    pu_swap() { noise(0, 0.2, 0.06, 'bandpass', 3000, 600); noise(0.22, 0.2, 0.06, 'bandpass', 600, 3000); tone(987.77, 0.45, 0.2, { type: 'triangle', g: 0.06 }); tone(1318.5, 0.52, 0.3, { type: 'triangle', g: 0.06, echo: 0.12 }); },
     lead() { [783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', g: 0.07, echo: 0.12 })); },
     drumroll(sec) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(i * 0.06, 0.07, 0.02 + 0.05 * (i / n), 'bandpass', 1800); },
     fanfare() {

@@ -5,12 +5,25 @@
 // One per check, at most one per team (held or switched on). One switch for all quizzes, on by default.
 // Game state: pu {teamId: kind} (held), puDone (checks done), turbo [teamIds] and extra teamId (switched on, not used yet),
 // seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
+// Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
 const PU = {
-  swap: { ic: 'swap', strong: false, all: true, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc' },
-  second: { ic: 'heart', strong: false, all: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc' },
-  turbo: { ic: 'bolt', strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc' },
-  extra: { ic: 'refresh', strong: true, all: false, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc' }
+  swap: { strong: false, all: true, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
+  second: { strong: false, all: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
+  turbo: { strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
+  extra: { strong: true, all: false, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
 };
+// Filled emblem glyphs (24 grid, white on the coloured coin). Parts with a class are animated.
+const PU_GLYPH = {
+  swap: '<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/><path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>',
+  second: '<path fill-rule="evenodd" d="M12 20.6c-.5 0-8.6-5-8.6-11 0-3 2.2-5.1 4.9-5.1 1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.7 0 4.9 2.1 4.9 5.1 0 6-8.1 11-8.6 11zM11 8.4h2v2.3h2.3v2H13V15h-2v-2.3H8.7v-2H11z"/>',
+  turbo: '<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/><path class="g-flame" d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/></g>',
+  extra: '<g class="g-spin"><path class="g-ring" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path d="M5.9 8.6 10 8.3 6.9 4.5z"/></g><path d="M10.2 9.2v5.6l4.8-2.8z"/>'
+};
+function puEmblem(kind, cls) {
+  const s = h('span', { class: 'pu-emb pk-' + kind + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
+  s.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[kind] + '</svg>';
+  return s;
+}
 const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5; // deficit to the leader, in average question values
 function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
@@ -35,8 +48,36 @@ function cleanPowerUps(g) {
   if (g.extra && !ids.has(g.extra)) g.extra = null;
 }
 function puName(kind) { return tg(PU[kind].name); }
-// Messages about power-ups: the usual banner, with the icon in the power-up colours.
-function puBanner(tm, text, ic, ms) { banner(tm, text, ic, ms); $('leadBanner').classList.add('pu-ic'); }
+// Messages about power-ups: the usual banner, with the power-up's emblem.
+function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
+// Big moment like the joker reveal: when a team gets a power-up and when it uses one. Tap (or wait) to go on.
+let puRevealNext = null, puRevealTimer = null;
+function showPuReveal(kind, kicker, sub, next, ms) {
+  const ov = $('puReveal');
+  ov.className = 'pu-reveal pk-' + kind;
+  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
+  $('puRevealEmb').replaceChildren(puEmblem(kind, 'huge'));
+  puRevealFx(kind);
+  puRevealNext = next || null;
+  void ov.offsetWidth; ov.classList.add('visible');
+  Sound.play('pu_' + kind);
+  clearTimeout(puRevealTimer); puRevealTimer = setTimeout(finishPuReveal, reducedMotion() ? 1300 : (ms || 2400));
+}
+function finishPuReveal() {
+  clearTimeout(puRevealTimer); const ov = $('puReveal'); if (!ov.classList.contains('visible')) return;
+  ov.classList.remove('visible'); $('puRevealFx').replaceChildren();
+  const n = puRevealNext; puRevealNext = null; if (n) n();
+}
+// Particles that fit the kind: speed streaks (turbo), rings (extra turn), rising hearts (second chance), two cards changing places (swap).
+function puRevealFx(kind) {
+  const box = $('puRevealFx'); box.replaceChildren();
+  if (reducedMotion()) return;
+  const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
+  if (kind === 'turbo') for (let i = 0; i < 16; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.6).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
+  else if (kind === 'extra') for (let i = 0; i < 3; i++) add('fx-ring', { '--d': (i * 0.45) + 's' });
+  else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': rnd(0, 1.2).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
+  else if (kind === 'swap') { add('fx-card a', {}, '?'); add('fx-card b', {}, '?'); }
+}
 function puInterval(total) { return Math.max(3, Math.round(total / 5)); }
 // The power-up a team has: held (ready to use) or already switched on (turbo, extra turn).
 function puOf(tm) {
@@ -113,16 +154,17 @@ function puUsable(tm, kind) {
 async function openPowerUp(tm) {
   const p = puOf(tm); if (!p) return;
   const u = p.armed ? { ok: false, why: tg('puArmed') } : puUsable(tm, p.kind);
-  const body = h('div', { class: 'pu-modal' },
-    h('div', { class: 'pu-modal-ic' }, icon(PU[p.kind].ic)),
+  // Short and big: readable on the projector from the back of the room.
+  const body = h('div', { class: 'pu-modal pk-' + p.kind },
+    puEmblem(p.kind, 'big idle'),
     h('div', { class: 'pu-modal-team', style: teamVars(tm) }, tm.name),
     h('h3', null, puName(p.kind)),
-    h('p', { class: 'modal-text' }, tg(PU[p.kind].desc)),
-    u.ok ? null : h('p', { class: 'pu-why' }, u.why));
+    h('p', { class: 'pu-modal-desc' }, tg(PU[p.kind].desc)),
+    h('p', { class: 'pu-modal-when' + (u.ok ? '' : ' why') }, u.ok ? tg(PU[p.kind].when) : u.why));
   const actions = u.ok ? [{ label: tg('puLater'), value: null }, { label: tg('puUseNow'), kind: 'primary', value: 'use' }]
     : p.armed ? [{ label: tg('puTakeBack'), value: 'back' }, { label: tg('close'), kind: 'primary', value: null }]
     : [{ label: tg('close'), kind: 'primary', value: null }];
-  const v = await modal({ body, actions, dismiss: null });
+  const v = await modal({ body, actions, dismiss: null, cls: 'pu-box' });
   if (v === 'use') usePowerUp(tm, p.kind);
   else if (v === 'back') takeBackPowerUp(tm);
 }
@@ -136,12 +178,17 @@ let secondUsed = null;
 function usePowerUp(tm, kind) {
   if (game.pu[tm.id] !== kind || !puUsable(tm, kind).ok) return;
   delete game.pu[tm.id];
-  Sound.play('power');
-  if (kind === 'turbo') { game.turbo.push(tm.id); puBanner(tm, tg('puTurboOn', { name: tm.name }), 'bolt', 3400); }
-  else if (kind === 'extra') { game.extra = tm.id; puBanner(tm, tg('puExtraOn', { name: tm.name }), 'refresh', 3400); }
-  else if (kind === 'second') { secondUsed = { id: activeItem, team: tm.id }; startTimer(); puBanner(tm, tg('puSecondOn', { name: tm.name }), 'heart', 3400); }
-  else if (kind === 'swap') { doSwap(tm); return; }
+  if (kind === 'swap') { doSwap(tm); return; }
+  let next = null;
+  if (kind === 'turbo') game.turbo.push(tm.id);
+  else if (kind === 'extra') game.extra = tm.id;
+  else if (kind === 'second') {
+    // The countdown starts again once the animation is over.
+    secondUsed = { id: activeItem, team: tm.id }; stopTimer();
+    next = () => { if (secondUsed && activeItem === secondUsed.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
+  }
   markGame(); flush(); renderTeams(); renderPuCard();
+  showPuReveal(kind, tm.name, tg(PU[kind].desc), next, 2300);
 }
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
 function doSwap(tm) {
@@ -151,9 +198,8 @@ function doSwap(tm) {
   game.swap = { from, to, base, team: tm.id };
   markGame(); flush();
   closeQuestion(); renderBoard(); renderTeams();
-  puBanner(tm, tg('puSwapOn', { n: base }), 'swap', 3000);
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
-  setTimeout(() => openQuestion(to, tile), reducedMotion() ? 0 : 380);
+  showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), () => openQuestion(to, tile), 2300);
 }
 // Fields of a power-up recorded with the answer (called before the turn moves on).
 function puRecord(id, e) {
@@ -189,18 +235,20 @@ function renderPuBadge(card, tm) {
   const key = p.kind + (p.armed ? ':on' : '');
   if (b.dataset.key !== key) {
     b.dataset.key = key;
-    b.replaceChildren(icon(PU[p.kind].ic), h('span', { class: 'pu-label' }, tg(PU[p.kind].short)));
+    b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
+    b.replaceChildren(puEmblem(p.kind), h('span', { class: 'pu-label' }, tg(PU[p.kind].short) + (p.armed ? ' · ' + tg('puArmedShort') : '')));
   }
-  b.classList.toggle('armed', p.armed);
   b.setAttribute('aria-label', tm.name + ': ' + puName(p.kind) + (p.armed ? ' (' + tg('puArmedShort') + ')' : ''));
 }
+// A new power-up: the big reveal first, then the badge lands on the team card.
 function announcePowerUp(gift) {
   if (!game.teams.includes(gift.tm) || puHiddenFor !== gift.tm.id) return;
-  puHiddenFor = null; renderTeams();
-  puBanner(gift.tm, tg('puGot', { name: gift.tm.name, pu: puName(gift.kind) }), PU[gift.kind].ic, 4200);
-  Sound.play('power');
-  const b = $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
-  if (b && b.animate && !reducedMotion()) b.animate([{ transform: 'scale(0) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.35) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(PU[gift.kind].desc), () => {
+    if (puHiddenFor !== gift.tm.id) return;
+    puHiddenFor = null; renderTeams();
+    const b = $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
+    if (b && b.animate && !reducedMotion()) b.animate([{ transform: 'scale(0) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.35) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+  }, 3000);
 }
 // Question card: turbo notice in the header, swap / second chance as a button next to "Show answer".
 function renderPuCard() {
@@ -209,14 +257,14 @@ function renderPuCard() {
   if (!activeItem) return;
   const id = activeItem, e = game.played[id], tb = turboTeams(id);
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
-  if (tb.length) { note.replaceChildren(icon('bolt'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
+  if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
     const kept = settings.allAnswer ? game.turbo : game.turbo.filter(x => x === game.turn);
-    if (kept.length) { note.replaceChildren(icon('bolt'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
+    if (kept.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
   }
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
-    act.append(h('button', { class: 'qpu-act', style: teamVars(tm), onclick: () => openPowerUp(tm) }, icon(PU[p.kind].ic), h('span', null, puName(p.kind)), h('small', null, tm.name)));
+    act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
 }
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {

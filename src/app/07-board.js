@@ -61,6 +61,7 @@ function renderTeams(opts) {
     } else el.textContent = String(sc);
     shownScores.set(tm.id, sc);
   });
+  sb.classList.toggle('has-pu', !!sb.querySelector('.pu-badge')); // room above the cards for the badges
   requestAnimationFrame(fitTeamNames);
   const sm = $('board').querySelector('.startmeta');
   if (sm) sm.textContent = tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz));
@@ -153,7 +154,7 @@ function renderBoard(intro) {
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
       'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
-    }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen', title: tg('puSeen') }, icon('eye')) : null);
+    }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null);
     if (it.id === justPlayed) flipEl = btn;
     b.append(btn);
   }));

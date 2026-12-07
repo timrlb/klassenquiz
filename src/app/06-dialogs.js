@@ -4,7 +4,7 @@ function modalCancel() { if (modalClose) modalClose(modalDismiss); }
 function modal(o) {
   modalCancel();
   return new Promise(res => {
-    const box = $('modalBox'); box.replaceChildren();
+    const box = $('modalBox'); box.replaceChildren(); box.className = 'modal-box' + (o.cls ? ' ' + o.cls : '');
     if (o.title) box.append(h('h3', null, o.title));
     if (o.text) box.append(h('p', { class: 'modal-text' }, o.text));
     if (o.body) [].concat(o.body).forEach(b => b && box.append(b));

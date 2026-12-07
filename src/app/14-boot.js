@@ -17,6 +17,7 @@ function bindStatic() {
   $('printBtn').onclick = printKey;
   $('shareKeyBtn').onclick = shareKey;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
+  $('puReveal').addEventListener('click', finishPuReveal);
   $('resultsBack').onclick = hideResults;
   $('resultsNewGame').onclick = newGameFlow;
   $('resultsEnd').onclick = endGame;
@@ -29,6 +30,7 @@ function bindStatic() {
       if (modalClose) { modalCancel(); return; }
       if ($('lightbox').classList.contains('active')) { hide($('lightbox')); return; }
       if ($('jokerReveal').classList.contains('visible')) { finishJokerReveal(); return; }
+      if ($('puReveal').classList.contains('visible')) { finishPuReveal(); return; }
       if ($('resultsOverlay').classList.contains('visible')) { hideResults(); return; }
       if ($('quizOverlay').classList.contains('active')) { closeQuestion(); return; }
       if ($('teacherOverlay').classList.contains('active')) { hide($('teacherOverlay')); return; }
@@ -81,6 +83,6 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    puCheck, puInterval, valueFor, swapCandidates, decidedWinner, render() { renderTeams(); renderBoard(); } };
+    puCheck, puInterval, valueFor, swapCandidates, decidedWinner, showPuReveal, render() { renderTeams(); renderBoard(); } };
 }
 boot();

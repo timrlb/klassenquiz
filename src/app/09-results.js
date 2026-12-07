@@ -49,7 +49,7 @@ function burst(rect, color, joker) {
 // Pill that drops in at the top, next to the team cards (new leader, who starts).
 function banner(tm, text, ic, ms) {
   const el = $('leadBanner'), again = el.classList.contains('show');
-  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm); el.classList.remove('pu-ic');
+  el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm);
   el.replaceChildren(h('span', { class: 'lb-icon' }, icon(ic)), h('span', null, text));
   if (!again) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   else if (!reducedMotion() && el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
