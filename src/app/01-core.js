@@ -15,7 +15,6 @@ const ANSWER_COLORS = ['#4f46e5', '#4f46e5', '#4f46e5', '#4f46e5'];
 const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120], TIMER_DEFAULT = 30;
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
 const FALSE_WORDS = ['falsch', 'false', 'faux', 'falso', 'nein', 'no', 'non', 'f'];
-const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const LANGS = ['de', 'en', 'fr', 'es'];
 const $ = id => document.getElementById(id);
 

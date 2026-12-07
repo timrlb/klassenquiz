@@ -273,24 +273,21 @@ body.ready .app{opacity:1}
 .joker-sub{position:relative;font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:var(--goldt);background:rgba(255,255,255,.6);padding:5px 14px;border-radius:999px}
 @keyframes joker-flip{0%{opacity:0;transform:rotateY(-110deg) scale(.6)}60%{opacity:1;transform:rotateY(14deg) scale(1.04)}100%{transform:none}}
 @keyframes joker-pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}70%{transform:scale(1.18) rotate(12deg);opacity:1}100%{transform:none}}
-/* Power-up moment: a full-screen scene in the power-up's colours (no card). The emblem builds itself, each kind its own way, the
-   coin forms at --form (PUR_FORM in 08b-powerups.js), name and effect follow and stay for reading (bar = time left); then the
-   coin flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). */
-.pu-reveal{--form:1.4s;--text:1.7s;--S:clamp(140px,26vmin,280px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
+/* Power-up moment: a full-screen scene in the power-up's colours, no card and no coin (Tim: "no button"). The symbol itself
+   does the show, each kind its own way, and settles at --form (PUR_FORM in 08b-powerups.js) with a flash; name and effect follow;
+   then the symbol flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). Always animated, also with reduced motion. */
+.pu-reveal{--form:1.4s;--text:1.55s;--S:clamp(150px,28vmin,300px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
   background:rgba(13,10,36,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
 .pu-reveal.visible{display:flex;animation:fade-in .25s ease-out both}
 .pu-reveal.leaving{background-color:rgba(13,10,36,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
 /* the texts keep their entry animation's end state, so they leave with an animation of their own */
-.pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-coin):not(.pur-parts){animation:pur-out .3s ease-in forwards}
+.pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-parts){animation:pur-out .3s ease-in forwards}
 @keyframes pur-out{from{opacity:1}to{opacity:0}}
 .pur-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.pur-kicker,.pur-title,.pur-sub,.pur-time{position:relative;z-index:2}
+.pur-kicker,.pur-title,.pur-sub{position:relative;z-index:2}
 .pur-kicker{font-size:clamp(20px,2.3vw,30px);font-weight:900;letter-spacing:.08em;text-transform:uppercase;animation:pur-down .5s var(--spring) .1s both}
 .pur-title{font-size:clamp(40px,5.6vw,72px);font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;text-shadow:0 4px 18px rgba(0,0,0,.35);animation:pur-up .6s var(--spring) var(--form) both}
 .pur-sub{max-width:min(900px,92vw);font-size:clamp(22px,2.7vw,34px);font-weight:900;line-height:1.25;color:var(--kp2);background:#fff;padding:12px 28px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:pur-up .6s var(--spring) var(--text) both}
-.pur-time{width:min(300px,60vw);height:6px;margin-top:4px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;animation:fade-in .3s ease-out var(--text) both}
-.pur-time i{display:block;height:100%;background:rgba(255,255,255,.85);transform-origin:left;animation:pur-time 3s linear both}
-@keyframes pur-time{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes pur-down{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
 @keyframes pur-up{from{opacity:0;transform:translateY(28px) scale(.9)}to{opacity:1;transform:none}}
 /* the stage: everything centred on the emblem */
@@ -298,15 +295,12 @@ body.ready .app{opacity:1}
 .pur-stage>span{position:absolute;pointer-events:none}
 .pur-rays{left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(rgba(255,255,255,.1) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 38%);mask:radial-gradient(circle,#000 0,transparent 38%);opacity:0;animation:fade-in .8s ease-out var(--form) both,spin 20s linear infinite}
 .pur-glow{inset:-140%;border-radius:50%;background:radial-gradient(circle,var(--kp1) 0,var(--kg) 30%,transparent 66%);opacity:0;animation:fade-in .7s ease-out var(--form) both}
-.pur-coin{inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
-  box-shadow:0 0 0 6px #fff,0 0 0 16px rgba(255,255,255,.16),0 26px 50px -14px rgba(0,0,0,.55),inset 0 -10px 20px rgba(0,0,0,.2);animation:pur-coin .7s var(--spring) var(--form) both}
-@keyframes pur-coin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 .pur-burst{inset:-8%;border-radius:50%;border:6px solid #fff;opacity:0;animation:pur-burst .8s ease-out var(--form) both}
 @keyframes pur-burst{0%{opacity:0;transform:scale(.5)}8%{opacity:.95}100%{opacity:0;transform:scale(2.6)}}
 .pur-spark{left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 2px var(--k1);opacity:0;animation:pur-spark .9s cubic-bezier(.1,.7,.3,1) calc(var(--form) + var(--d,0s)) both}
 @keyframes pur-spark{0%{opacity:0;transform:rotate(var(--a)) translateX(0)}6%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--S) * .9)) scale(.3)}}
-.pur-parts{position:absolute;inset:18%}
-.pur-part{position:absolute;inset:0;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 12px var(--k1)) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.pur-parts{position:absolute;inset:6%}
+.pur-part{position:absolute;inset:0;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 6px var(--k1)) drop-shadow(0 0 22px var(--k1)) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .pur-part .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 /* Swap: the two arrows fly in from both sides, circle around each other and click together into the emblem */
 .pk-swap .pur-parts{animation:sw-orbit 1s cubic-bezier(.5,0,.3,1) .45s both}
@@ -328,7 +322,7 @@ body.ready .app{opacity:1}
 @keyframes tb-in{0%{opacity:0;transform:translate(-75vw,55vh) scale(.6)}12%{opacity:1}85%{opacity:1;transform:translate(5%,-5%) scale(1.06)}100%{opacity:1;transform:none}}
 @keyframes tb-rumble{from{transform:translate(-2%,2%)}to{transform:translate(2%,-2%)}}
 @keyframes tb-hover{0%,100%{transform:none}50%{transform:translate(3%,-4%)}}
-.pur-part .g-flame,.pu-emb.idle .g-flame,.pu-emb.pur-flyer .g-flame{transform-box:fill-box;transform-origin:50% 0;animation:g-flame .12s ease-in-out infinite alternate}
+.pur-part .g-flame,.pu-emb.idle .g-flame,.pur-flyer .g-flame{transform-box:fill-box;transform-origin:50% 0;animation:g-flame .12s ease-in-out infinite alternate}
 @keyframes g-flame{from{transform:scaleY(.75);opacity:.8}to{transform:scaleY(1.25);opacity:1}}
 .pk-turbo .pur-fx{transform:rotate(-45deg) scale(1.6)}
 .fx-streak{position:absolute;left:100%;top:var(--y);width:var(--w);height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75));animation:fx-streak .55s linear var(--d) infinite}
@@ -361,7 +355,9 @@ body.ready .app{opacity:1}
 @keyframes g-a1{0%,100%{transform:none}50%{transform:translateX(2.5px)}}
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
 /* the flight to the team */
-.pu-emb.pur-flyer{position:fixed;z-index:var(--z-fx);margin:0;pointer-events:none;box-shadow:0 0 0 6px #fff,0 0 30px 6px var(--kg),0 20px 40px -12px rgba(0,0,0,.5)}
+.pur-flyer{position:fixed;z-index:var(--z-fx);pointer-events:none}
+.pur-flyer svg{display:block;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 3px var(--k2)) drop-shadow(0 0 12px var(--k1)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.pur-flyer .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pur-trail{position:fixed;z-index:var(--z-fx);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--k1) 40%,rgba(255,255,255,0) 70%)}
 .pur-land{position:fixed;z-index:var(--z-fx);border-radius:50%;pointer-events:none;border:5px solid var(--k1);box-shadow:0 0 18px var(--kg)}
 .pu-badge.incoming{opacity:0}
@@ -671,7 +667,8 @@ textarea.inp.mono.ai-paste{min-height:150px}
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
 @media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
-@media(prefers-reduced-motion:reduce){.aurora i,.joker-rays{animation:none}.board.intro .tile,.board.intro .category,.joker-card,.joker-star,.results-panel,.modal-box{animation:none!important}.qcard-inner,.pod,.pod.in{transition:none!important}.pod{opacity:1;transform:none}.confetti-piece{display:none}.drawer,.scrim,.team{transition:none}}
+/* "reduce motion" only calms the teacher's controls (menu, dialogs); the game's effects always play (Tim, Dec 2026) */
+@media(prefers-reduced-motion:reduce){.modal-box{animation:none!important}.drawer,.scrim{transition:none}}
 
 @media print{
 @page{margin:1.4cm 1.5cm}
@@ -735,7 +732,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .decided + .modal-actions{justify-content:center}
 .scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
-@media(prefers-reduced-motion:reduce){.team.pick{transform:none}.pu-badge,.pu-badge.armed,.qpu-act,.pu-emb,.pu-emb *,.pu-reveal *:not(.pur-time i){animation:none!important}.pur-burst,.pur-spark,.pur-swoosh,.pur-wave,.pur-ecg,.pur-rays{display:none}}
 .leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(79,70,229,.18)),var(--sh2)}
 .leadbanner .lb-icon{width:42px;height:42px}
 .leadbanner .lb-icon .ico{width:22px;height:22px}
@@ -760,7 +756,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 @media(hover:hover){.startbtn:hover{transform:translateY(-2px) scale(1.02)}}
 .startbtn:active{transform:scale(.97)}
 @keyframes startpulse{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.12,1.35);opacity:0}}
-@media(prefers-reduced-motion:reduce){.startbtn::before{animation:none;opacity:.5}}
 .startfoot{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;border-top:1px solid var(--line);min-width:220px}
 .startmeta{color:var(--muted);font-weight:750;font-size:clamp(14px,1.3vw,16px)}
 .startlink{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--g3);font-weight:850;font-size:clamp(14px,1.25vw,16px);padding:6px 12px;border-radius:12px}
@@ -850,7 +845,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 </section>
 
 <section class="pu-reveal" id="puReveal" data-game role="status" aria-live="assertive">
-  <div class="pur-fx" id="puRevealFx" aria-hidden="true"></div><div class="pur-kicker" id="puRevealKicker"></div><div class="pur-stage" id="puRevealStage" aria-hidden="true"></div><div class="pur-title" id="puRevealTitle"></div><div class="pur-sub" id="puRevealSub"></div><div class="pur-time" aria-hidden="true"><i id="puRevealTime"></i></div>
+  <div class="pur-fx" id="puRevealFx" aria-hidden="true"></div><div class="pur-kicker" id="puRevealKicker"></div><div class="pur-stage" id="puRevealStage" aria-hidden="true"></div><div class="pur-title" id="puRevealTitle"></div><div class="pur-sub" id="puRevealSub"></div>
 </section>
 
 <section class="results-overlay" id="resultsOverlay" data-game role="dialog" aria-modal="true" aria-labelledby="resultsHeading">
@@ -2137,7 +2132,6 @@ const ANSWER_COLORS = ['#4f46e5', '#4f46e5', '#4f46e5', '#4f46e5'];
 const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120], TIMER_DEFAULT = 30;
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
 const FALSE_WORDS = ['falsch', 'false', 'faux', 'falso', 'nein', 'no', 'non', 'f'];
-const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const LANGS = ['de', 'en', 'fr', 'es'];
 const $ = id => document.getElementById(id);
 
@@ -2790,7 +2784,7 @@ function sliceVars(ci, cols) { const pos = cols > 1 ? (ci / (cols - 1)) * 100 : 
 
 const shownScores = new Map();
 function countUp(el, from, to, ms) {
-  if (from === to || reducedMotion()) { el.textContent = String(to); return; }
+  if (from === to) { el.textContent = String(to); return; }
   const t0 = performance.now();
   const step = now => {
     const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
@@ -2830,7 +2824,7 @@ function renderTeams(opts) {
     card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
     if (sc !== prev) {
       const run = () => { countUp(el, prev, sc, 800); if (sc > prev) bump(card); };
-      if (opts.delay && !reducedMotion()) { el.textContent = String(prev); setTimeout(run, opts.delay); } else run();
+      if (opts.delay) { el.textContent = String(prev); setTimeout(run, opts.delay); } else run();
     } else el.textContent = String(sc);
     shownScores.set(tm.id, sc);
   });
@@ -2841,7 +2835,7 @@ function renderTeams(opts) {
   // The crown moves only once the numbers have finished counting.
   const crown = () => { const lead = leaders(); game.teams.forEach(tm => { const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (card) card.classList.toggle('lead', lead.includes(tm)); }); };
   clearTimeout(renderTeams.crownTm);
-  if (opts.delay && !reducedMotion()) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
+  if (opts.delay) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
 }
 // Long team names shrink a little (down to 72 %) before they are cut off with "…".
 function shrinkToFit(el, min) {
@@ -2857,7 +2851,7 @@ function fitTeamNames() {
 }
 window.addEventListener('resize', debounce(fitTeamNames, 150));
 function bump(el) {
-  if (reducedMotion() || !el.animate) return;
+  if (!el.animate) return;
   const base = getComputedStyle(el).transform, b = base && base !== 'none' ? base + ' ' : '';
   el.animate([{ transform: b + 'translateY(0)' }, { transform: b + 'translateY(-3px) scale(1.06)' }, { transform: b + 'translateY(0)' }], { duration: 600, easing: 'cubic-bezier(.2,1.4,.3,1)' });
 }
@@ -2908,7 +2902,7 @@ function playedBackground(entry) {
 let justPlayed = null;
 function renderBoard(intro) {
   const b = $('board'); b.replaceChildren();
-  b.classList.toggle('intro', !!intro && !reducedMotion());
+  b.classList.toggle('intro', !!intro);
   const cols = quiz.categories.length, rows = quiz.points.length;
   b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   // Category row: room for two lines of large labels (the teams choose by category).
@@ -2943,7 +2937,7 @@ function renderBoard(intro) {
           h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')),
           h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode')))))));
   }
-  if (flipEl && !reducedMotion() && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+  if (flipEl && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
   updateProgress();
   requestAnimationFrame(fitBoard);
 }
@@ -3007,8 +3001,8 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const pos = itemIndex.get(id); if (!pos) return;
   hideSnack();
   if (isJoker(id) && !game.played[id] && !skipReveal) {
-    if (fromEl && !reducedMotion()) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
-    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), reducedMotion() ? 0 : 420);
+    if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
+    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), 420);
     return;
   }
   activeItem = id; if (!backSide) qTiming = { id, open: Date.now(), flip: 0 };
@@ -3048,7 +3042,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
 function zoomIn(el, fromEl) {
-  if (reducedMotion() || !el.animate) return;
+  if (!el.animate) return;
   try {
     const to = el.getBoundingClientRect(); let frames;
     if (fromEl) {
@@ -3311,27 +3305,27 @@ function cleanPowerUps(g) {
 function puName(kind) { return tg(PU[kind].name); }
 // Messages about power-ups: the usual banner, with the power-up's emblem.
 function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
-// The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours. The emblem builds itself
-// (each kind its own way) until the coin forms at PUR_FORM, then name and effect stay long enough to read from the back of the
-// room (a bar shows the time left). Finally the coin flies to where it acts: the team's badge or the swapped-in question.
-// Tap: straight to the flight; tap again (or Escape): done.
-// o: { read: ms the text stays, fly: () => element the coin flies to (none: it dissolves), arrive(animated), next() }
-const PUR_FORM = 1400, PUR_TEXT = 1700, PUR_FLY = 1300;
+// The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
+// The symbol itself does the show (each kind its own way) and settles at PUR_FORM with a flash, then name and effect follow.
+// After the reading time the symbol flies to where it acts: the team's badge or the swapped-in question.
+// Tap: straight to the flight; tap again (or Escape): done. Always fully animated, also when the device asks for reduced
+// motion (Tim, Dec 2026: school PCs often have that on, and the class should see the show).
+// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next() }
+const PUR_FORM = 1400, PUR_TEXT = 1450, PUR_FLY = 1200;
 let pur = null;
 function showPuReveal(kind, kicker, sub, o) {
   o = o || {};
   if (pur) cancelPuReveal();
-  const ov = $('puReveal'), still = reducedMotion(), read = o.read || 3500;
+  const ov = $('puReveal');
   ov.className = 'pu-reveal pk-' + kind;
   $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
   $('puRevealStage').replaceChildren(...puStage(kind)); $('puRevealStage').style.visibility = '';
   puRevealFx(kind);
-  const bar = $('puRevealTime'); bar.style.animationDuration = read + 'ms'; bar.style.animationDelay = (still ? 0 : PUR_TEXT) + 'ms';
-  pur = { kind, o, flying: false, timer: setTimeout(puRevealFly, (still ? 0 : PUR_TEXT) + read), stop: [] };
+  pur = { kind, o, flying: false, timer: setTimeout(puRevealFly, PUR_TEXT + (o.read || 3000)), stop: [] };
   void ov.offsetWidth; ov.classList.add('visible');
   Sound.play('pu_' + kind);
 }
-// The emblem in parts: rays and glow behind, the coin, the glyph parts, sparks when the coin forms, plus what the kind needs
+// The symbol in parts, with rays and glow behind it and sparks when it settles, plus what the kind needs
 // (swooshes of the circling arrows, ripples of the extra turn, the heart line of the second chance).
 function puStage(kind) {
   const el = (cls, html) => { const e = h('span', { class: cls }); if (html) e.innerHTML = html; return e; };
@@ -3339,35 +3333,37 @@ function puStage(kind) {
   if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
   if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
-  out.push(el('pur-coin'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
   out.push(parts);
-  for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--r', (110 + Math.random() * 70) + '%'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
+  for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
 }
 // Across the whole screen: speed streaks (turbo) and hearts floating up (second chance).
 function puRevealFx(kind) {
   const box = $('puRevealFx'); box.replaceChildren();
-  if (reducedMotion()) return;
   const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
   if (kind === 'turbo') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
   else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
 }
-// The coin leaves the scene: it flies to its target on a curve with a sparkling trail, or dissolves when there is none.
+// The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
 function puRevealFly(quick) {
   if (!pur || pur.flying) return;
   const r = pur, ov = $('puReveal'), st = $('puRevealStage');
   clearTimeout(r.timer); r.flying = true;
   const tgt = r.o.fly ? r.o.fly() : null;
   ov.classList.add('leaving');
-  if (reducedMotion() || !st.animate) { r.timer = setTimeout(() => endPuReveal(true), 300); return; }
-  const a = st.getBoundingClientRect();
+  const parts = st.querySelector('.pur-parts');
+  if (!st.animate || !parts) { r.timer = setTimeout(() => endPuReveal(true), 300); return; }
+  const a = parts.getBoundingClientRect();
   if (!tgt) {
-    r.stop.push(st.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' }));
+    r.stop.push(parts.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' }));
     r.timer = setTimeout(() => endPuReveal(true), 550); return;
   }
-  const b = tgt.getBoundingClientRect(), fly = puEmblem(r.kind, 'pur-flyer');
+  // the symbol itself flies (no coin) and shrinks to the symbol size of the badge (64 % of its coin) or of a question tile
+  const t = tgt.getBoundingClientRect(), z = tgt.classList.contains('pu-emb') ? t.width * 0.64 : Math.min(t.width, t.height) * 0.5;
+  const b = { left: t.left + (t.width - z) / 2, top: t.top + (t.height - z) / 2, width: z, height: z };
+  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>';
   Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   document.body.append(fly); st.style.visibility = 'hidden'; r.flyer = fly;
   // quadratic curve, bulging downwards, so the way to the team is easy to follow
@@ -3389,9 +3385,9 @@ function puRevealFly(quick) {
   r.stop.push({ cancel: () => clearInterval(trail) });
   anim.onfinish = () => { if (pur !== r) return; clearInterval(trail); puLand(tgt, r.kind); endPuReveal(true, true); };
 }
-// Where the coin lands: a ring bursts and the team card (or the question) lights up in the power-up's colour.
+// Where the symbol lands: a ring bursts and the team card (or the question) lights up in the power-up's colour.
 function puLand(tgt, kind) {
-  if (!tgt || reducedMotion()) return;
+  if (!tgt) return;
   const b = tgt.getBoundingClientRect(), s = Math.max(60, b.width * 1.6), ring = h('span', { class: 'pur-land pk-' + kind });
   Object.assign(ring.style, { left: (b.left + b.width / 2 - s / 2) + 'px', top: (b.top + b.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px' });
   document.body.append(ring);
@@ -3524,9 +3520,9 @@ function usePowerUp(tm, kind) {
   markGame(); flush(); renderTeams(); renderPuCard();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
-  showPuReveal(kind, tm.name, tg(PU[kind].desc), { read: 3000, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
+  showPuReveal(kind, tm.name, tg(PU[kind].desc), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
 }
-function puBounce(el) { if (el && el.animate && !reducedMotion()) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
+function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
 function doSwap(tm) {
   const from = activeItem, cands = swapCandidates(from); if (!cands.length) return;
@@ -3537,7 +3533,7 @@ function doSwap(tm) {
   closeQuestion(); renderBoard(); renderTeams();
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
   // the coin flies to the new question, which then opens from there
-  showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 3000, fly: () => tile, next: () => openQuestion(to, tile) });
+  showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
 }
 // Fields of a power-up recorded with the answer (called before the turn moves on).
 function puRecord(id, e) {
@@ -3585,7 +3581,7 @@ function announcePowerUp(gift) {
   const badge = () => $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
   const place = () => { if (puHiddenFor !== gift.tm.id) return; puHiddenFor = null; renderTeams(); };
   showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(PU[gift.kind].desc), {
-    read: 3800,
+    read: 3000,
     fly: () => { place(); const b = badge(); if (!b) return null; b.classList.add('incoming'); return b.querySelector('.pu-emb'); },
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
   });
@@ -3617,7 +3613,6 @@ function setPowerUps(on) {
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
-  if (reducedMotion()) return;
   const colors = ['#f5b301', '#fde68a', '#6366f1', '#a5b4fc', '#f25c54', '#14a8b8', '#e5508f'];
   for (let i = 0; i < n; i++) {
     const p = h('span', { class: 'confetti-piece' });
@@ -3631,7 +3626,6 @@ function spawnConfetti(box, n) {
   }
 }
 function flyPoints(from, deltas, joker) {
-  if (reducedMotion()) return;
   const layer = $('fxLayer');
   deltas.forEach((x, i) => {
     const card = $('scorebar').querySelector('[data-team="' + x.tm.id + '"]'); if (!card) return;
@@ -3668,7 +3662,7 @@ function banner(tm, text, ic, ms) {
   el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm);
   el.replaceChildren(h('span', { class: 'lb-icon' }, icon(ic)), h('span', null, text));
   if (!again) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
-  else if (!reducedMotion() && el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
+  else if (el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
   document.body.classList.add('banner-on');
   clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
@@ -3690,7 +3684,7 @@ function showJokerReveal(next) {
   revealNext = next; ov.classList.add('visible');
   spawnConfetti($('jokerRevealConfetti'), 26);
   Sound.play('tease');
-  clearTimeout(revealTimer); revealTimer = setTimeout(finishJokerReveal, reducedMotion() ? 900 : 1700);
+  clearTimeout(revealTimer); revealTimer = setTimeout(finishJokerReveal, 1700);
 }
 function finishJokerReveal() {
   clearTimeout(revealTimer); const ov = $('jokerReveal'); if (!ov.classList.contains('visible')) return;
@@ -3731,7 +3725,7 @@ function showResults() {
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
   const showStats = delay => statEls.forEach((el, i) => podiumTimers.push(setTimeout(() => el.classList.add('in'), delay + i * 260)));
-  if (complete && !reducedMotion()) {
+  if (complete) {
     // Build the podium from third place up, with a drum roll before the winner.
     const order = pods.slice().sort((a, b) => b.e.rank - a.e.rank), lastDelay = 400 + (order.length - 1) * 750;
     Sound.play('drumroll', lastDelay / 1000);
@@ -3820,7 +3814,7 @@ function startGame() {
   Sound.play('open');
   const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) rollTimers.push(setTimeout(rollStart, 450)); else toast(tg('newGameStarted')); };
   const panel = $('board').querySelector('.startcard');
-  if (panel && panel.animate && !reducedMotion()) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
+  if (panel && panel.animate) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
   else go();
 }
 function openScoreEditor() {

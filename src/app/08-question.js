@@ -16,8 +16,8 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const pos = itemIndex.get(id); if (!pos) return;
   hideSnack();
   if (isJoker(id) && !game.played[id] && !skipReveal) {
-    if (fromEl && !reducedMotion()) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
-    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), reducedMotion() ? 0 : 420);
+    if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
+    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), 420);
     return;
   }
   activeItem = id; if (!backSide) qTiming = { id, open: Date.now(), flip: 0 };
@@ -57,7 +57,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
 function zoomIn(el, fromEl) {
-  if (reducedMotion() || !el.animate) return;
+  if (!el.animate) return;
   try {
     const to = el.getBoundingClientRect(); let frames;
     if (fromEl) {

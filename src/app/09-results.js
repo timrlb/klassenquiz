@@ -1,7 +1,6 @@
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
-  if (reducedMotion()) return;
   const colors = ['#f5b301', '#fde68a', '#6366f1', '#a5b4fc', '#f25c54', '#14a8b8', '#e5508f'];
   for (let i = 0; i < n; i++) {
     const p = h('span', { class: 'confetti-piece' });
@@ -15,7 +14,6 @@ function spawnConfetti(box, n) {
   }
 }
 function flyPoints(from, deltas, joker) {
-  if (reducedMotion()) return;
   const layer = $('fxLayer');
   deltas.forEach((x, i) => {
     const card = $('scorebar').querySelector('[data-team="' + x.tm.id + '"]'); if (!card) return;
@@ -52,7 +50,7 @@ function banner(tm, text, ic, ms) {
   el.setAttribute('style', tm ? teamVars(tm) : ''); el.classList.toggle('team-ic', !!tm && ic !== 'crown'); el.classList.toggle('neutral', !tm);
   el.replaceChildren(h('span', { class: 'lb-icon' }, icon(ic)), h('span', null, text));
   if (!again) { el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
-  else if (!reducedMotion() && el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
+  else if (el.animate) el.animate([{ transform: 'translate(-50%,0) scale(1)' }, { transform: 'translate(-50%,0) scale(1.08)' }, { transform: 'translate(-50%,0) scale(1)' }], { duration: 450, easing: 'cubic-bezier(.2,1.4,.3,1)' });
   document.body.classList.add('banner-on');
   clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
@@ -74,7 +72,7 @@ function showJokerReveal(next) {
   revealNext = next; ov.classList.add('visible');
   spawnConfetti($('jokerRevealConfetti'), 26);
   Sound.play('tease');
-  clearTimeout(revealTimer); revealTimer = setTimeout(finishJokerReveal, reducedMotion() ? 900 : 1700);
+  clearTimeout(revealTimer); revealTimer = setTimeout(finishJokerReveal, 1700);
 }
 function finishJokerReveal() {
   clearTimeout(revealTimer); const ov = $('jokerReveal'); if (!ov.classList.contains('visible')) return;
@@ -115,7 +113,7 @@ function showResults() {
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
   const showStats = delay => statEls.forEach((el, i) => podiumTimers.push(setTimeout(() => el.classList.add('in'), delay + i * 260)));
-  if (complete && !reducedMotion()) {
+  if (complete) {
     // Build the podium from third place up, with a drum roll before the winner.
     const order = pods.slice().sort((a, b) => b.e.rank - a.e.rank), lastDelay = 400 + (order.length - 1) * 750;
     Sound.play('drumroll', lastDelay / 1000);

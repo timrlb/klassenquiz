@@ -268,21 +268,23 @@ async def main():
         check(errors, 'nothing of the flight is left over', await pg.locator('.pur-flyer, .pur-trail, .pur-land').count() == 0)
         await ctx.close()
 
-        # ------------------------------------------------------------ "reduce motion" (e.g. set on a school PC): no movement, but the same time to read
+        # ------------------------------------------------------------ "reduce motion" (often on at school PCs): the game's show still plays
         ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE', reduced_motion='reduce')
         pg = await ctx.new_page(); wait = pg.wait_for_timeout
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(500)
-        await pg.evaluate('''() => { const g = __cq.game; g.pu = { [g.teams[0].id]: 'extra' }; __cq.render();
-          __cq.showPuReveal('extra', 'Team 1', 'Text zum Lesen', { read: 3000, fly: () => document.querySelector('.team .pu-badge .pu-emb') }); }''')
+        check(errors, 'reduced motion is on in this browser', await pg.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'))
+        await pg.evaluate('''() => { const g = __cq.game; g.pu = { [g.teams[0].id]: 'turbo' }; __cq.render();
+          __cq.showPuReveal('turbo', 'Team 1', 'Text zum Lesen', { read: 2000, fly: () => document.querySelector('.team .pu-badge .pu-emb') }); }''')
         await wait(300)
-        still = await pg.evaluate('''() => ['puRevealTitle', 'puRevealSub'].map(id => getComputedStyle(document.getElementById(id)).opacity)
-          .concat([getComputedStyle(document.querySelector('.pur-coin')).opacity, document.querySelectorAll('#puRevealFx > *').length])''')
-        check(errors, 'reduced motion: name, effect and emblem at once, no particles', still == ['1', '1', '1', 0], still)
-        await wait(2300)
-        check(errors, 'reduced motion: still there after 2.5 s (was 1.3 s before)', await pg.evaluate("document.getElementById('puReveal').classList.contains('visible')"))
-        await wait(1500)
-        check(errors, 'reduced motion: then gone, without a flight', not await pg.evaluate("document.getElementById('puReveal').classList.contains('visible')") and await pg.locator('.pur-flyer').count() == 0)
+        anim = await pg.evaluate('''() => [document.querySelector('.pur-part').getAnimations().length > 0, document.querySelectorAll('#puRevealFx .fx-streak').length > 0,
+          !document.querySelector('.pur-coin')]''')
+        check(errors, 'reduced motion: the rocket still races in, with streaks, no coin', anim == [True, True, True], anim)
+        await pg.wait_for_selector('.pur-flyer', state='attached', timeout=6000)
+        check(errors, 'reduced motion: the rocket still flies to the team', await pg.locator('.pur-flyer svg').count() == 1)
+        await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000)
+        await pg.evaluate("() => document.getElementById('jokerReveal').classList.add('visible')"); await wait(100)
+        check(errors, 'reduced motion: the joker card still flips in', await pg.evaluate("getComputedStyle(document.querySelector('.joker-card')).animationName") != 'none')
         print('errors', errors)
         await b.close()
 asyncio.run(main())

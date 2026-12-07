@@ -248,24 +248,21 @@ body.ready .app{opacity:1}
 .joker-sub{position:relative;font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:var(--goldt);background:rgba(255,255,255,.6);padding:5px 14px;border-radius:999px}
 @keyframes joker-flip{0%{opacity:0;transform:rotateY(-110deg) scale(.6)}60%{opacity:1;transform:rotateY(14deg) scale(1.04)}100%{transform:none}}
 @keyframes joker-pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}70%{transform:scale(1.18) rotate(12deg);opacity:1}100%{transform:none}}
-/* Power-up moment: a full-screen scene in the power-up's colours (no card). The emblem builds itself, each kind its own way, the
-   coin forms at --form (PUR_FORM in 08b-powerups.js), name and effect follow and stay for reading (bar = time left); then the
-   coin flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). */
-.pu-reveal{--form:1.4s;--text:1.7s;--S:clamp(140px,26vmin,280px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
+/* Power-up moment: a full-screen scene in the power-up's colours, no card and no coin (Tim: "no button"). The symbol itself
+   does the show, each kind its own way, and settles at --form (PUR_FORM in 08b-powerups.js) with a flash; name and effect follow;
+   then the symbol flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). Always animated, also with reduced motion. */
+.pu-reveal{--form:1.4s;--text:1.55s;--S:clamp(150px,28vmin,300px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
   background:rgba(13,10,36,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
 .pu-reveal.visible{display:flex;animation:fade-in .25s ease-out both}
 .pu-reveal.leaving{background-color:rgba(13,10,36,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
 /* the texts keep their entry animation's end state, so they leave with an animation of their own */
-.pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-coin):not(.pur-parts){animation:pur-out .3s ease-in forwards}
+.pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-parts){animation:pur-out .3s ease-in forwards}
 @keyframes pur-out{from{opacity:1}to{opacity:0}}
 .pur-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.pur-kicker,.pur-title,.pur-sub,.pur-time{position:relative;z-index:2}
+.pur-kicker,.pur-title,.pur-sub{position:relative;z-index:2}
 .pur-kicker{font-size:clamp(20px,2.3vw,30px);font-weight:900;letter-spacing:.08em;text-transform:uppercase;animation:pur-down .5s var(--spring) .1s both}
 .pur-title{font-size:clamp(40px,5.6vw,72px);font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;text-shadow:0 4px 18px rgba(0,0,0,.35);animation:pur-up .6s var(--spring) var(--form) both}
 .pur-sub{max-width:min(900px,92vw);font-size:clamp(22px,2.7vw,34px);font-weight:900;line-height:1.25;color:var(--kp2);background:#fff;padding:12px 28px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:pur-up .6s var(--spring) var(--text) both}
-.pur-time{width:min(300px,60vw);height:6px;margin-top:4px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;animation:fade-in .3s ease-out var(--text) both}
-.pur-time i{display:block;height:100%;background:rgba(255,255,255,.85);transform-origin:left;animation:pur-time 3s linear both}
-@keyframes pur-time{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes pur-down{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
 @keyframes pur-up{from{opacity:0;transform:translateY(28px) scale(.9)}to{opacity:1;transform:none}}
 /* the stage: everything centred on the emblem */
@@ -273,15 +270,12 @@ body.ready .app{opacity:1}
 .pur-stage>span{position:absolute;pointer-events:none}
 .pur-rays{left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:repeating-conic-gradient(rgba(255,255,255,.1) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 38%);mask:radial-gradient(circle,#000 0,transparent 38%);opacity:0;animation:fade-in .8s ease-out var(--form) both,spin 20s linear infinite}
 .pur-glow{inset:-140%;border-radius:50%;background:radial-gradient(circle,var(--kp1) 0,var(--kg) 30%,transparent 66%);opacity:0;animation:fade-in .7s ease-out var(--form) both}
-.pur-coin{inset:0;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
-  box-shadow:0 0 0 6px #fff,0 0 0 16px rgba(255,255,255,.16),0 26px 50px -14px rgba(0,0,0,.55),inset 0 -10px 20px rgba(0,0,0,.2);animation:pur-coin .7s var(--spring) var(--form) both}
-@keyframes pur-coin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 .pur-burst{inset:-8%;border-radius:50%;border:6px solid #fff;opacity:0;animation:pur-burst .8s ease-out var(--form) both}
 @keyframes pur-burst{0%{opacity:0;transform:scale(.5)}8%{opacity:.95}100%{opacity:0;transform:scale(2.6)}}
 .pur-spark{left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 2px var(--k1);opacity:0;animation:pur-spark .9s cubic-bezier(.1,.7,.3,1) calc(var(--form) + var(--d,0s)) both}
 @keyframes pur-spark{0%{opacity:0;transform:rotate(var(--a)) translateX(0)}6%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--S) * .9)) scale(.3)}}
-.pur-parts{position:absolute;inset:18%}
-.pur-part{position:absolute;inset:0;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 12px var(--k1)) drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.pur-parts{position:absolute;inset:6%}
+.pur-part{position:absolute;inset:0;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 6px var(--k1)) drop-shadow(0 0 22px var(--k1)) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .pur-part .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 /* Swap: the two arrows fly in from both sides, circle around each other and click together into the emblem */
 .pk-swap .pur-parts{animation:sw-orbit 1s cubic-bezier(.5,0,.3,1) .45s both}
@@ -303,7 +297,7 @@ body.ready .app{opacity:1}
 @keyframes tb-in{0%{opacity:0;transform:translate(-75vw,55vh) scale(.6)}12%{opacity:1}85%{opacity:1;transform:translate(5%,-5%) scale(1.06)}100%{opacity:1;transform:none}}
 @keyframes tb-rumble{from{transform:translate(-2%,2%)}to{transform:translate(2%,-2%)}}
 @keyframes tb-hover{0%,100%{transform:none}50%{transform:translate(3%,-4%)}}
-.pur-part .g-flame,.pu-emb.idle .g-flame,.pu-emb.pur-flyer .g-flame{transform-box:fill-box;transform-origin:50% 0;animation:g-flame .12s ease-in-out infinite alternate}
+.pur-part .g-flame,.pu-emb.idle .g-flame,.pur-flyer .g-flame{transform-box:fill-box;transform-origin:50% 0;animation:g-flame .12s ease-in-out infinite alternate}
 @keyframes g-flame{from{transform:scaleY(.75);opacity:.8}to{transform:scaleY(1.25);opacity:1}}
 .pk-turbo .pur-fx{transform:rotate(-45deg) scale(1.6)}
 .fx-streak{position:absolute;left:100%;top:var(--y);width:var(--w);height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75));animation:fx-streak .55s linear var(--d) infinite}
@@ -336,7 +330,9 @@ body.ready .app{opacity:1}
 @keyframes g-a1{0%,100%{transform:none}50%{transform:translateX(2.5px)}}
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
 /* the flight to the team */
-.pu-emb.pur-flyer{position:fixed;z-index:var(--z-fx);margin:0;pointer-events:none;box-shadow:0 0 0 6px #fff,0 0 30px 6px var(--kg),0 20px 40px -12px rgba(0,0,0,.5)}
+.pur-flyer{position:fixed;z-index:var(--z-fx);pointer-events:none}
+.pur-flyer svg{display:block;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 3px var(--k2)) drop-shadow(0 0 12px var(--k1)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.pur-flyer .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pur-trail{position:fixed;z-index:var(--z-fx);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--k1) 40%,rgba(255,255,255,0) 70%)}
 .pur-land{position:fixed;z-index:var(--z-fx);border-radius:50%;pointer-events:none;border:5px solid var(--k1);box-shadow:0 0 18px var(--kg)}
 .pu-badge.incoming{opacity:0}
@@ -646,7 +642,8 @@ textarea.inp.mono.ai-paste{min-height:150px}
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
 @media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
-@media(prefers-reduced-motion:reduce){.aurora i,.joker-rays{animation:none}.board.intro .tile,.board.intro .category,.joker-card,.joker-star,.results-panel,.modal-box{animation:none!important}.qcard-inner,.pod,.pod.in{transition:none!important}.pod{opacity:1;transform:none}.confetti-piece{display:none}.drawer,.scrim,.team{transition:none}}
+/* "reduce motion" only calms the teacher's controls (menu, dialogs); the game's effects always play (Tim, Dec 2026) */
+@media(prefers-reduced-motion:reduce){.modal-box{animation:none!important}.drawer,.scrim{transition:none}}
 
 @media print{
 @page{margin:1.4cm 1.5cm}
@@ -710,7 +707,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .decided + .modal-actions{justify-content:center}
 .scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
-@media(prefers-reduced-motion:reduce){.team.pick{transform:none}.pu-badge,.pu-badge.armed,.qpu-act,.pu-emb,.pu-emb *,.pu-reveal *:not(.pur-time i){animation:none!important}.pur-burst,.pur-spark,.pur-swoosh,.pur-wave,.pur-ecg,.pur-rays{display:none}}
 .leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(79,70,229,.18)),var(--sh2)}
 .leadbanner .lb-icon{width:42px;height:42px}
 .leadbanner .lb-icon .ico{width:22px;height:22px}
@@ -735,7 +731,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 @media(hover:hover){.startbtn:hover{transform:translateY(-2px) scale(1.02)}}
 .startbtn:active{transform:scale(.97)}
 @keyframes startpulse{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.12,1.35);opacity:0}}
-@media(prefers-reduced-motion:reduce){.startbtn::before{animation:none;opacity:.5}}
 .startfoot{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;border-top:1px solid var(--line);min-width:220px}
 .startmeta{color:var(--muted);font-weight:750;font-size:clamp(14px,1.3vw,16px)}
 .startlink{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--g3);font-weight:850;font-size:clamp(14px,1.25vw,16px);padding:6px 12px;border-radius:12px}

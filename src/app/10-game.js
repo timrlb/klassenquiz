@@ -15,7 +15,7 @@ function startGame() {
   Sound.play('open');
   const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) rollTimers.push(setTimeout(rollStart, 450)); else toast(tg('newGameStarted')); };
   const panel = $('board').querySelector('.startcard');
-  if (panel && panel.animate && !reducedMotion()) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
+  if (panel && panel.animate) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
   else go();
 }
 function openScoreEditor() {

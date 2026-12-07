@@ -17,7 +17,7 @@ function sliceVars(ci, cols) { const pos = cols > 1 ? (ci / (cols - 1)) * 100 : 
 
 const shownScores = new Map();
 function countUp(el, from, to, ms) {
-  if (from === to || reducedMotion()) { el.textContent = String(to); return; }
+  if (from === to) { el.textContent = String(to); return; }
   const t0 = performance.now();
   const step = now => {
     const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
@@ -57,7 +57,7 @@ function renderTeams(opts) {
     card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
     if (sc !== prev) {
       const run = () => { countUp(el, prev, sc, 800); if (sc > prev) bump(card); };
-      if (opts.delay && !reducedMotion()) { el.textContent = String(prev); setTimeout(run, opts.delay); } else run();
+      if (opts.delay) { el.textContent = String(prev); setTimeout(run, opts.delay); } else run();
     } else el.textContent = String(sc);
     shownScores.set(tm.id, sc);
   });
@@ -68,7 +68,7 @@ function renderTeams(opts) {
   // The crown moves only once the numbers have finished counting.
   const crown = () => { const lead = leaders(); game.teams.forEach(tm => { const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (card) card.classList.toggle('lead', lead.includes(tm)); }); };
   clearTimeout(renderTeams.crownTm);
-  if (opts.delay && !reducedMotion()) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
+  if (opts.delay) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
 }
 // Long team names shrink a little (down to 72 %) before they are cut off with "…".
 function shrinkToFit(el, min) {
@@ -84,7 +84,7 @@ function fitTeamNames() {
 }
 window.addEventListener('resize', debounce(fitTeamNames, 150));
 function bump(el) {
-  if (reducedMotion() || !el.animate) return;
+  if (!el.animate) return;
   const base = getComputedStyle(el).transform, b = base && base !== 'none' ? base + ' ' : '';
   el.animate([{ transform: b + 'translateY(0)' }, { transform: b + 'translateY(-3px) scale(1.06)' }, { transform: b + 'translateY(0)' }], { duration: 600, easing: 'cubic-bezier(.2,1.4,.3,1)' });
 }
@@ -135,7 +135,7 @@ function playedBackground(entry) {
 let justPlayed = null;
 function renderBoard(intro) {
   const b = $('board'); b.replaceChildren();
-  b.classList.toggle('intro', !!intro && !reducedMotion());
+  b.classList.toggle('intro', !!intro);
   const cols = quiz.categories.length, rows = quiz.points.length;
   b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   // Category row: room for two lines of large labels (the teams choose by category).
@@ -170,7 +170,7 @@ function renderBoard(intro) {
           h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')),
           h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode')))))));
   }
-  if (flipEl && !reducedMotion() && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
+  if (flipEl && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
   updateProgress();
   requestAnimationFrame(fitBoard);
 }

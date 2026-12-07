@@ -52,27 +52,27 @@ function cleanPowerUps(g) {
 function puName(kind) { return tg(PU[kind].name); }
 // Messages about power-ups: the usual banner, with the power-up's emblem.
 function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
-// The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours. The emblem builds itself
-// (each kind its own way) until the coin forms at PUR_FORM, then name and effect stay long enough to read from the back of the
-// room (a bar shows the time left). Finally the coin flies to where it acts: the team's badge or the swapped-in question.
-// Tap: straight to the flight; tap again (or Escape): done.
-// o: { read: ms the text stays, fly: () => element the coin flies to (none: it dissolves), arrive(animated), next() }
-const PUR_FORM = 1400, PUR_TEXT = 1700, PUR_FLY = 1300;
+// The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
+// The symbol itself does the show (each kind its own way) and settles at PUR_FORM with a flash, then name and effect follow.
+// After the reading time the symbol flies to where it acts: the team's badge or the swapped-in question.
+// Tap: straight to the flight; tap again (or Escape): done. Always fully animated, also when the device asks for reduced
+// motion (Tim, Dec 2026: school PCs often have that on, and the class should see the show).
+// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next() }
+const PUR_FORM = 1400, PUR_TEXT = 1450, PUR_FLY = 1200;
 let pur = null;
 function showPuReveal(kind, kicker, sub, o) {
   o = o || {};
   if (pur) cancelPuReveal();
-  const ov = $('puReveal'), still = reducedMotion(), read = o.read || 3500;
+  const ov = $('puReveal');
   ov.className = 'pu-reveal pk-' + kind;
   $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
   $('puRevealStage').replaceChildren(...puStage(kind)); $('puRevealStage').style.visibility = '';
   puRevealFx(kind);
-  const bar = $('puRevealTime'); bar.style.animationDuration = read + 'ms'; bar.style.animationDelay = (still ? 0 : PUR_TEXT) + 'ms';
-  pur = { kind, o, flying: false, timer: setTimeout(puRevealFly, (still ? 0 : PUR_TEXT) + read), stop: [] };
+  pur = { kind, o, flying: false, timer: setTimeout(puRevealFly, PUR_TEXT + (o.read || 3000)), stop: [] };
   void ov.offsetWidth; ov.classList.add('visible');
   Sound.play('pu_' + kind);
 }
-// The emblem in parts: rays and glow behind, the coin, the glyph parts, sparks when the coin forms, plus what the kind needs
+// The symbol in parts, with rays and glow behind it and sparks when it settles, plus what the kind needs
 // (swooshes of the circling arrows, ripples of the extra turn, the heart line of the second chance).
 function puStage(kind) {
   const el = (cls, html) => { const e = h('span', { class: cls }); if (html) e.innerHTML = html; return e; };
@@ -80,35 +80,37 @@ function puStage(kind) {
   if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
   if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
-  out.push(el('pur-coin'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
   out.push(parts);
-  for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--r', (110 + Math.random() * 70) + '%'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
+  for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
 }
 // Across the whole screen: speed streaks (turbo) and hearts floating up (second chance).
 function puRevealFx(kind) {
   const box = $('puRevealFx'); box.replaceChildren();
-  if (reducedMotion()) return;
   const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
   if (kind === 'turbo') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
   else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
 }
-// The coin leaves the scene: it flies to its target on a curve with a sparkling trail, or dissolves when there is none.
+// The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
 function puRevealFly(quick) {
   if (!pur || pur.flying) return;
   const r = pur, ov = $('puReveal'), st = $('puRevealStage');
   clearTimeout(r.timer); r.flying = true;
   const tgt = r.o.fly ? r.o.fly() : null;
   ov.classList.add('leaving');
-  if (reducedMotion() || !st.animate) { r.timer = setTimeout(() => endPuReveal(true), 300); return; }
-  const a = st.getBoundingClientRect();
+  const parts = st.querySelector('.pur-parts');
+  if (!st.animate || !parts) { r.timer = setTimeout(() => endPuReveal(true), 300); return; }
+  const a = parts.getBoundingClientRect();
   if (!tgt) {
-    r.stop.push(st.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' }));
+    r.stop.push(parts.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' }));
     r.timer = setTimeout(() => endPuReveal(true), 550); return;
   }
-  const b = tgt.getBoundingClientRect(), fly = puEmblem(r.kind, 'pur-flyer');
+  // the symbol itself flies (no coin) and shrinks to the symbol size of the badge (64 % of its coin) or of a question tile
+  const t = tgt.getBoundingClientRect(), z = tgt.classList.contains('pu-emb') ? t.width * 0.64 : Math.min(t.width, t.height) * 0.5;
+  const b = { left: t.left + (t.width - z) / 2, top: t.top + (t.height - z) / 2, width: z, height: z };
+  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>';
   Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   document.body.append(fly); st.style.visibility = 'hidden'; r.flyer = fly;
   // quadratic curve, bulging downwards, so the way to the team is easy to follow
@@ -130,9 +132,9 @@ function puRevealFly(quick) {
   r.stop.push({ cancel: () => clearInterval(trail) });
   anim.onfinish = () => { if (pur !== r) return; clearInterval(trail); puLand(tgt, r.kind); endPuReveal(true, true); };
 }
-// Where the coin lands: a ring bursts and the team card (or the question) lights up in the power-up's colour.
+// Where the symbol lands: a ring bursts and the team card (or the question) lights up in the power-up's colour.
 function puLand(tgt, kind) {
-  if (!tgt || reducedMotion()) return;
+  if (!tgt) return;
   const b = tgt.getBoundingClientRect(), s = Math.max(60, b.width * 1.6), ring = h('span', { class: 'pur-land pk-' + kind });
   Object.assign(ring.style, { left: (b.left + b.width / 2 - s / 2) + 'px', top: (b.top + b.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px' });
   document.body.append(ring);
@@ -265,9 +267,9 @@ function usePowerUp(tm, kind) {
   markGame(); flush(); renderTeams(); renderPuCard();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
-  showPuReveal(kind, tm.name, tg(PU[kind].desc), { read: 3000, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
+  showPuReveal(kind, tm.name, tg(PU[kind].desc), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
 }
-function puBounce(el) { if (el && el.animate && !reducedMotion()) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
+function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
 function doSwap(tm) {
   const from = activeItem, cands = swapCandidates(from); if (!cands.length) return;
@@ -278,7 +280,7 @@ function doSwap(tm) {
   closeQuestion(); renderBoard(); renderTeams();
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
   // the coin flies to the new question, which then opens from there
-  showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 3000, fly: () => tile, next: () => openQuestion(to, tile) });
+  showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
 }
 // Fields of a power-up recorded with the answer (called before the turn moves on).
 function puRecord(id, e) {
@@ -326,7 +328,7 @@ function announcePowerUp(gift) {
   const badge = () => $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
   const place = () => { if (puHiddenFor !== gift.tm.id) return; puHiddenFor = null; renderTeams(); };
   showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(PU[gift.kind].desc), {
-    read: 3800,
+    read: 3000,
     fly: () => { place(); const b = badge(); if (!b) return null; b.classList.add('incoming'); return b.querySelector('.pu-emb'); },
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
   });
