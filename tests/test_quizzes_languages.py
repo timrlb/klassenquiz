@@ -1,6 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME
+from _common import URL, SHOTS, CHROME, check
 SH = SHOTS + 'quizzes_languages_'
 errors = []
 async def _started(pg):
@@ -17,8 +17,8 @@ async def main():
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
         await pg.goto(URL); await ready(pg)
-        print('lang', await pg.evaluate('document.documentElement.lang'), 'timer', await pg.evaluate('__cq.settings.timer'))
-        print('quizzes', await pg.evaluate('__cq.store.order.map(id=>__cq.quizzes[id].topic)'), 'active', await pg.evaluate('__cq.quiz.topic'))
+        check(errors, 'new device: German menu, 30 s countdown', [await pg.evaluate('document.documentElement.lang'), await pg.evaluate('__cq.settings.timer')] == ['de', 30])
+        check(errors, 'new device: five sample quizzes', len(await pg.evaluate('__cq.store.order')) == 5, await pg.evaluate('__cq.store.order.map(id=>__cq.quizzes[id].topic)'))
         await pg.screenshot(path=SH+'01_board_de.png')
         # menu: quizzes page, no sample link
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400); await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
@@ -26,8 +26,9 @@ async def main():
         await pg.screenshot(path=SH+'02_quizzes.png')
         async with pg.expect_download() as dl:
             await pg.locator('#drawerBody .qz .sbtn').first.click()
-        d = await dl.value; print('export name', d.suggested_filename)
-        data = json.loads(open(await d.path(), encoding='utf-8').read()); print('export app', data['app'], data['quiz']['topic'])
+        d = await dl.value; data = json.loads(open(await d.path(), encoding='utf-8').read())
+        check(errors, 'export name', d.suggested_filename.startswith('Klassenquiz - ') and d.suggested_filename.endswith('.json'), d.suggested_filename)
+        check(errors, 'export content', data['app'] == 'classroom-quiz' and data['format'] == 2 and data['quiz']['topic'] == await pg.evaluate('__cq.quiz.topic'))
         await pg.click('#drawerClose'); await pg.wait_for_timeout(300)
         # open some cards in each quiz
         topics = await pg.evaluate('__cq.store.order.map(id=>[id,__cq.quizzes[id].topic])')
@@ -50,9 +51,11 @@ async def main():
         pg2 = await ctx.new_page(); await pg.close()
         pg2.on('pageerror', lambda e: errors.append(('pageerror2', str(e))))
         await pg2.goto(URL); await ready(pg2)
-        print('old install ->', await pg2.evaluate('__cq.store.order.map(id=>__cq.quizzes[id].topic)'), 'active', await pg2.evaluate('__cq.quiz.topic'), 'timer kept', await pg2.evaluate('__cq.settings.timer'))
+        old = await pg2.evaluate('__cq.store.order.map(id=>__cq.quizzes[id].topic)')
+        check(errors, 'old install keeps its quiz first and gets the missing samples once', len(old) == 5 and old[0].startswith('Passive'), old)
+        check(errors, 'old install keeps active quiz and settings', (await pg2.evaluate('__cq.quiz.topic')).startswith('Passive') and await pg2.evaluate('__cq.settings.timer') == 0)
         await pg2.reload(); await ready(pg2)
-        print('after reload (no duplicates)', len(await pg2.evaluate('__cq.store.order')))
+        check(errors, 'no duplicates after a reload', len(await pg2.evaluate('__cq.store.order')) == 5)
         print('errors', errors)
         await b.close()
 asyncio.run(main())

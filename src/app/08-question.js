@@ -1,0 +1,226 @@
+// ------------------------------------------------------ question card
+let activeItem = null;
+function catLabel(c) { return quiz.categories[c].name.trim() || '—'; }
+function renderOptions(box, item, reveal) {
+  box.replaceChildren();
+  if (item.type === 'open') { box.classList.add('hidden'); return; }
+  const tf = item.type === 'tf';
+  const list = tf ? [{ t: tg('trueWord'), ok: item.tf === true }, { t: tg('falseWord'), ok: item.tf === false }] : mcOptions(item);
+  if (!list.length) { box.classList.add('hidden'); return; }
+  box.className = 'qopts' + (reveal ? ' reveal' : '') + (tf ? ' tf' : '');
+  list.forEach((o, i) => box.append(h('div', { class: 'qopt' + (reveal ? (o.ok ? ' right' : ' wrong') : ''), style: '--ac:' + (tf ? ['#10b981', '#ef4444'][i] : ANSWER_COLORS[i]) },
+    tf ? null : h('span', { class: 'qopt-key' }, 'ABCD'[i]), h('span', { class: 'qopt-text' }, o.t), reveal && o.ok ? icon('check', 'qopt-ok') : null)));
+}
+let qTiming = null;
+function openQuestion(id, fromEl, skipReveal, backSide) {
+  const pos = itemIndex.get(id); if (!pos) return;
+  hideSnack();
+  if (isJoker(id) && !game.played[id] && !skipReveal) {
+    if (fromEl && !reducedMotion()) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
+    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), reducedMotion() ? 0 : 420);
+    return;
+  }
+  activeItem = id; if (!backSide) qTiming = { id, open: Date.now(), flip: 0 };
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = valueOf(id);
+  const card = $('qcard'); card.classList.remove('flipped', 'shake'); card.setAttribute('style', sliceVars(c, quiz.categories.length));
+  $('questionCategory').textContent = catLabel(c); $('answerCategory').textContent = catLabel(c);
+  const valText = tng('pointsN', val);
+  $('questionValue').textContent = valText; $('answerValue').textContent = valText;
+  $('jokerNotice').textContent = '★ ' + tg('jokerX2'); $('jokerNotice').classList.toggle('hidden', !joker);
+  const qt = $('questionText'), hasQ = !!item.q.trim();
+  qt.textContent = hasQ ? item.q : (item.img ? '' : tg('emptyQuestion'));
+  qt.classList.toggle('placeholder', !hasQ); qt.classList.toggle('hidden', !hasQ && !!item.img);
+  sizeClass(qt, item.q.length);
+  setImg($('questionImage'), item.img);
+  renderOptions($('questionOpts'), item, false);
+  // Back side
+  const at = $('answerText'), note = $('answerNote'); $('answerLabel').textContent = tg('solution');
+  if (item.type === 'open') {
+    at.textContent = item.a.trim() ? item.a : (item.aimg ? '' : tg('noAnswer')); at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
+    sizeClass(at, item.a.length); note.classList.add('hidden');
+  } else {
+    const right = item.type === 'tf' ? (item.tf === null ? '' : tg(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
+    at.textContent = right || tg('noAnswer'); at.classList.remove('hidden'); sizeClass(at, right.length);
+    note.textContent = item.a; note.classList.toggle('hidden', !item.a.trim());
+  }
+  renderOptions($('answerOpts'), item, true);
+  setImg($('answerImage'), item.aimg);
+  $('customAward').classList.add('hidden');
+  renderAwards(); show($('quizOverlay'));
+  $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
+  if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
+  zoomIn(card, fromEl); Sound.play('open');
+  startTimer();
+}
+// Question and answer share the same three text sizes.
+function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
+function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
+function zoomIn(el, fromEl) {
+  if (reducedMotion() || !el.animate) return;
+  try {
+    const to = el.getBoundingClientRect(); let frames;
+    if (fromEl) {
+      const f = fromEl.getBoundingClientRect();
+      const dx = (f.left + f.width / 2) - (to.left + to.width / 2), dy = (f.top + f.height / 2) - (to.top + to.height / 2);
+      frames = [{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + (f.width / to.width) + ',' + (f.height / to.height) + ')', opacity: 0.4 }, { transform: 'none', opacity: 1 }];
+    } else frames = [{ transform: 'scale(.9) translateY(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }];
+    el.animate(frames, { duration: fromEl ? 520 : 380, easing: 'cubic-bezier(.2,1.1,.3,1)' });
+  } catch (e) {}
+}
+function closeQuestion() { stopTimer(); hide($('quizOverlay')); activeItem = null; }
+function flipCard(toBack) {
+  const card = $('qcard'), on = toBack == null ? !card.classList.contains('flipped') : toBack;
+  if (card.classList.contains('flipped') === on) return;
+  card.classList.toggle('flipped', on); stopTimer(true);
+  if (on && qTiming && qTiming.id === activeItem && !qTiming.flip) qTiming.flip = Date.now();
+  Sound.play('flip');
+}
+// Countdown (optional): a thin line along the card header, very quiet until the last 5 s.
+let timerRAF = null;
+function startTimer() {
+  stopTimer(); const bar = $('qtimer'), secs = settings.timer;
+  bar.classList.toggle('hidden', !secs); bar.classList.remove('t-warn', 't-over'); $('qtimerBar').style.transform = 'scaleX(1)';
+  if (!secs) return;
+  const total = secs * 1000, t0 = performance.now() + 500; let lastSec = null;
+  const step = now => {
+    const left = Math.max(0, total - Math.max(0, now - t0)), s = Math.ceil(left / 1000);
+    $('qtimerBar').style.transform = 'scaleX(' + (left / total) + ')';
+    if (left <= 5000 && left > 0) { bar.classList.add('t-warn'); if (s !== lastSec) { lastSec = s; Sound.play('tick'); } }
+    if (left <= 0) { bar.classList.remove('t-warn'); bar.classList.add('t-over'); Sound.play('timeup'); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; return; }
+    timerRAF = requestAnimationFrame(step);
+  };
+  timerRAF = requestAnimationFrame(step);
+}
+function stopTimer(keepVisible) { if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null; if (!keepVisible) $('qtimer').classList.remove('t-warn'); }
+
+function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map[tm.id] || 0; }); return a; }
+function renderAwards() {
+  if (!activeItem) return;
+  const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
+  const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
+  const main = h('div', { class: 'award-main' });
+  (active ? [active] : game.teams).forEach(tm => main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) },
+    h('span', { class: 'award-pts' }, '+' + val), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))));
+  bar.append(main);
+  const rest = h('div', { class: 'award-rest' });
+  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: val })) }, h('i', { class: 'dot' }), tm.name)));
+  rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
+  rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
+  bar.append(rest);
+  const prev = game.played[activeItem];
+  if (prev) {
+    const parts = game.teams.map(tm => ({ n: tm.name, p: allocOf(prev, tm.id) })).filter(x => x.p !== 0);
+    $('previousAward').textContent = tg('previousAward', { list: parts.length ? parts.map(x => x.n + ' ' + (x.p > 0 ? '+' : '') + x.p).join(' · ') : tg('noPoints') });
+  } else $('previousAward').textContent = '';
+}
+function toggleCustomAward() {
+  const panel = $('customAward');
+  if (!panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+  const val = valueOf(activeItem), prev = game.played[activeItem]; panel.replaceChildren();
+  panel.append(h('h3', null, tg('customTitle')), h('p', null, tg('customHelp', { val })));
+  const grid = h('div', { class: 'custom-award-grid' });
+  game.teams.forEach(team => grid.append(h('label', { class: 'custom-field' }, h('span', null, team.name),
+    h('input', { type: 'number', step: '1', 'data-team': team.id, value: String(allocOf(prev, team.id)), 'aria-label': tg('pointsFor', { name: team.name }) }))));
+  panel.append(grid);
+  const row = h('div', { class: 'btnrow' },
+    h('button', { class: 'btn primary', onclick: () => {
+      const map = {}; let ok = true;
+      grid.querySelectorAll('input').forEach(inp => { const v = inp.value.trim() === '' ? 0 : Number(inp.value); if (!Number.isSafeInteger(v)) ok = false; map[inp.dataset.team] = v; });
+      if (!ok) { uiAlert(tg('wholeNumbers')); return; }
+      record(allocFor(map));
+    } }, tg('applyPoints')));
+  if (game.teams.length >= 2) {
+    const share = Math.round(val / game.teams.length);
+    row.append(h('button', { class: 'btn', onclick: () => { const m = {}; game.teams.forEach(tm => { m[tm.id] = share; }); record(allocFor(m)); } }, icon('half'), tg('splitAll', { n: share })));
+  }
+  row.append(h('button', { class: 'btn', onclick: () => panel.classList.add('hidden') }, tg('cancel')));
+  panel.append(row); panel.classList.remove('hidden');
+  setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
+}
+let lastLeaderId = null, undoState = null, followUps = [];
+function record(alloc) {
+  if (!activeItem) return;
+  for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(tg('wholeNumbers')); return; }
+  const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
+  const from = $('qcard').getBoundingClientRect();
+  clearFollowUps();
+  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
+  if (prev) game.played[id] = Object.assign(prev.at ? { at: prev.at } : {}, prev.rt != null ? { rt: prev.rt } : {}, prev.jk ? { jk: true } : {}, prev.turn ? { turn: prev.turn } : {}, { alloc });
+  else {
+    const e = { alloc, at: Date.now() };
+    if (qTiming && qTiming.id === id) e.rt = Math.max(0, (qTiming.flip || e.at) - qTiming.open);
+    if (isJoker(id)) e.jk = true;
+    if (turnsActive() && game.turn) e.turn = game.turn;
+    game.played[id] = e; game.ended = false;
+  }
+  if (!prev && turnsActive()) advanceTurn();
+  const justCompleted = isComplete() && !game.finishedShown;
+  if (justCompleted) game.finishedShown = true;
+  const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
+  markGame(); flush();
+  const deltas = game.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
+  const joker = !prev && isJoker(id) && deltas.some(x => x.d > 0);
+  closeQuestion();
+  justPlayed = id; renderBoard();
+  renderTeams({ delay: deltas.length ? 820 : 0 });
+  if (deltas.length) flyPoints(from, deltas, joker);
+  if (prev) Sound.play('soft');
+  else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
+  showSnack(prev ? tg('pointsCorrected') : snackText(alloc));
+  followUps.push(setTimeout(checkLead, deltas.length ? 1300 : 200));
+  if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
+  else if (decided) followUps.push(setTimeout(() => showDecided(decided), deltas.length ? 2600 : 900));
+}
+function clearFollowUps() { followUps.forEach(clearTimeout); followUps = []; }
+function snackText(alloc) {
+  const won = game.teams.filter(tm => (alloc[tm.id] || 0) !== 0);
+  if (!won.length) return tg('snackNone');
+  if (won.length === 1) { const v = alloc[won[0].id]; return tg('snackAward', { n: (v > 0 ? '+' : '') + v, name: won[0].name }); }
+  return tg('snackSplit');
+}
+// Undo bar: visible for 5 seconds after points were given.
+let snackTimer = null;
+function showSnack(text) {
+  const el = $('snack'); $('snackText').textContent = text;
+  clearTimeout(toastTimer); $('toast').classList.remove('show');
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 5000);
+}
+function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; }
+function undo() {
+  const u = undoState; hideSnack();
+  if (!u || u.game !== game || !itemIndex.has(u.id)) return;
+  clearFollowUps(); stopRoll();
+  if (modalClose) modalCancel();
+  hideResults(); hideBanner();
+  if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
+  game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
+  lastLeaderId = u.lastLeaderId;
+  markGame(); flush();
+  renderBoard(); renderTeams();
+  Sound.play('undo');
+  // Back to the answer side, so the points can be given again straight away.
+  qTiming = u.timing;
+  openQuestion(u.id, null, true, true);
+}
+// The winner is certain once no other team can catch up with the points still on the board.
+function remainingPoints() { let s = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) s += valueOf(id); }); return s; }
+function decidedWinner() {
+  if (game.teams.length < 2) return null;
+  const rest = remainingPoints(); if (rest <= 0) return null;
+  const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
+  return ranked[0].s - ranked[1].s > rest ? ranked[0].tm : null;
+}
+async function showDecided(tm) {
+  // Never interrupt an open question: the check simply runs again after the next award.
+  if (!game.teams.includes(tm) || activeItem || modalClose || game.decidedShown || $('jokerReveal').classList.contains('visible') || $('resultsOverlay').classList.contains('visible') || decidedWinner() !== tm) return;
+  game.decidedShown = true; markGame(); flush();
+  Sound.play('lead');
+  const body = h('div', { class: 'decided', style: teamVars(tm) }, h('div', { class: 'decided-badge' }, icon('trophy')), h('h3', null, tg('decidedTitle')), h('p', { class: 'modal-text' }, tg('decidedText', { name: tm.name })));
+  const go = await modal({ body, dismiss: false,
+    actions: [{ label: tg('keepPlaying'), value: false }, { label: tg('ceremony'), kind: 'primary', value: true }] });
+  if (go) endGame();
+}
+function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideResults(); showResults(); }
+

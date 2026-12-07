@@ -1,0 +1,222 @@
+// ------------------------------------------------------- quiz library ops
+function activate(id) {
+  flush();
+  store.activeId = id; quiz = quizzes[id];
+  if (!games[id]) games[id] = newGame(quiz);
+  game = games[id]; ensureTurn(game); reindex(); ensureJokers(quiz, game);
+  hideSnack(); clearFollowUps(); stopRoll();
+  markMeta(); markGame(); closeQuestion(); hideResults(); shownScores.clear(); renderAll(); resetLead();
+}
+function addQuiz(q, atIndex) {
+  quizzes[q.id] = q; games[q.id] = newGame(q, game ? game.teams.map(tm => ({ id: tm.id, name: tm.name, adjust: 0 })) : null);
+  if (atIndex == null) store.order.push(q.id); else store.order.splice(atIndex, 0, q.id);
+  markQuiz(q.id); markGame(q.id); activate(q.id);
+}
+function duplicateQuiz(id) {
+  const src = quizzes[id]; const copy = sanitizeQuiz(clone(src), { newIds: true });
+  copy.topic = quizName(src) + ' ' + t('copySuffix');
+  addQuiz(copy, store.order.indexOf(id) + 1); drawer.refresh(); toast(t('duplicated'));
+}
+async function deleteQuiz(id) {
+  const q = quizzes[id];
+  if (!(await uiConfirm(t('deleteQuizConfirm', { title: quizName(q) }), { title: t('deleteQuiz'), ok: t('delete'), danger: true }))) return;
+  store.order = store.order.filter(x => x !== id); delete quizzes[id]; delete games[id];
+  dirty.add('quiz:' + id); dirty.add('game:' + id);
+  if (!store.order.length) { const nq = makeQuiz(''); quizzes[nq.id] = nq; games[nq.id] = newGame(nq); store.order.push(nq.id); markQuiz(nq.id); markGame(nq.id); }
+  if (store.activeId === id || !quizzes[store.activeId]) activate(store.order[0]); else markMeta();
+  drawer.refresh(); toast(t('quizDeleted'));
+}
+function afterStructureChange() {
+  reindex(); ensureJokers(quiz, game, true); markQuiz(); markGame(); renderBoard(); drawer.refresh();
+}
+
+// ----------------------------------------------------- export & import
+function safeFileName(s) {
+  let out;
+  try { out = s.replace(new RegExp('[^\\p{L}\\p{N} ._-]+', 'gu'), ' '); } catch (e) { out = s.replace(/[^A-Za-z0-9À-ɏ ._-]+/g, ' '); }
+  return out.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Quiz';
+}
+function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function exportQuiz(q) {
+  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
+  const json = JSON.stringify(data, null, 1);
+  const name = safeFileName('Klassenquiz - ' + quizName(q)) + '.json';
+  const blob = new Blob([json], { type: 'application/json' });
+  if (isIOS() && navigator.canShare && navigator.share && typeof File === 'function') {
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+    } catch (e) {}
+  }
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name, style: 'display:none' }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast(t('exported', { name }), 4000);
+}
+function importFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onerror = () => uiAlert(t('importInvalid'));
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    if (/\.(csv|tsv|txt)$/i.test(file.name) || !/^\s*[[{]/.test(text)) {
+      const parsed = parseTable(text);
+      if (!parsed || !parsed.count) { uiAlert(t('importInvalid')); return; }
+      createFromTable(parsed, { topic: file.name.replace(/\.[^.]*$/, '').replace(/^klassenquiz\s*-\s*/i, '') });
+      return;
+    }
+    let data; try { data = JSON.parse(text); } catch (e) { uiAlert(t('importInvalid')); return; }
+    const raw = data && data.quiz ? data.quiz : data;
+    const q = sanitizeQuiz(raw, { newIds: true });
+    if (!q) { uiAlert(t('importInvalid')); return; }
+    addQuiz(q); drawer.open('quizzes'); toast(t('imported', { title: quizName(q) }), 3500);
+  };
+  reader.readAsText(file);
+}
+
+// -------------------------------------------------------- table import
+function parseDelimited(text, delim) {
+  const rows = []; let row = [], field = '', i = 0, inQ = false;
+  while (i < text.length) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } inQ = false; i++; continue; }
+      field += ch; i++; continue;
+    }
+    if (ch === '"' && field.trim() === '') { inQ = true; field = ''; i++; continue; }
+    if (ch === delim) { row.push(field); field = ''; i++; continue; }
+    if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+    if (ch === '\r') { i++; continue; }
+    field += ch; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function parseMarkdown(text) {
+  const rows = [];
+  text.split(/\r?\n/).forEach(line => {
+    let l = line.trim(); if (!l || l.indexOf('|') < 0) return;
+    l = l.replace(/\\\|/g, '\u0001');
+    if (l[0] === '|') l = l.slice(1);
+    if (l[l.length - 1] === '|') l = l.slice(0, -1);
+    const cells = l.split('|').map(c => c.replace(/\u0001/g, '|').trim());
+    if (cells.every(c => /^:?-{2,}:?$/.test(c) || c === '')) return;
+    rows.push(cells.map(c => c.replace(/<br\s*\/?>/gi, '\n').replace(/^\*\*([\s\S]*)\*\*$/, '$1').replace(/^__([\s\S]*)__$/, '$1')));
+  });
+  return rows;
+}
+const HEADER_WORDS = {
+  cat: ['kategorie', 'category', 'catégorie', 'categorie', 'categoría', 'categoria', 'thema', 'topic', 'thème', 'tema', 'rubrik'],
+  pts: ['punkte', 'punktzahl', 'punktwert', 'wert', 'points', 'point', 'pts', 'value', 'score', 'puntos', 'puntuación', 'puntuacion', 'valor', 'valeur'],
+  q: ['frage', 'fragen', 'question', 'questions', 'pregunta', 'preguntas', 'aufgabe'],
+  a: ['antwort', 'antworten', 'musterantwort', 'lösung', 'loesung', 'answer', 'answers', 'solution', 'réponse', 'reponse', 'respuesta', 'solución', 'solucion'],
+  type: ['typ', 'type', 'tipo', 'fragetyp', 'art']
+};
+const TYPE_WORDS = {
+  open: ['offen', 'open', 'ouverte', 'ouvert', 'abierta', 'abierto', 'frei', 'text'],
+  mc: ['mc', 'multiple choice', 'multiple-choice', 'multiplechoice', 'auswahl', 'qcm', 'choix multiple', 'opción múltiple', 'opcion multiple', 'om'],
+  tf: ['wf', 'tf', 'vf', 'rf', 'w/f', 't/f', 'v/f', 'r/f', 'wahr/falsch', 'wahr-falsch', 'richtig/falsch', 'true/false', 'true-false', 'vrai/faux', 'vrai-faux', 'verdadero/falso', 'verdadero-falso']
+};
+function normType(tok) { const x = String(tok || '').trim().toLowerCase(); for (const k in TYPE_WORDS) if (TYPE_WORDS[k].includes(x)) return k; return null; }
+function parseAnswer(tok, q, a) {
+  let type = normType(tok);
+  const parts = a.split(/\s*;\s*/).filter(Boolean), marked = parts.some(p => /^\*/.test(p));
+  const low = a.trim().toLowerCase().replace(/[.!]$/, '');
+  if (!type) type = parts.length >= 2 && marked ? 'mc' : ['wahr', 'falsch', 'true', 'false', 'vrai', 'faux', 'verdadero', 'falso'].includes(low) ? 'tf' : 'open';
+  if (type === 'mc') return { q, a: '', type, opts: parts.slice(0, 4).map(p => ({ t: p.replace(/^\*+\s*/, '').trim(), ok: /^\*/.test(p) })), tf: null };
+  if (type === 'tf') { const tf = TRUE_WORDS.includes(low) ? true : FALSE_WORDS.includes(low) ? false : null; return { q, a: tf === null ? a : '', type, opts: [], tf }; }
+  return { q, a, type: 'open', opts: [], tf: null };
+}
+function parseTable(text) {
+  if (!text || !text.trim()) return null;
+  text = text.replace(/ /g, ' ');
+  let rows;
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (text.indexOf('\t') >= 0) rows = parseDelimited(text, '\t');
+  else if (lines.filter(l => (l.match(/\|/g) || []).length >= 2).length >= Math.max(1, lines.length * 0.6)) rows = parseMarkdown(text);
+  else if ((lines[0] || '').indexOf(';') >= 0) rows = parseDelimited(text, ';');
+  else rows = parseDelimited(text, ',');
+  rows = rows.filter(r => r.some(c => String(c).trim()));
+  if (!rows.length) return null;
+  let map = { cat: 0, pts: 1, q: 2, a: 3, type: -1 }, start = 0;
+  const head = rows[0].map(c => String(c).trim().toLowerCase().replace(/[*_:]/g, ''));
+  const found = {};
+  Object.keys(HEADER_WORDS).forEach(k => { const i = head.findIndex(c => HEADER_WORDS[k].includes(c)); if (i >= 0) found[k] = i; });
+  if (Object.keys(found).length >= 2) { map = Object.assign(map, found); start = 1; }
+  else {
+    const typed = rows.filter(r => r.length >= 5 && normType(r[2])).length;
+    if (typed >= Math.max(1, rows.length * 0.5)) map = { cat: 0, pts: 1, type: 2, q: 3, a: 4 };
+  }
+  const cats = [], catByName = new Map(); let skipped = 0, dupes = 0;
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i]; const cat = String(r[map.cat] || '').trim(); const m = String(r[map.pts] || '').replace(/[.\s]/g, '').match(/\d+/);
+    const pts = m ? parseInt(m[0], 10) : NaN;
+    if (!cat || !Number.isSafeInteger(pts) || pts <= 0 || pts > MAX_POINTS) { skipped++; continue; }
+    let c = catByName.get(cat); if (!c) { c = { name: cat.slice(0, 120), byPts: new Map() }; catByName.set(cat, c); cats.push(c); }
+    if (c.byPts.has(pts)) dupes++;
+    c.byPts.set(pts, parseAnswer(map.type >= 0 ? r[map.type] : '', String(r[map.q] || '').trim(), String(r[map.a] || '').trim()));
+  }
+  let points = [...new Set(cats.flatMap(c => [...c.byPts.keys()]))].sort((a, b) => a - b);
+  const truncCats = Math.max(0, cats.length - MAX_CATS), truncRows = Math.max(0, points.length - MAX_ROWS);
+  const usedCats = cats.slice(0, MAX_CATS); points = points.slice(0, MAX_ROWS);
+  let count = 0; usedCats.forEach(c => points.forEach(p => { if (c.byPts.has(p)) count++; }));
+  return { cats: usedCats, points, count, skipped, dupes, truncCats, truncRows, empty: usedCats.length * points.length - count };
+}
+function htmlTableToTsv(html) {
+  try {
+    const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, '\n'), 'text/html');
+    const table = doc.querySelector('table'); if (!table) return '';
+    return [...table.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(td => tsvCell(td.textContent.replace(/ /g, ' ').trim())).join('\t')).join('\n');
+  } catch (e) { return ''; }
+}
+function tsvCell(s) { s = String(s == null ? '' : s); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+// A pasted or imported table always becomes a new quiz; the current one stays untouched.
+function createFromTable(parsed, opts) {
+  opts = opts || {};
+  const nq = sanitizeQuiz({ topic: str(opts.topic, LIMITS.topic).trim(), lang: opts.lang, points: parsed.points,
+    categories: parsed.cats.map(c => ({ name: c.name, items: parsed.points.map(p => c.byPts.get(p) || { q: '', a: '' }) })) }, { newIds: true });
+  addQuiz(nq);
+  drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: !nq.topic } }]; drawer.render();
+  toast(t('tableCreated', { n: parsed.count }), 3500);
+  return nq;
+}
+
+// "Neues Quiz mit KI": key data → prompt to copy → paste the AI's table → new quiz.
+// The draft survives a reload (Safari may reload the page while the AI app is in front).
+const AI_DRAFT_KEY = 'klassenquiz-ai-draft', AI_POINTS = '100, 200, 300, 400, 500';
+function loadAiDraft() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(AI_DRAFT_KEY) || 'null'); } catch (e) {}
+  d = d && typeof d === 'object' ? d : {};
+  return { topic: str(d.topic, LIMITS.topic), audience: str(d.audience, 80), lang: LANGS.includes(d.lang) ? d.lang : 'de',
+    cats: clamp(Math.round(Number(d.cats)) || 6, 1, MAX_CATS), points: str(d.points, 80).trim() ? str(d.points, 80) : AI_POINTS,
+    mixed: d.mixed !== false, notes: str(d.notes, 400), answer: str(d.answer, 200000) };
+}
+function saveAiDraft(d) { try { localStorage.setItem(AI_DRAFT_KEY, JSON.stringify(d)); } catch (e) {} }
+function aiPointList(s) {
+  const nums = (String(s).replace(/(\d)[.'’ ](?=\d{3}\b)/g, '$1').match(/\d+/g) || []).map(Number).filter(n => Number.isSafeInteger(n) && n >= 1 && n <= MAX_POINTS);
+  return [...new Set(nums)].sort((x, y) => x - y).slice(0, MAX_ROWS);
+}
+function aiPrompt(d) {
+  return t(d.mixed ? 'aiPromptMixed' : 'aiPrompt', {
+    topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
+    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' });
+}
+
+// ------------------------------------------------------------ images
+function imageToDataURL(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const max = 1600, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * s)), hh = Math.max(1, Math.round(img.naturalHeight * s));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh); cx.drawImage(img, 0, 0, w, hh);
+        URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', 0.84));
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+

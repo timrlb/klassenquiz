@@ -1,0 +1,79 @@
+// ============================================================== BOOT
+function bindStatic() {
+  $('menuBtn').onclick = () => drawer.open();
+  $('drawerClose').onclick = () => drawer.close();
+  $('drawerBack').onclick = () => drawer.back();
+  $('scrim').onclick = () => drawer.close();
+  $('resultsBtn').onclick = () => showResults();
+  $('fullBtn').onclick = toggleFullscreen;
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
+  $('revealBtn').onclick = () => flipCard(true);
+  $('flipBackBtn').onclick = () => flipCard(false);
+  $('closeQuestion').onclick = closeQuestion;
+  $('editQuestionBtn').onclick = () => { const id = activeItem; drawer.open('edit', { focus: id }); };
+  ['questionImage', 'answerImage'].forEach(k => { $(k).onclick = () => { $('lightboxImg').src = $(k).src; show($('lightbox')); }; });
+  $('lightbox').onclick = () => hide($('lightbox'));
+  $('closeTeacher').onclick = () => hide($('teacherOverlay'));
+  $('printBtn').onclick = () => window.print();
+  $('jokerReveal').addEventListener('click', finishJokerReveal);
+  $('resultsBack').onclick = hideResults;
+  $('resultsNewGame').onclick = newGameFlow;
+  $('resultsEnd').onclick = endGame;
+  $('snackUndo').onclick = undo;
+  $('importInput').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; importFile(f); });
+  [$('quizOverlay'), $('teacherOverlay')].forEach(el => el.addEventListener('click', e => { if (e.target === el) { if (el === $('quizOverlay')) closeQuestion(); else hide(el); } }));
+  $('resultsOverlay').addEventListener('click', e => { if (e.target === $('resultsOverlay')) hideResults(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (modalClose) { modalCancel(); return; }
+      if ($('lightbox').classList.contains('active')) { hide($('lightbox')); return; }
+      if ($('jokerReveal').classList.contains('visible')) { finishJokerReveal(); return; }
+      if ($('resultsOverlay').classList.contains('visible')) { hideResults(); return; }
+      if ($('quizOverlay').classList.contains('active')) { closeQuestion(); return; }
+      if ($('teacherOverlay').classList.contains('active')) { hide($('teacherOverlay')); return; }
+      if (drawer.isOpen()) { if (drawer.stack.length > 1) drawer.back(); else drawer.close(); }
+      return;
+    }
+    if ((e.key === ' ' || e.key === 'Enter') && activeItem && !modalClose && !drawer.isOpen() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !(e.key === 'Enter' && $('quizOverlay').contains(e.target))) { e.preventDefault(); flipCard(); }
+  });
+}
+function detectInversion() {
+  try {
+    const f = [document.documentElement, document.body].map(el => getComputedStyle(el).filter || '').find(x => /invert/i.test(x));
+    document.body.classList.toggle('host-inverted', !!f);
+    if (f) document.body.style.setProperty('--counter-filter', f);
+  } catch (e) {}
+}
+async function boot() {
+  try { await Store.init(); } catch (e) {}
+  let all = {};
+  try { all = await Store.getAll(); } catch (e) {}
+  const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
+  // First start: German, 30-second countdown.
+  settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
+  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : 30;
+  settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
+  (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
+    if (quizzes[id]) return;
+    const q = sanitizeQuiz(all['quiz:' + id]);
+    if (q && q.id === id) { quizzes[id] = q; store.order.push(id); games[id] = sanitizeGame(all['game:' + id], q); }
+  });
+  // Default quizzes: all of them on a new device; on an existing one only those it does not have yet (matched by title), once.
+  const seeded = Number.isInteger(meta.seed) ? meta.seed : 0;
+  if (seeded < SEED_VERSION || !store.order.length) {
+    const have = new Set(Object.values(quizzes).map(q => q.topic.trim().toLowerCase()));
+    defaultQuizzes().forEach(q => {
+      if (have.has(q.topic.trim().toLowerCase())) return;
+      quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id);
+    });
+  }
+  store.activeId = quizzes[meta.activeId] ? meta.activeId : store.order[0];
+  quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game);
+  markMeta(); markGame();
+  bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
+  document.body.classList.add('ready');
+  detectInversion(); setTimeout(detectInversion, 1200);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; } };
+}
+boot();

@@ -19,12 +19,12 @@ Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner
 | `src/style.css` | gesamtes Design |
 | `src/fonts.css` | eingebettete Schriften (generiert von `tools/fonts.py`, nicht von Hand ändern) |
 | `src/i18n.js` | alle Texte in de/en/fr/es, Schlüssel alphabetisch |
-| `src/app.js` | gesamte Logik (ein IIFE, ~2000 Zeilen) |
+| `src/app/*.js` | gesamte Logik, nach Themen aufgeteilt (`01-core` … `14-boot`). `build.py` hängt die Dateien in Namensreihenfolge aneinander und legt **eine** Funktion darum: alle Teile teilen sich einen Gültigkeitsbereich, Reihenfolge zählt (z. B. `boot()` zuletzt). Neue Datei = neue Nummer. |
 | `src/quizzes/*.json` | Beispielquizze für neue Geräte (Reihenfolge in `tools/build.py`, `DEFAULTS`) |
 | `index.html` | **gebaute** App, wird von Pages ausgeliefert. Nie direkt bearbeiten. |
 | `manifest.webmanifest`, `*.png` | Home-Bildschirm-App und Icons |
 | `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `fonts.py`, `icons.py` + `icon.svg` |
-| `tests/` | Browser-Tests (Playwright), Start mit `tests/run.py` |
+| `tests/` | Browser-Tests (Playwright) mit echten Prüfungen (`check()` aus `_common.py`), Start mit `tests/run.py` |
 
 ## Befehle
 
@@ -39,7 +39,7 @@ git push origin main                        # Pages baut automatisch
 gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0] | [.head_sha[0:7], .status, .conclusion]'
 ```
 
-- Tests brauchen Playwright (Python) und Chrome/Chromium. Screenshots landen in `shots/` (nicht im Repo) und sollten bei UI-Änderungen angesehen werden, Viewport 1366×1024 = iPad quer.
+- Tests brauchen Playwright (Python) und Chrome/Chromium (gefunden werden `/usr/bin/google-chrome`, `/opt/pw-browsers/chromium` oder `KQ_CHROME`). Jeder Test prüft Erwartungen mit `check(errors, 'Beschreibung', bedingung)`; ein Test gilt nur als bestanden, wenn alle Prüfungen halten und die Seite keinen Fehler warf. Neue Funktionen bekommen neue Prüfungen, besonders alles rund um Punkte und gespeicherte Daten (`test_scoring`, `test_joker_*`, `test_storage`). Screenshots landen in `shots/` (nicht im Repo) und sollten bei UI-Änderungen angesehen werden, Viewport 1366×1024 = iPad quer.
 - `window.__cq` stellt für Tests Interna bereit: `quiz`, `game`, `settings`, `store`, `quizzes`, `games`, `teamScore`, `isComplete`, `startGame`, `flush`, `parseTable`, `ensureJokers`, `jokerCount`, `mode`.
 - Pages und Safari cachen bis ca. 10 Minuten. Bei geänderten Icons oder Manifest `?v=N` in `src/template.html` und `manifest.webmanifest` hochzählen.
 - Commit-Nachrichten auf Englisch.
@@ -48,12 +48,12 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 
 - IndexedDB `classroom-quiz`, Store `kv`, Schlüssel `meta`, `quiz:<id>`, `game:<id>`; Ausweichlösung localStorage bzw. nur Arbeitsspeicher. **Namen nie ändern.**
 - Änderungen über `markMeta()`, `markQuiz()`, `markGame()` vormerken, `flush()` schreibt.
-- `sanitizeQuiz`/`sanitizeGame` müssen **alte Formate weiter lesen** (z. B. `title`/`subtitle`, alte `jokers`-Felder je Quiz). Nichts darf verloren gehen.
+- `sanitizeQuiz`/`sanitizeGame` müssen **alte Formate weiter lesen** (z. B. `title`/`subtitle`, alte `jokers`-Felder je Quiz). Nichts darf verloren gehen. `tests/test_storage.py` spielt alte Formate, Speichernamen und die localStorage-Ausweichlösung durch; bei jeder Änderung am Datenmodell dort ein Beispiel im alten Format ergänzen.
 - meta: `{order, activeId, sound, timer, jokers, seed}`
 - Quiz: `{id, topic, lang, points[], categories[{id, name, items[{id, q, a, img, aimg, type: 'open'|'mc'|'tf', opts[{t, ok}], tf}]}], updated}`
 - Spiel: `{teams[{id, name, adjust}], played{itemId: {alloc{teamId: punkte}, at, rt, jk, turn}}, jokers[itemIds], started, turnSet, turn, finishedShown, decidedShown, ended}`. Teamstand = `adjust` + Summe der `alloc`.
 - Export: `{app: 'classroom-quiz', format: 2, quiz: {topic, lang, points, categories}}`, Dateiname immer „Klassenquiz - <Thema>.json“.
-- Neue Beispielquizze: JSON in `src/quizzes`, in `DEFAULTS` eintragen, `SEED_VERSION` in `app.js` erhöhen (bestehende Geräte bekommen fehlende Quizze einmalig, Abgleich über das Thema).
+- Neue Beispielquizze: JSON in `src/quizzes`, in `DEFAULTS` eintragen, `SEED_VERSION` in `src/app/04-model.js` erhöhen (bestehende Geräte bekommen fehlende Quizze einmalig, Abgleich über das Thema).
 
 ## Sprachen
 

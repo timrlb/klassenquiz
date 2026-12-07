@@ -1,6 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME
+from _common import URL, SHOTS, CHROME, check
 SH = SHOTS + 'ai_quiz_'
 errors = []
 async def _started(pg):
@@ -43,10 +43,10 @@ async def main():
         await pg.locator('.mitem', has_text='Joker & Power-Ups').click(); await pg.wait_for_timeout(450)
         await pg.screenshot(path=SH+'02_jokers_on.png')
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(450)
-        print('after off', await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.length]'))
+        check(errors, 'jokers off', await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.length]') == [False, 0])
         await pg.screenshot(path=SH+'03_jokers_off.png')
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(450)
-        print('after on', await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.length]'))
+        check(errors, 'jokers on again', await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.length]') == [True, 5])
         await pg.click('#drawerBack'); await pg.wait_for_timeout(350)
         # quizzes page
         await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
@@ -54,7 +54,7 @@ async def main():
         await pg.locator('.tilebtn', has_text='Neues Quiz mit KI').click(); await pg.wait_for_timeout(450)
         await pg.screenshot(path=SH+'05_ai_empty.png', full_page=True)
         copy = pg.locator('#drawerBody .btn', has_text='KI-Auftrag kopieren')
-        print('copy disabled initially', await copy.is_disabled(), '| hint:', await pg.locator('.ai-hint').inner_text())
+        check(errors, 'copy disabled until topic and class are set', await copy.is_disabled())
         inputs = pg.locator('#drawerBody input.inp')
         await inputs.nth(0).fill('Animals and food')
         await inputs.nth(1).fill('Klasse 6')
@@ -62,7 +62,7 @@ async def main():
         for _ in range(4): await pg.locator('#drawerBody .stepper-row .sbtn').first.click()
         await inputs.nth(2).fill('100,200 , 300')
         await pg.locator('#drawerBody textarea').first.fill('Bezug zu Unit 3\nkeine Jahreszahlen')
-        print('copy disabled after fill', await copy.is_disabled(), '| hint:', await pg.locator('.ai-hint').inner_text())
+        check(errors, 'copy enabled after filling in', not await copy.is_disabled())
         await copy.click(); await pg.wait_for_timeout(400)
         print('PROMPT:\n' + await pg.evaluate('navigator.clipboard.readText()'))
         await pg.screenshot(path=SH+'06_ai_filled.png')
@@ -74,6 +74,9 @@ async def main():
         await pg.locator('#drawerBody .btn', has_text='Quiz erstellen').click(); await pg.wait_for_timeout(600)
         q = await pg.evaluate('({topic:__cq.quiz.topic, lang:__cq.quiz.lang, points:__cq.quiz.points, cats:__cq.quiz.categories.map(c=>c.name), types:__cq.quiz.categories.flatMap(c=>c.items.map(i=>i.type)), jokersKey: "jokers" in __cq.quiz, gameJokers: __cq.game.jokers.length, n: __cq.store.order.length})')
         print('new quiz', q, 'before', before)
+        check(errors, 'pasted table becomes a new quiz', q['n'] == before + 1 and q['topic'] == 'Animals and food' and q['lang'] == 'en' and q['points'] == [100, 200, 300] and q['cats'] == ['Animals', 'Food'])
+        check(errors, 'question types recognised', q['types'] == ['open', 'mc', 'tf', 'open', 'open', 'mc'], q['types'])
+        check(errors, 'no per-quiz joker field, 1 joker for 6 questions', not q['jokersKey'] and q['gameJokers'] == 1)
         print('drawer title', await pg.locator('.drawer-head h2').inner_text(), '| joker section in edit:', await pg.locator('#drawerBody', has_text='Anzahl').count())
         await pg.screenshot(path=SH+'08_edit.png')
         print('draft', await pg.evaluate("localStorage.getItem('klassenquiz-ai-draft')"))
@@ -88,20 +91,21 @@ async def main():
         # reload: settings and quiz persisted
         await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(300)
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(400)
-        print('after reload', await pg.evaluate('[__cq.settings.jokers, __cq.quiz.topic, __cq.quiz.lang, __cq.game.jokers.length]'))
+        check(errors, 'new quiz survives a reload', await pg.evaluate('[__cq.settings.jokers, __cq.quiz.topic, __cq.quiz.lang, __cq.game.jokers.length]') == [True, 'Animals and food', 'en', 1])
         # export: no jokers field
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400); await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
         async with pg.expect_download() as dl:
             await pg.locator('#drawerBody .qz.active .sbtn').first.click()
         d = await dl.value; data = json.loads(open(await d.path(), encoding='utf-8').read())
-        print('export keys', sorted(data['quiz'].keys()))
+        check(errors, 'export format', data.get('app') == 'classroom-quiz' and data.get('format') == 2 and sorted(data['quiz'].keys()) == ['categories', 'lang', 'points', 'topic'], sorted(data['quiz'].keys()))
+        check(errors, 'export file name', d.suggested_filename == 'Klassenquiz - Animals and food.json', d.suggested_filename)
         # AI page again: class kept, topic cleared
         await pg.locator('.tilebtn', has_text='Neues Quiz mit KI').click(); await pg.wait_for_timeout(400)
         print('reopen values', await pg.locator('#drawerBody input.inp').evaluate_all('els=>els.map(e=>e.value)'))
         # CSV import path → new quiz
         await pg.evaluate('''(()=>{const f=new File(["Kategorie;Punkte;Frage;Antwort\\nTiere;100;Frage A;Antwort A\\nTiere;200;Frage B;Antwort B"],"Klassenquiz - Mein Test.csv",{type:"text/csv"});const dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById("importInput");inp.files=dt.files;inp.dispatchEvent(new Event("change"));})()''')
         await pg.wait_for_timeout(700)
-        print('csv import', await pg.evaluate('[__cq.quiz.topic, __cq.quiz.points, __cq.quiz.categories.length, __cq.store.order.length]'))
+        check(errors, 'CSV file becomes a new quiz', await pg.evaluate('[__cq.quiz.topic, __cq.quiz.points, __cq.quiz.categories.length, __cq.store.order.length]') == ['Mein Test', [100, 200], 1, 7])
         print('errors', errors)
         await b.close()
 asyncio.run(main())

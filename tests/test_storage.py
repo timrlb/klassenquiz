@@ -1,0 +1,118 @@
+"""Saved data on the teacher's devices must never get lost: old formats are still read, storage names stay the same,
+scores survive reloads, and the localStorage fallback works when IndexedDB is missing."""
+import asyncio, json
+from playwright.async_api import async_playwright
+from _common import URL, SHOTS, CHROME, check
+SH = SHOTS + 'storage_'
+errors = []
+SAME_ORIGIN = URL.rsplit('/', 1)[0] + '/manifest.webmanifest'   # a page of the same origin without the app
+
+# An installation from an older version: quiz with title/subtitle and a per-quiz joker field,
+# a category with fewer items than point values, a game from before the start screen (no "started", no jokers).
+META = {'order': ['qOld', 'qNew'], 'activeId': 'qOld', 'sound': False, 'timer': 45, 'seed': 2}
+Q_OLD = {'id': 'qOld', 'title': 'Klassenquiz', 'subtitle': 'Bruchrechnung 5b', 'points': [100, 200, '300'],
+         'jokers': {'count': 3, 'factor': 3},
+         'categories': [{'id': 'c1', 'name': 'Brüche', 'items': [{'id': 'i1', 'q': '1/2 + 1/4?', 'a': '3/4'}, {'id': 'i2', 'q': 'Frage 2', 'a': 'A2'}, {'id': 'i3', 'q': 'Frage 3', 'a': 'A3'}]},
+                        {'id': 'c2', 'name': 'Dezimalzahlen', 'items': [{'id': 'i4', 'q': '0,5 = ?', 'a': '1/2'}]}]}
+G_OLD = {'teams': [{'id': 'tA', 'name': 'Adler', 'adjust': 50}, {'id': 'tB', 'name': 'Bären'}],
+         'played': {'i1': {'alloc': {'tA': 100, 'tB': 0}, 'at': 1700000000000}, 'i2': {'alloc': {'tA': 0, 'tB': 200}}}}
+Q_NEW = {'id': 'qNew', 'topic': 'Les couleurs', 'lang': 'fr', 'points': [100], 'updated': 1700000000000,
+         'categories': [{'id': 'c9', 'name': 'Couleurs', 'items': [{'id': 'i9', 'q': 'Le ciel est…', 'a': '', 'img': '', 'aimg': '', 'type': 'mc',
+                                                                    'opts': [{'t': 'bleu', 'ok': True}, {'t': 'vert', 'ok': False}], 'tf': None}]}]}
+OLD_EXPORT = {'app': 'classroom-quiz', 'format': 1, 'quiz': {'title': 'Englisch', 'subtitle': 'Unit 4 Vokabeln', 'points': [100],
+              'categories': [{'name': 'Food', 'items': [{'q': 'Apfel?', 'a': 'apple'}]}]}}
+
+SEED_IDB = '''async ([meta, qOld, gOld, qNew]) => {
+  await new Promise((res, rej) => { const r = indexedDB.open('classroom-quiz', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => { const db = r.result, tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
+      st.clear(); st.put(meta, 'meta'); st.put(qOld, 'quiz:qOld'); st.put(gOld, 'game:qOld'); st.put(qNew, 'quiz:qNew');
+      tx.oncomplete = () => { db.close(); res(); }; tx.onerror = rej; };
+    r.onerror = rej; });
+}'''
+READ_IDB = '''async () => new Promise((res, rej) => { const r = indexedDB.open('classroom-quiz');
+  r.onsuccess = () => { const db = r.result, out = {}, tx = db.transaction('kv', 'readonly'), c = tx.objectStore('kv').openCursor();
+    c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } };
+    tx.oncomplete = () => { db.close(); res({ version: db.version, stores: [...db.objectStoreNames], data: out }); }; tx.onerror = rej; };
+  r.onerror = rej; })'''
+
+async def ready(pg):
+    await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(500)
+
+async def play_first_open(pg, row, col):
+    """Opens the tile in (row, col), shows the answer and gives the points to the active team."""
+    cols = await pg.evaluate('__cq.quiz.categories.length')
+    await pg.locator('.tile').nth(row * cols + col).click(); await pg.wait_for_timeout(900)
+    await pg.click('#revealBtn'); await pg.wait_for_timeout(700)
+    await pg.locator('.award-btn').first.click(); await pg.wait_for_timeout(1800)
+    await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(300)
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        # ---------------------------------------------------------------- IndexedDB
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
+        pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
+        await pg.goto(SAME_ORIGIN)
+        await pg.evaluate(SEED_IDB, [META, Q_OLD, G_OLD, Q_NEW])
+        await pg.goto(URL); await ready(pg)
+        await pg.screenshot(path=SH + '01_old_install.png')
+        check(errors, 'storage mode is IndexedDB', await pg.evaluate('__cq.mode') == 'idb')
+        check(errors, 'quiz order kept, no samples added (seed is current)', await pg.evaluate('__cq.store.order') == ['qOld', 'qNew'])
+        check(errors, 'settings kept', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers]') == [False, 45, True])
+        q = await pg.evaluate('__cq.quizzes.qOld')
+        check(errors, 'old title/subtitle becomes the topic', q['topic'] == 'Bruchrechnung 5b', q['topic'])
+        check(errors, 'old quiz: points and texts kept', q['points'] == [100, 200, 300] and q['categories'][0]['items'][0]['q'] == '1/2 + 1/4?' and q['categories'][1]['items'][0]['a'] == '1/2')
+        check(errors, 'short category filled up with empty questions', [len(c['items']) for c in q['categories']] == [3, 3])
+        check(errors, 'old ids kept', [c['id'] for c in q['categories']] == ['c1', 'c2'] and q['categories'][0]['items'][2]['id'] == 'i3')
+        g = await pg.evaluate('__cq.games.qOld')
+        check(errors, 'old game: scores = adjust + awarded points', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [150, 200])
+        check(errors, 'old game counts as started, turn falls back to team 1', g['started'] is True and g['turn'] == 'tA')
+        check(errors, 'reload of an old game adds no jokers', g['jokers'] == [], g['jokers'])
+        check(errors, 'new-format quiz kept', await pg.evaluate('[__cq.quizzes.qNew.lang, __cq.quizzes.qNew.categories[0].items[0].type, __cq.quizzes.qNew.categories[0].items[0].opts.length]') == ['fr', 'mc', 2])
+        await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(400)
+        raw = await pg.evaluate(READ_IDB)
+        check(errors, 'database name, version and store unchanged', raw['version'] == 1 and raw['stores'] == ['kv'])
+        check(errors, 'storage keys unchanged', sorted(raw['data'].keys()) == ['__probe', 'game:qOld', 'meta', 'quiz:qNew', 'quiz:qOld'], sorted(raw['data'].keys()))
+        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'jokers', 'order', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
+
+        # one more answer on the old game, then reload: everything still there
+        await play_first_open(pg, 2, 0)
+        check(errors, 'points on the old game', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [450, 200])
+        await pg.reload(); await ready(pg)
+        check(errors, 'scores survive a reload', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [450, 200])
+        raw = await pg.evaluate(READ_IDB)
+        check(errors, 'answer stored under game:qOld', raw['data']['game:qOld']['played'].get('i3', {}).get('alloc') == {'tA': 300, 'tB': 0}, raw['data']['game:qOld']['played'].get('i3'))
+
+        # an export file from an older version is imported as a new quiz
+        await pg.evaluate('''(txt)=>{const f=new File([txt],"Klassenquiz - Englisch.json",{type:"application/json"});const dt=new DataTransfer();dt.items.add(f);
+          const inp=document.getElementById("importInput");inp.files=dt.files;inp.dispatchEvent(new Event("change"));}''', json.dumps(OLD_EXPORT))
+        await pg.wait_for_timeout(800)
+        order = await pg.evaluate('__cq.store.order')
+        imp = await pg.evaluate('(id)=>__cq.quizzes[id]', order[-1]) if len(order) == 3 else None
+        check(errors, 'old export imported as a new quiz', imp is not None and imp['topic'] == 'Unit 4 Vokabeln' and imp['categories'][0]['items'][0]['a'] == 'apple')
+        check(errors, 'import keeps existing quizzes', order[:2] == ['qOld', 'qNew'])
+        await ctx.close()
+
+        # ---------------------------------------------------------------- localStorage fallback
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        await ctx.add_init_script("Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true });")
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror-ls', str(e))))
+        await pg.goto(SAME_ORIGIN)
+        await pg.evaluate('''([meta, qOld, gOld]) => { localStorage.setItem('classroom-quiz:meta', JSON.stringify(meta));
+          localStorage.setItem('classroom-quiz:quiz:qOld', JSON.stringify(qOld)); localStorage.setItem('classroom-quiz:game:qOld', JSON.stringify(gOld)); }''',
+                          [dict(META, order=['qOld']), Q_OLD, G_OLD])
+        await pg.goto(URL); await ready(pg)
+        check(errors, 'fallback: storage mode is localStorage', await pg.evaluate('__cq.mode') == 'ls')
+        check(errors, 'fallback: old data read', await pg.evaluate('[__cq.quiz.topic, __cq.game.teams.map(t=>__cq.teamScore(t))]') == ['Bruchrechnung 5b', [150, 200]])
+        await play_first_open(pg, 2, 0)
+        await pg.reload(); await ready(pg)
+        check(errors, 'fallback: scores survive a reload', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [450, 200])
+        keys = await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('classroom-quiz:')).sort()")
+        check(errors, 'fallback: storage keys unchanged', keys == ['classroom-quiz:game:qOld', 'classroom-quiz:meta', 'classroom-quiz:quiz:qOld'], keys)
+        print('errors', errors)
+        await b.close()
+asyncio.run(main())

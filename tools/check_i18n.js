@@ -1,8 +1,8 @@
 const fs = require('fs');
-// Checks that every key used in app.js/template.html exists in all four languages, lists unused keys,
+// Checks that every key used in src/app/*.js and template.html exists in all four languages, lists unused keys,
 // and compares {placeholders} with English. Usage: node tools/check_i18n.js
 const path = require('path'), dir = path.join(__dirname, '..', 'src');
-const src = fs.readFileSync(path.join(dir, 'app.js'), 'utf8');
+const src = fs.readdirSync(path.join(dir, 'app')).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(dir, 'app', f), 'utf8')).join('\n');
 const I18N = new Function(fs.readFileSync(path.join(dir, 'i18n.js'), 'utf8') + '; return I18N;')();
 const tpl = fs.readFileSync(path.join(dir, 'template.html'), 'utf8');
 const used = new Set();

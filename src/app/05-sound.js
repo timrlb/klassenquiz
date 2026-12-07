@@ -1,0 +1,93 @@
+// ---------------------------------------------------------------- sound
+// Synthesised in the browser (no audio files): punchy "neon level-up" style.
+const Sound = (() => {
+  let ctx = null, master = null;
+  // iPad/iPhone: Web Audio is muted in silent mode by default. The app has its own sound switch,
+  // so it asks for the "playback" audio session (Safari 16.4+), like a video would.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  function ac() {
+    if (!ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      try { ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); } catch (e) { ctx = null; return null; }
+    }
+    // "suspended" before the first tap, "interrupted" on iOS after locking the screen or a call.
+    if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    return ctx;
+  }
+  // Safari only starts (or wakes) audio inside a tap or key press: do it on every interaction until it runs,
+  // and play one silent sample the first time, which is what reliably unlocks iOS.
+  let primed = false;
+  function unlock() {
+    if (!settings.sound) return;
+    if (ctx && ctx.state === 'running' && primed) return;
+    const c = ac(); if (!c) return;
+    if (!primed) {
+      try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0); s.onended = () => { try { s.disconnect(); } catch (e) {} }; primed = true; } catch (e) {}
+    }
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} } });
+  function tone(f, t, d, o) {
+    o = o || {}; const c = ac(); if (!c) return;
+    const os = c.createOscillator(), v = c.createGain(), t0 = c.currentTime + t + 0.01;
+    os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t0);
+    if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t0 + (o.glide || d));
+    if (o.det) os.detune.value = o.det;
+    v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(o.g || 0.12, t0 + (o.a || 0.006)); v.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    let n = v;
+    if (o.lp) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(o.lp, t0); if (o.lpTo) l.frequency.exponentialRampToValueAtTime(o.lpTo, t0 + d); v.connect(l); n = l; }
+    os.connect(v); const nodes = [os, v]; if (n !== v) nodes.push(n);
+    if (o.echo) { const dl = c.createDelay(), fb = c.createGain(); dl.delayTime.value = o.echo; fb.gain.value = 0.3; n.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(master); nodes.push(dl, fb); }
+    n.connect(master); os.start(t0); os.stop(t0 + d + 0.05);
+    // Release every node once the sound (and its echo tail) has died away, so long lessons don't pile up audio nodes.
+    setTimeout(() => nodes.forEach(x => { try { x.disconnect(); } catch (e) {} }), (t + d + (o.echo ? 1.6 : 0.3)) * 1000 + 100);
+  }
+  function noise(t, d, g, type, freq, to) {
+    const c = ac(); if (!c) return;
+    const b = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * d)), c.sampleRate), a = b.getChannelData(0);
+    for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / a.length, 1.5);
+    const s = c.createBufferSource(), v = c.createGain(), f = c.createBiquadFilter(), t0 = c.currentTime + t + 0.01;
+    f.type = type || 'highpass'; f.frequency.setValueAtTime(freq || 7000, t0); if (to) f.frequency.exponentialRampToValueAtTime(to, t0 + d);
+    s.buffer = b; v.gain.value = g; s.connect(f); f.connect(v); v.connect(master); s.start(t0);
+    s.onended = () => { [s, f, v].forEach(x => { try { x.disconnect(); } catch (e) {} }); };
+  }
+  const kick = (t, g) => tone(140, t, 0.35, { to: 40, glide: 0.13, g: g || 0.45, a: 0.002 });
+  const fx = {
+    award() {
+      [659.25, 987.77, 1318.5, 1975.5].forEach((f, i) => tone(f, i * 0.06, 0.25, { type: 'sawtooth', g: 0.05, lp: 5000, lpTo: 1500, echo: 0.14 }));
+      noise(0, 0.35, 0.05, 'bandpass', 600, 7000); tone(2637, 0.3, 0.5, { g: 0.05, echo: 0.15 }); kick(0, 0.25);
+    },
+    jokerWin() {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, i * 0.045, 0.3, { type: 'triangle', g: 0.07, echo: 0.12 }));
+      kick(0.36, 0.55); tone(55, 0.36, 0.8, { g: 0.22 });
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(f, 0.36, 1.1, { type: 'sawtooth', g: 0.04, lp: 6000, lpTo: 900, det: 9, echo: 0.19 }));
+    },
+    // Joker reveal: sparkling glissando up, then a bright "drop" (no noisy riser).
+    tease() {
+      [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, i * 0.05, 0.28, { type: 'triangle', g: 0.06, echo: 0.11 }));
+      tone(1046.5, 0, 0.55, { g: 0.03, a: 0.4, lp: 3000 });
+      kick(0.55, 0.55); tone(55, 0.55, 0.9, { g: 0.22 });
+      [261.63, 329.63, 392, 523.25].forEach(f => tone(f * 2, 0.55, 1, { type: 'sawtooth', g: 0.045, lp: 6000, lpTo: 800, det: 10, echo: 0.19 }));
+      [2093, 2637, 3136].forEach((f, i) => tone(f, 0.62 + i * 0.07, 0.5, { g: 0.04, echo: 0.15 }));
+    },
+    none() { tone(392, 0, 0.22, { type: 'triangle', g: 0.09, lp: 1800 }); tone(293.66, 0.14, 0.4, { type: 'triangle', g: 0.09, lp: 1400 }); },
+    soft() { tone(880, 0, 0.18, { type: 'triangle', g: 0.07, echo: 0.1 }); tone(1318.5, 0.06, 0.25, { g: 0.05 }); },
+    flip() { noise(0, 0.32, 0.05, 'bandpass', 900, 4200); tone(784, 0.12, 0.22, { g: 0.05, echo: 0.1 }); tone(1175, 0.18, 0.3, { g: 0.04 }); },
+    open() { noise(0, 0.22, 0.035, 'bandpass', 500, 2600); tone(660, 0.05, 0.16, { g: 0.04 }); },
+    tick() { tone(1760, 0, 0.05, { type: 'square', g: 0.025, lp: 4000 }); },
+    timeup() { tone(330, 0, 0.25, { type: 'triangle', g: 0.1 }); tone(262, 0.22, 0.45, { type: 'triangle', g: 0.1 }); },
+    turn() { tone(988, 0, 0.12, { g: 0.05 }); tone(1319, 0.07, 0.18, { g: 0.05 }); },
+    roll(k) { tone(880 + 440 * (k || 0), 0, 0.07, { type: 'triangle', g: 0.05, lp: 5000 }); },
+    undo() { tone(1046.5, 0, 0.12, { type: 'triangle', g: 0.06 }); tone(784, 0.07, 0.18, { type: 'triangle', g: 0.06 }); },
+    lead() { [783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.25, { type: 'triangle', g: 0.07, echo: 0.12 })); },
+    drumroll(sec) { const n = Math.floor(sec / 0.06); for (let i = 0; i < n; i++) noise(i * 0.06, 0.07, 0.02 + 0.05 * (i / n), 'bandpass', 1800); },
+    fanfare() {
+      const ch = [[523.25, 659.25, 783.99], [587.33, 739.99, 880], [659.25, 830.61, 987.77]];
+      ch.forEach((c, i) => { kick(i * 0.4, 0.45); c.forEach(f => tone(f, i * 0.4, 0.45, { type: 'sawtooth', g: 0.035, lp: 5000, lpTo: 1200, det: 8, echo: 0.18 })); });
+      [1046.5, 1318.5, 1567.98, 2093].forEach(f => tone(f, 1.2, 1.6, { type: 'sawtooth', g: 0.03, lp: 6000, lpTo: 1500, det: 9, echo: 0.22 }));
+      kick(1.2, 0.55); noise(1.2, 1.3, 0.06, 'highpass', 5000);
+    }
+  };
+  return { play(name, arg) { if (!settings.sound) return; try { fx[name](arg); } catch (e) {} } };
+})();
+

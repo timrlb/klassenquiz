@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME
+from _common import URL, SHOTS, CHROME, check
 SH = SHOTS + 'scoring_'
 errors = []
 async def _started(pg):
@@ -20,23 +20,38 @@ async def main():
         await settle(pg, 1500); await pg.screenshot(path=SH+'01_board.png')
         jk = await pg.evaluate('(()=>{const ids=__cq.quiz.categories.map(c=>c.items.map(i=>i.id));const out=[];ids.forEach((c,ci)=>c.forEach((id,ri)=>{if(__cq.game.jokers.includes(id))out.push(ri*ids.length+ci)}));return out})()')
         normal = [i for i in range(30) if i not in jk]
+        pts = await pg.evaluate('__cq.quiz.points'); cols = await pg.evaluate('__cq.quiz.categories.length')
+        val = lambda i: pts[i // cols] * (2 if i in jk else 1)   # value of tile i (jokers double)
+        scores = lambda: pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
+        active = lambda: pg.evaluate('__cq.game.teams.findIndex(t=>t.id===__cq.game.turn)')
+        shown = lambda: pg.locator('.team-score').all_inner_texts()
         tiles = pg.locator('.tile')
         await tiles.nth(normal[0]).click(); await settle(pg, 900); await pg.screenshot(path=SH+'02_front.png')
         await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'03_back.png')
+        a1 = await active()   # the starting team is drawn at random
         await pg.locator('.award-btn').first.click(); await settle(pg, 450); await pg.screenshot(path=SH+'04_fly.png')
         await settle(pg, 1500); await pg.screenshot(path=SH+'05_after.png')
-        print('scores', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))'), 'turn is team2:', await pg.evaluate('__cq.game.turn===__cq.game.teams[1].id'))
+        s1 = await scores()
+        exp = [0, 0]; exp[a1] = val(normal[0])
+        check(errors, 'first award: full value to the active team', s1 == exp, s1, 'expected', exp)
+        check(errors, 'turn passes to the next team', await active() == 1 - a1)
+        check(errors, 'scorebar shows the scores', await shown() == [str(x) for x in s1], await shown())
         # second award to team 2 via main button -> tie, then team 1 none
         await tiles.nth(normal[1]).click(); await settle(pg, 700); await pg.click('#revealBtn'); await settle(pg, 900)
         await pg.locator('.achip.neutral').last.click(); await settle(pg, 300); await pg.screenshot(path=SH+'06_custom.png')
         await pg.locator('#customAward .btn').nth(1).click(); await settle(pg, 2200)
-        print('after split', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))'))
+        s2 = await scores(); share = int(val(normal[1]) / 2 + 0.5)
+        check(errors, 'split: every team gets half', s2 == [s1[0] + share, s1[1] + share], s2)
+        check(errors, 'turn passes on again', await active() == a1)
         await pg.screenshot(path=SH+'07_split_tile.png')
         # joker
+        a3 = await active(); jid = await pg.evaluate(f'__cq.quiz.categories[{jk[0] % cols}].items[{jk[0] // cols}].id')
         await tiles.nth(jk[0]).click(); await settle(pg, 900); await pg.screenshot(path=SH+'08_joker.png'); await settle(pg, 1600)
         await pg.click('#revealBtn'); await settle(pg, 900); await pg.locator('.award-btn').first.click(); await settle(pg, 500); await pg.screenshot(path=SH+'09_joker_fly.png'); await settle(pg, 1200)
         await pg.screenshot(path=SH+'10_lead.png')
-        print('after joker', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))'))
+        s3 = await scores(); exp = list(s2); exp[a3] += val(jk[0])
+        check(errors, 'joker: double value to the active team', s3 == exp, s3, 'expected', exp)
+        check(errors, 'joker entry is marked', await pg.evaluate(f'__cq.game.played["{jid}"].jk === true'))
         # make first unplayed question MC via editor, second TF
         await pg.click('#menuBtn'); await settle(pg, 500); await pg.screenshot(path=SH+'11_menu.png')
         await pg.locator('.mitem', has_text='Quiz bearbeiten').click(); await settle(pg, 500)
@@ -70,7 +85,7 @@ async def main():
         # teams page and team action
         await pg.locator('.team').nth(1).click(); await settle(pg, 400); await pg.screenshot(path=SH+'21_team_actions.png')
         await pg.locator('#modalBox .btn', has_text='Ist jetzt dran').click(); await settle(pg, 500)
-        print('turn now team2', await pg.evaluate('__cq.game.turn===__cq.game.teams[1].id'))
+        check(errors, '"Ist jetzt dran" sets the turn', await active() == 1)
         await pg.click('#menuBtn'); await settle(pg, 400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await settle(pg, 400)
         await pg.screenshot(path=SH+'22_teams_page.png')
         await pg.click('#drawerClose'); await settle(pg, 400)
@@ -85,10 +100,14 @@ async def main():
             await pg.locator('.award-btn').first.click(); await settle(pg, 80)
         await settle(pg, 2600); await pg.screenshot(path=SH+'23_podium_mid.png')
         await settle(pg, 2500); await pg.screenshot(path=SH+'24_podium.png')
-        print('complete', await pg.evaluate('__cq.isComplete()'), await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))'))
+        s4 = await scores(); total = sum(val(i) for i in range(30))
+        check(errors, 'board complete', await pg.evaluate('__cq.isComplete()'))
+        check(errors, 'all points booked exactly once', sum(s4) == total, s4, 'total', total)
         # reload persistence
         await pg.reload(); await _started(pg); await settle(pg, 1200)
-        print('after reload', await pg.evaluate('[__cq.game.teams.map(t=>__cq.teamScore(t)), __cq.quiz.categories[5].items[2].type, __cq.quiz.categories[5].items[3].tf]'))
+        check(errors, 'scores survive a reload', await scores() == s4, await scores())
+        check(errors, 'scorebar after reload', await shown() == [str(x) for x in s4], await shown())
+        check(errors, 'question types survive a reload', await pg.evaluate('[__cq.quiz.categories[5].items[2].type, __cq.quiz.categories[5].items[3].tf]') == ['mc', False])
         await pg.screenshot(path=SH+'25_board_done.png')
         print('errors', errors)
         await b.close()
