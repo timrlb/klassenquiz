@@ -376,7 +376,7 @@ const PAGES = {
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
-        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc', { n: puInterval(itemIndex.size) }))), puSw),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
       h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(PU[k].desc) + ' ' + t(PU[k].when)))))));

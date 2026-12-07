@@ -1,10 +1,13 @@
 // ------------------------------------------------------ catch-up power-ups
-// A team that falls clearly behind gets a power-up now and then. After every (questions / 5)th played question (at least 3),
-// while at least 2 × teams questions are still open, the teams are checked from the last one upwards: the first team without a
-// power-up that trails the leader by at least one average question gets one, a strong one from 2.5 questions behind. Turns a
-// team has had less than the leader are taken off its deficit; a kind that already came up is less likely the next time.
+// A team that falls clearly behind gets a power-up now and then (Tim, Dec 2026). Checked at the end of a round (every team was
+// on turn once), at the earliest 2 rounds after the start or the last power-up (4–6 teams: every round); when the teams are
+// too close, the next round end is checked, and so on. Only while at least 2 × teams questions are still open; never with
+// one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
+// least one average question gets one, a strong one from 2.5 questions behind. Turns a team has had less than the leader are
+// taken off its deficit; a kind that already came up is less likely the next time.
 // One per check, at most one per team (held or switched on). One switch for all quizzes, on by default.
-// Game state: pu {teamId: kind} (held), puDone (checks done), turbo [teamIds] and extra teamId (switched on, not used yet),
+// Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
+// turbo [teamIds] and extra teamId (switched on, not used yet),
 // seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
 const PU = {
@@ -29,13 +32,14 @@ function puEmblem(kind, cls) {
 }
 const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5; // deficit to the leader, in average question values
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
 // Saved games without power-ups (older versions) simply start without any.
 function readPowerUps(raw, g) {
   clearPowerUps(g);
   if (!raw) return;
   if (raw.pu && typeof raw.pu === 'object') for (const k of Object.keys(raw.pu)) if (PU[raw.pu[k]]) g.pu[k] = raw.pu[k];
   if (Number.isSafeInteger(raw.puDone) && raw.puDone > 0) g.puDone = raw.puDone;
+  if (Number.isSafeInteger(raw.puLast) && raw.puLast > 0) g.puLast = raw.puLast;
   if (Array.isArray(raw.turbo)) g.turbo = raw.turbo.filter(x => typeof x === 'string');
   if (typeof raw.extra === 'string') g.extra = raw.extra;
   if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
@@ -156,7 +160,6 @@ function endPuReveal(run, landed) {
 function tapPuReveal() { if (!pur) return; if (pur.flying) finishPuReveal(); else puRevealFly(true); }
 function finishPuReveal() { if (pur && !pur.flying && pur.o.fly) pur.o.fly(); endPuReveal(true); }
 function cancelPuReveal() { endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming')); }
-function puInterval(total) { return Math.max(3, Math.round(total / 5)); }
 // The power-up a team has: held (ready to use) or already switched on (turbo, extra turn).
 function puOf(tm) {
   if (!settings.powerUps || !tm) return null;
@@ -177,10 +180,10 @@ function valueFor(id, tid) { return valueOf(id) * (turboTeams(id).includes(tid) 
 // The check after an answer. Returns { tm, kind } when a team gets a power-up (already stored in the game).
 function puCheck() {
   if (!settings.powerUps || game.teams.length < 2) return null;
-  const total = itemIndex.size, played = playedCount(), due = Math.floor(played / puInterval(total));
-  if (due <= game.puDone) return null;
-  game.puDone = due;
-  if (total - played < 2 * game.teams.length) return null;
+  const rounds = roundsDone();
+  if (rounds <= game.puDone) return null;
+  game.puDone = rounds;
+  if (rounds < game.puLast + puGap() || itemIndex.size - playedCount() < 2 * game.teams.length) return null;
   const avg = quiz.points.reduce((s, p) => s + p, 0) / quiz.points.length;
   // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
   // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
@@ -193,11 +196,22 @@ function puCheck() {
     const strong = behind >= PU_STRONG;
     const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
     const kind = puPick(pool);
-    game.pu[x.tm.id] = kind;
+    game.pu[x.tm.id] = kind; game.puLast = rounds;
     return { tm: x.tm, kind };
   }
   return null;
 }
+// Rounds since the game started: a round ends when every team has been on turn once since the last round ended
+// (in answer order), so extra turns, a turn set by hand and a team added later do not throw the count off.
+function roundsDone() {
+  const ids = new Set(game.teams.map(tm => tm.id)), seen = new Set(), list = [];
+  itemIndex.forEach((p, id) => { const e = game.played[id]; if (e && ids.has(e.turn)) list.push(e); });
+  let n = 0;
+  list.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(e => { seen.add(e.turn); if (seen.size === ids.size) { n++; seen.clear(); } });
+  return n;
+}
+// Rounds between two power-ups at least: 2 with two or three teams (4 or 6 turns), every round with four to six teams.
+function puGap() { return game.teams.length > 3 ? 1 : 2; }
 // How often each team was on turn (questions where all teams answered do not count).
 function turnsTaken() {
   const n = {}; game.teams.forEach(tm => { n[tm.id] = 0; });
@@ -318,8 +332,8 @@ function puKeepsTurn(e) {
   if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
   game.extra = null; e.xt = true; return true;
 }
-function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
-function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
+function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, puLast: game.puLast, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
+function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
 
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHiddenFor = null; // a power-up that was just given shows only together with its announcement
@@ -373,8 +387,8 @@ function renderPuCard() {
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
   settings.powerUps = !!on; markMeta();
-  // Switched on in a running game: the next check comes at the next step, not at once for all the questions already played.
-  if (on) game.puDone = Math.max(game.puDone, Math.floor(playedCount() / puInterval(itemIndex.size)));
+  // Switched on in a running game: the next check comes at the next round end, not at once for the rounds already played.
+  if (on) game.puDone = Math.max(game.puDone, roundsDone());
   markGame(); flush(); renderTeams(); drawer.refresh();
   toast(on ? t('puOnToast') : t('puOffToast'));
 }

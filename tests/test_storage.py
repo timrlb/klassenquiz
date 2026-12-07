@@ -21,7 +21,7 @@ Q_NEW = {'id': 'qNew', 'topic': 'Les couleurs', 'lang': 'fr', 'points': [100], '
          'categories': [{'id': 'c9', 'name': 'Couleurs', 'items': [{'id': 'i9', 'q': 'Le ciel est…', 'a': '', 'img': '', 'aimg': '', 'type': 'mc',
                                                                     'opts': [{'t': 'bleu', 'ok': True}, {'t': 'vert', 'ok': False}], 'tf': None}]}]}
 # A game with catch-up power-ups (newer fields): held, switched on, swapped and seen questions, power-ups recorded on an answer.
-# Unknown teams and kinds are dropped, everything else is kept.
+# Unknown teams and kinds are dropped, everything else is kept. Saved before the round rule (Dec 2026): no puLast yet.
 G_NEW = {'teams': [{'id': 'tX', 'name': 'Xénon'}, {'id': 'tY', 'name': 'Yack'}],
          'played': {'i9': {'alloc': {'tX': 200, 'tY': 0}, 'at': 1700000000000, 'tb': ['tX'], 'base': 100, 'sw': 'iGone', 'sc': 'tX', 'xt': True, 'turn': 'tX'}},
          'pu': {'tY': 'turbo', 'tZ': 'swap', 'tX': 'bogus'}, 'puDone': 2, 'turbo': ['tX', 'tZ'], 'extra': 'tY', 'seen': ['iGone'],
@@ -79,10 +79,10 @@ async def main():
         check(errors, 'old game counts as started, turn falls back to team 1', g['started'] is True and g['turn'] == 'tA')
         check(errors, 'reload of an old game adds no jokers', g['jokers'] == [], g['jokers'])
         check(errors, '"all answer" mark kept only where it was', g['played']['i2'].get('all') is True and 'all' not in g['played']['i1'])
-        check(errors, 'old game: no power-ups', [g['pu'], g['puDone'], g['turbo'], g['extra'], g['seen'], g['swap']] == [{}, 0, [], None, [], None])
+        check(errors, 'old game: no power-ups', [g['pu'], g['puDone'], g['puLast'], g['turbo'], g['extra'], g['seen'], g['swap']] == [{}, 0, 0, [], None, [], None])
         gn = await pg.evaluate('__cq.games.qNew')
         check(errors, 'power-up game: held, switched on and seen kept, unknown teams and kinds dropped',
-              [gn['pu'], gn['puDone'], gn['turbo'], gn['extra'], gn['seen'], gn['swap']] == [{'tY': 'turbo'}, 2, ['tX'], 'tY', ['iGone'], {'from': 'iGone', 'to': 'i9', 'base': 100, 'team': 'tX'}], gn)
+              [gn['pu'], gn['puDone'], gn['puLast'], gn['turbo'], gn['extra'], gn['seen'], gn['swap']] == [{'tY': 'turbo'}, 2, 0, ['tX'], 'tY', ['iGone'], {'from': 'iGone', 'to': 'i9', 'base': 100, 'team': 'tX'}], gn)
         e9 = gn['played']['i9']
         check(errors, 'power-up game: answer keeps turbo, swap value, second chance and extra turn', [e9.get('tb'), e9.get('base'), e9.get('sw'), e9.get('sc'), e9.get('xt'), e9['alloc']] == [['tX'], 100, 'iGone', 'tX', True, {'tX': 200, 'tY': 0}], e9)
         check(errors, 'new-format quiz kept', await pg.evaluate('[__cq.quizzes.qNew.lang, __cq.quizzes.qNew.categories[0].items[0].type, __cq.quizzes.qNew.categories[0].items[0].opts.length]') == ['fr', 'mc', 2])
@@ -92,7 +92,8 @@ async def main():
         check(errors, 'storage keys unchanged', sorted(raw['data'].keys()) == ['__probe', 'game:qNew', 'game:qOld', 'meta', 'quiz:qNew', 'quiz:qOld'], sorted(raw['data'].keys()))
         check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'allAnswer', 'jokers', 'order', 'powerUps', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
 
-        # one more answer on the old game, then reload: everything still there
+        # one more answer on the old game, then reload: everything still there (also the round of the last power-up)
+        await pg.evaluate('() => { __cq.game.puDone = 3; __cq.game.puLast = 2; }')
         await play_first_open(pg, 2, 0)
         check(errors, 'points on the old game', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [450, 200])
         await pg.reload(); await ready(pg)
@@ -100,6 +101,7 @@ async def main():
         raw = await pg.evaluate(READ_IDB)
         check(errors, 'answer stored under game:qOld', raw['data']['game:qOld']['played'].get('i3', {}).get('alloc') == {'tA': 300, 'tB': 0}, raw['data']['game:qOld']['played'].get('i3'))
         check(errors, '"all answer" mark stored', raw['data']['game:qOld']['played']['i2'].get('all') is True)
+        check(errors, 'power-up rounds stored', [raw['data']['game:qOld'].get('puDone'), raw['data']['game:qOld'].get('puLast')] == [3, 2], raw['data']['game:qOld'].get('puLast'))
 
         # an export file from an older version is imported as a new quiz
         await pg.evaluate('''(txt)=>{const f=new File([txt],"Klassenquiz - Englisch.json",{type:"application/json"});const dt=new DataTransfer();dt.items.add(f);

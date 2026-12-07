@@ -667,8 +667,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
 @media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
-/* "reduce motion" only calms the teacher's controls (menu, dialogs); the game's effects always play (Tim, Dec 2026) */
-@media(prefers-reduced-motion:reduce){.modal-box{animation:none!important}.drawer,.scrim{transition:none}}
+/* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
 @media print{
 @page{margin:1.4cm 1.5cm}
@@ -1071,7 +1070,7 @@ de: {
   puExtraShort: "Extrazug",
   puGotKicker: "{name} holt auf!",
   puLater: "Später",
-  puMenuDesc: "Wer deutlich zurückliegt, bekommt etwa alle {n} Fragen eins, bei großem Rückstand ein stärkeres.",
+  puMenuDesc: "Wer am Ende einer Runde deutlich zurückliegt, bekommt eins, bei großem Rückstand ein stärkeres. Frühestens alle 2 Runden (ab 4 Teams jede Runde), nur ab 2 Teams.",
   puOffShort: "Power-Ups aus",
   puOffToast: "Aufhol-Power-Ups aus",
   puOnShort: "Power-Ups an",
@@ -1378,7 +1377,7 @@ en: {
   puExtraShort: "Extra turn",
   puGotKicker: "{name} is catching up!",
   puLater: "Later",
-  puMenuDesc: "A team that falls clearly behind gets one about every {n} questions, a stronger one when far behind.",
+  puMenuDesc: "A team clearly behind at the end of a round gets one, a stronger one when far behind. At most every 2 rounds (every round from 4 teams), only with 2 teams or more.",
   puOffShort: "power-ups off",
   puOffToast: "Catch-up power-ups off",
   puOnShort: "power-ups on",
@@ -1685,7 +1684,7 @@ fr: {
   puExtraShort: "Tour bonus",
   puGotKicker: "{name} remonte !",
   puLater: "Plus tard",
-  puMenuDesc: "Une équipe nettement distancée en reçoit un environ toutes les {n} questions, un plus fort si l’écart est grand.",
+  puMenuDesc: "Une équipe nettement distancée en fin de manche en reçoit un, un plus fort si l’écart est grand. Au plus toutes les 2 manches (à chaque manche dès 4 équipes), seulement à partir de 2 équipes.",
   puOffShort: "power-ups désactivés",
   puOffToast: "Power-ups de rattrapage désactivés",
   puOnShort: "power-ups activés",
@@ -1992,7 +1991,7 @@ es: {
   puExtraShort: "Turno extra",
   puGotKicker: "¡{name} remonta!",
   puLater: "Más tarde",
-  puMenuDesc: "Un equipo que se queda claramente atrás recibe uno cada {n} preguntas aproximadamente, y uno más fuerte si va muy atrás.",
+  puMenuDesc: "Un equipo que va claramente atrás al final de una ronda recibe uno, y uno más fuerte si va muy atrás. Como mucho cada 2 rondas (cada ronda desde 4 equipos), solo con 2 equipos o más.",
   puOffShort: "potenciadores no",
   puOffToast: "Potenciadores para remontar desactivados",
   puOnShort: "potenciadores sí",
@@ -3252,12 +3251,15 @@ async function showDecided(tm) {
 function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideResults(); showResults(); }
 
 // ------------------------------------------------------ catch-up power-ups
-// A team that falls clearly behind gets a power-up now and then. After every (questions / 5)th played question (at least 3),
-// while at least 2 × teams questions are still open, the teams are checked from the last one upwards: the first team without a
-// power-up that trails the leader by at least one average question gets one, a strong one from 2.5 questions behind. Turns a
-// team has had less than the leader are taken off its deficit; a kind that already came up is less likely the next time.
+// A team that falls clearly behind gets a power-up now and then (Tim, Dec 2026). Checked at the end of a round (every team was
+// on turn once), at the earliest 2 rounds after the start or the last power-up (4–6 teams: every round); when the teams are
+// too close, the next round end is checked, and so on. Only while at least 2 × teams questions are still open; never with
+// one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
+// least one average question gets one, a strong one from 2.5 questions behind. Turns a team has had less than the leader are
+// taken off its deficit; a kind that already came up is less likely the next time.
 // One per check, at most one per team (held or switched on). One switch for all quizzes, on by default.
-// Game state: pu {teamId: kind} (held), puDone (checks done), turbo [teamIds] and extra teamId (switched on, not used yet),
+// Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
+// turbo [teamIds] and extra teamId (switched on, not used yet),
 // seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
 const PU = {
@@ -3282,13 +3284,14 @@ function puEmblem(kind, cls) {
 }
 const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5; // deficit to the leader, in average question values
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
 // Saved games without power-ups (older versions) simply start without any.
 function readPowerUps(raw, g) {
   clearPowerUps(g);
   if (!raw) return;
   if (raw.pu && typeof raw.pu === 'object') for (const k of Object.keys(raw.pu)) if (PU[raw.pu[k]]) g.pu[k] = raw.pu[k];
   if (Number.isSafeInteger(raw.puDone) && raw.puDone > 0) g.puDone = raw.puDone;
+  if (Number.isSafeInteger(raw.puLast) && raw.puLast > 0) g.puLast = raw.puLast;
   if (Array.isArray(raw.turbo)) g.turbo = raw.turbo.filter(x => typeof x === 'string');
   if (typeof raw.extra === 'string') g.extra = raw.extra;
   if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
@@ -3409,7 +3412,6 @@ function endPuReveal(run, landed) {
 function tapPuReveal() { if (!pur) return; if (pur.flying) finishPuReveal(); else puRevealFly(true); }
 function finishPuReveal() { if (pur && !pur.flying && pur.o.fly) pur.o.fly(); endPuReveal(true); }
 function cancelPuReveal() { endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming')); }
-function puInterval(total) { return Math.max(3, Math.round(total / 5)); }
 // The power-up a team has: held (ready to use) or already switched on (turbo, extra turn).
 function puOf(tm) {
   if (!settings.powerUps || !tm) return null;
@@ -3430,10 +3432,10 @@ function valueFor(id, tid) { return valueOf(id) * (turboTeams(id).includes(tid) 
 // The check after an answer. Returns { tm, kind } when a team gets a power-up (already stored in the game).
 function puCheck() {
   if (!settings.powerUps || game.teams.length < 2) return null;
-  const total = itemIndex.size, played = playedCount(), due = Math.floor(played / puInterval(total));
-  if (due <= game.puDone) return null;
-  game.puDone = due;
-  if (total - played < 2 * game.teams.length) return null;
+  const rounds = roundsDone();
+  if (rounds <= game.puDone) return null;
+  game.puDone = rounds;
+  if (rounds < game.puLast + puGap() || itemIndex.size - playedCount() < 2 * game.teams.length) return null;
   const avg = quiz.points.reduce((s, p) => s + p, 0) / quiz.points.length;
   // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
   // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
@@ -3446,11 +3448,22 @@ function puCheck() {
     const strong = behind >= PU_STRONG;
     const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
     const kind = puPick(pool);
-    game.pu[x.tm.id] = kind;
+    game.pu[x.tm.id] = kind; game.puLast = rounds;
     return { tm: x.tm, kind };
   }
   return null;
 }
+// Rounds since the game started: a round ends when every team has been on turn once since the last round ended
+// (in answer order), so extra turns, a turn set by hand and a team added later do not throw the count off.
+function roundsDone() {
+  const ids = new Set(game.teams.map(tm => tm.id)), seen = new Set(), list = [];
+  itemIndex.forEach((p, id) => { const e = game.played[id]; if (e && ids.has(e.turn)) list.push(e); });
+  let n = 0;
+  list.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(e => { seen.add(e.turn); if (seen.size === ids.size) { n++; seen.clear(); } });
+  return n;
+}
+// Rounds between two power-ups at least: 2 with two or three teams (4 or 6 turns), every round with four to six teams.
+function puGap() { return game.teams.length > 3 ? 1 : 2; }
 // How often each team was on turn (questions where all teams answered do not count).
 function turnsTaken() {
   const n = {}; game.teams.forEach(tm => { n[tm.id] = 0; });
@@ -3571,8 +3584,8 @@ function puKeepsTurn(e) {
   if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
   game.extra = null; e.xt = true; return true;
 }
-function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
-function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
+function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, puLast: game.puLast, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
+function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
 
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHiddenFor = null; // a power-up that was just given shows only together with its announcement
@@ -3626,8 +3639,8 @@ function renderPuCard() {
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
   settings.powerUps = !!on; markMeta();
-  // Switched on in a running game: the next check comes at the next step, not at once for all the questions already played.
-  if (on) game.puDone = Math.max(game.puDone, Math.floor(playedCount() / puInterval(itemIndex.size)));
+  // Switched on in a running game: the next check comes at the next round end, not at once for the rounds already played.
+  if (on) game.puDone = Math.max(game.puDone, roundsDone());
   markGame(); flush(); renderTeams(); drawer.refresh();
   toast(on ? t('puOnToast') : t('puOffToast'));
 }
@@ -4735,7 +4748,7 @@ const PAGES = {
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
-        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc', { n: puInterval(itemIndex.size) }))), puSw),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
       h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(PU[k].desc) + ' ' + t(PU[k].when)))))));
@@ -4896,7 +4909,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    puCheck, puInterval, valueFor, swapCandidates, decidedWinner, showPuReveal, render() { renderTeams(); renderBoard(); } };
+    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, render() { renderTeams(); renderBoard(); } };
 }
 boot();
 })();
