@@ -14,7 +14,7 @@ function bindStatic() {
   ['questionImage', 'answerImage'].forEach(k => { $(k).onclick = () => { $('lightboxImg').src = $(k).src; show($('lightbox')); }; });
   $('lightbox').onclick = () => hide($('lightbox'));
   $('closeTeacher').onclick = () => hide($('teacherOverlay'));
-  $('printBtn').onclick = () => window.print();
+  $('printBtn').onclick = printKey;
   $('shareKeyBtn').onclick = shareKey;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
   $('resultsBack').onclick = hideResults;
@@ -79,6 +79,6 @@ async function boot() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, get mode() { return Store.mode; } };
+  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; } };
 }
 boot();
