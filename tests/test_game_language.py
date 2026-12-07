@@ -12,6 +12,9 @@ STATE = '''(() => { const g = __cq.game; return JSON.stringify({ scores: g.teams
   pu: g.pu, turbo: g.turbo, extra: g.extra, turn: g.turn, started: g.started, ids: g.teams.map(t => t.id) }); })()'''
 BADGES = '''[...document.querySelectorAll('#scorebar .team')].map(c => { const b = c.querySelector('.pu-label'); return b ? b.textContent : null; })'''
 TEAMS = '''[...document.querySelectorAll('#scorebar .team-name-text')].map(e => e.textContent)'''
+# An open question that is no joker (a joker plays its animation first), in board order.
+FREE = '''(n) => { const g = __cq.game; return __cq.quiz.points.flatMap((p, r) => __cq.quiz.categories.map(c => c.items[r]))
+  .filter(it => !g.played[it.id] && !g.jokers.includes(it.id) && it.q.trim())[n].id; }'''
 
 async def main():
     async with async_playwright() as p:
@@ -21,6 +24,10 @@ async def main():
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
         wait = pg.wait_for_timeout
+
+        async def open_free(n):
+            await pg.click('.tile[data-id="%s"]' % await pg.evaluate(FREE, n))
+            await pg.wait_for_function("document.getElementById('quizOverlay').classList.contains('active')"); await wait(700)
 
         async def switch(l):
             """Like the teacher: menu, "Quiz bearbeiten", tap the language, close the menu."""
@@ -45,7 +52,7 @@ async def main():
         # A game in progress: three answers with points, a held power-up and an armed turbo, one team renamed
         await pg.evaluate('__cq.startGame()'); await wait(4500)
         for k in range(3):
-            await pg.locator('.tile:not(.used)').nth(4).click(); await wait(900)
+            await open_free(4)
             await pg.click('#revealBtn'); await wait(600)
             await pg.locator('.award-btn').first.click(); await wait(1200)
         await pg.evaluate('''() => { const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.turbo = [g.teams[1].id]; g.teams.push({ id: 'tL', name: 'Löwen', adjust: 0 }); __cq.render(); }''')
@@ -64,7 +71,7 @@ async def main():
         check(errors, 'game still running (no start screen)', await pg.locator('.startpanel').count() == 0 and await pg.locator('.tile.used').count() == 3)
 
         # The next question card speaks Spanish
-        await pg.locator('.tile:not(.used)').nth(2).click(); await wait(900)
+        await open_free(2)
         check(errors, 'question card in Spanish', (await pg.inner_text('#revealBtn')).strip() == 'Mostrar respuesta', await pg.inner_text('#revealBtn'))
         check(errors, 'points label in Spanish', (await pg.inner_text('#questionValue')).strip().lower().endswith('puntos'), await pg.inner_text('#questionValue'))
         await pg.screenshot(path=SH + '02_question_es.png')
@@ -83,7 +90,7 @@ async def main():
         check(errors, 'after a reload: English badges', await pg.evaluate(BADGES) == ['Swap', 'Turbo ×2 · active', None], await pg.evaluate(BADGES))
 
         # Switch while the undo bar of the last answer is still showing: its text follows too, undo still works
-        await pg.locator('.tile:not(.used)').nth(1).click(); await wait(900)
+        await open_free(1)
         await pg.click('#revealBtn'); await wait(500)
         await pg.locator('.achip.neutral').first.click(); await wait(300)
         await switch('fr')
