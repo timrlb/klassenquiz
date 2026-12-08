@@ -10,7 +10,7 @@ for (const m of src.matchAll(/\b(?:t|tg)\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
 for (const m of src.matchAll(/\btr\([a-zA-Z.' |]+, '([A-Za-z0-9_]+)'/g)) used.add(m[1]);
 for (const m of src.matchAll(/\b(?:tn|tng)\('([A-Za-z0-9_]+)'/g)) { used.add(m[1]); used.add(m[1] + '_1'); }
 // Power-up texts are named in the PU table (src/app/08b-powerups.js): name, short label, description.
-for (const m of src.matchAll(/(?:name|short|desc|when): '(pu[A-Z][A-Za-z0-9_]*)'/g)) used.add(m[1]);
+for (const m of src.matchAll(/(?:name|short|desc|descAll|when): '(pu[A-Z][A-Za-z0-9_]*)'/g)) used.add(m[1]);
 for (const m of tpl.matchAll(/data-i18n(?:-aria|-title)?="([A-Za-z0-9_]+)"/g)) used.add(m[1]);
 ['jokerX2','langSelf','aiPrompt','aiPromptMixed','trueWord','falseWord','typeOpen','typeMC','typeTF','statCatX','statCatAllX'].forEach(k=>used.add(k)); used.delete('jokerX');
 let bad = 0;

@@ -169,17 +169,18 @@ async def main():
         q1 = [x for x in plain if x in [ids[c][1] for c in range(cols)]][0]
         await open_q(q1, False)
         check(errors, 'question card shows "Turbo ×2" for the team', await pg.locator('#puNotice:not(.hidden)').count() == 1 and 'turbo' in (await pg.inner_text('#puNotice')).lower())
+        check(errors, 'the card shows the doubled value (like a joker: it counts for whoever answers)', str(pts[1] * 2) in await pg.inner_text('#questionValue'), await pg.inner_text('#questionValue'))
         await pg.screenshot(path=SH + '04_turbo_card.png')
         await pg.click('#revealBtn'); await wait(700)
         check(errors, 'award button shows the doubled value', ('+%d' % (pts[1] * 2)) in await pg.locator('.award-btn').first.inner_text())
         steal = await pg.locator('#awardBar .achip', has_text='Team 2').first.inner_text()
-        check(errors, 'stealing team: its chip shows the normal value (the turbo only doubles for its team)', ('+%d' % pts[1]) in steal and ('+%d' % (pts[1] * 2)) not in steal, steal)
+        check(errors, 'stealing team: its chip shows the doubled value too (Tim: the turbo counts for everyone who answers)', ('+%d' % (pts[1] * 2)) in steal, steal)
         await pg.screenshot(path=SH + '04b_turbo_steal.png')
         await award('Team 1')
         check(errors, 'turbo doubles, recorded, used up', await scores() == [pts[1] * 2, 0] and await pg.evaluate('(id) => [__cq.game.played[id].tb, __cq.game.turbo]', q1) == [[t1], []])
-        # corrections keep the turbo with the team that switched it on
+        # corrections keep the turbo of the question; the other team (stealing) gets double as well
         await open_q(q1); await award('Team 2')
-        check(errors, 'correction to the other team: normal value for them, turbo stays recorded', await scores() == [0, pts[1]] and await pg.evaluate('(id) => __cq.game.played[id].tb', q1) == [t1])
+        check(errors, 'correction to the other team (stealing): double for them too, turbo stays recorded', await scores() == [0, pts[1] * 2] and await pg.evaluate('(id) => __cq.game.played[id].tb', q1) == [t1])
         await open_q(q1); await award('Team 1')
         check(errors, 'correction back: turbo team gets double again', await scores() == [pts[1] * 2, 0])
         # undo
@@ -265,6 +266,18 @@ async def main():
           g.teams[0].adjust = s[1] + rest + Math.round(max / 2) - s[0]; g.pu = {}; g.turbo = [];
           const plain = __cq.decidedWinner() === g.teams[0]; g.pu[g.teams[1].id] = 'turbo'; const withTurbo = __cq.decidedWinner(); g.pu = {}; g.teams[0].adjust = 0; return [plain, withTurbo === null]; }''')
         check(errors, 'a turbo of the team behind keeps the game open a little longer', dec == [True, True], dec)
+        dec = await pg.evaluate('''() => { const g = __cq.game, open = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id)).filter(id => !g.played[id]);
+          g.teams[0].adjust = 0; g.teams[1].adjust = 0; const s = g.teams.map(t => __cq.teamScore(t)); let rest = 0, max = 0; open.forEach(id => { const v = __cq.valueFor(id, 'x'); rest += v; max = Math.max(max, v); });
+          g.teams[0].adjust = s[1] + rest + Math.round(max / 2) - s[0]; g.pu = { [g.teams[0].id]: 'turbo' }; g.turbo = [];
+          const one = __cq.decidedWinner() === null; __cq.settings.allAnswer = true; const all = __cq.decidedWinner() === g.teams[0]; __cq.settings.allAnswer = false;
+          g.pu = {}; g.teams[0].adjust = 0; return [one, all]; }''')
+        check(errors, "the leader's own turbo keeps it open too (stealing doubles), but not when all teams answer", dec == [True, True], dec)
+        # all teams answer: a turbo doubles only for the team that used it
+        r = await pg.evaluate('''(t) => { const g = __cq.game, items = __cq.quiz.categories[0].items, ri = items.findIndex(x => !g.played[x.id] && !g.jokers.includes(x.id) && !g.seen.includes(x.id)),
+          id = items[ri].id, base = __cq.quiz.points[ri], turn = g.turn; g.turn = t; g.turbo = [t];
+          __cq.settings.allAnswer = true; const all = g.teams.map(tm => __cq.valueFor(id, tm.id) / base);
+          __cq.settings.allAnswer = false; const one = g.teams.map(tm => __cq.valueFor(id, tm.id) / base); g.turbo = []; g.turn = turn; return [all, one]; }''', t1)
+        check(errors, '"all answer": turbo doubles only for its team; one team on turn: for every team', r == [[2, 1], [2, 2]], r)
 
         # ------------------------------------------------------------ menu: one switch, the four explained; off hides the badges
         await pg.evaluate('(t) => { __cq.game.pu[t] = "extra"; __cq.render(); }', t2)

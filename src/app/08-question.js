@@ -22,7 +22,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   }
   activeItem = id; if (!backSide) qTiming = { id, open: Date.now(), flip: 0 };
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = valueOf(id);
+  const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = cardValue(id);
   const card = $('qcard'); card.classList.remove('flipped', 'shake'); card.setAttribute('style', sliceVars(c, quiz.categories.length));
   $('questionCategory').textContent = catLabel(c); $('answerCategory').textContent = catLabel(c);
   const valText = tng('pointsN', val);
@@ -102,12 +102,12 @@ function renderAwards() {
   if (settings.allAnswer) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
-  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboTeams(activeItem).includes(tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboDoubles(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
     tb ? puEmblem('turbo') : null, h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
   bar.append(main);
   const rest = h('div', { class: 'award-rest' });
-  // Stealing: the other teams get their own value. With a turbo of the team on turn the values differ (the turbo only doubles
-  // for its team), so the chips then show their points too (Tim, Dec 2026: "200 on the card, but only 100 flew over").
+  // Stealing: with a turbo on the question the chips show their (doubled) points too, so it is clear what stealing brings
+  // (Tim, Dec 2026: "200 on the card, but only 100 flew over" — the turbo now counts for stealing teams as well).
   const differ = turboTeams(activeItem).length > 0;
   if (active) game.teams.filter(tm => tm !== active).forEach(tm => { const v = valueFor(activeItem, tm.id); rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
     h('i', { class: 'dot' }), tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
@@ -144,7 +144,7 @@ function showPreviousAward(prev) {
 function toggleCustomAward() {
   const panel = $('customAward');
   if (!panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
-  const val = valueOf(activeItem), prev = game.played[activeItem]; panel.replaceChildren();
+  const val = cardValue(activeItem), prev = game.played[activeItem]; panel.replaceChildren();
   panel.append(h('h3', null, tg('customTitle')), h('p', null, tg('customHelp', { val })));
   const grid = h('div', { class: 'custom-award-grid' });
   game.teams.forEach(team => grid.append(h('label', { class: 'custom-field' }, h('span', null, team.name),
@@ -253,9 +253,12 @@ function decidedWinner() {
   if (game.teams.length < 2) return null;
   const rest = remainingPoints(); if (rest <= 0) return null;
   const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
-  // A team with a turbo (held or switched on) could double the dearest open question once more.
+  // A turbo (held or switched on) could double the dearest open question once more: for its own team, and with one team on
+  // turn for any team that answers it (stealing counts double too).
   let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) maxOpen = Math.max(maxOpen, valueOf(id)); });
-  const bonus = tm => { const p = puOf(tm); return p && p.kind === 'turbo' ? maxOpen * (TURBO_FACTOR - 1) : 0; };
+  const turboOf = tm => { const p = puOf(tm); return !!p && p.kind === 'turbo'; };
+  const anyTurbo = !settings.allAnswer && game.teams.some(turboOf);
+  const bonus = tm => anyTurbo || turboOf(tm) ? maxOpen * (TURBO_FACTOR - 1) : 0;
   return ranked.slice(1).every(x => ranked[0].s - x.s > rest + bonus(x.tm)) ? ranked[0].tm : null;
 }
 async function showDecided(tm) {

@@ -14,7 +14,7 @@
 const PU = {
   swap: { strong: false, all: true, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
   second: { strong: false, all: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
-  turbo: { strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
+  turbo: { strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', descAll: 'puTurboDescAll', when: 'puWhenBoard' },
   extra: { strong: true, all: false, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
 };
 // Filled emblem glyphs (24 grid, white on the coloured coin), split into the parts that move on their own in the big moment.
@@ -56,6 +56,9 @@ function cleanPowerUps(g) {
   if (g.extra && !ids.has(g.extra)) g.extra = null;
 }
 function puName(kind) { return tg(PU[kind].name); }
+// What a power-up does, in the current mode: with one team on turn the turbo doubles the question for every team that answers
+// it (like a joker, so stealing counts double too); when all teams answer, only for the team that used it.
+function puDescKey(kind) { return settings.allAnswer && PU[kind].descAll || PU[kind].desc; }
 // Messages about power-ups: the usual banner, with the power-up's emblem.
 function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
 // The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
@@ -172,14 +175,23 @@ function puOf(tm) {
   if (game.extra === tm.id) return { kind: 'extra', armed: true };
   return null;
 }
-// Teams whose points for this question are doubled by a turbo. A turbo never doubles a joker: it stays for later.
+// Teams whose turbo is used on this question (recorded as tb). A turbo never doubles a joker: it stays for later.
 function turboTeams(id) {
   const e = game.played[id];
   if (e) return e.tb || [];
   if (!settings.powerUps || isJoker(id)) return [];
   return settings.allAnswer ? game.turbo.slice() : game.turbo.filter(x => x === game.turn);
 }
-function valueFor(id, tid) { return valueOf(id) * (turboTeams(id).includes(tid) ? TURBO_FACTOR : 1); }
+// Does a turbo double this question for the team? One team on turn: for every team that answers it, the stealing ones too, like a
+// joker (Tim, Dec 2026: "it is a risk to use it on a question that is too hard"). All teams answer: only for the turbo's team.
+function turboDoubles(id, tid) {
+  const tb = turboTeams(id); if (!tb.length) return false;
+  const e = game.played[id], all = e ? !!e.all : settings.allAnswer;
+  return all ? tb.includes(tid) : true;
+}
+function valueFor(id, tid) { return valueOf(id) * (turboDoubles(id, tid) ? TURBO_FACTOR : 1); }
+// The value on the question card: doubled when the turbo counts for everyone.
+function cardValue(id) { const e = game.played[id], all = e ? !!e.all : settings.allAnswer; return valueOf(id) * (!all && turboTeams(id).length ? TURBO_FACTOR : 1); }
 
 // The check after an answer. Returns the power-ups given ([{ tm, kind }], already stored in the game) or null.
 function puCheck() {
@@ -287,7 +299,7 @@ async function openPowerUp(tm) {
     puEmblem(p.kind, 'big idle'),
     h('div', { class: 'pu-modal-team', style: teamVars(tm) }, tm.name),
     h('h3', null, puName(p.kind)),
-    h('p', { class: 'pu-modal-desc' }, tg(PU[p.kind].desc)),
+    h('p', { class: 'pu-modal-desc' }, tg(puDescKey(p.kind))),
     h('p', { class: 'pu-modal-when' + (u.ok ? '' : ' why') }, u.ok ? tg(PU[p.kind].when) : u.why));
   const actions = u.ok ? [{ label: tg('puLater'), value: null }, { label: tg('puUseNow'), kind: 'primary', value: 'use' }]
     : p.armed ? [{ label: tg('puTakeBack'), value: 'back' }, { label: tg('close'), kind: 'primary', value: null }]
@@ -318,7 +330,7 @@ function usePowerUp(tm, kind) {
   markGame(); flush(); renderTeams(); renderPuCard();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
-  showPuReveal(kind, tm.name, tg(PU[kind].desc), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
+  showPuReveal(kind, tm.name, tg(puDescKey(kind)), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
 }
 function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
@@ -382,7 +394,7 @@ function announcePowerUp(gift, next) {
   if (!game.teams.includes(gift.tm) || !puHidden.includes(gift.tm.id)) { if (next) next(); return; }
   const badge = () => $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
   const place = () => { if (!puHidden.includes(gift.tm.id)) return; puHidden = puHidden.filter(x => x !== gift.tm.id); renderTeams(); };
-  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(PU[gift.kind].desc), {
+  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(puDescKey(gift.kind)), {
     read: 3000, next,
     fly: () => { place(); const b = badge(); if (!b) return null; b.classList.add('incoming'); return b.querySelector('.pu-emb'); },
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
