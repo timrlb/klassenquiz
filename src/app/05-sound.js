@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- sound
 // Synthesised in the browser (no audio files): punchy "neon level-up" style.
 const Sound = (() => {
-  let ctx = null, master = null;
+  let ctx = null, master = null, clock = { t: -1, at: 0 };
   // iPad/iPhone: Web Audio is muted in silent mode by default. The app has its own sound switch,
   // so it asks for the "playback" audio session (Safari 16.4+), like a video would.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -14,11 +14,25 @@ const Sound = (() => {
         let dest = ctx.destination;
         try { const l = ctx.createDynamicsCompressor(); l.threshold.value = -3; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.15; l.connect(dest); dest = l; } catch (e) {}
         master.connect(dest);
+        // Any interruption (screen lock, a call, another app taking the audio): the next tap starts it again from scratch.
+        ctx.onstatechange = () => { if (ctx && ctx.state !== 'running') primed = false; };
       } catch (e) { ctx = null; return null; }
     }
+    // iOS can leave the audio "running" with a stopped clock after an interruption or a change of the audio output (adapter,
+    // AirPlay, Bluetooth): nothing is heard then. A clock that has not moved for 1.5 s means: start over with a fresh context.
+    if (ctx.state === 'running') {
+      const now = performance.now();
+      if (ctx.currentTime !== clock.t) clock = { t: ctx.currentTime, at: now };
+      else if (now - clock.at > 1500) { restart(); return ac(); }
+    } else if (ctx.state === 'closed') { restart(); return ac(); }
     // "suspended" before the first tap, "interrupted" on iOS after locking the screen or a call.
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return ctx;
+  }
+  function restart() {
+    try { ctx.onstatechange = null; ctx.close(); } catch (e) {}
+    ctx = null; master = null; primed = false; clock = { t: -1, at: 0 };
+    for (const k in buses) delete buses[k];
   }
   // Safari only starts (or wakes) audio inside a tap or key press: do it on every interaction until it runs,
   // and play one silent sample the first time, which is what reliably unlocks iOS.
@@ -32,7 +46,8 @@ const Sound = (() => {
     }
   }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} } });
+  const wake = () => { if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} } };
+  document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake);
   // Loudness of each sound in dB on top of the gains below. The app is meant to be about as loud as a video or other apps at the
   // same iPad volume, measured like streaming services do (momentary LUFS) but through small speakers (iPad, projector: nothing
   // below ~200 Hz): big moments about -14, a point award -15, normal feedback -18 to -20, the countdown tick -22.
@@ -136,7 +151,8 @@ const Sound = (() => {
       out = buses[name];
       try { fx[name](arg); } catch (e) {}
       out = null;
-    }
+    },
+    context() { return ctx; }   // for tests
   };
 })();
 

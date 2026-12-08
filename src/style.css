@@ -193,6 +193,7 @@ body.ready .app{opacity:1}
   background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -14px var(--tc);transition:transform .25s var(--spring),box-shadow .25s}
 @media(hover:hover){.award-btn:hover{transform:translateY(-2px)}}
 .award-btn:active{transform:scale(.97)}
+.award-btn>.pu-emb{width:40px;height:40px;margin:-4px -2px -4px 0;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .award-pts{font-family:var(--fnum);font-size:clamp(26px,2.7vw,38px);letter-spacing:-.01em;line-height:1}
 .award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 @supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
@@ -200,6 +201,7 @@ body.ready .app{opacity:1}
 .achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
 .achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.achip-pts{font-family:var(--fnum);font-weight:900;font-size:15px}
 .achip.neutral{color:var(--ink2)}
 .achip .ico{width:18px;height:18px}
 /* "All answer": every team is a toggle (outlined, filled with a tick when picked), then one confirm chip */

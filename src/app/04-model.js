@@ -112,8 +112,10 @@ let parkedJokers = null;
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
-// Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones
-// (weight per row: lowest row = rows, highest = 1, to the power of 1.5). Played jokers stay as they were.
+// Hidden jokers: spread over the board, a bit more likely on low point values than on high ones. Weight per row: lowest
+// row = rows + 2, highest = 3 (5 rows: 7…3, i.e. about 26/24/21/17/13 % of the jokers on 100…500). At most one per category
+// (when there are no more jokers than categories) and two per row. Tim, Dec 2026: with (rows − index)^1.5 and two per
+// category they were all on 100–300 in a third of the games, and mostly two in one category. Played jokers stay as they were.
 // Before the first answer the full number is dealt. Once questions have been played, jokers are only added on
 // request (switching them on, changing the board) and only in proportion to the open fields: switching on with
 // 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
@@ -134,11 +136,11 @@ function ensureJokers(q, g, deal) {
     const keepSet = new Set(keep);
     const cand = cells.filter(x => !keepSet.has(x.id) && !g.played[x.id]);
     const rows = q.points.length, cols = q.categories.length;
-    const weight = x => Math.pow(rows - x.r, 1.5);
+    const weight = x => rows + 2 - x.r;
     // Weighted random order (Efraimidis–Spirakis): sort by u^(1/w), largest first.
     const order = () => cand.map(x => ({ x, k: Math.pow(Math.random() || 1e-9, 1 / weight(x)) })).sort((a, b) => b.k - a.k).map(o => o.x);
-    // One extra per row and column: room for the weighting, but never crowded.
-    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols) + 1;
+    // Rows: one extra for the weighting; categories: spread evenly.
+    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols);
     let chosen = null;
     for (let relax = 0; relax < 12 && !chosen; relax++) {
       for (let attempt = 0; attempt < 40 && !chosen; attempt++) {

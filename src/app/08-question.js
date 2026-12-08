@@ -102,11 +102,15 @@ function renderAwards() {
   if (settings.allAnswer) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
-  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
-    h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
+  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboTeams(activeItem).includes(tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+    tb ? puEmblem('turbo') : null, h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
   bar.append(main);
   const rest = h('div', { class: 'award-rest' });
-  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: valueFor(activeItem, tm.id) })) }, h('i', { class: 'dot' }), tm.name)));
+  // Stealing: the other teams get their own value. With a turbo of the team on turn the values differ (the turbo only doubles
+  // for its team), so the chips then show their points too (Tim, Dec 2026: "200 on the card, but only 100 flew over").
+  const differ = turboTeams(activeItem).length > 0;
+  if (active) game.teams.filter(tm => tm !== active).forEach(tm => { const v = valueFor(activeItem, tm.id); rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+    h('i', { class: 'dot' }), tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);

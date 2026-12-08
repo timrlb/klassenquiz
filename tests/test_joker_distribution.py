@@ -9,16 +9,17 @@ async def main():
         pg = await (await b.new_context(viewport={'width':1366,'height':1024})).new_page()
         pg.on('pageerror', lambda e: errors.append(str(e)))
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(500)
-        dist = await pg.evaluate('''(()=>{const q=__cq.quiz,rows=q.points.length,cols=q.categories.length;const rc=new Array(rows).fill(0);let maxR=0,maxC=0,twoCol=0,top=0,N=4000;
+        dist = await pg.evaluate('''(()=>{const q=__cq.quiz,rows=q.points.length,cols=q.categories.length;const rc=new Array(rows).fill(0);let maxR=0,maxC=0,twoCol=0,top=0,low=0,N=4000;
           const pos=new Map();q.categories.forEach((c,ci)=>c.items.forEach((it,ri)=>pos.set(it.id,[ci,ri])));
           for(let i=0;i<N;i++){const g={jokers:[],played:{}};__cq.ensureJokers(q,g);const r=new Array(rows).fill(0),c=new Array(cols).fill(0);
-            g.jokers.forEach(id=>{const [ci,ri]=pos.get(id);r[ri]++;c[ci]++;rc[ri]++;});maxR=Math.max(maxR,...r);maxC=Math.max(maxC,...c);if(Math.max(...c)>1)twoCol++;if(r[rows-1])top++;}
-          return {perRowAvg:rc.map(x=>+(x/N).toFixed(2)),maxR,maxC,gamesWithTwoInAColumn:+(twoCol/N).toFixed(2),gamesWithTopJoker:+(top/N).toFixed(2)};})()''')
+            g.jokers.forEach(id=>{const [ci,ri]=pos.get(id);r[ri]++;c[ci]++;rc[ri]++;});maxR=Math.max(maxR,...r);maxC=Math.max(maxC,...c);if(Math.max(...c)>1)twoCol++;if(r[rows-1])top++;if(r.slice(0,3).reduce((a,b)=>a+b,0)===g.jokers.length)low++;}
+          return {perRowAvg:rc.map(x=>+(x/N).toFixed(2)),maxR,maxC,gamesWithTwoInAColumn:+(twoCol/N).toFixed(2),gamesWithTopJoker:+(top/N).toFixed(2),gamesAllOn100to300:+(low/N).toFixed(2)};})()''')
         print('distribution', dist)
-        check(errors, 'at most 2 jokers per row and per column', dist['maxR'] <= 2 and dist['maxC'] <= 2)
+        check(errors, 'at most 2 jokers per row, one per category', dist['maxR'] <= 2 and dist['maxC'] <= 1, dist['maxR'], dist['maxC'])
         avg = dist['perRowAvg']
-        check(errors, 'jokers lean towards low values', all(avg[i] > avg[i + 1] for i in range(len(avg) - 1)), avg)
-        check(errors, 'joker on the highest value in about 20 % of games', 0.14 <= dist['gamesWithTopJoker'] <= 0.28, dist['gamesWithTopJoker'])
+        check(errors, 'jokers lean a little towards low values', all(avg[i] > avg[i + 1] for i in range(len(avg) - 1)), avg)
+        check(errors, 'spread evenly: the highest value gets about half as many as the lowest', 0.4 <= avg[-1] / avg[0] <= 0.62, avg)
+        check(errors, 'rarely all on 100-300 (Tim: "alle bei 100-300")', dist['gamesAllOn100to300'] <= 0.2, dist['gamesAllOn100to300'])
         mid = await pg.evaluate('''(()=>{const q=__cq.quiz;const ids=q.categories.flatMap(c=>c.items.map(i=>i.id));const out={};
           for(const played of [0,10,15,20,25,28]){const g={jokers:[],played:{}};ids.slice(0,played).forEach(id=>g.played[id]={alloc:{}});
             const g2=JSON.parse(JSON.stringify(g));__cq.ensureJokers(q,g,true);__cq.ensureJokers(q,g2);out[played]=[g.jokers.length,g2.jokers.length];}

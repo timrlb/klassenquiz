@@ -85,10 +85,18 @@ async def main():
         check(errors, 'fair: 300 behind with as many turns: a light one', r and r[0] == 0 and r[1] in ('swap', 'second'), r)
         r = await pg.evaluate(TURNS, [[4, 6], [0, 900]])
         check(errors, 'fair: 900 behind, two turns fewer: counts as 1 question behind, a light one', r and r[0] == 0 and r[1] in ('swap', 'second'), r)
-        # variety: a swap was already used in this game, so the second chance is much more likely now
-        n = await pg.evaluate('''() => { const f = ''' + SETUP + '''; let c = 0; for (let i = 0; i < 60; i++) { const r = f([4, [0, 600], false]);
-          if (r) { delete __cq.game.pu[r.tm.id]; } __cq.game.played[Object.keys(__cq.game.played)[0]].sw = 'x'; __cq.game.puDone = 0; __cq.game.puLast = 0; const x = __cq.puCheck(); if (x && x[0].kind === 'second') c++; } return c; }''')
-        check(errors, 'variety: after a swap, the second chance comes up most of the time (5:1)', n >= 40, n, 'of 60')
+        # variety (Tim: "a team got the same one twice"): within a strength never the same kind again while the other is there
+        VAR = '''([adj, mark]) => { const f = ''' + SETUP + '''; const out = {}; for (let i = 0; i < 40; i++) { const r = f([4, adj, false]); const g = __cq.game, ids = Object.keys(g.played);
+          if (r) delete g.pu[r.tm.id]; mark.forEach(([k, j]) => { const e = g.played[ids[j]]; if (k === 'tb') e.tb = [e.turn]; else if (k === 'sc') e.sc = e.turn; else e[k] = k === 'sw' ? 'x' : true; });
+          g.puDone = 0; g.puLast = 0; const x = __cq.puCheck(); const k = x ? x[0].kind : null; out[k] = (out[k] || 0) + 1; } return out; }'''
+        r = await pg.evaluate(VAR, [[0, 600], [['sw', 0]]])
+        check(errors, 'variety: team 1 swapped before: always the second chance next', r == {'second': 40}, r)
+        r = await pg.evaluate(VAR, [[0, 600], [['sc', 0], ['sw', 1]]])
+        check(errors, 'variety: each kind came once, team 1 had the second chance: a swap for team 1', r == {'swap': 40}, r)
+        r = await pg.evaluate(VAR, [[0, 900], [['tb', 0]]])
+        check(errors, 'variety: after a turbo, the extra turn (strong)', r == {'extra': 40}, r)
+        r = await pg.evaluate(VAR, [[0, 900], [['xt', 2]]])
+        check(errors, 'variety: after an extra turn, the turbo (strong)', r == {'turbo': 40}, r)
         # three teams: last one already has one -> the next one up, if it is far enough behind
         await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tC', name: 'Team 3', adjust: 0 }); __cq.render(); }''')
         r = await pg.evaluate('''() => { const f = ''' + SETUP + '''; f([6, [0, 300, 1200], false]); const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.puDone = 0; g.puLast = 0; const x = __cq.puCheck(); return x ? [g.teams.indexOf(x[0].tm), x[0].kind] : null; }''')
@@ -164,6 +172,9 @@ async def main():
         await pg.screenshot(path=SH + '04_turbo_card.png')
         await pg.click('#revealBtn'); await wait(700)
         check(errors, 'award button shows the doubled value', ('+%d' % (pts[1] * 2)) in await pg.locator('.award-btn').first.inner_text())
+        steal = await pg.locator('#awardBar .achip', has_text='Team 2').first.inner_text()
+        check(errors, 'stealing team: its chip shows the normal value (the turbo only doubles for its team)', ('+%d' % pts[1]) in steal and ('+%d' % (pts[1] * 2)) not in steal, steal)
+        await pg.screenshot(path=SH + '04b_turbo_steal.png')
         await award('Team 1')
         check(errors, 'turbo doubles, recorded, used up', await scores() == [pts[1] * 2, 0] and await pg.evaluate('(id) => [__cq.game.played[id].tb, __cq.game.turbo]', q1) == [[t1], []])
         # corrections keep the turbo with the team that switched it on

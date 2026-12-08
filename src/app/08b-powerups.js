@@ -5,7 +5,7 @@
 // one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
 // least one average question gets one, a strong one from 2.5 questions behind. With 4–6 teams and one team on turn, the next
 // team up gets one as well if it trails by at least 2 questions. Turns a team has had less than the leader are taken off its
-// deficit; a kind that already came up is less likely the next time. At most one per team (held or switched on).
+// deficit; within a strength the other kind comes before one that already came up. At most one per team (held or switched on).
 // Simulated typical games (Dec 2026): about 3.5–5.5 per 30-question game, 4–9 answers apart. One switch for all quizzes, on by default.
 // Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
 // turbo [teamIds] and extra teamId (switched on, not used yet),
@@ -203,7 +203,7 @@ function puCheck() {
     if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puOf(x.tm)) continue;
     const strong = behind >= PU_STRONG;
     const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
-    const kind = puPick(pool);   // sees the first one of this round end too, so the second one rather differs
+    const kind = puPick(pool, x.tm);   // sees the first one of this round end too, so the second one differs
     game.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
   }
   if (!out.length) return null;
@@ -229,17 +229,22 @@ function turnsTaken() {
   Object.keys(game.played).forEach(id => { const e = game.played[id]; if (e && !e.all && e.turn in n) n[e.turn]++; });
   return n;
 }
-// Variety: a kind that already came up in this game (held, switched on or used) is 5 times less likely than one that did not,
-// so the other power-up of the same strength gets its turn (Tim, Dec 2026: "only rocket and swap came up").
-function puPick(pool) {
-  const c = {}; PU_KINDS.forEach(k => { c[k] = 0; });
-  Object.keys(game.pu).forEach(t => { if (game.pu[t] in c) c[game.pu[t]]++; });
-  c.turbo += game.turbo.length; if (game.extra) c.extra++;
-  Object.keys(game.played).forEach(id => { const e = game.played[id]; if (!e) return; if (e.tb) c.turbo += e.tb.length; if (e.sw) c.swap++; if (e.sc) c.second++; if (e.xt) c.extra++; });
-  const w = pool.map(k => 1 / (1 + 4 * c[k])), sum = w.reduce((a, b) => a + b, 0);
-  let r = Math.random() * sum;
-  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
-  return pool[pool.length - 1];
+// Variety (Tim, Dec 2026: "a team got the same one twice"; at first 5 times less likely, now never while the other is there):
+// within the strength, the kind this team has had less often in this game, then the kind the game has had less often (held,
+// switched on or used); a coin toss only when both are equal. "All answer" has one kind per strength, so no choice there.
+function puPick(pool, tm) {
+  const all = {}, own = {}; PU_KINDS.forEach(k => { all[k] = 0; own[k] = 0; });
+  const add = (k, t) => { if (k in all) { all[k]++; if (tm && t === tm.id) own[k]++; } };
+  Object.keys(game.pu).forEach(t => add(game.pu[t], t));
+  game.turbo.forEach(t => add('turbo', t)); if (game.extra) add('extra', game.extra);
+  if (game.swap) add('swap', game.swap.team);
+  if (secondUsed) add('second', secondUsed.team);
+  Object.keys(game.played).forEach(id => {
+    const e = game.played[id]; if (!e) return;
+    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
+  });
+  const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
+  return c[Math.floor(Math.random() * c.length)];
 }
 
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.

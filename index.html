@@ -218,6 +218,7 @@ body.ready .app{opacity:1}
   background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 30px -14px var(--tc);transition:transform .25s var(--spring),box-shadow .25s}
 @media(hover:hover){.award-btn:hover{transform:translateY(-2px)}}
 .award-btn:active{transform:scale(.97)}
+.award-btn>.pu-emb{width:40px;height:40px;margin:-4px -2px -4px 0;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 .award-pts{font-family:var(--fnum);font-size:clamp(26px,2.7vw,38px);letter-spacing:-.01em;line-height:1}
 .award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 @supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
@@ -225,6 +226,7 @@ body.ready .app{opacity:1}
 .achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
 .achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.achip-pts{font-family:var(--fnum);font-weight:900;font-size:15px}
 .achip.neutral{color:var(--ink2)}
 .achip .ico{width:18px;height:18px}
 /* "All answer": every team is a toggle (outlined, filled with a tick when picked), then one confirm chip */
@@ -2486,8 +2488,10 @@ let parkedJokers = null;
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
-// Hidden jokers: spread over rows and columns, and more likely on low point values than on high ones
-// (weight per row: lowest row = rows, highest = 1, to the power of 1.5). Played jokers stay as they were.
+// Hidden jokers: spread over the board, a bit more likely on low point values than on high ones. Weight per row: lowest
+// row = rows + 2, highest = 3 (5 rows: 7…3, i.e. about 26/24/21/17/13 % of the jokers on 100…500). At most one per category
+// (when there are no more jokers than categories) and two per row. Tim, Dec 2026: with (rows − index)^1.5 and two per
+// category they were all on 100–300 in a third of the games, and mostly two in one category. Played jokers stay as they were.
 // Before the first answer the full number is dealt. Once questions have been played, jokers are only added on
 // request (switching them on, changing the board) and only in proportion to the open fields: switching on with
 // 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
@@ -2508,11 +2512,11 @@ function ensureJokers(q, g, deal) {
     const keepSet = new Set(keep);
     const cand = cells.filter(x => !keepSet.has(x.id) && !g.played[x.id]);
     const rows = q.points.length, cols = q.categories.length;
-    const weight = x => Math.pow(rows - x.r, 1.5);
+    const weight = x => rows + 2 - x.r;
     // Weighted random order (Efraimidis–Spirakis): sort by u^(1/w), largest first.
     const order = () => cand.map(x => ({ x, k: Math.pow(Math.random() || 1e-9, 1 / weight(x)) })).sort((a, b) => b.k - a.k).map(o => o.x);
-    // One extra per row and column: room for the weighting, but never crowded.
-    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols) + 1;
+    // Rows: one extra for the weighting; categories: spread evenly.
+    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols);
     let chosen = null;
     for (let relax = 0; relax < 12 && !chosen; relax++) {
       for (let attempt = 0; attempt < 40 && !chosen; attempt++) {
@@ -2561,7 +2565,7 @@ function quizName(q) { return (q.topic || '').trim() || t('untitledTopic'); }
 // ---------------------------------------------------------------- sound
 // Synthesised in the browser (no audio files): punchy "neon level-up" style.
 const Sound = (() => {
-  let ctx = null, master = null;
+  let ctx = null, master = null, clock = { t: -1, at: 0 };
   // iPad/iPhone: Web Audio is muted in silent mode by default. The app has its own sound switch,
   // so it asks for the "playback" audio session (Safari 16.4+), like a video would.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -2574,11 +2578,25 @@ const Sound = (() => {
         let dest = ctx.destination;
         try { const l = ctx.createDynamicsCompressor(); l.threshold.value = -3; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.15; l.connect(dest); dest = l; } catch (e) {}
         master.connect(dest);
+        // Any interruption (screen lock, a call, another app taking the audio): the next tap starts it again from scratch.
+        ctx.onstatechange = () => { if (ctx && ctx.state !== 'running') primed = false; };
       } catch (e) { ctx = null; return null; }
     }
+    // iOS can leave the audio "running" with a stopped clock after an interruption or a change of the audio output (adapter,
+    // AirPlay, Bluetooth): nothing is heard then. A clock that has not moved for 1.5 s means: start over with a fresh context.
+    if (ctx.state === 'running') {
+      const now = performance.now();
+      if (ctx.currentTime !== clock.t) clock = { t: ctx.currentTime, at: now };
+      else if (now - clock.at > 1500) { restart(); return ac(); }
+    } else if (ctx.state === 'closed') { restart(); return ac(); }
     // "suspended" before the first tap, "interrupted" on iOS after locking the screen or a call.
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return ctx;
+  }
+  function restart() {
+    try { ctx.onstatechange = null; ctx.close(); } catch (e) {}
+    ctx = null; master = null; primed = false; clock = { t: -1, at: 0 };
+    for (const k in buses) delete buses[k];
   }
   // Safari only starts (or wakes) audio inside a tap or key press: do it on every interaction until it runs,
   // and play one silent sample the first time, which is what reliably unlocks iOS.
@@ -2592,7 +2610,8 @@ const Sound = (() => {
     }
   }
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} } });
+  const wake = () => { if (!document.hidden && ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => {}); } catch (e) {} } };
+  document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake);
   // Loudness of each sound in dB on top of the gains below. The app is meant to be about as loud as a video or other apps at the
   // same iPad volume, measured like streaming services do (momentary LUFS) but through small speakers (iPad, projector: nothing
   // below ~200 Hz): big moments about -14, a point award -15, normal feedback -18 to -20, the countdown tick -22.
@@ -2696,7 +2715,8 @@ const Sound = (() => {
       out = buses[name];
       try { fx[name](arg); } catch (e) {}
       out = null;
-    }
+    },
+    context() { return ctx; }   // for tests
   };
 })();
 
@@ -3086,11 +3106,15 @@ function renderAwards() {
   if (settings.allAnswer) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
-  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
-    h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
+  (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboTeams(activeItem).includes(tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+    tb ? puEmblem('turbo') : null, h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
   bar.append(main);
   const rest = h('div', { class: 'award-rest' });
-  if (active) game.teams.filter(tm => tm !== active).forEach(tm => rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: valueFor(activeItem, tm.id) })) }, h('i', { class: 'dot' }), tm.name)));
+  // Stealing: the other teams get their own value. With a turbo of the team on turn the values differ (the turbo only doubles
+  // for its team), so the chips then show their points too (Tim, Dec 2026: "200 on the card, but only 100 flew over").
+  const differ = turboTeams(activeItem).length > 0;
+  if (active) game.teams.filter(tm => tm !== active).forEach(tm => { const v = valueFor(activeItem, tm.id); rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
+    h('i', { class: 'dot' }), tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);
@@ -3257,7 +3281,7 @@ function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideRe
 // one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
 // least one average question gets one, a strong one from 2.5 questions behind. With 4–6 teams and one team on turn, the next
 // team up gets one as well if it trails by at least 2 questions. Turns a team has had less than the leader are taken off its
-// deficit; a kind that already came up is less likely the next time. At most one per team (held or switched on).
+// deficit; within a strength the other kind comes before one that already came up. At most one per team (held or switched on).
 // Simulated typical games (Dec 2026): about 3.5–5.5 per 30-question game, 4–9 answers apart. One switch for all quizzes, on by default.
 // Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
 // turbo [teamIds] and extra teamId (switched on, not used yet),
@@ -3455,7 +3479,7 @@ function puCheck() {
     if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puOf(x.tm)) continue;
     const strong = behind >= PU_STRONG;
     const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
-    const kind = puPick(pool);   // sees the first one of this round end too, so the second one rather differs
+    const kind = puPick(pool, x.tm);   // sees the first one of this round end too, so the second one differs
     game.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
   }
   if (!out.length) return null;
@@ -3481,17 +3505,22 @@ function turnsTaken() {
   Object.keys(game.played).forEach(id => { const e = game.played[id]; if (e && !e.all && e.turn in n) n[e.turn]++; });
   return n;
 }
-// Variety: a kind that already came up in this game (held, switched on or used) is 5 times less likely than one that did not,
-// so the other power-up of the same strength gets its turn (Tim, Dec 2026: "only rocket and swap came up").
-function puPick(pool) {
-  const c = {}; PU_KINDS.forEach(k => { c[k] = 0; });
-  Object.keys(game.pu).forEach(t => { if (game.pu[t] in c) c[game.pu[t]]++; });
-  c.turbo += game.turbo.length; if (game.extra) c.extra++;
-  Object.keys(game.played).forEach(id => { const e = game.played[id]; if (!e) return; if (e.tb) c.turbo += e.tb.length; if (e.sw) c.swap++; if (e.sc) c.second++; if (e.xt) c.extra++; });
-  const w = pool.map(k => 1 / (1 + 4 * c[k])), sum = w.reduce((a, b) => a + b, 0);
-  let r = Math.random() * sum;
-  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r < 0) return pool[i]; }
-  return pool[pool.length - 1];
+// Variety (Tim, Dec 2026: "a team got the same one twice"; at first 5 times less likely, now never while the other is there):
+// within the strength, the kind this team has had less often in this game, then the kind the game has had less often (held,
+// switched on or used); a coin toss only when both are equal. "All answer" has one kind per strength, so no choice there.
+function puPick(pool, tm) {
+  const all = {}, own = {}; PU_KINDS.forEach(k => { all[k] = 0; own[k] = 0; });
+  const add = (k, t) => { if (k in all) { all[k]++; if (tm && t === tm.id) own[k]++; } };
+  Object.keys(game.pu).forEach(t => add(game.pu[t], t));
+  game.turbo.forEach(t => add('turbo', t)); if (game.extra) add('extra', game.extra);
+  if (game.swap) add('swap', game.swap.team);
+  if (secondUsed) add('second', secondUsed.team);
+  Object.keys(game.played).forEach(id => {
+    const e = game.played[id]; if (!e) return;
+    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
+  });
+  const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
+  return c[Math.floor(Math.random() * c.length)];
 }
 
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.

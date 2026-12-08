@@ -1,7 +1,8 @@
 """Sound levels: every sound is rendered offline (no speakers needed) and measured like streaming services measure loudness
 (momentary LUFS over 400 ms, K-weighted), here through "small speakers" (nothing below 200 Hz, like an iPad or a projector).
 Big moments, normal feedback and the quiet ticks each stay in their range, so the game is about as loud as other apps at the
-same volume, and nothing clips: single sounds stay below the limiter and overlapping sounds are caught by it."""
+same volume, and nothing clips: single sounds stay below the limiter and overlapping sounds are caught by it.
+Also: the audio recovers by itself after an interruption (next tap) and after a stopped clock (new context)."""
 import asyncio, pathlib, re
 from playwright.async_api import async_playwright
 from _common import ROOT, URL, CHROME, check
@@ -33,9 +34,20 @@ MEASURE = r'''async ([code, names, arg, dur, noLimit]) => {
   return { peak: 20 * Math.log10(Math.max(peak, 1e-9)), lufs: -0.691 + 10 * Math.log10(Math.max(best, 1e-12)) };
 }'''
 
+RECOVER = r'''async (code) => {
+  const S = new Function('settings', code + '\nreturn Sound;')({ sound: true }), wait = ms => new Promise(r => setTimeout(r, ms));
+  S.play('tick'); const a = S.context(); await wait(300); const out = [a.state];
+  Object.defineProperty(a, 'currentTime', { get: () => 1 });
+  S.play('tick'); await wait(1700); S.play('tick');
+  const b = S.context(); await wait(300); out.push(b !== a, a.state, b.state);
+  await b.suspend(); out.push(b.state);
+  document.dispatchEvent(new Event('pointerup')); await wait(300); out.push(b.state);
+  return out;
+}'''
+
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page()
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         await pg.goto(URL.rsplit('/', 1)[0] + '/manifest.webmanifest')
@@ -50,6 +62,13 @@ async def main():
         for names in (['award', 'lead', 'turn'], ['jokerWin', 'lead'], ['drumroll', 'fanfare'], ['pu_turbo', 'award']):
             r = await m(names)
             check(errors, 'overlapping %s: limiter stops clipping' % ' + '.join(names), r['peak'] < -0.1, 'peak %.1f dBFS' % r['peak'])
+        # recovery (iPad at the projector, Dec 2026: no sound): a stopped clock gets a fresh context, an interruption ends with the next tap
+        pg2 = await b.new_page(); pg2.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
+        await pg2.goto(URL.rsplit('/', 1)[0] + '/manifest.webmanifest')   # a fresh page: the measuring above replaced AudioContext
+        r = await pg2.evaluate(RECOVER, SRC)
+        check(errors, 'audio runs', r[0] == 'running', r)
+        check(errors, 'clock stopped while "running": a new audio context, the old one closed', r[1] is True and r[2] == 'closed' and r[3] == 'running', r)
+        check(errors, 'interrupted: the next tap starts it again', r[4] == 'suspended' and r[5] == 'running', r)
         print('errors', errors)
         await b.close()
 asyncio.run(main())
