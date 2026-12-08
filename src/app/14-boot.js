@@ -40,11 +40,13 @@ function bindStatic() {
     if ((e.key === ' ' || e.key === 'Enter') && activeItem && !modalClose && !drawer.isOpen() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !(e.key === 'Enter' && $('quizOverlay').contains(e.target))) { e.preventDefault(); flipCard(); }
   });
 }
-function detectInversion() {
+// Always light (Tim, Dec. 2026): color-scheme "only light" keeps browsers from darkening the page and
+// darkreader-lock stops Dark Reader. If some other viewer still inverts the page with a filter, switch it off.
+function undoHostInversion() {
   try {
-    const f = [document.documentElement, document.body].map(el => getComputedStyle(el).filter || '').find(x => /invert/i.test(x));
-    document.body.classList.toggle('host-inverted', !!f);
-    if (f) document.body.style.setProperty('--counter-filter', f);
+    [document.documentElement, document.body].forEach(el => {
+      if (/invert/i.test(getComputedStyle(el).filter || '') && el.style.getPropertyValue('filter') !== 'none') el.style.setProperty('filter', 'none', 'important');
+    });
   } catch (e) {}
 }
 async function boot() {
@@ -78,7 +80,7 @@ async function boot() {
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
   document.body.classList.add('ready');
-  detectInversion(); setTimeout(detectInversion, 1200);
+  undoHostInversion(); setTimeout(undoHostInversion, 1200);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}

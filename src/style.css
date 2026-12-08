@@ -443,7 +443,6 @@ body.ready .app{opacity:1}
 .langbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .langbtn.active{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
 .flag{display:block;width:24px;height:17px;flex:none;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12);object-fit:cover}
-body.host-inverted img{filter:var(--counter-filter,invert(1) hue-rotate(180deg))}
 
 .msec{margin:0 0 22px}
 .msec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 6px 8px}

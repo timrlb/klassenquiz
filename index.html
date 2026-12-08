@@ -10,6 +10,7 @@
 <meta name="application-name" content="Klassenquiz" />
 <meta name="theme-color" content="#f4f4fb" />
 <meta name="color-scheme" content="only light" />
+<meta name="darkreader-lock" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" />
 <link rel="manifest" href="manifest.webmanifest?v=3" />
 <title>Klassenquiz</title>
@@ -468,7 +469,6 @@ body.ready .app{opacity:1}
 .langbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .langbtn.active{background:#fff;color:var(--ink);box-shadow:var(--sh1)}
 .flag{display:block;width:24px;height:17px;flex:none;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12);object-fit:cover}
-body.host-inverted img{filter:var(--counter-filter,invert(1) hue-rotate(180deg))}
 
 .msec{margin:0 0 22px}
 .msec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 6px 8px}
@@ -3981,7 +3981,7 @@ function buildKeys() {
 }
 // The key as a file for the teacher's phone (AirDrop, mail, messages): answers in hand while the projector shows the game.
 // Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
-const KEY_FILE_CSS = 'body{margin:0;background:#fff;-webkit-text-size-adjust:100%}' +
+const KEY_FILE_CSS = ':root{color-scheme:only light}body{margin:0;background:#fff;color:#000;-webkit-text-size-adjust:100%}' +
   '#printable{display:block;max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 40px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}' +
   '@media(max-width:480px){#printable .k-opts{grid-template-columns:1fr}#printable .k-q{grid-template-columns:1.25cm minmax(0,1fr)}}';
 function keyCss() {
@@ -4002,6 +4002,7 @@ function shareKey() {
   buildKeys();
   const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
   const html = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="color-scheme" content="only light"><meta name="darkreader-lock">' +
     h('title', null, title).outerHTML + '<style>' + keyFileCss() + '</style></head><body><div id="printable">' + $('printable').innerHTML + '</div></body></html>\n';
   const name = safeFileName('Klassenquiz - ' + t('answerLabel') + ' - ' + quizName(quiz)) + '.html';
   shareFile(html, name, 'text/html', t('keySaved', { name }));
@@ -4929,11 +4930,13 @@ function bindStatic() {
     if ((e.key === ' ' || e.key === 'Enter') && activeItem && !modalClose && !drawer.isOpen() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !(e.key === 'Enter' && $('quizOverlay').contains(e.target))) { e.preventDefault(); flipCard(); }
   });
 }
-function detectInversion() {
+// Always light (Tim, Dec. 2026): color-scheme "only light" keeps browsers from darkening the page and
+// darkreader-lock stops Dark Reader. If some other viewer still inverts the page with a filter, switch it off.
+function undoHostInversion() {
   try {
-    const f = [document.documentElement, document.body].map(el => getComputedStyle(el).filter || '').find(x => /invert/i.test(x));
-    document.body.classList.toggle('host-inverted', !!f);
-    if (f) document.body.style.setProperty('--counter-filter', f);
+    [document.documentElement, document.body].forEach(el => {
+      if (/invert/i.test(getComputedStyle(el).filter || '') && el.style.getPropertyValue('filter') !== 'none') el.style.setProperty('filter', 'none', 'important');
+    });
   } catch (e) {}
 }
 async function boot() {
@@ -4967,7 +4970,7 @@ async function boot() {
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
   document.body.classList.add('ready');
-  detectInversion(); setTimeout(detectInversion, 1200);
+  undoHostInversion(); setTimeout(undoHostInversion, 1200);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}

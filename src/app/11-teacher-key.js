@@ -41,7 +41,7 @@ function buildKeys() {
 }
 // The key as a file for the teacher's phone (AirDrop, mail, messages): answers in hand while the projector shows the game.
 // Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
-const KEY_FILE_CSS = 'body{margin:0;background:#fff;-webkit-text-size-adjust:100%}' +
+const KEY_FILE_CSS = ':root{color-scheme:only light}body{margin:0;background:#fff;color:#000;-webkit-text-size-adjust:100%}' +
   '#printable{display:block;max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 40px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}' +
   '@media(max-width:480px){#printable .k-opts{grid-template-columns:1fr}#printable .k-q{grid-template-columns:1.25cm minmax(0,1fr)}}';
 function keyCss() {
@@ -62,6 +62,7 @@ function shareKey() {
   buildKeys();
   const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
   const html = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="color-scheme" content="only light"><meta name="darkreader-lock">' +
     h('title', null, title).outerHTML + '<style>' + keyFileCss() + '</style></head><body><div id="printable">' + $('printable').innerHTML + '</div></body></html>\n';
   const name = safeFileName('Klassenquiz - ' + t('answerLabel') + ' - ' + quizName(quiz)) + '.html';
   shareFile(html, name, 'text/html', t('keySaved', { name }));
