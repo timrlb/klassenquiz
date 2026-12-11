@@ -60,7 +60,7 @@ async def main():
             # no internet at all
             stop(server)
             await pg.reload(); await ready(pg)
-            check(errors, 'offline: app starts', await pg.evaluate('__cq.store.order.length') == 6)
+            check(errors, 'offline: app starts', await pg.evaluate('__cq.store.order.length') == 5)
             check(errors, 'offline: game and scores still there', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == scores and sum(scores) > 0, scores)
             await pg.screenshot(path=SH + '01_offline.png')
             await pg.goto(BASE + 'index.html?from=bookmark'); await ready(pg)

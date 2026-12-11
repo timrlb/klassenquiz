@@ -23,8 +23,30 @@ async function deleteQuiz(id) {
   store.order = store.order.filter(x => x !== id); delete quizzes[id]; delete games[id];
   dirty.add('quiz:' + id); dirty.add('game:' + id);
   if (!store.order.length) { const nq = makeQuiz(''); quizzes[nq.id] = nq; games[nq.id] = newGame(nq); store.order.push(nq.id); markQuiz(nq.id); markGame(nq.id); }
-  if (store.activeId === id || !quizzes[store.activeId]) activate(store.order[0]); else markMeta();
+  if (store.activeId === id || !quizzes[store.activeId]) activate(sortedQuizIds()[0]); else markMeta();
   drawer.refresh(); toast(t('quizDeleted'));
+}
+// "Meine Quizze" is always sorted (Tim, Dec 2026): by game language (de, en, fr, es), then by grade from low to high, then by
+// title. The grade is read from the title, e.g. "(Englisch 7)", "Klasse 8", "8. Klasse", "Year 8", "K2"; no grade: last.
+const UPPER_GRADES = { ef: 11, e1: 11, e2: 11.5, k1: 12, q1: 12, j1: 12, k2: 13, q2: 13, j2: 13 };
+function quizGrade(topic) {
+  const s = String(topic || '');
+  let m = s.match(/\b(?:klassen?(?:stufe)?|kl\.|jahrgang(?:sstufe)?|jgst\.?|jg\.|stufe|schuljahr|year|grade|class|classe|curso)\s*(\d{1,2})(?![\d.,])/i)
+    || s.match(/(?:^|[\s(])(\d{1,2})\.\s*(?:klasse|jahrgang|schuljahr)/i);
+  if (m && +m[1] >= 1 && +m[1] <= 13) return +m[1];
+  m = s.match(/\b(EF|E[12]|[KQJ][12])\b/i);
+  if (m) return UPPER_GRADES[m[1].toLowerCase()];
+  // Otherwise a number in brackets: "(Deutsch 6)", "(7a)", "(5/6)".
+  for (const g of s.match(/\([^)]*\)/g) || []) {
+    const n = g.match(/(?:^|[^\d.,])(\d{1,2})(?:[a-z]?\b|\/)(?![\d.,])/i);
+    if (n && +n[1] >= 1 && +n[1] <= 13) return +n[1];
+  }
+  return null;
+}
+function sortedQuizIds() {
+  return store.order.map((id, i) => { const q = quizzes[id], g = quizGrade(q.topic); return { id, i, l: Math.max(0, LANGS.indexOf(q.lang)), g: g == null ? Infinity : g, name: quizName(q) }; })
+    .sort((a, b) => a.l - b.l || a.g - b.g || a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }) || a.i - b.i)
+    .map(k => k.id);
 }
 function afterStructureChange() {
   reindex(); ensureJokers(quiz, game, true); markQuiz(); markGame(); renderBoard(); drawer.refresh();

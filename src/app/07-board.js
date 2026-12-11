@@ -113,20 +113,19 @@ function rollStart() {
   rollTimers.push(setTimeout(announce, tAcc + 450));
 }
 
-// Back of a played tile: pale team tint(s). Shared points: diagonal bands, first team top left, last team bottom right,
-// each band's area in proportion to the team's points (at least 4 % so a small share stays visible), with a thin white seam.
+// Back of a played tile: pale team tint(s). Several teams: diagonal bands of equal width, first team top left, last team
+// bottom right, with a thin white seam (Tim, Dec 2026: every band the same width, whatever the points). The two corner
+// triangles are a little wider (CORNER_BAND), otherwise their pointed ends make them look thinner than the bands between them.
+const CORNER_BAND = 1.3;
 function playedBackground(entry) {
   const parts = game.teams.map(tm => ({ c: rgba(teamColor(tm), 0.36), p: allocOf(entry, tm.id) })).filter(x => x.p > 0);
   if (!parts.length) return 'none';
   if (parts.length === 1) return 'linear-gradient(' + parts[0].c + ',' + parts[0].c + ')';
-  const total = parts.reduce((s, x) => s + x.p, 0), MIN = 0.04;
-  const shares = parts.map(x => Math.max(x.p / total, MIN)), sum = shares.reduce((s, x) => s + x, 0);
-  // A diagonal gradient position t covers the area 2t² up to the middle (and 1 - 2(1-t)² after it): invert that.
-  const pos = a => a <= 0.5 ? Math.sqrt(a / 2) : 1 - Math.sqrt((1 - a) / 2);
-  const stops = [], n = parts.length, seam = 'rgba(255,255,255,.85)';
-  let acc = 0;
+  const n = parts.length, unit = 100 / (n - 2 + 2 * CORNER_BAND), seam = 'rgba(255,255,255,.85)';
+  const edge = i => i < n - 1 ? (CORNER_BAND + i) * unit : 100; // end of band i along the diagonal, in %
+  const stops = [];
   parts.forEach((x, i) => {
-    const a = pos(acc) * 100; acc += shares[i] / sum; const b = i < n - 1 ? pos(acc) * 100 : 100;
+    const a = i ? edge(i - 1) : 0, b = edge(i);
     stops.push(x.c + ' ' + (i ? a + 0.6 : a).toFixed(2) + '%', x.c + ' ' + (i < n - 1 ? b - 0.6 : b).toFixed(2) + '%');
     if (i < n - 1) stops.push(seam + ' ' + (b - 0.4).toFixed(2) + '%', seam + ' ' + (b + 0.4).toFixed(2) + '%');
   });

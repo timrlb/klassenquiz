@@ -54,7 +54,7 @@ async def main():
         s3 = await scores(); exp = list(s2); exp[a3] += val(jk[0])
         check(errors, 'joker: double value to the active team', s3 == exp, s3, 'expected', exp)
         check(errors, 'joker entry is marked', await pg.evaluate(f'__cq.game.played["{jid}"].jk === true'))
-        # uneven split 90/10: the tile's colours follow the points (band areas, diagonal), the even split stays half/half
+        # uneven split 90/10: the bands stay equal (Tim, Dec 2026: every band the same width), like the even split
         import re
         async def seams(i):
             st = await tiles.nth(i).get_attribute('style')
@@ -66,8 +66,7 @@ async def main():
         await pg.locator('#customAward input').nth(0).fill(str(v - small)); await pg.locator('#customAward input').nth(1).fill(str(small))
         await pg.locator('#customAward .btn.primary').click(); await settle(pg, 2200)
         check(errors, 'uneven split booked', await scores() == [s[0] + v - small, s[1] + small], await scores())
-        exp_seam = round((1 - ((1 - 0.9) / 2) ** 0.5) * 100, 1)   # band for 90 % of the area
-        check(errors, 'uneven split: tile colours follow the points', await seams(normal[2]) == [exp_seam], await seams(normal[2]), 'expected', exp_seam)
+        check(errors, 'uneven split: both bands equal, whatever the points', await seams(normal[2]) == [50.0], await seams(normal[2]))
         await pg.screenshot(path=SH+'10b_uneven_tile.png')
         # make first unplayed question MC via editor, second TF
         await pg.click('#menuBtn'); await settle(pg, 500); await pg.screenshot(path=SH+'11_menu.png')

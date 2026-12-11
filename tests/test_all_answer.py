@@ -58,6 +58,14 @@ async def main():
         await pg.screenshot(path=SH + '02_picked.png')
         await confirm.click(); await wait(700)
         check(errors, 'undo bar names the teams', (await pg.inner_text('#snackText')) == f"+{x1['pts']} für 2 Teams", await pg.inner_text('#snackText'))
+        # shared field: bands of equal width whatever the points, the two corner triangles a little wider
+        bands = await pg.evaluate('''(id) => { const g = __cq.game, e = g.played[id], keep = JSON.stringify(e.alloc), t = g.teams.map(x => x.id);
+          const widths = alloc => { e.alloc = alloc; __cq.render(); const bg = document.querySelector('.tile[data-id="' + id + '"]').style.getPropertyValue('--back');
+            const ends = [...bg.matchAll(/rgba\(255,\s*255,\s*255,\s*0?\.85\)\s*([\d.]+)%/g)].map(m => +m[1]).filter((x, i) => i % 2 === 0).map(x => x + 0.4);
+            const pts = [0, ...ends, 100]; return pts.slice(1).map((x, i) => +(x - pts[i]).toFixed(1)); };
+          const out = [widths({ [t[0]]: 100, [t[1]]: 500, [t[2]]: 200 }), widths({ [t[0]]: 300, [t[1]]: 300, [t[2]]: 300 }), widths({ [t[0]]: 100, [t[2]]: 400 })];
+          e.alloc = JSON.parse(keep); __cq.render(); return out; }''', x1['id'])
+        check(errors, 'shared field: bands equal whatever the points, corners a little wider', bands[0] == bands[1] and bands[0][0] == bands[0][2] and 1.2 < bands[0][0] / bands[0][1] < 1.5 and bands[2] == [50, 50], bands)
         await wait(1500)
         v = x1['pts']
         check(errors, 'each right team gets the full value', await scores() == [v, 0, v], await scores())

@@ -118,7 +118,7 @@ async def main():
         # CSV import path → new quiz
         await pg.evaluate('''(()=>{const f=new File(["Kategorie;Punkte;Frage;Antwort\\nTiere;100;Frage A;Antwort A\\nTiere;200;Frage B;Antwort B"],"Klassenquiz - Mein Test.csv",{type:"text/csv"});const dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById("importInput");inp.files=dt.files;inp.dispatchEvent(new Event("change"));})()''')
         await pg.wait_for_timeout(700)
-        check(errors, 'CSV file becomes a new quiz', await pg.evaluate('[__cq.quiz.topic, __cq.quiz.points, __cq.quiz.categories.length, __cq.store.order.length]') == ['Mein Test', [100, 200], 1, 8])
+        check(errors, 'CSV file becomes a new quiz', await pg.evaluate('[__cq.quiz.topic, __cq.quiz.points, __cq.quiz.categories.length, __cq.store.order.length]') == ['Mein Test', [100, 200], 1, 7])
         print('errors', errors)
         await b.close()
 asyncio.run(main())

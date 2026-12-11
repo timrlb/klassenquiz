@@ -236,7 +236,7 @@ const PAGES = {
 
   quizzes() {
     const list = h('div', { class: 'qzlist' });
-    store.order.forEach(id => {
+    sortedQuizIds().forEach(id => {
       const q = quizzes[id], active = id === quiz.id, cells = q.categories.length * q.points.length;
       // Game language as a small flag corner in the top left of the card.
       const ql = LANGS.includes(q.lang) ? q.lang : 'de';

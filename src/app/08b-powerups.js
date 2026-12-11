@@ -260,7 +260,7 @@ function puPick(pool, tm) {
 }
 
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
-// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never a joker (no double bonus).
+// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
 function swapCandidates(from) {
   const pos = itemIndex.get(from); if (!pos) return [];
   const open = []; itemIndex.forEach((p, id) => { if (id !== from && !game.played[id] && !isJoker(id)) open.push({ id, r: p.r, item: p.item }); });
@@ -283,10 +283,8 @@ function puUsable(tm, kind) {
   if (!q || !onTurn || busy) return { ok: false, why: tg('puWhyQuestion', { name: tm.name }) };
   const it = itemIndex.get(activeItem).item;
   if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && mcOptions(it).length < 3))) return { ok: false, why: tg('puWhyTf') };
-  if (kind === 'swap') {
-    if (isJoker(activeItem)) return { ok: false, why: tg('puWhyJoker') };
-    if (!swapCandidates(activeItem).length) return { ok: false, why: tg('puWhyNone') };
-  }
+  // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
+  if (kind === 'swap' && !swapCandidates(activeItem).length) return { ok: false, why: tg('puWhyNone') };
   return { ok: true };
 }
 
@@ -300,7 +298,8 @@ async function openPowerUp(tm) {
     h('div', { class: 'pu-modal-team', style: teamVars(tm) }, tm.name),
     h('h3', null, puName(p.kind)),
     h('p', { class: 'pu-modal-desc' }, tg(puDescKey(p.kind))),
-    h('p', { class: 'pu-modal-when' + (u.ok ? '' : ' why') }, u.ok ? tg(PU[p.kind].when) : u.why));
+    h('p', { class: 'pu-modal-when' + (u.ok ? '' : ' why') }, !u.ok ? u.why
+      : p.kind === 'swap' && isJoker(activeItem) ? tg('puSwapJoker', { n: baseValue(activeItem) }) : tg(PU[p.kind].when)));
   const actions = u.ok ? [{ label: tg('puLater'), value: null }, { label: tg('puUseNow'), kind: 'primary', value: 'use' }]
     : p.armed ? [{ label: tg('puTakeBack'), value: 'back' }, { label: tg('close'), kind: 'primary', value: null }]
     : [{ label: tg('close'), kind: 'primary', value: null }];

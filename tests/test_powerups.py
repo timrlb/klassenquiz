@@ -260,6 +260,25 @@ async def main():
         check(errors, 'swapped-in question recorded with value and origin', e.get('base') == pts[2] and e.get('sw') == row2[0] and await pg.evaluate('__cq.game.swap') is None, e)
         await pg.screenshot(path=SH + '10_board_seen.png')
 
+        # ------------------------------------------------------------ a joker question can be swapped too (both modes): no double, the joker stays
+        jq = [x for x in jokers if not await played(x)][0]
+        jrow = [r for r in range(5) for c in range(cols) if ids[c][r] == jq][0]
+        await pg.evaluate('(t) => { __cq.settings.allAnswer = true; __cq.game.turn = t; __cq.game.pu[t] = "swap"; __cq.render(); }', t1)
+        await open_q(jq, False)
+        check(errors, '"all answer", joker question: swap button shown', await pg.locator('#puAction .qpu-act').count() == 1)
+        await pg.locator('#puAction .qpu-act').click(); await wait(400)
+        mtext = await pg.inner_text('#modalBox')
+        check(errors, 'the window says the joker stays and what the new question counts', 'Joker bleibt' in mtext and str(pts[jrow]) in mtext, mtext)
+        await pg.screenshot(path=SH + '10b_swap_joker_modal.png')
+        await pg.locator('#modalBox .btn.primary').click(); await wait(900)
+        check(errors, 'joker swap: reveal with the single value', await reveal('swap', str(pts[jrow])))
+        await wait(900)
+        sw = await pg.evaluate('__cq.game.swap')
+        check(errors, 'joker swap: single value, a plain question, the joker stays on the open one', sw['from'] == jq and sw['base'] == pts[jrow] and sw['to'] not in jokers
+              and await pg.evaluate('(id) => [__cq.game.jokers.includes(id), !__cq.game.played[id], __cq.game.seen.includes(id)]', jq) == [True, True, True], sw)
+        await pg.click('#closeQuestion'); await wait(700)
+        await pg.evaluate('(id) => { const g = __cq.game; g.swap = null; g.seen = g.seen.filter(x => x !== id); __cq.settings.allAnswer = false; __cq.render(); }', jq)
+
         # ------------------------------------------------------------ "cannot be caught" counts a turbo of the team behind
         dec = await pg.evaluate('''() => { const g = __cq.game, open = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id)).filter(id => !g.played[id]);
           g.teams[0].adjust = 0; g.teams[1].adjust = 0; const s = g.teams.map(t => __cq.teamScore(t)); let rest = 0, max = 0; open.forEach(id => { const v = __cq.valueFor(id, 'x'); rest += v; max = Math.max(max, v); });
