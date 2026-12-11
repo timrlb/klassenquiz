@@ -58,7 +58,7 @@ async def main():
         import re
         async def seams(i):
             st = await tiles.nth(i).get_attribute('style')
-            return [round(float(x) + 0.4, 1) for x in re.findall(r'rgba\(255, ?255, ?255, ?0?\.85\) ([\d.]+)%', st)][::2]
+            return [round(float(x) + 0.5, 1) for x in re.findall(r'rgba\(255, ?255, ?255, ?0?\.95\) ([\d.]+)%', st)][::2]
         check(errors, 'even split: seam in the middle', await seams(normal[1]) == [50.0], await seams(normal[1]))
         s = await scores(); v = val(normal[2]); small = v // 10
         await tiles.nth(normal[2]).click(); await settle(pg, 700); await pg.click('#revealBtn'); await settle(pg, 900)

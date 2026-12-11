@@ -113,23 +113,24 @@ function rollStart() {
   rollTimers.push(setTimeout(announce, tAcc + 450));
 }
 
-// Back of a played tile: pale team tint(s). Several teams: diagonal bands of equal width, first team top left, last team
-// bottom right, with a thin white seam (Tim, Dec 2026: every band the same width, whatever the points). The two corner
-// triangles are a little wider (CORNER_BAND), otherwise their pointed ends make them look thinner than the bands between them.
-const CORNER_BAND = 1.3;
+// Back of a played tile: the full team colour(s), the same as on the team cards (Tim, Dec 2026: the pale tints looked
+// milky next to the cards). Several teams: diagonal bands of equal width, first team top left, last team bottom right,
+// with a white seam (every band the same width, whatever the points). The two corner triangles are a little wider
+// (CORNER_BAND), otherwise their pointed ends make them look thinner than the bands between them. A soft white sheen on top.
+const CORNER_BAND = 1.3, PLAYED_SHEEN = 'linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 60%)';
 function playedBackground(entry) {
-  const parts = game.teams.map(tm => ({ c: rgba(teamColor(tm), 0.36), p: allocOf(entry, tm.id) })).filter(x => x.p > 0);
-  if (!parts.length) return 'none';
-  if (parts.length === 1) return 'linear-gradient(' + parts[0].c + ',' + parts[0].c + ')';
-  const n = parts.length, unit = 100 / (n - 2 + 2 * CORNER_BAND), seam = 'rgba(255,255,255,.85)';
+  const cols = game.teams.filter(tm => allocOf(entry, tm.id) > 0).map(teamColor), n = cols.length;
+  if (!n) return 'none';
+  if (n === 1) return PLAYED_SHEEN + ',linear-gradient(' + cols[0] + ',' + cols[0] + ')';
+  const unit = 100 / (n - 2 + 2 * CORNER_BAND), seam = 'rgba(255,255,255,.95)';
   const edge = i => i < n - 1 ? (CORNER_BAND + i) * unit : 100; // end of band i along the diagonal, in %
   const stops = [];
-  parts.forEach((x, i) => {
+  cols.forEach((c, i) => {
     const a = i ? edge(i - 1) : 0, b = edge(i);
-    stops.push(x.c + ' ' + (i ? a + 0.6 : a).toFixed(2) + '%', x.c + ' ' + (i < n - 1 ? b - 0.6 : b).toFixed(2) + '%');
-    if (i < n - 1) stops.push(seam + ' ' + (b - 0.4).toFixed(2) + '%', seam + ' ' + (b + 0.4).toFixed(2) + '%');
+    stops.push(c + ' ' + (i ? a + 0.7 : a).toFixed(2) + '%', c + ' ' + (i < n - 1 ? b - 0.7 : b).toFixed(2) + '%');
+    if (i < n - 1) stops.push(seam + ' ' + (b - 0.5).toFixed(2) + '%', seam + ' ' + (b + 0.5).toFixed(2) + '%');
   });
-  return 'linear-gradient(to bottom right,' + stops.join(',') + ')';
+  return PLAYED_SHEEN + ',linear-gradient(to bottom right,' + stops.join(',') + ')';
 }
 let justPlayed = null;
 function renderBoard(intro) {
@@ -149,7 +150,7 @@ function renderBoard(intro) {
     const seen = !done && settings.powerUps && game.seen.includes(it.id);
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
-      class: 'tile' + (done ? ' used' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
+      class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
       'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
