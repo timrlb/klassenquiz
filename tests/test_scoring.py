@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, FRAME_JS
 SH = SHOTS + 'scoring_'
 errors = []
 async def _started(pg):
@@ -54,19 +54,23 @@ async def main():
         s3 = await scores(); exp = list(s2); exp[a3] += val(jk[0])
         check(errors, 'joker: double value to the active team', s3 == exp, s3, 'expected', exp)
         check(errors, 'joker entry is marked', await pg.evaluate(f'__cq.game.played["{jid}"].jk === true'))
-        # uneven split 90/10: the bands stay equal (Tim, Dec 2026: every band the same width), like the even split
-        import re
-        async def seams(i):
-            st = await tiles.nth(i).get_attribute('style')
-            return [round(float(x) + 0.5, 1) for x in re.findall(r'rgba\(255, ?255, ?255, ?0?\.95\) ([\d.]+)%', st)][::2]
-        check(errors, 'even split: seam in the middle', await seams(normal[1]) == [50.0], await seams(normal[1]))
+        # shared fields get a frame with one section per team, as long as its share (Tim, Dec 2026), first team on the left
+        frame = lambda i: tiles.nth(i).evaluate(FRAME_JS)
+        C0, C1 = '#f25c54', '#3b9bf5'
+        f = await frame(normal[1]); top = f['edges'].get('top', [])
+        check(errors, 'even split: two sections, first team on the left, gap in the middle of the top edge',
+              len(top) == 2 and top[0][0] == C0 and top[1][0] == C1 and abs((top[0][2] + top[1][1]) / 2 - f['w'] / 2) < 2 and abs(f['total'][C0] - f['total'][C1]) < 3, f)
         s = await scores(); v = val(normal[2]); small = v // 10
         await tiles.nth(normal[2]).click(); await settle(pg, 700); await pg.click('#revealBtn'); await settle(pg, 900)
         await pg.locator('.achip.neutral').last.click(); await settle(pg, 300)
         await pg.locator('#customAward input').nth(0).fill(str(v - small)); await pg.locator('#customAward input').nth(1).fill(str(small))
         await pg.locator('#customAward .btn.primary').click(); await settle(pg, 2200)
         check(errors, 'uneven split booked', await scores() == [s[0] + v - small, s[1] + small], await scores())
-        check(errors, 'uneven split: both bands equal, whatever the points', await seams(normal[2]) == [50.0], await seams(normal[2]))
+        f = await frame(normal[2]); share = f['total'].get(C1, 0) / (f['total'].get(C0, 0) + f['total'].get(C1, 0) or 1)
+        check(errors, 'uneven split 90/10: sections follow the points, the small one still visible', 0.07 < share < 0.2 and f['total'].get(C1, 0) > 12, share, f)
+        zone = f['rad'] + 4
+        ends = {e: (f['w'] if e in ('top', 'bottom') else f['h']) for e in f['edges']}
+        check(errors, 'no gap in a rounded corner', all(zone < x < ends[e] - zone for e, runs in f['edges'].items() for r in runs for x in (r[1], r[2]) if 0.5 < x < ends[e] - 0.5), f)
         await pg.screenshot(path=SH+'10b_uneven_tile.png')
         # make first unplayed question MC via editor, second TF
         await pg.click('#menuBtn'); await settle(pg, 500); await pg.screenshot(path=SH+'11_menu.png')

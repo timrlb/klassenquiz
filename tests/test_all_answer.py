@@ -2,7 +2,7 @@
 correction, turn order, saving, switching off, and highlights without 'Punkteklau' for these questions."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, FRAME_JS
 SH = SHOTS + 'all_answer_'
 errors = []
 
@@ -58,17 +58,20 @@ async def main():
         await pg.screenshot(path=SH + '02_picked.png')
         await confirm.click(); await wait(700)
         check(errors, 'undo bar names the teams', (await pg.inner_text('#snackText')) == f"+{x1['pts']} für 2 Teams", await pg.inner_text('#snackText'))
-        # shared field: bands of equal width whatever the points, the two corner triangles a little wider
-        bands = await pg.evaluate('''(id) => { const g = __cq.game, e = g.played[id], keep = JSON.stringify(e.alloc), t = g.teams.map(x => x.id);
-          const widths = alloc => { e.alloc = alloc; __cq.render(); const bg = document.querySelector('.tile[data-id="' + id + '"]').style.getPropertyValue('--back');
-            const ends = [...bg.matchAll(/rgba\(255,\s*255,\s*255,\s*0?\.95\)\s*([\d.]+)%/g)].map(m => +m[1]).filter((x, i) => i % 2 === 0).map(x => x + 0.5);
-            const pts = [0, ...ends, 100]; return pts.slice(1).map((x, i) => +(x - pts[i]).toFixed(1)); };
-          const out = [widths({ [t[0]]: 100, [t[1]]: 500, [t[2]]: 200 }), widths({ [t[0]]: 300, [t[1]]: 300, [t[2]]: 300 }), widths({ [t[0]]: 100, [t[2]]: 400 })];
+        # shared field: a frame with one section per team, as long as its share of the points; three teams start at the left middle
+        frames = await pg.evaluate('''async (id) => { const g = __cq.game, e = g.played[id], keep = JSON.stringify(e.alloc), t = g.teams.map(x => x.id), frame = ''' + FRAME_JS + ''';
+          const get = async alloc => { e.alloc = alloc; __cq.render(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const el = document.querySelector('.tile[data-id="' + id + '"]'); return Object.assign(frame(el), { won: el.classList.contains('won'), num: getComputedStyle(el.querySelector('.tile-num')).color }); };
+          const out = [await get({ [t[0]]: 300, [t[1]]: 300, [t[2]]: 300 }), await get({ [t[0]]: 100, [t[1]]: 500, [t[2]]: 200 }), await get({ [t[0]]: 100, [t[2]]: 400 })];
           e.alloc = JSON.parse(keep); __cq.render(); return out; }''', x1['id'])
-        look = await pg.evaluate('''(id) => { const el = document.querySelector('.tile[data-id="' + id + '"]'), bg = el.style.getPropertyValue('--back');
-          return { full: bg.includes('#f25c54') && bg.includes('#4cb944') && !bg.includes('#3b9bf5'), won: el.classList.contains('won'), num: getComputedStyle(el.querySelector('.tile-num')).color }; }''', x1['id'])
-        check(errors, 'shared field: full team colours as on the team cards, light number', look['full'] and look['won'] and look['num'].startswith('rgba(255, 255, 255'), look)
-        check(errors, 'shared field: bands equal whatever the points, corners a little wider', bands[0] == bands[1] and bands[0][0] == bands[0][2] and 1.2 < bands[0][0] / bands[0][1] < 1.5 and bands[2] == [50, 50], bands)
+        C = ['#f25c54', '#3b9bf5', '#4cb944']
+        eq, une, two = frames
+        left = eq['edges'].get('left', [])
+        check(errors, 'shared field: frame in the team colours, light field, grey number', eq['won'] and set(eq['total']) == set(C) and not eq['num'].startswith('rgba(255, 255, 255'), eq)
+        check(errors, 'three teams: equal sections, start at the left middle (gap there)', max(eq['total'].values()) - min(eq['total'].values()) < 3
+              and len(left) == 2 and left[0][0] == C[2] and left[1][0] == C[0] and abs((left[0][2] + left[1][1]) / 2 - eq['h'] / 2) < 2, eq)
+        sh = lambda f, c: f['total'].get(c, 0) / sum(f['total'].values())
+        check(errors, 'three teams 100/500/200: sections follow the points', sh(une, C[1]) > sh(une, C[2]) > sh(une, C[0]) and 0.5 < sh(une, C[1]) < 0.66, {c: round(sh(une, c), 2) for c in C})
+        check(errors, 'two teams 100/400: first on the left, sections follow the points', set(two['total']) == {C[0], C[2]} and 0.12 < sh(two, C[0]) < 0.28 and two['edges']['left'][0][0] == C[0], {c: round(sh(two, c), 2) for c in two['total']})
         await wait(1500)
         v = x1['pts']
         check(errors, 'each right team gets the full value', await scores() == [v, 0, v], await scores())

@@ -113,25 +113,53 @@ function rollStart() {
   rollTimers.push(setTimeout(announce, tAcc + 450));
 }
 
-// Back of a played tile: the full team colour(s), the same as on the team cards (Tim, Dec 2026: the pale tints looked
-// milky next to the cards). Several teams: diagonal bands of equal width, first team top left, last team bottom right,
-// with a white seam (every band the same width, whatever the points). The two corner triangles are a little wider
-// (CORNER_BAND), otherwise their pointed ends make them look thinner than the bands between them. A soft white sheen on top.
-const CORNER_BAND = 1.3, PLAYED_SHEEN = 'linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 60%)';
-function playedBackground(entry) {
-  const cols = game.teams.filter(tm => allocOf(entry, tm.id) > 0).map(teamColor), n = cols.length;
-  if (!n) return 'none';
-  if (n === 1) return PLAYED_SHEEN + ',linear-gradient(' + cols[0] + ',' + cols[0] + ')';
-  const unit = 100 / (n - 2 + 2 * CORNER_BAND), seam = 'rgba(255,255,255,.95)';
-  const edge = i => i < n - 1 ? (CORNER_BAND + i) * unit : 100; // end of band i along the diagonal, in %
-  const stops = [];
-  cols.forEach((c, i) => {
-    const a = i ? edge(i - 1) : 0, b = edge(i);
-    stops.push(c + ' ' + (i ? a + 0.7 : a).toFixed(2) + '%', c + ' ' + (i < n - 1 ? b - 0.7 : b).toFixed(2) + '%');
-    if (i < n - 1) stops.push(seam + ' ' + (b - 0.5).toFixed(2) + '%', seam + ' ' + (b + 0.5).toFixed(2) + '%');
-  });
-  return PLAYED_SHEEN + ',linear-gradient(to bottom right,' + stops.join(',') + ')';
+// Played tile: light field with a frame in the colours of the teams that scored (Tim, Dec 2026: full-colour fields were
+// too busy, pale tints looked milky). One team: plain frame. Several: one section per team, as long as its share of the
+// points (a short minimum keeps 10 % visible), clockwise from the bottom middle, so with two teams the first is on the
+// left like on the team cards; with three it starts at the left middle (Tim liked that split better). Equal gaps between
+// all sections, never in a rounded corner. Lengths depend on the tile's size, so the frame is painted after layout.
+function frameLayout(w, hgt, rad, shares) {
+  const n = shares.length, P = 2 * (w + hgt), gap = Math.max(4, w * 0.022), minLen = 2 * gap + 12;
+  const total = shares.reduce((x, y) => x + y, 0), free = Math.max(0, P - n * minLen);
+  const len = shares.map(x => minLen + free * x / total);
+  // Perimeter positions run clockwise from the top left corner; corners at 0, w, w + h, 2w + h.
+  const corners = [0, w, w + hgt, 2 * w + hgt, P], zone = rad + 2 * gap + 4;
+  const offCorner = s => { s = ((s % P) + P) % P; for (const c of corners) if (Math.abs(s - c) < zone) return s < c ? c - zone : c + zone; return s; };
+  const s0 = offCorner(n === 3 ? P - hgt / 2 : 1.5 * w + hgt), seams = [s0];
+  let acc = 0;
+  for (let i = 1; i < n; i++) {
+    acc += len[i - 1];
+    let x = offCorner(s0 + acc); x += P * Math.round((s0 + acc - x) / P); // back after s0, in the same lap
+    seams.push(Math.min(s0 + P - (n - i) * (2 * gap + 2), Math.max(seams[i - 1] + 2 * gap + 2, x)));
+  }
+  return { P, gap, seams };
 }
+function paintFrame(el) {
+  const e = game.played[el.dataset.id]; if (!e) return;
+  const parts = game.teams.map(tm => ({ c: teamColor(tm), p: allocOf(e, tm.id) })).filter(x => x.p > 0), n = parts.length;
+  if (n < 2) { el.style.setProperty('--back', n ? 'linear-gradient(' + parts[0].c + ',' + parts[0].c + ')' : 'none'); return; }
+  const w = el.offsetWidth, hgt = el.offsetHeight; if (!w || !hgt) return;
+  const cs = getComputedStyle(el), rad = parseFloat(cs.borderTopLeftRadius) || 0, R = Math.ceil(Math.max(rad, parseFloat(cs.borderTopWidth) || 0)) + 1;
+  const { P, gap, seams } = frameLayout(w, hgt, rad, parts.map(x => x.p));
+  // Coloured stretches along the perimeter, each team between two gaps.
+  const runs = parts.map((x, i) => ({ c: x.c, a: seams[i] + gap, b: (i < n - 1 ? seams[i + 1] : seams[0] + P) - gap }));
+  // One strip per edge (as thick as the corner radius, under the light field), so the gaps are cut straight across.
+  const edges = [[0, w, 'to right', 'top', '100% ' + R + 'px'], [w, hgt, 'to bottom', 'right', R + 'px 100%'],
+    [w + hgt, w, 'to left', 'bottom', '100% ' + R + 'px'], [2 * w + hgt, hgt, 'to top', 'left', R + 'px 100%']];
+  const layers = edges.map(([from, len, dir, pos, size]) => {
+    const stops = [];
+    runs.forEach(r => [-P, 0, P].forEach(k => {
+      const a = Math.max(0, r.a + k - from), b = Math.min(len, r.b + k - from);
+      if (b > a) stops.push([a / len * 100, b / len * 100, r.c]);
+    }));
+    stops.sort((x, y) => x[0] - y[0]);
+    const g = ['transparent 0%'];
+    stops.forEach(([a, b, c]) => g.push('transparent ' + a.toFixed(2) + '%', c + ' ' + a.toFixed(2) + '%', c + ' ' + b.toFixed(2) + '%', 'transparent ' + b.toFixed(2) + '%'));
+    return 'linear-gradient(' + dir + ',' + g.concat('transparent 100%').join(',') + ') ' + pos + ' / ' + size + ' no-repeat border-box';
+  });
+  el.style.setProperty('--back', layers.join(','));
+}
+function paintFrames() { $('board').querySelectorAll('.tile.won').forEach(paintFrame); }
 let justPlayed = null;
 function renderBoard(intro) {
   const b = $('board'); b.replaceChildren();
@@ -151,7 +179,7 @@ function renderBoard(intro) {
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
       class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
-      style: '--i:' + (n++) + ';' + sliceVars(ci, cols) + (done ? ';--back:' + playedBackground(entry) : ''),
+      style: '--i:' + (n++) + ';' + sliceVars(ci, cols),
       'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
     }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null);
@@ -193,6 +221,7 @@ function fitBoard() {
     if (!fits()) el.classList.add('cramped');
     if ((!fits() || lo < base * 0.72) && quiz.categories[i]) catOverflow.add(quiz.categories[i].id);
   });
+  paintFrames();
   if (onFit) onFit();
 }
 window.addEventListener('resize', debounce(fitBoard, 150));

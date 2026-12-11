@@ -119,10 +119,11 @@ body.ready .app{opacity:1}
 .tile:active{transform:scale(.95)}
 .tile-num{display:inline-block;font-family:var(--fnum);font-weight:900;letter-spacing:-.02em;font-variant-numeric:normal;line-height:1;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tile.used{background:var(--back,none),#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
+.tile.used{background:#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
 @media(hover:hover){.tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}}
 .tile.used .tile-num{background:none;color:rgba(28,27,63,.14)}
-.tile.won .tile-num{color:rgba(255,255,255,.42)}
+.tile.won{border:clamp(4px,.5vw,7px) solid transparent;background:linear-gradient(#f1f3f9,#f1f3f9) padding-box,var(--back,linear-gradient(transparent,transparent));box-shadow:0 6px 16px -10px rgba(20,33,61,.25)}
+.tile.won .tile-num{color:rgba(28,27,63,.16)}
 .tile.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(20,33,61,.07)}
 .tile.empty .tile-num{opacity:.4}
 .tile.seen{box-shadow:var(--sh1),inset 0 0 0 3px rgba(124,58,237,.4)}
