@@ -1,7 +1,7 @@
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
-  const colors = ['#f5b301', '#fde68a', '#6366f1', '#a5b4fc', '#f25c54', '#14a8b8', '#e5508f'];
+  const colors = ['#f5b301', '#fde68a', '#506cf3', '#9cb7fd', '#f25c54', '#14a8b8', '#e5508f'];
   for (let i = 0; i < n; i++) {
     const p = h('span', { class: 'confetti-piece' });
     const angle = (i / n) * Math.PI * 2, dist = 190 + Math.random() * 330;
