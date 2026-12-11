@@ -1067,6 +1067,7 @@ de: {
   promptCopied: "Auftrag kopiert. In die KI einfügen und danach die Antwort-Tabelle in Schritt 3 einfügen.",
   puArmed: "Aktiv! Wirkt bei der nächsten Frage.",
   puArmedShort: "aktiv",
+  puConverted: "Bei „Alle Teams antworten“ umgewandelt: {list}.",
   puExtra: "Extrazug",
   puExtraDesc: "Nach der nächsten Frage gleich noch mal dran.",
   puExtraNow: "{name} ist noch einmal dran!",
@@ -1375,6 +1376,7 @@ en: {
   promptCopied: "Request copied. Paste it into the AI, then paste the table from its reply in step 3.",
   puArmed: "Active! Works on the next question.",
   puArmedShort: "active",
+  puConverted: "Converted for “All teams answer”: {list}.",
   puExtra: "Extra turn",
   puExtraDesc: "Go again right after the next question.",
   puExtraNow: "{name} goes again!",
@@ -1683,6 +1685,7 @@ fr: {
   promptCopied: "Consigne copiée. Collez-la dans l’IA, puis collez le tableau de sa réponse à l’étape 3.",
   puArmed: "Actif ! Agit à la prochaine question.",
   puArmedShort: "activé",
+  puConverted: "Converti pour « Toutes les équipes répondent » : {list}.",
   puExtra: "Tour bonus",
   puExtraDesc: "Rejouez juste après la prochaine question.",
   puExtraNow: "{name} rejoue !",
@@ -1991,6 +1994,7 @@ es: {
   promptCopied: "Encargo copiado. Pégalo en la IA y luego pega la tabla de su respuesta en el paso 3.",
   puArmed: "¡Activo! Funciona en la próxima pregunta.",
   puArmedShort: "activado",
+  puConverted: "Convertido para «Todos los equipos responden»: {list}.",
   puExtra: "Turno extra",
   puExtraDesc: "Vuelve a jugar justo después de la próxima pregunta.",
   puExtraNow: "¡{name} vuelve a jugar!",
@@ -3648,7 +3652,7 @@ function puKeepsTurn(e) {
   game.extra = null; e.xt = true; return true;
 }
 function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, puLast: game.puLast, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
-function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
+function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; puFitMode(game); }
 
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
@@ -3702,6 +3706,18 @@ function renderPuCard() {
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
     act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
+}
+// "All teams answer" has no second chance and no extra turn (Tim, Dec 2026): a team still holding one (from the other mode, or
+// from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
+// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
+// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
+const PU_ALL_SWAP = { second: 'swap', extra: 'turbo' };
+function puFitMode(g) {
+  const out = []; if (!settings.allAnswer || !g || !g.pu) return out;
+  const team = id => g.teams.find(tm => tm.id === id);
+  Object.keys(g.pu).forEach(id => { const k = g.pu[id], to = PU_ALL_SWAP[k]; if (to) { g.pu[id] = to; out.push({ tm: team(id), from: k, to }); } });
+  if (g.extra) { const id = g.extra; g.extra = null; if (!g.pu[id] && !g.turbo.includes(id)) g.pu[id] = 'turbo'; out.push({ tm: team(id), from: 'extra', to: 'turbo' }); }
+  return out.filter(x => x.tm);
 }
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
@@ -4217,7 +4233,7 @@ function activate(id) {
   flush();
   store.activeId = id; quiz = quizzes[id];
   if (!games[id]) games[id] = newGame(quiz);
-  game = games[id]; ensureTurn(game); reindex(); ensureJokers(quiz, game);
+  game = games[id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   hideSnack(); clearFollowUps(); stopRoll();
   markMeta(); markGame(); closeQuestion(); hideResults(); shownScores.clear(); renderAll(); resetLead();
 }
@@ -4839,7 +4855,7 @@ const PAGES = {
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
-      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
+      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.filter(k => !settings.allAnswer || PU[k].all).map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
@@ -4868,8 +4884,13 @@ function setTimer(n) { if (settings.timer === n) return; settings.timer = n; mar
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
 function setAllAnswer(on) {
   if (settings.allAnswer === !!on) return;
-  settings.allAnswer = !!on; markMeta(); flush();
-  drawer.refresh(); if (activeItem) renderAwards();
+  settings.allAnswer = !!on; markMeta();
+  // Held second chance / extra turn become swap / turbo there; the menu then lists only the kinds of the mode.
+  const changed = puFitMode(game);
+  if (changed.length) markGame();
+  flush();
+  drawer.refresh(); if (activeItem) { renderAwards(); renderPuCard(); }
+  if (changed.length) { renderTeams(); toast(t('puConverted', { list: changed.map(x => x.tm.name + ': ' + t(PU[x.from].name) + ' → ' + t(PU[x.to].name)).join(', ') }), 4200); }
   if (!game.started) renderBoard();
 }
 
@@ -4992,7 +5013,7 @@ async function boot() {
     });
   }
   store.activeId = quizzes[meta.activeId] ? meta.activeId : store.order[0];
-  quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game);
+  quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
   document.body.classList.add('ready');

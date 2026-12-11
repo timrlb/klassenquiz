@@ -377,7 +377,7 @@ const PAGES = {
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
-      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
+      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.filter(k => !settings.allAnswer || PU[k].all).map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
@@ -406,8 +406,13 @@ function setTimer(n) { if (settings.timer === n) return; settings.timer = n; mar
 // "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
 function setAllAnswer(on) {
   if (settings.allAnswer === !!on) return;
-  settings.allAnswer = !!on; markMeta(); flush();
-  drawer.refresh(); if (activeItem) renderAwards();
+  settings.allAnswer = !!on; markMeta();
+  // Held second chance / extra turn become swap / turbo there; the menu then lists only the kinds of the mode.
+  const changed = puFitMode(game);
+  if (changed.length) markGame();
+  flush();
+  drawer.refresh(); if (activeItem) { renderAwards(); renderPuCard(); }
+  if (changed.length) { renderTeams(); toast(t('puConverted', { list: changed.map(x => x.tm.name + ': ' + t(PU[x.from].name) + ' → ' + t(PU[x.to].name)).join(', ') }), 4200); }
   if (!game.started) renderBoard();
 }
 

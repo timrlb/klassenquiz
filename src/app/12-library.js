@@ -3,7 +3,7 @@ function activate(id) {
   flush();
   store.activeId = id; quiz = quizzes[id];
   if (!games[id]) games[id] = newGame(quiz);
-  game = games[id]; ensureTurn(game); reindex(); ensureJokers(quiz, game);
+  game = games[id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   hideSnack(); clearFollowUps(); stopRoll();
   markMeta(); markGame(); closeQuestion(); hideResults(); shownScores.clear(); renderAll(); resetLead();
 }

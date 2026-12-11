@@ -310,10 +310,29 @@ async def main():
         check(errors, 'switched off: no badges, nothing given', await pg.evaluate('__cq.settings.powerUps') is False and await pg.locator('.pu-badge').count() == 0 and await pg.evaluate('__cq.puCheck()') is None)
         await pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups').click(); await wait(400)
         check(errors, 'switched on again: the held power-up is back', await pg.locator('.pu-badge').count() == 1)
+        # mode switch (Tim, Dec 2026): "all answer" lists only swap and turbo; held second chance / extra turn become swap / turbo
+        modes = pg.locator('#drawerBody .mitem.mode')
+        await pg.evaluate('([a, b]) => { const g = __cq.game; g.pu[a] = "second"; g.extra = null; __cq.render(); }', [t1, t2])
+        await modes.nth(1).click(); await wait(400)
+        await pg.screenshot(path=SH + '11b_menu_all.png')
+        st = await pg.evaluate('([a, b]) => [__cq.game.pu[a], __cq.game.pu[b], document.getElementById("toast").textContent]', [t1, t2])
+        check(errors, 'to "all answer": held second chance becomes swap, extra turn becomes turbo, a message says so', st[0] == 'swap' and st[1] == 'turbo' and 'Zweite Chance → Frage tauschen' in st[2] and 'Extrazug → Turbo' in st[2], st)
+        names = await pg.locator('#drawerBody .pu-kind .pu-name').all_inner_texts()
+        check(errors, '"all answer": the list shows only swap and turbo, turbo with its own-team text', len(names) == 2 and 'Frage tauschen' in names[0] and 'Turbo' in names[1] and 'für dieses Team doppelt' in await pg.inner_text('#drawerBody .pu-kinds'), names)
+        await modes.nth(0).click(); await wait(300)
+        check(errors, 'back to "one team": all four listed, swap and turbo stay', await pg.locator('#drawerBody .pu-kind').count() == 4 and await pg.evaluate('([a, b]) => [__cq.game.pu[a], __cq.game.pu[b]]', [t1, t2]) == ['swap', 'turbo'] and 'auch beim Abstauben' in await pg.inner_text('#drawerBody .pu-kinds'))
+        # an extra turn already switched on becomes a held turbo
+        await pg.evaluate('([a, b]) => { const g = __cq.game; delete g.pu[a]; delete g.pu[b]; g.extra = b; __cq.render(); }', [t1, t2])
+        await modes.nth(1).click(); await wait(300)
+        check(errors, 'switched-on extra turn becomes a held turbo', await pg.evaluate('(b) => [__cq.game.extra, __cq.game.pu[b]]', t2) == [None, 'turbo'])
+        await modes.nth(0).click(); await wait(300)
+        await pg.evaluate('(b) => { const g = __cq.game; g.pu = {}; g.pu[b] = "extra"; __cq.render(); }', t2); await wait(200)
+        for _ in range(2): await pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups').click(); await wait(300)   # off and on: saves the game again
         await pg.click('#drawerClose'); await wait(400)
         await pg.evaluate('__cq.flush()'); await wait(300)
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(600)
-        check(errors, 'held power-up and the seen mark survive a reload', await pg.evaluate('(t) => __cq.game.pu[t]', t2) == 'extra' and await pg.locator('.pu-badge').count() == 1 and await pg.locator('.tile.seen').count() == 1)
+        rl = await pg.evaluate('(t) => [__cq.game.pu[t], document.querySelectorAll(".pu-badge").length, document.querySelectorAll(".tile.seen").length, __cq.settings.allAnswer, JSON.stringify(__cq.game.pu)]', t2)
+        check(errors, 'held power-up and the seen mark survive a reload', rl[:3] == ['extra', 1, 1], rl)
         await pg.evaluate('__cq.settings.timer=0')
 
         # ------------------------------------------------------------ only cheaper rows played out: a dearer question counts the chosen value

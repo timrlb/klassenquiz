@@ -360,7 +360,7 @@ function puKeepsTurn(e) {
   game.extra = null; e.xt = true; return true;
 }
 function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, puLast: game.puLast, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
-function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; }
+function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; puFitMode(game); }
 
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
@@ -414,6 +414,18 @@ function renderPuCard() {
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
     act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
+}
+// "All teams answer" has no second chance and no extra turn (Tim, Dec 2026): a team still holding one (from the other mode, or
+// from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
+// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
+// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
+const PU_ALL_SWAP = { second: 'swap', extra: 'turbo' };
+function puFitMode(g) {
+  const out = []; if (!settings.allAnswer || !g || !g.pu) return out;
+  const team = id => g.teams.find(tm => tm.id === id);
+  Object.keys(g.pu).forEach(id => { const k = g.pu[id], to = PU_ALL_SWAP[k]; if (to) { g.pu[id] = to; out.push({ tm: team(id), from: k, to }); } });
+  if (g.extra) { const id = g.extra; g.extra = null; if (!g.pu[id] && !g.turbo.includes(id)) g.pu[id] = 'turbo'; out.push({ tm: team(id), from: 'extra', to: 'turbo' }); }
+  return out.filter(x => x.tm);
 }
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
