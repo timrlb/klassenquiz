@@ -254,8 +254,8 @@ function decidedWinner() {
   const rest = remainingPoints(); if (rest <= 0) return null;
   const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
   // A turbo (held or switched on) could double the dearest open question once more: for its own team, and with one team on
-  // turn for any team that answers it (stealing counts double too).
-  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) maxOpen = Math.max(maxOpen, valueOf(id)); });
+  // turn for any team that answers it (stealing counts double too). Never a joker: there the turbo stays for later.
+  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id] && !isJoker(id)) maxOpen = Math.max(maxOpen, valueOf(id)); });
   const turboOf = tm => { const p = puOf(tm); return !!p && p.kind === 'turbo'; };
   const anyTurbo = !settings.allAnswer && game.teams.some(turboOf);
   const bonus = tm => anyTurbo || turboOf(tm) ? maxOpen * (TURBO_FACTOR - 1) : 0;

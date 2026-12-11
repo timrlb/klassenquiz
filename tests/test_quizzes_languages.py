@@ -20,9 +20,8 @@ async def main():
         check(errors, 'new device: German menu, 30 s countdown', [await pg.evaluate('document.documentElement.lang'), await pg.evaluate('__cq.settings.timer')] == ['de', 30])
         check(errors, 'new device: five sample quizzes', len(await pg.evaluate('__cq.store.order')) == 5, await pg.evaluate('__cq.store.order.map(id=>__cq.quizzes[id].topic)'))
         await pg.screenshot(path=SH+'01_board_de.png')
-        # menu: quizzes page, no sample link
+        # menu: quizzes page
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400); await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
-        print('sample link', await pg.locator('#drawerBody .linkbtn').count())
         shown = await pg.locator('#drawerBody .qz-title').all_inner_texts()
         check(errors, 'quizzes sorted by language (de, en, fr, es), then grade', [s.split('(')[-1] for s in shown] == ['Deutsch 6)', 'English 7)', 'English K2)', 'Français 8)', 'Español 9)'], shown)
         grades = await pg.evaluate('''() => ['Bruchrechnung Klasse 7', 'Brüche (7a)', 'Mix (5/6)', '8. Klasse Mathe', 'Weltkrieg (1914-1918)', 'Unit 3', 'Klassenarbeit 3',

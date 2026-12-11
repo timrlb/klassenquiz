@@ -46,7 +46,6 @@ function counter(el, max) {
 function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
-function nextButton(label, onClick) { return h('button', { class: 'nextbtn', onclick: onClick }, h('span', null, label), icon('next')); }
 
 const PAGES = {
   home() {
@@ -412,7 +411,9 @@ function setAllAnswer(on) {
   if (changed.length) markGame();
   flush();
   drawer.refresh(); if (activeItem) { renderAwards(); renderPuCard(); }
-  if (changed.length) { renderTeams(); toast(t('puConverted', { list: changed.map(x => x.tm.name + ': ' + t(PU[x.from].name) + ' → ' + t(PU[x.to].name)).join(', ') }), 4200); }
+  // Power-ups switched off: they are only hidden, so no notice about them.
+  if (changed.length) renderTeams();
+  if (changed.length && settings.powerUps) toast(t('puConverted', { list: changed.map(x => x.tm.name + ': ' + t(PU[x.from].name) + ' → ' + t(PU[x.to].name)).join(', ') }), 4200);
   if (!game.started) renderBoard();
 }
 

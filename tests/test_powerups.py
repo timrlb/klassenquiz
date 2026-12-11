@@ -291,6 +291,15 @@ async def main():
           const one = __cq.decidedWinner() === null; __cq.settings.allAnswer = true; const all = __cq.decidedWinner() === g.teams[0]; __cq.settings.allAnswer = false;
           g.pu = {}; g.teams[0].adjust = 0; return [one, all]; }''')
         check(errors, "the leader's own turbo keeps it open too (stealing doubles), but not when all teams answer", dec == [True, True], dec)
+        # a turbo never doubles a joker, so only the dearest plain question counts for it
+        dec = await pg.evaluate('''() => { const g = __cq.game, open = __cq.quiz.categories.flatMap(c => c.items.map(i => i.id)).filter(id => !g.played[id]);
+          const jk = g.jokers.slice(), pts = __cq.quiz.points, top = open.filter(id => __cq.valueFor(id, 'x') === pts[pts.length - 1]);
+          g.jokers = jk.filter(id => g.played[id]).concat(top);   // every open question of the top row is a joker
+          g.teams[0].adjust = 0; g.teams[1].adjust = 0; const s = g.teams.map(t => __cq.teamScore(t)); let rest = 0, plain = 0;
+          open.forEach(id => { const v = __cq.valueFor(id, 'x'); rest += v; if (!g.jokers.includes(id)) plain = Math.max(plain, v); });
+          g.teams[0].adjust = s[1] + rest + plain + 1 - s[0]; g.pu = { [g.teams[1].id]: 'turbo' }; g.turbo = [];
+          const r = [top.length > 0, __cq.decidedWinner() === g.teams[0]]; g.pu = {}; g.teams[0].adjust = 0; g.jokers = jk; return r; }''')
+        check(errors, '"cannot be caught": the turbo bonus leaves jokers out', dec == [True, True], dec)
         # all teams answer: a turbo doubles only for the team that used it
         r = await pg.evaluate('''(t) => { const g = __cq.game, items = __cq.quiz.categories[0].items, ri = items.findIndex(x => !g.played[x.id] && !g.jokers.includes(x.id) && !g.seen.includes(x.id)),
           id = items[ri].id, base = __cq.quiz.points[ri], turn = g.turn; g.turn = t; g.turbo = [t];
@@ -325,6 +334,13 @@ async def main():
         await pg.evaluate('([a, b]) => { const g = __cq.game; delete g.pu[a]; delete g.pu[b]; g.extra = b; __cq.render(); }', [t1, t2])
         await modes.nth(1).click(); await wait(300)
         check(errors, 'switched-on extra turn becomes a held turbo', await pg.evaluate('(b) => [__cq.game.extra, __cq.game.pu[b]]', t2) == [None, 'turbo'])
+        await modes.nth(0).click(); await wait(300)
+        # power-ups switched off: held ones are only hidden, so they are converted without a message
+        await pg.evaluate('(b) => { const g = __cq.game; g.pu = {}; g.pu[b] = "second"; __cq.settings.powerUps = false; document.getElementById("toast").textContent = ""; __cq.render(); }', t2)
+        await modes.nth(1).click(); await wait(300)
+        st = await pg.evaluate('(b) => [__cq.game.pu[b], document.getElementById("toast").textContent]', t2)
+        check(errors, 'power-ups off: converted silently', st[0] == 'swap' and 'umgewandelt' not in st[1], st)
+        await pg.evaluate('() => { __cq.settings.powerUps = true; }')
         await modes.nth(0).click(); await wait(300)
         await pg.evaluate('(b) => { const g = __cq.game; g.pu = {}; g.pu[b] = "extra"; __cq.render(); }', t2); await wait(200)
         for _ in range(2): await pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups').click(); await wait(300)   # off and on: saves the game again

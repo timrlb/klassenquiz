@@ -75,7 +75,7 @@ async function boot() {
       quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id);
     });
   }
-  store.activeId = quizzes[meta.activeId] ? meta.activeId : store.order[0];
+  store.activeId = quizzes[meta.activeId] ? meta.activeId : sortedQuizIds()[0];
   quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();

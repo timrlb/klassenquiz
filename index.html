@@ -422,7 +422,6 @@ body.ready .app{opacity:1}
 .close{width:46px;height:46px;border-radius:15px;border:0;background:var(--surface2);color:var(--ink2);font-size:24px;font-weight:700;flex:none}
 .hintpill{background:var(--tint);border-radius:12px;padding:9px 12px;color:var(--g2);font-size:13px;font-weight:650}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.subtle{color:var(--muted);font-size:13px}
 .keylist{display:grid;gap:18px}
 /* Teacher key (screen) */
 .k-section{display:grid;gap:10px}
@@ -506,7 +505,6 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .rowedit{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
 .rowedit:first-child{border-top:0}
 .rowedit .inp{flex:1;min-width:0;padding:8px 10px;min-height:42px;font-size:16px}
-.rownum{width:22px;text-align:center;color:var(--muted);font-weight:800;font-size:13px;flex:none}
 .sbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--surface2);color:var(--ink2);display:grid;place-items:center;flex:none;transition:transform .2s var(--spring)}
 @media(hover:hover){.sbtn:hover:not(:disabled){color:var(--g2);background:#e8effb}}
 .sbtn:active:not(:disabled){transform:scale(.92)}
@@ -526,8 +524,6 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .segbtn{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 8px;font-weight:800;color:var(--ink2);font-size:15px;min-height:42px;white-space:nowrap}
 .segbtn.active{background:#fff;color:var(--g2);box-shadow:var(--sh1)}
 .seg.seg-sm .segbtn{font-size:14px;padding:8px 6px;min-height:38px}
-.btnline{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.btnline .btn{flex:1 1 200px;font-size:14.5px;min-height:46px}
 .parse-status{font-size:14px;line-height:1.5;margin:10px 2px 14px;color:var(--ink2);min-height:21px}
 .parse-status .ok{color:var(--okd);font-weight:800}
 .parse-status .bad{color:#b4232a;font-weight:750}
@@ -617,9 +613,6 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .chip-x .ico{width:14px;height:14px}
 .chip-add{justify-content:center;width:50px;border:0;background:rgba(57,77,231,.08);color:var(--g2);box-shadow:none}
 .chip-add .ico{width:18px;height:18px}
-.jrow{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
-.jrow .field{margin-bottom:8px}
-.jrow .seg{min-width:150px}
 .colheads{display:flex;justify-content:space-between;margin:0 64px 6px 50px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:900;color:var(--muted)}
 .rowedit .score-inp{flex:0 0 96px;max-width:96px;text-align:center;font-weight:900}
 .qzlist{display:flex;flex-direction:column;gap:10px}
@@ -635,7 +628,6 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:10px 6px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-weight:850;font-size:14px;text-align:center;line-height:1.25;box-shadow:var(--sh1);transition:transform .2s var(--spring)}
 .tilebtn .ico{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand);color:#fff}
 @media(hover:hover){.tilebtn:hover{transform:translateY(-2px)}}
-.linkbtn{display:block;margin:2px auto 0;border:0;background:transparent;color:var(--g2);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px}
 
 /* Modal & toast */
 .modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
@@ -750,8 +742,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
 .startbtn{position:relative;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:10px 40px 10px 30px;min-height:clamp(70px,8vh,84px);
   background:var(--brand);color:#fff;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 36px -14px rgba(40,53,164,.8);transition:transform .25s var(--spring)}
-.startbtn::before{content:"";position:absolute;inset:-7px;border-radius:999px;border:3px solid rgba(91,82,240,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}
-.startplay{width:clamp(38px,3.9vw,46px);height:clamp(38px,3.9vw,46px);display:grid;place-items:center;color:#fff;flex:none;filter:drop-shadow(0 2px 4px rgba(20,16,74,.35))}
+.startbtn::before{content:"";position:absolute;inset:-7px;border-radius:999px;border:3px solid rgba(70,89,242,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}
+.startplay{width:clamp(38px,3.9vw,46px);height:clamp(38px,3.9vw,46px);display:grid;place-items:center;color:#fff;flex:none;filter:drop-shadow(0 2px 4px rgba(12,19,75,.35))}
 .startplay .ico{width:100%;height:100%}
 .startplay .ico svg{stroke:none}
 .startlabel{font-size:clamp(24px,2.5vw,32px);letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
@@ -3271,8 +3263,8 @@ function decidedWinner() {
   const rest = remainingPoints(); if (rest <= 0) return null;
   const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
   // A turbo (held or switched on) could double the dearest open question once more: for its own team, and with one team on
-  // turn for any team that answers it (stealing counts double too).
-  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) maxOpen = Math.max(maxOpen, valueOf(id)); });
+  // turn for any team that answers it (stealing counts double too). Never a joker: there the turbo stays for later.
+  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id] && !isJoker(id)) maxOpen = Math.max(maxOpen, valueOf(id)); });
   const turboOf = tm => { const p = puOf(tm); return !!p && p.kind === 'turbo'; };
   const anyTurbo = !settings.allAnswer && game.teams.some(turboOf);
   const bonus = tm => anyTurbo || turboOf(tm) ? maxOpen * (TURBO_FACTOR - 1) : 0;
@@ -4524,7 +4516,6 @@ function counter(el, max) {
 function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
-function nextButton(label, onClick) { return h('button', { class: 'nextbtn', onclick: onClick }, h('span', null, label), icon('next')); }
 
 const PAGES = {
   home() {
@@ -4890,7 +4881,9 @@ function setAllAnswer(on) {
   if (changed.length) markGame();
   flush();
   drawer.refresh(); if (activeItem) { renderAwards(); renderPuCard(); }
-  if (changed.length) { renderTeams(); toast(t('puConverted', { list: changed.map(x => x.tm.name + ': ' + t(PU[x.from].name) + ' → ' + t(PU[x.to].name)).join(', ') }), 4200); }
+  // Power-ups switched off: they are only hidden, so no notice about them.
+  if (changed.length) renderTeams();
+  if (changed.length && settings.powerUps) toast(t('puConverted', { list: changed.map(x => x.tm.name + ': ' + t(PU[x.from].name) + ' → ' + t(PU[x.to].name)).join(', ') }), 4200);
   if (!game.started) renderBoard();
 }
 
@@ -5012,7 +5005,7 @@ async function boot() {
       quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id);
     });
   }
-  store.activeId = quizzes[meta.activeId] ? meta.activeId : store.order[0];
+  store.activeId = quizzes[meta.activeId] ? meta.activeId : sortedQuizIds()[0];
   quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
