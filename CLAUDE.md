@@ -18,7 +18,7 @@ Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner
 | `src/template.html` | HTML-Gerüst mit Platzhaltern `/*__CSS__*/` und `/*__JS__*/` |
 | `src/style.css` | gesamtes Design |
 | `src/fonts.css` | eingebettete Schriften (generiert von `tools/fonts.py`, nicht von Hand ändern) |
-| `src/i18n.js` | alle Texte in de/en/fr/es, Schlüssel alphabetisch |
+| `src/i18n.js` | alle Texte, Schlüssel alphabetisch: Spieltexte in de/en/fr/es, Menütexte nur de |
 | `src/app/*.js` | gesamte Logik, nach Themen aufgeteilt (`01-core` … `14-boot`). `build.py` hängt die Dateien in Namensreihenfolge aneinander und legt **eine** Funktion darum: alle Teile teilen sich einen Gültigkeitsbereich, Reihenfolge zählt (z. B. `boot()` zuletzt). Neue Datei = neue Nummer oder Buchstaben-Zusatz (`08b-powerups.js`), damit nichts umnummeriert wird. |
 | `src/quizzes/*.json` | Beispielquizze für neue Geräte (Reihenfolge in `tools/build.py`, `DEFAULTS`) |
 | `index.html` | **gebaute** App, wird von Pages ausgeliefert. Nie direkt bearbeiten. |
@@ -32,8 +32,9 @@ Live: https://timrlb.github.io/klassenquiz/ (GitHub Pages, Branch `main`, Ordner
 
 ```bash
 python3 tools/build.py                      # src/ -> index.html
-node tools/check_i18n.js                    # alle Schlüssel in allen 4 Sprachen, Platzhalter gleich
-node tools/i18n.js set key "de" "en" "fr" "es"   # Text setzen (Plural: zweiter Schlüssel key_1)
+node tools/check_i18n.js                    # Spieltexte in allen 4 Sprachen, Menütexte nur de, Platzhalter gleich
+node tools/i18n.js set key "de" "en" "fr" "es"   # Spieltext setzen (Plural: zweiter Schlüssel key_1)
+node tools/i18n.js set key "de"              # Menütext setzen (nur Deutsch, entfernt Übersetzungen)
 node tools/i18n.js del key1 key2            # Texte löschen
 python3 tests/run.py                        # alle Tests parallel, eigener Server auf Port 8765
 python3 tests/run.py ai_quiz joker_scoring  # nur einzelne Tests
@@ -63,7 +64,8 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 
 - **Menü und alle Lehrer-Dialoge immer Deutsch**: `t()` / `tn()`.
 - **Spielbildschirm in der Sprache des Quiz** (`quiz.lang`, de/en/fr/es): `tg()` / `tng()`. Elemente mit `data-game` im Template folgen der Spielsprache.
-- Alle vier Sprachen immer vollständig pflegen (`check_i18n.js`). Französisch in Sie-Form, Spanisch in Du-Form.
+- **Spieltexte** (alles, was per `tg()`/`tng()`/`tr(sprache, …)`, `PU`-Tabelle oder `data-game` erscheint) immer in allen vier Sprachen vollständig pflegen. Französisch in Sie-Form, Spanisch in Du-Form.
+- **Menütexte** (nur über `t()`/`tn()` oder Template außerhalb von `data-game`) **nur auf Deutsch** (Tim, Dez. 2026: „Beim Menü muss nur noch Deutsch gepflegt werden“; vorher 188 Menütexte unnötig in vier Sprachen). Wird ein Menütext später auch im Spiel gebraucht, bekommt er alle vier Sprachen. `check_i18n.js` teilt die Schlüssel danach ein, meldet fehlende Spieltexte und Übersetzungen reiner Menütexte als Fehler. Schlüssel, die im Code nur über eine Variable gewählt werden, stehen dort in einer Liste (Spiel bzw. Menü) und müssen bei neuen Fällen ergänzt werden.
 - **Sprachwechsel mitten im Spiel** (`setGameLang`, Seite „Quiz bearbeiten“) gilt sofort: Spielbildschirm, Teamkarten (Standardnamen wie „Team 2“ → „Equipo 2“, eigene Namen bleiben), Power-Up-Badges und die Rückgängig-Leiste werden neu gezeichnet, eine noch sichtbare Meldung verschwindet; Punkte und Spielstand bleiben. Wer Text im DOM zwischenspeichert (z. B. Badge über `dataset.key`), nimmt `gameLang()` in den Schlüssel (Fehler Dez. 2026: Badges blieben in der alten Sprache). `tests/test_game_language.py` prüft das.
 
 ## Spielregeln und Entscheidungen

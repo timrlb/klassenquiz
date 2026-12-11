@@ -1,25 +1,53 @@
 const fs = require('fs');
-// Checks that every key used in src/app/*.js and template.html exists in all four languages, lists unused keys,
-// and compares {placeholders} with English. Usage: node tools/check_i18n.js
+// Checks the texts in src/i18n.js against their use in src/app/*.js and template.html. Usage: node tools/check_i18n.js
+// Game texts (game screen, shown in the quiz language) must exist in all four languages with the same {placeholders}.
+// Menu texts (menu and teacher dialogs, always German, Tim Dec 2026) exist in German only: a translation of a menu-only
+// text is reported, so none creep back. Keys that are used nowhere are listed as unused.
 const path = require('path'), dir = path.join(__dirname, '..', 'src');
 const src = fs.readdirSync(path.join(dir, 'app')).filter(f => f.endsWith('.js')).sort().map(f => fs.readFileSync(path.join(dir, 'app', f), 'utf8')).join('\n');
 const I18N = new Function(fs.readFileSync(path.join(dir, 'i18n.js'), 'utf8') + '; return I18N;')();
 const tpl = fs.readFileSync(path.join(dir, 'template.html'), 'utf8');
-const used = new Set();
-for (const m of src.matchAll(/\b(?:t|tg)\('([A-Za-z0-9_]+)'/g)) used.add(m[1]);
-for (const m of src.matchAll(/\btr\([a-zA-Z.' |]+, '([A-Za-z0-9_]+)'/g)) used.add(m[1]);
-for (const m of src.matchAll(/\b(?:tn|tng)\('([A-Za-z0-9_]+)'/g)) { used.add(m[1]); used.add(m[1] + '_1'); }
-// Power-up texts are named in the PU table (src/app/08b-powerups.js): name, short label, description.
-for (const m of src.matchAll(/(?:name|short|desc|descAll|when): '(pu[A-Z][A-Za-z0-9_]*)'/g)) used.add(m[1]);
-for (const m of tpl.matchAll(/data-i18n(?:-aria|-title)?="([A-Za-z0-9_]+)"/g)) used.add(m[1]);
-['jokerX2','langSelf','aiPrompt','aiPromptMixed','trueWord','falseWord','typeOpen','typeMC','typeTF','statCatX','statCatAllX'].forEach(k=>used.add(k)); used.delete('jokerX');
-let bad = 0;
-for (const l of Object.keys(I18N)) {
-  const missing = [...used].filter(k => I18N[l][k] == null);
-  const extra = Object.keys(I18N[l]).filter(k => !used.has(k));
-  if (missing.length) { bad++; console.log(l, 'MISSING', missing.join(' ')); }
-  if (extra.length) console.log(l, 'unused', extra.join(' '));
-  // placeholder consistency vs en
-  for (const k of Object.keys(I18N.en)) { const a = (I18N.en[k].match(/\{\w+\}/g)||[]).sort().join(); const b = ((I18N[l][k]||'').match(/\{\w+\}/g)||[]).sort().join(); if (a !== b) { bad++; console.log(l, 'placeholder mismatch', k, a, '|', b); } }
+const LANGS = ['de', 'en', 'fr', 'es'];
+const game = new Set(), menu = new Set();
+// Game language: tg()/tng(), tr(<language>, 'key'), I18N[<language>].key, the PU table (08b-powerups.js), and keys chosen in code.
+for (const m of src.matchAll(/\btg\('([A-Za-z0-9_]+)'/g)) game.add(m[1]);
+for (const m of src.matchAll(/\btng\('([A-Za-z0-9_]+)'/g)) { game.add(m[1]); game.add(m[1] + '_1'); }
+for (const m of src.matchAll(/\btrn?\([^,()]+(?:\([^()]*\))?, '([A-Za-z0-9_]+)'/g)) game.add(m[1]);
+for (const m of src.matchAll(/\bI18N\[\w+\]\.([A-Za-z0-9_]+)/g)) game.add(m[1]);
+for (const m of src.matchAll(/(?:name|short|desc|descAll|when): '(pu[A-Z][A-Za-z0-9_]*)'/g)) game.add(m[1]);
+['trueWord', 'falseWord', 'statCatX', 'statCatAllX'].forEach(k => game.add(k));
+// Menu (always German): t()/tn() and keys chosen in code.
+for (const m of src.matchAll(/\bt\('([A-Za-z0-9_]+)'/g)) menu.add(m[1]);
+for (const m of src.matchAll(/\btn\('([A-Za-z0-9_]+)'/g)) { menu.add(m[1]); menu.add(m[1] + '_1'); }
+['aiPrompt', 'aiPromptMixed', 'typeOpen', 'typeMC', 'typeTF'].forEach(k => menu.add(k));
+// Template: elements inside a data-game section follow the game language (applyStaticI18n), all others are menu.
+const re = /<(\/?)([a-z][a-z0-9]*)\b([^>]*?)(\/?)>/gi, stack = [], VOID = new Set(['img', 'input', 'br', 'meta', 'link', 'source', 'hr']);
+let m;
+while ((m = re.exec(tpl))) {
+  const [, close, tag, attrs, self] = m;
+  if (close) { while (stack.length && stack.pop().tag !== tag.toLowerCase()); continue; }
+  const inGame = /\sdata-game\b/.test(attrs) || stack.some(x => x.game);
+  for (const k of attrs.matchAll(/data-i18n(?:-aria|-title)?="([A-Za-z0-9_]+)"/g)) (inGame ? game : menu).add(k[1]);
+  if (!self && !VOID.has(tag.toLowerCase())) stack.push({ tag: tag.toLowerCase(), game: /\sdata-game\b/.test(attrs) });
 }
-console.log('keys used:', used.size, bad ? 'PROBLEMS' : 'all languages complete');
+let bad = 0;
+const problem = (...x) => { bad++; console.log(...x); };
+const missDe = [...new Set([...game, ...menu])].filter(k => I18N.de[k] == null);
+if (missDe.length) problem('de MISSING', missDe.join(' '));
+for (const l of LANGS.slice(1)) {
+  const missing = [...game].filter(k => I18N[l][k] == null);
+  if (missing.length) problem(l, 'MISSING game text', missing.join(' '));
+  const menuOnly = Object.keys(I18N[l]).filter(k => !game.has(k) && menu.has(k));
+  if (menuOnly.length) problem(l, 'menu text is German only, delete:', menuOnly.join(' '));
+  // placeholders of every translation compared with German
+  for (const k of Object.keys(I18N[l])) {
+    const a = ((I18N.de[k] || '').match(/\{\w+\}/g) || []).sort().join(), b = (I18N[l][k].match(/\{\w+\}/g) || []).sort().join();
+    if (a !== b) problem(l, 'PLACEHOLDER', k, a, '|', b);
+  }
+}
+for (const l of LANGS) {
+  const unused = Object.keys(I18N[l]).filter(k => !game.has(k) && !menu.has(k));
+  if (unused.length) console.log(l, 'unused', unused.join(' '));
+}
+console.log('game texts:', game.size, '(de/en/fr/es) · menu texts:', [...menu].filter(k => !game.has(k)).length, '(de)', bad ? '· PROBLEMS' : '· all complete');
+process.exitCode = bad ? 1 : 0;
