@@ -112,10 +112,12 @@ let parkedJokers = null;
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
 
-// Hidden jokers: spread over the board, a bit more likely on low point values than on high ones. Weight per row: lowest
-// row = rows + 2, highest = 3 (5 rows: 7…3, i.e. about 26/24/21/17/13 % of the jokers on 100…500). At most one per category
-// (when there are no more jokers than categories) and two per row. Tim, Dec 2026: with (rows − index)^1.5 and two per
-// category they were all on 100–300 in a third of the games, and mostly two in one category. Played jokers stay as they were.
+// Hidden jokers: spread evenly over all point values. Every row gets the same number (5 jokers on 5 rows: one each; 4 on
+// 5 rows: one row without, chosen at random), the rows with the fewest jokers are filled first, ties at random. At most one
+// per category (when there are no more jokers than categories). Tim, Dec 2026: teams often start with the highest values,
+// so jokers missing on 400/500 meant no jokers early and one every turn at the end. Before that they leaned towards low
+// values (weights rows + 2 − index): no joker on 400 and 500 in about 13 % of the games, none on 500 in half of them.
+// Played jokers stay as they were and count for their row.
 // Before the first answer the full number is dealt. Once questions have been played, jokers are only added on
 // request (switching them on, changing the board) and only in proportion to the open fields: switching on with
 // 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
@@ -136,27 +138,29 @@ function ensureJokers(q, g, deal) {
     const keepSet = new Set(keep);
     const cand = cells.filter(x => !keepSet.has(x.id) && !g.played[x.id]);
     const rows = q.points.length, cols = q.categories.length;
-    const weight = x => rows + 2 - x.r;
-    // Weighted random order (Efraimidis–Spirakis): sort by u^(1/w), largest first.
-    const order = () => cand.map(x => ({ x, k: Math.pow(Math.random() || 1e-9, 1 / weight(x)) })).sort((a, b) => b.k - a.k).map(o => o.x);
-    // Rows: one extra for the weighting; categories: spread evenly.
-    const capR = Math.ceil(want / rows) + 1, capC = Math.ceil(want / cols);
+    const capC = Math.ceil(want / cols);
+    // One pass: always a random open field in a row with the fewest jokers, skipping full categories.
+    const deal1 = relax => {
+      const rc = new Array(rows).fill(0), cc = new Array(cols).fill(0);
+      keep.forEach(id => { const p = byId.get(id); rc[p.r]++; cc[p.c]++; });
+      const pool = shuffle(cand.slice()), picks = [];
+      while (picks.length < need && pool.length) {
+        let best = -1;
+        pool.forEach((x, i) => { if (cc[x.c] < capC + relax && (best < 0 || rc[x.r] < rc[pool[best].r])) best = i; });
+        if (best < 0) break;
+        const x = pool.splice(best, 1)[0];
+        picks.push(x.id); rc[x.r]++; cc[x.c]++;
+      }
+      return picks;
+    };
     let chosen = null;
     for (let relax = 0; relax < 12 && !chosen; relax++) {
-      for (let attempt = 0; attempt < 40 && !chosen; attempt++) {
-        const rc = new Array(rows).fill(0), cc = new Array(cols).fill(0);
-        keep.forEach(id => { const p = byId.get(id); rc[p.r]++; cc[p.c]++; });
-        const picks = [];
-        for (const x of order()) {
-          if (picks.length === need) break;
-          if (rc[x.r] >= capR + relax || cc[x.c] >= capC + relax) continue;
-          picks.push(x.id); rc[x.r]++; cc[x.c]++;
-        }
+      for (let attempt = 0; attempt < 20 && !chosen; attempt++) {
+        const picks = deal1(relax);
         if (picks.length === Math.min(need, cand.length)) chosen = picks;
       }
     }
-    if (!chosen) chosen = order().slice(0, need).map(x => x.id);
-    keep = keep.concat(chosen);
+    keep = keep.concat(chosen || deal1(cand.length));
   }
   g.jokers = keep;
 }
