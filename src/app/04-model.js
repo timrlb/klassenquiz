@@ -91,7 +91,7 @@ function makeQuiz(topic, lang) {
   return q;
 }
 // Bump SEED_VERSION when DEFAULT_QUIZZES gains new quizzes: existing installations then get the missing ones once.
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 // Former titles of default quizzes, so a device with the old title never gets the quiz a second time.
 const SEED_OLD_TOPICS = { 'wortarten, satzglieder & kommata (deutsch 6)': ['wortarten, satzglieder & kommas (deutsch 6)'] };
 function defaultQuizzes() { return DEFAULT_QUIZZES.map(raw => sanitizeQuiz(clone(raw), { newIds: true })).filter(Boolean); }

@@ -10,7 +10,7 @@ SAME_ORIGIN = URL.rsplit('/', 1)[0] + '/manifest.webmanifest'   # a page of the 
 # An installation from an older version: quiz with title/subtitle and a per-quiz joker field,
 # a category with fewer items than point values, a game from before the start screen (no "started", no jokers),
 # one answer marked as "all answer" (newer field).
-META = {'order': ['qOld', 'qNew'], 'activeId': 'qOld', 'sound': False, 'timer': 45, 'seed': 2}
+META = {'order': ['qOld', 'qNew'], 'activeId': 'qOld', 'sound': False, 'timer': 45, 'seed': 3}
 Q_OLD = {'id': 'qOld', 'title': 'Klassenquiz', 'subtitle': 'Bruchrechnung 5b', 'points': [100, 200, '300'],
          'jokers': {'count': 3, 'factor': 3},
          'categories': [{'id': 'c1', 'name': 'Brüche', 'items': [{'id': 'i1', 'q': '1/2 + 1/4?', 'a': '3/4'}, {'id': 'i2', 'q': 'Frage 2', 'a': 'A2'}, {'id': 'i3', 'q': 'Frage 3', 'a': 'A3'}]},
