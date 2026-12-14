@@ -70,7 +70,15 @@ function fxEditPart(field, p) {
 // tools that do not fit the field (notes in an MC option, no picture slot) are dimmed.
 function fxBar(getField, o) {
   o = o || {};
-  const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: !fxMulti(f) }).then(src => { if (src) fxInsert(f, src, fxIsBlock(src)); }); };
+  // Marked text goes straight into the window (Tim, 14.12.2026) and is replaced by the result; a marking with formulas in it,
+  // or Noten (no text input), only moves the insert point to its end.
+  const open = kind => {
+    const f = getField(); if (!f) return;
+    const a = f.selectionStart, b = f.selectionEnd, sel = b > a ? f.value.slice(a, b) : '';
+    const seed = sel.trim() && kind !== 'music' && fxParse(sel).every(p => p.k === 't') ? sel.trim() : '';
+    f._fxSel = seed ? [a, b] : [b, b];
+    fxDialog(kind, { single: !fxMulti(f), seed }).then(src => { if (src) fxInsert(f, src, fxIsBlock(src)); });
+  };
   const tool = (k, label, onclick) => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick }, fxTileGlyph(k), h('span', null, label));
   const tools = FX_KINDS.map(k => tool(k, tk('fxKind_', k), () => open(k)));
   const img = o.imageFor ? tool('image', t('fxImage'), () => { const p = o.imageFor(getField()); if (p) p.pick(); }) : null;
@@ -101,7 +109,7 @@ function fxDialog(kind, o) {
     prev.replaceChildren(fx(src)); fitFx(prev);
     const errs = fxErrors(src); note.textContent = errs.length ? (errs[0].mol ? t('fxBadMol') : t('fxBadFormula', { err: errs[0].err })) : '';
   };
-  const ctx = { changed: () => refresh(), single: !!o.single, part: o.part || null };
+  const ctx = { changed: () => refresh(), single: !!o.single, part: o.part || null, seed: o.seed || '' };
   ed = make(o.part, ctx);
   const actions = [{ label: t('cancel'), value: null }];
   if (o.part) actions.push({ label: t('fxRemove'), kind: 'bad', value: '__rm' });
@@ -223,7 +231,8 @@ function fxMathOut(mf) {
     .replace(/\\mathrm\{\}/g, '').replace(/\{\}(?=[\^_])/g, '{\\,}').trim());
 }
 function fxFormulaEditor(part, ctx) {
-  const tex0 = part ? part.tex : '';
+  const seed = !part && ctx.seed ? ctx.seed.replace(/^\\\(|\\\)$/g, '').replace(/^\$+|\$+$/g, '') : '';
+  const tex0 = part ? part.tex : seed && seed.indexOf('\\') < 0 ? fxPlainToTex(seed) : seed;
   const display = !!(part && part.display);
   const srcInp = h('textarea', { class: 'inp fxe-src', rows: 2, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: '\\frac{1}{2}' });
   srcInp.value = tex0;
@@ -240,6 +249,13 @@ function fxFormulaEditor(part, ctx) {
     try { mf.placeholder = '\\text{' + t('fxFormulaPh') + '}'; } catch (e) {}
     mf.addEventListener('input', () => { if (!fromSrc) srcInp.value = fxMathOut(mf); ctx.changed(); });
     mf.addEventListener('focus', () => { try { window.mathVirtualKeyboard.show(); } catch (e) {} });
+    // pasted "1/3 + 3/8" becomes real fractions (MathLive would set 1/3 side by side); LaTeX goes in as it is
+    mf.addEventListener('paste', e => {
+      const txt = ((e.clipboardData && e.clipboardData.getData('text/plain')) || '').trim(); if (!txt) return;
+      const plain = txt.indexOf('\\') < 0 && txt.split(/\s+/).every(w => FX_PM_TOKEN.test(w));
+      e.preventDefault(); e.stopPropagation();
+      try { mf.insert(plain ? fxPlainToTex(txt) : txt.replace(/^\\\(|\\\)$/g, '').replace(/^\$+|\$+$/g, ''), { format: 'latex', mode: 'math' }); } catch (err) {}
+    }, true);
     box.append(mf);
   } catch (e) { details.open = true; }
   srcInp.addEventListener('input', () => { if (mf) { fromSrc = true; mf.value = srcInp.value; fromSrc = false; } ctx.changed(); });
@@ -268,9 +284,9 @@ function fxFormulaEditor(part, ctx) {
 function fxChemEditor(part, ctx) {
   const isMol = !!part && part.k === 'mol', cmd = part && !isMol && /^\\pu/.test(part.tex) ? 'pu' : 'ce';
   let tab = isMol ? 'mol' : 'eq', mol = isMol ? part.code : '';
-  const inp = h('input', { class: 'inp fxe-chem', value: part && !isMol ? fxInner(part.tex) : '', placeholder: '2H2 + O2 -> 2H2O', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
+  const inp = h('input', { class: 'inp fxe-input fxe-chem', 'aria-label': t('fxChemLabel'), value: part && !isMol ? fxInner(part.tex) : ctx.seed || '', placeholder: '2H2 + O2 -> 2H2O', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
   const put = v => { const [s, back] = Array.isArray(v) ? v : [v, 0]; fxTypeAt(inp, s, back); };
-  const pEq = h('div', null, h('label', { class: 'field' }, h('span', null, t('fxChemLabel')), inp, h('small', { class: 'field-hint' }, t('fxChemHint'))),
+  const pEq = h('div', null, inp, h('small', { class: 'field-hint fxe-hint' }, t('fxChemHint')),
     h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxArrows'))),
     fxKeys([['→', ' -> ', t('fxReacts')], ['⇌', ' <=> ', t('fxEquil')], ['→ mit Δ', ' ->[\\Delta] ', t('fxHeat')], ['+', ' + '], ['↑', ' ^', t('fxGas')], ['↓', ' v', t('fxPrecip')]], put),
     h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxCharges'))),
@@ -333,9 +349,47 @@ const FX_CODE_LINE = /[;{}]\s*$|^\s*(def|class|public|private|static|import|from
 const FX_CODE_ONE = /^\s*(print\(.*\)|System\.out\.print\w*\(.*\);?|console\.log\(.*\);?|def \w+\(.*\):|public \w+.*[({]|import [\w.]+;?|#include\s*<\w+(\.h)?>|SELECT\s.+\sFROM\s.+|<(\w+)[^>]*>.*<\/\w+>)\s*$/i;
 const FX_TEX_HINT = /\\(frac|dfrac|sqrt|sum|int|prod|lim|cdot|times|div|pm|alpha|beta|gamma|delta|lambda|mu|pi|sigma|omega|Delta|le|leq|ge|geq|neq|approx|infty|vec|overline|mathbb|left|right|sin|cos|tan|log|ln)(?![a-zA-Z])|[\^_]\{/;
 const FX_CHEM_EQ = /^\s*(\d*\s*[A-Z][\w()\[\]^+-]*(\s*\([slgaq]+\))?\s*\+\s*)*\d*\s*[A-Z][\w()\[\]^+-]*(\s*\([slgaq]+\))?\s*(->|→|<=>|⇌|<->)\s*(\d*\s*[A-Z][\w()\[\]^+-]*(\s*\([slgaq]+\))?\s*(\+\s*)?)+\s*$/;
+// ---- Plain arithmetic as people type it ("1/3 + 3/8", "x^2 - 4 = 0", "√16 = 4"): recognised, and turned into LaTeX with real
+// fractions (Tim, 14.12.2026: typed "1/3 + 3/8" got no suggestion; "1/3" pasted into the formula window stayed side by side).
+const FX_PM_TOKEN = /^[\d.,a-zA-Z+\-*/·×÷:=^()√²³<>≤≥≈≠±]+$/;
+const fxPmWordless = s => !/[a-zA-Z]{2,}/.test(s.replace(/\b(sin|cos|tan|log|ln)\b/g, ''));
+function fxIsPlainMath(s) { // a clear case: a fraction, power or root, and something to calculate
+  s = s.trim();
+  if (!s || !/\d/.test(s) || !fxPmWordless(s) || !s.split(/\s+/).every(w => FX_PM_TOKEN.test(w))) return false;
+  const frac = /[\w)]\s*\/\s*[\w(]/.test(s), pow = /[\w)]\s*\^\s*[\w(-]|[²³]/.test(s), root = /√/.test(s);
+  const op = /[\w)²³]\s*[-+*·×÷:=<>≤≥≈≠±]\s*[-\w(√]/.test(s);
+  return (frac || pow || root) && (op || pow || root);
+}
+function fxPlainToTex(s) {
+  const unp = x => /^\(.*\)$/.test(x) ? x.slice(1, -1) : x;
+  const OPD = '(\\([^()]*\\)|[\\w.,]+)';
+  let t = s.trim().replace(/\s+/g, ' ');
+  t = t.replace(new RegExp(OPD + '\\s*/\\s*' + OPD, 'g'), (m, a, b) => '\\frac{' + unp(a) + '}{' + unp(b) + '}');
+  t = t.replace(/√\s*(\([^()]*\)|[\w.,]+)/g, (m, a) => '\\sqrt{' + unp(a) + '}');
+  t = t.replace(/\^\s*(\([^()]*\)|-?[\w.,]+)/g, (m, a) => '^{' + unp(a) + '}').replace(/²/g, '^{2}').replace(/³/g, '^{3}');
+  t = t.replace(/\s*[*·×]\s*/g, ' \\cdot ').replace(/\s*÷\s*/g, ' : ').replace(/≤|<=/g, '\\le ').replace(/≥|>=/g, '\\ge ')
+    .replace(/≈/g, '\\approx ').replace(/≠/g, '\\ne ').replace(/±/g, '\\pm ').replace(/(\d),(?=\d)/g, '$1{,}');
+  return t.replace(/ {2,}/g, ' ').trim();
+}
+// the arithmetic just typed in front of the caret, in the text of a field: { a, text, tex } or null
+function fxTypedMath(val, caret) {
+  const part = fxParse(val).find(p => p.k === 't' && p.a <= caret && caret <= p.b); if (!part) return null;
+  const line = val.slice(0, caret).lastIndexOf('\n') + 1, from = Math.max(part.a, line), str = val.slice(from, caret);
+  const words = [...str.matchAll(/\S+/g)];
+  let i = words.length - 1; if (i < 0) return null;
+  let last = words[i][0].replace(/[.,;!?]+$/, ''); if (!last || !FX_PM_TOKEN.test(last)) return null;
+  let j = i;
+  while (j > 0 && FX_PM_TOKEN.test(words[j - 1][0]) && fxPmWordless(words[j - 1][0])) j--;
+  for (; j <= i; j++) { // the longest clear run, from the left
+    const a = from + words[j].index, text = val.slice(a, from + words[i].index + last.length);
+    if (fxIsPlainMath(text)) return { a, text, tex: fxPlainToTex(text) };
+  }
+  return null;
+}
 function fxPasteKind(text, single) {
   const s = text.trim();
   if (s.length < 3 || fxParse(text).some(p => p.k !== 't')) return null;
+  if (s.indexOf('\n') < 0 && fxIsPlainMath(s)) return { kind: 'formula', src: '\\(' + fxPlainToTex(s) + '\\)' };
   if (FX_CHEM_EQ.test(s) && /[A-Z][a-z]?\d/.test(s)) return { kind: 'chem', src: '\\ce{' + s.replace(/→/g, '->').replace(/⇌/g, '<=>') + '}' };
   // LaTeX commands, or a short equation with powers (a^2 + b^2 = c^2) and no real words
   if ((FX_TEX_HINT.test(s) || /^[\w\s+\-*/=^().,]+$/.test(s) && /\w\^\w/.test(s) && /=/.test(s) && !/[a-zA-Z]{4,}/.test(s)) && s.indexOf('\n') < 0) return { kind: 'formula', src: '\\(' + s.replace(/^\$+|\$+$/g, '') + '\\)' };
@@ -346,24 +400,27 @@ function fxPasteKind(text, single) {
   return { kind: 'code', lang, src: fxCodeSrc(c, single, lang) };
 }
 function fxCodeEditor(part, ctx) {
-  const found = h('small', { class: 'field-hint fxe-found' });
-  const ta = h('textarea', { class: 'inp fxe-code', rows: 6, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => { ctx.changed(); info(); } });
-  ta.value = part ? part.code : '';
+  const found = h('small', { class: 'field-hint fxe-hint' });
+  const ta = h('textarea', { class: 'inp fxe-input fxe-code', 'aria-label': t('fxCodeLabel'), rows: 1, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => { ctx.changed(); info(); grow(); } });
+  // as high as its code, from the one-line height of the other windows up to about half the screen
+  const grow = () => { ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight, Math.max(160, innerHeight * 0.45)) + 'px'; };
+  ta.value = part ? part.code : ctx.seed || '';
   ta.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); fxTypeAt(ta, '    '); } });
   const code = () => ta.value.replace(/\s+$/, '').replace(/^\n+/, '');
   const isBlock = c => !ctx.single && (c.indexOf('\n') >= 0 || c.length > FX_CODE_INLINE_MAX);
   const lang = c => part && part.lang && c === part.code ? part.lang : fxCodeGuess(c);
   function info() {
     const c = code();
+    found.classList.toggle('fxe-found', !!c.trim());
     if (!c.trim()) { found.textContent = t('fxCodeHint'); return; }
     const l = isBlock(c) ? lang(c) : null;
     found.textContent = l == null ? t('fxCodeFoundInline') : l ? t('fxCodeFoundBlock', { lang: FX_LANG_NAMES[l] || l }) : t('fxCodeBlockAuto');
   }
   info();
   return {
-    body: h('div', null, h('label', { class: 'field' }, h('span', null, t('fxCodeLabel')), ta, found)),
+    body: h('div', null, ta, found),
     getSrc() { const c = code(); return c.trim() ? fxCodeSrc(c, ctx.single, isBlock(c) ? lang(c) : '') : ''; },
-    shown() { fxFocus(ta); }
+    shown() { grow(); fxFocus(ta); }
   };
 }
 
@@ -374,7 +431,7 @@ function fxCodeEditor(part, ctx) {
 const FX_ABC_KEYS = [['C', 'C-Dur'], ['G', 'G-Dur'], ['D', 'D-Dur'], ['A', 'A-Dur'], ['E', 'E-Dur'], ['F', 'F-Dur'], ['Bb', 'B-Dur'], ['Eb', 'Es-Dur'], ['Ab', 'As-Dur'],
   ['Am', 'a-Moll'], ['Em', 'e-Moll'], ['Bm', 'h-Moll'], ['Dm', 'd-Moll'], ['Gm', 'g-Moll'], ['Cm', 'c-Moll']];
 const FX_ABC_METERS = ['4/4', '3/4', '2/4', '6/8', '3/8', '2/2'];
-const FX_ABC_LENS = [['1', [1, 1]], ['½', [1, 2]], ['¼', [1, 4]], ['⅛', [1, 8]], ['1/16', [1, 16]]];
+const FX_ABC_LENS = [['1', [1, 1]], ['½', [1, 2]], ['¼', [1, 4]], ['⅛', [1, 8]], ['¹⁄₁₆', [1, 16]]];
 const FX_ABC_NAMES = 'CDEFGAB', FX_ABC_DE = 'cdefgah';
 const fxGcd = (a, b) => b ? fxGcd(b, a % b) : a;
 function fxAbcSplit(code) {
@@ -625,6 +682,20 @@ function fxRich(o) {
   }
   function hideAsk() { if (asking) { clearTimeout(asking._timer); asking.remove(); asking = null; } }
   el.addEventListener('input', hideAsk); // the paste's own input event came before the question
+  // Typed arithmetic ("1/3 + 3/8", Tim 14.12.2026): after a short pause the same quiet question offers a formula; asked once per expression.
+  let typedT = 0, typing = false;
+  const typedAsked = new Set();
+  el.addEventListener('beforeinput', e => { typing = /^insert(Text|ReplacementText|FromComposition|CompositionText)$/.test(e.inputType); });
+  el.addEventListener('input', () => {
+    clearTimeout(typedT); if (!typing) return; typing = false;
+    typedT = setTimeout(() => {
+      if (document.activeElement !== el || asking || !el.isConnected) return;
+      const off = caretOffsets(); if (!off || off[0] !== off[1]) return;
+      const m = fxTypedMath(val, off[0]); if (!m || typedAsked.has(m.text)) return;
+      typedAsked.add(m.text);
+      ask({ kind: 'formula', src: '\\(' + m.tex + '\\)' }, m.a, m.text);
+    }, 1200);
+  });
   const copySrc = (e, cut) => {
     const off = caretOffsets(); if (!off || off[0] === off[1]) return;
     e.preventDefault(); e.clipboardData.setData('text/plain', val.slice(off[0], off[1]));

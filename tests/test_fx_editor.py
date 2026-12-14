@@ -279,6 +279,41 @@ async def main():
         summ = await pg.locator('.qitem.open .qsum').inner_text()
         check(errors, 'summary line shows readable text, no "null"', 'null' not in summ and 'frac' not in summ, summ)
 
+        # Typed arithmetic: after a short pause the field offers a formula with real fractions (Tim: "1/3 + 3/8" got no suggestion)
+        pk = await pg.evaluate('[__cq.fxPasteKind("1/3 + 3/8"), __cq.fxPasteKind("Klasse 5/6"), __cq.fxPasteKind("24/12/2026")]')
+        check(errors, 'pasted "1/3 + 3/8" is offered as a formula, "Klasse 5/6" and dates not', pk[0] and pk[0]['src'] == '\\(\\frac{1}{3} + \\frac{3}{8}\\)' and pk[1] is None and pk[2] is None, pk)
+        await setv(0, ''); await qf.focus(); await wait(100)
+        await pg.keyboard.type('Berechne 1/3 + 3/8'); await wait(1800)
+        check(errors, 'typed "1/3 + 3/8": the field asks about a formula', await pg.locator('.qedit .fx-ask').count() == 1)
+        await pg.screenshot(path=SH + '13_typed_math.png')
+        await pg.locator('.qedit .fx-ask-yes').click(); await wait(400)
+        check(errors, 'converted to real fractions', await q() == 'Berechne \\(\\frac{1}{3} + \\frac{3}{8}\\)', await q())
+        await qf.focus(); await end(0); await pg.keyboard.type(' für Klasse 5/6'); await wait(1800)
+        check(errors, 'no question for words or a lone fraction', await pg.locator('.qedit .fx-ask').count() == 0)
+        # Marked text goes straight into the window and is replaced by the result
+        await setv(0, 'Rechne 2/5 + 1/5 aus')
+        await pg.evaluate('([s]) => { const t = document.querySelectorAll(s)[0]; t.focus(); t.setSelectionRange(7, 16); }', [RICH]); await wait(100)
+        await tool('Formel')
+        mv = await pg.evaluate('document.querySelector(".fxe-mf math-field").value')
+        check(errors, 'marked "2/5 + 1/5" opens in the formula window as fractions', mv.replace(' ', '') == '\\frac{2}{5}+\\frac{1}{5}', mv)
+        await ok()
+        check(errors, 'the marking is replaced by the formula', (await q()).replace(' ', '') == 'Rechne\\(\\frac{2}{5}+\\frac{1}{5}\\)aus', await q())
+        # Pasting "1/3" into the formula window gives a fraction, not 1/3 side by side
+        await tool('Formel', 0)
+        await pg.evaluate('(() => { const mf = document.querySelector(".fxe-mf math-field"); mf.focus(); const dt = new DataTransfer(); dt.setData("text/plain", "1/3"); mf.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true, composed: true })); })()'); await wait(300)
+        mv = await pg.evaluate('document.querySelector(".fxe-mf math-field").value')
+        check(errors, 'pasted "1/3" in the formula window is a fraction', '\\frac{1}{3}' in mv, mv)
+        # Every window has the same input box height
+        await pg.locator('.modal-actions .btn', has_text='Abbrechen').click(); await wait(300)
+        await tool('Formel', 0)
+        hs = await pg.evaluate('document.querySelector(".fxe-mf math-field").getBoundingClientRect().height')
+        await pg.locator('.modal-actions .btn', has_text='Abbrechen').click(); await wait(300)
+        for k, sel in [('Chemie', '.fxe-chem'), ('Code', '.fxe-code')]:
+            await tool(k, 0)
+            hs = [hs, await pg.evaluate(f'document.querySelector("{sel}").getBoundingClientRect().height')] if not isinstance(hs, list) else hs + [await pg.evaluate(f'document.querySelector("{sel}").getBoundingClientRect().height')]
+            await pg.locator('.modal-actions .btn', has_text='Abbrechen').click(); await wait(300)
+        check(errors, 'formula, chemistry and code windows: input boxes of the same height', max(hs) - min(hs) <= 4, hs)
+
         # Narrow screen
         await pg.set_viewport_size({'width': 600, 'height': 900}); await wait(300)
         await pg.screenshot(path=SH + '10_narrow_editor.png')

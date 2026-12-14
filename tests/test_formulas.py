@@ -51,7 +51,7 @@ async def main():
         tsv = await pg.evaluate('(h) => __cq.htmlTableToTsv(h)', html)
         check(errors, 'copied chat table: formula and code back to source', tsv.split('\n', 1)[1] == 'Mathe\t100\tBruch \\(\\frac{1}{2}\\)?\t"```python\nprint(1)\n```"', tsv)
         prompt = await pg.evaluate('__cq.aiPrompt({ topic: "Brüche", audience: "Klasse 6", lang: "de", cats: 6, points: "100, 200", mixed: true, notes: "" })')
-        check(errors, 'AI prompt explains the notation', all(x in prompt for x in ['\\(\\frac{1}{25}\\)', '\\ce{', '\\smiles{CCO}', '```python']), prompt[-400:])
+        check(errors, 'AI prompt explains the notation, music too', all(x in prompt for x in ['\\(\\frac{1}{25}\\)', '\\ce{', '\\smiles{CCO}', '```python', '```abc<br>']), prompt[-400:])
 
         # Older quizzes look as before: no formula elements in the sample quiz
         await pg.evaluate('__cq.settings.timer = 0; __cq.settings.jokers = false; __cq.settings.powerUps = false')
