@@ -10,3 +10,4 @@ CSS directly, the JavaScript wrapped in `VENDOR.<name>()` functions that run on 
 | `smiles-drawer.js` | smiles-drawer 2.4.2 | MIT | structural formulas `\smiles{…}` |
 | `highlight.js` | @highlightjs/cdn-assets 11.12.0, core + python, java, javascript, xml (HTML), css, sql, c, cpp, csharp, php | BSD-3-Clause | syntax colours in code blocks |
 | `mono.css` | @fontsource/jetbrains-mono 5.3.1, Latin 400/700 | OFL-1.1 | code font "KQ Mono" |
+| `mathlive.js` | mathlive 0.111.4 (UMD build) | MIT | formula editor in the quiz editor ("Einfügen" → Formel); uses the KaTeX fonts, no sounds |

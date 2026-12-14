@@ -3,11 +3,12 @@
 - SmilesDrawer: structural formulas from SMILES (\\smiles{...})
 - highlight.js core with a few school languages: syntax colours in ```code``` blocks
 - JetBrains Mono 400/700 (Latin): font for program code ("KQ Mono")
+- MathLive: visual formula editor with an on-screen keyboard (editor only; uses the KaTeX fonts above, no sounds)
 All MIT/BSD/OFL licensed; see src/vendor/README.md. build.py puts them into index.html."""
 import base64, pathlib, re, subprocess, tarfile, tempfile
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / 'src' / 'vendor'
-PKGS = {'katex': '0.19.1', 'smiles-drawer': '2.4.2', '@highlightjs/cdn-assets': '11.12.0', '@fontsource/jetbrains-mono': '5.3.1'}
+PKGS = {'katex': '0.19.1', 'smiles-drawer': '2.4.2', '@highlightjs/cdn-assets': '11.12.0', '@fontsource/jetbrains-mono': '5.3.1', 'mathlive': '0.111.4'}
 HL_LANGS = ['python', 'java', 'javascript', 'xml', 'css', 'sql', 'c', 'cpp', 'csharp', 'php']
 
 def fetch(tmp):
@@ -47,6 +48,13 @@ def main():
         faces = ''.join('@font-face{font-family:"KQ Mono";font-style:normal;font-weight:%d;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2")}\n'
                         % (w, base64.b64encode((fm / ('jetbrains-mono-latin-%d-normal.woff2' % w)).read_bytes()).decode()) for w in (400, 700))
         (out / 'mono.css').write_text(faces, encoding='utf-8')
+        # MathLive (UMD build, sets globalThis.MathLive and defines <math-field>); fonts and sounds are not loaded (see 13b-fxedit.js).
+        ml = (p['mathlive'] / 'mathlive.min.js').read_text(encoding='utf-8')
+        # It guesses its own file location from a stack trace for relative asset paths; inline in index.html (and as a file://)
+        # that only logs an error. The app loads no assets through it, so the guess is skipped.
+        ml, n = re.subn(r'(\.currentScript\)==null\?void 0:\w+\.src\)\|\|)\w+\(\)', r'\1""', ml)
+        assert n == 1, 'MathLive: location guess not found'
+        (out / 'mathlive.js').write_text(re.sub(r'\n//# sourceMappingURL=\S+\s*$', '\n', ml), encoding='utf-8')
     for f in sorted(out.glob('*.*')):
         if f.suffix in ('.js', '.css'): assert '</script' not in f.read_text(encoding='utf-8').lower(), f
         print(f.name, f.stat().st_size)

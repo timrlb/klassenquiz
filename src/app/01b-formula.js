@@ -93,7 +93,19 @@ function fxCached(key, make) {
 }
 function lib(name, global) { if (!self[global]) VENDOR[name](); return self[global]; }
 // German, French and Spanish write a decimal comma: 3,5 in a formula would get a space after the comma.
-function texFor(tex, lang) { return lang === 'en' ? tex : tex.replace(/(\d),(?=\d)/g, '$1{,}'); }
+// Not inside \ce{…}/\pu{…}: mhchem reads 9,81 as a decimal itself, and {,} there turned into "9 ,⁸¹".
+function texFor(tex, lang) {
+  if (lang === 'en') return tex;
+  const fix = x => x.replace(/(\d),(?=\d)/g, '$1{,}');
+  let out = '', i = 0;
+  const re = /\\(?:ce|pu)\s*\{/g;
+  for (let mm; (mm = re.exec(tex));) {
+    let d = 1, j = mm.index + mm[0].length;
+    for (; j < tex.length && d; j++) { if (tex[j] === '\\') j++; else if (tex[j] === '{') d++; else if (tex[j] === '}') d--; }
+    out += fix(tex.slice(i, mm.index)) + tex.slice(mm.index, j); i = j; re.lastIndex = j;
+  }
+  return out + fix(tex.slice(i));
+}
 // Inline formulas in display style: fractions and sums as large as on their own line (easier to read on the projector).
 function texInline(tex, display) { return display ? tex : '\\displaystyle ' + tex; }
 function texHtml(tex, display, lang) {

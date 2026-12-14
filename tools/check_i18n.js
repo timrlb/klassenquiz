@@ -20,6 +20,9 @@ for (const m of src.matchAll(/(?:name|short|desc|descAll|when): '(pu[A-Z][A-Za-z
 for (const m of src.matchAll(/\bt\('([A-Za-z0-9_]+)'/g)) menu.add(m[1]);
 for (const m of src.matchAll(/\btn\('([A-Za-z0-9_]+)'/g)) { menu.add(m[1]); menu.add(m[1] + '_1'); }
 ['aiPrompt', 'aiPromptMixed', 'typeOpen', 'typeMC', 'typeTF'].forEach(k => menu.add(k));
+// Editor "Einfügen" (13b-fxedit.js): t('fxKind_' + kind), t('fxSubj_' + kind), t('fxChars_' + tab)
+['formula', 'unit', 'chem', 'mol', 'code', 'chars'].forEach(k => { menu.add('fxKind_' + k); menu.add('fxSubj_' + k); });
+['common', 'math', 'greek', 'fr', 'es', 'la', 'ipa', 'de', 'sci'].forEach(k => menu.add('fxChars_' + k));
 // Template: elements inside a data-game section follow the game language (applyStaticI18n), all others are menu.
 const re = /<(\/?)([a-z][a-z0-9]*)\b([^>]*?)(\/?)>/gi, stack = [], VOID = new Set(['img', 'input', 'br', 'meta', 'link', 'source', 'hr']);
 let m;
