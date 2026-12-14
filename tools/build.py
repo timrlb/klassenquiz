@@ -1,11 +1,12 @@
 """Builds the single-file app -> index.html in the repository root (served as is by GitHub Pages), plus sw.js:
 src/template.html with fonts.css + style.css as CSS, and as JS: i18n.js, the default quizzes (src/quizzes)
-and the app logic from src/app/*.js (in file name order, wrapped in one strict-mode function)."""
+the libraries in src/vendor and the app logic from src/app/*.js (in file name order, wrapped in one strict-mode function)."""
 import hashlib, json, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
 tpl = (src / 'template.html').read_text(encoding='utf-8')
-css = (src / 'fonts.css').read_text(encoding='utf-8') + (src / 'style.css').read_text(encoding='utf-8')
+vendor = src / 'vendor'  # libraries from tools/vendor.py (formulas, structures, code)
+css = ''.join((d / f).read_text(encoding='utf-8') for d, f in [(src, 'fonts.css'), (vendor, 'mono.css'), (vendor, 'katex.css'), (src, 'style.css')])
 # Quizzes that every new installation starts with (src/quizzes, in this order).
 DEFAULTS = ['deutsch-6', 'englisch-7', 'franzoesisch-8', 'spanisch-9', 'englisch-k2']
 defaults = [json.loads((src / 'quizzes' / (n + '.json')).read_text(encoding='utf-8')) for n in DEFAULTS]
@@ -13,7 +14,10 @@ sample = 'const DEFAULT_QUIZZES = ' + json.dumps(defaults, ensure_ascii=False, s
 # The app logic is split into src/app/NN-name.js; all parts share one scope, like a single file.
 parts = sorted((src / 'app').glob('*.js'))
 app = "'use strict';\n(function () {\n" + ''.join(p.read_text(encoding='utf-8') for p in parts) + '})();\n'
-js = '\n'.join([(src / 'i18n.js').read_text(encoding='utf-8'), sample, app])
+# Libraries load on first use (VENDOR.katex() etc.), so a quiz without formulas or code starts as fast as before.
+lib = 'const VENDOR = {\n' + ',\n'.join('  %s: function () {\n%s}' % (k, (vendor / f).read_text(encoding='utf-8')) for k, f in
+                                     [('katex', 'katex.js'), ('smiles', 'smiles-drawer.js'), ('hljs', 'highlight.js')]) + '\n};'
+js = '\n'.join([(src / 'i18n.js').read_text(encoding='utf-8'), sample, lib, app])
 assert '</script' not in js.lower(), 'script end tag inside JS'
 out = tpl.replace('/*__CSS__*/', css).replace('/*__JS__*/', js)
 (root / 'index.html').write_text(out, encoding='utf-8')

@@ -118,16 +118,17 @@ function parseDelimited(text, delim) {
   if (field !== '' || row.length) { row.push(field); rows.push(row); }
   return rows;
 }
+const HTML_ENT = { lt: '<', gt: '>', amp: '&', quot: '"', nbsp: ' ', '#39': "'" };
 function parseMarkdown(text) {
   const rows = [];
   text.split(/\r?\n/).forEach(line => {
     let l = line.trim(); if (!l || l.indexOf('|') < 0) return;
-    l = l.replace(/\\\|/g, '\u0001');
+    l = fxProtect(l.replace(/\\\|/g, '\u0001'), /\|/g, '\u0001', true);
     if (l[0] === '|') l = l.slice(1);
     if (l[l.length - 1] === '|') l = l.slice(0, -1);
     const cells = l.split('|').map(c => c.replace(/\u0001/g, '|').trim());
     if (cells.every(c => /^:?-{2,}:?$/.test(c) || c === '')) return;
-    rows.push(cells.map(c => c.replace(/<br\s*\/?>/gi, '\n').replace(/^\*\*([\s\S]*)\*\*$/, '$1').replace(/^__([\s\S]*)__$/, '$1')));
+    rows.push(cells.map(c => c.replace(/<br\s*\/?>/gi, '\n').replace(/&(lt|gt|amp|quot|nbsp|#39);/g, (m, e) => HTML_ENT[e]).replace(/^\*\*([\s\S]*)\*\*$/, '$1').replace(/^__([\s\S]*)__$/, '$1')));
   });
   return rows;
 }
@@ -146,7 +147,8 @@ const TYPE_WORDS = {
 function normType(tok) { const x = String(tok || '').trim().toLowerCase(); for (const k in TYPE_WORDS) if (TYPE_WORDS[k].includes(x)) return k; return null; }
 function parseAnswer(tok, q, a) {
   let type = normType(tok);
-  const parts = a.split(/\s*;\s*/).filter(Boolean), marked = parts.some(p => /^\*/.test(p));
+  // Options are split at ";", but not inside formulas or code (\; is a LaTeX space, code ends lines with ;).
+  const parts = fxProtect(a.replace(/\\;/g, '\u0003'), /;/g, '\u0002').split(/\s*;\s*/).map(p => p.replace(/\u0002/g, ';').replace(/\u0003/g, '\\;')).filter(Boolean), marked = parts.some(p => /^\*/.test(p));
   const low = a.trim().toLowerCase().replace(/[.!]$/, '');
   if (!type) type = parts.length >= 2 && marked ? 'mc' : ['wahr', 'falsch', 'true', 'false', 'vrai', 'faux', 'verdadero', 'falso'].includes(low) ? 'tf' : 'open';
   if (type === 'mc') return { q, a: '', type, opts: parts.slice(0, 4).map(p => ({ t: p.replace(/^\*+\s*/, '').trim(), ok: /^\*/.test(p) })), tf: null };
@@ -192,7 +194,8 @@ function htmlTableToTsv(html) {
   try {
     const doc = new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, '\n'), 'text/html');
     const table = doc.querySelector('table'); if (!table) return '';
-    return [...table.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(td => tsvCell(td.textContent.replace(/ /g, ' ').trim())).join('\t')).join('\n');
+    fxFromHtml(table);
+    return [...table.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(td => tsvCell(td.textContent.replace(/ /g, ' ').replace(/<br\s*\/?>/gi, '\n').trim())).join('\t')).join('\n');
   } catch (e) { return ''; }
 }
 function tsvCell(s) { s = String(s == null ? '' : s); return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
@@ -223,9 +226,10 @@ function aiPointList(s) {
   return [...new Set(nums)].sort((x, y) => x - y).slice(0, MAX_ROWS);
 }
 function aiPrompt(d) {
+  // The notation for formulas, chemistry, structures and code goes in every prompt; the AI uses it only where a question needs it.
   return t(d.mixed ? 'aiPromptMixed' : 'aiPrompt', {
     topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
-    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' });
+    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' }) + '\n' + t('aiFormatLine');
 }
 
 // ------------------------------------------------------------ images

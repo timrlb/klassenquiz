@@ -8,19 +8,19 @@ function keyEntry(it, r) {
   const sol = h('div', { class: 'k-sol' }, h('div', { class: 'k-sol-label' }, icon('check'), t('answerLabel')));
   if (it.type === 'mc') {
     const opts = mcOptions(it);
-    sol.append(h('ol', { class: 'k-opts' }, opts.map((o, i) => h('li', { class: o.ok ? 'ok' : '' }, h('span', { class: 'k-letter' }, 'ABCD'[i]), h('span', null, o.t)))));
+    sol.append(h('ol', { class: 'k-opts' }, opts.map((o, i) => h('li', { class: o.ok ? 'ok' : '' }, h('span', { class: 'k-letter' }, 'ABCD'[i]), h('span', null, fx(o.t))))));
     if (!opts.some(o => o.ok)) sol.append(h('div', { class: 'k-ans' }, '—'));
-    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, it.a));
+    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, fx(it.a)));
   } else if (it.type === 'tf') {
     sol.append(h('div', { class: 'k-ans' }, it.tf === null ? '—' : t(it.tf ? 'trueWord' : 'falseWord')));
-    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, it.a));
-  } else sol.append(h('div', { class: 'k-ans' }, it.a.trim() || '—'));
+    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, fx(it.a)));
+  } else sol.append(h('div', { class: 'k-ans' }, it.a.trim() ? fx(it.a) : '—'));
   if (it.aimg) sol.append(h('img', { src: it.aimg, alt: '' }));
   return h('article', { class: 'k-q' + (game.played[it.id] ? ' played' : '') },
     h('div', { class: 'k-pts' }, String(quiz.points[r])),
     h('div', { class: 'k-body' },
       tags.length ? h('div', { class: 'k-tags' }, tags.join(' · ')) : null,
-      h('p', { class: 'k-question' + (it.q.trim() ? '' : ' empty') }, it.q.trim() || '—'),
+      h('p', { class: 'k-question' + (it.q.trim() ? '' : ' empty') }, it.q.trim() ? fx(it.q) : '—'),
       it.img ? h('img', { src: it.img, alt: '' }) : null,
       sol));
 }
@@ -43,27 +43,30 @@ function buildKeys() {
 // Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
 const KEY_FILE_CSS = ':root{color-scheme:only light}body{margin:0;background:#fff;color:#000;-webkit-text-size-adjust:100%}' +
   '#printable{display:block;max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 40px;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}' +
+  'math{font-family:"STIX Two Math","Cambria Math",math;font-size:1.12em}' +
   '@media(max-width:480px){#printable .k-opts{grid-template-columns:1fr}#printable .k-q{grid-template-columns:1.25cm minmax(0,1fr)}}';
-function keyCss() {
-  // Screen styles of the key entries and icons, plus the print layout of #printable (without its @media print wrapper).
-  const out = [];
+function keyCss(file) {
+  // Screen styles of the key entries, icons, formulas and code, plus the print layout of #printable (without its @media print wrapper).
+  // The file for the phone shows formulas as MathML and needs no KaTeX styles.
+  const own = file ? /(^|[\s,])\.(k-|ico\b|fx-)/ : /(^|[\s,])\.(k-|ico\b|fx-|katex)/, out = [];
   const walk = (rules, print) => {
     for (const r of rules) {
       if (r.cssRules && r.media) { walk(r.cssRules, /\bprint\b/.test(r.media.mediaText)); continue; }
       const sel = r.selectorText || '';
-      if (print ? sel.indexOf('#printable') >= 0 : sel === ':root' || /(^|[\s,])\.(k-|ico\b)/.test(sel)) out.push(r.cssText);
+      if (print ? sel.indexOf('#printable') >= 0 : sel === ':root' || own.test(sel)) out.push(r.cssText);
     }
   };
   for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, false); } catch (e) {} }
   return out.join('\n');
 }
-function keyFileCss() { return keyCss() + '\n' + KEY_FILE_CSS; }
+function keyFileCss() { return keyCss(true) + '\n' + KEY_FILE_CSS; }
 function shareKey() {
   buildKeys();
   const title = (quiz.topic.trim() || t('untitledTopic')) + ' – ' + t('answerLabel');
+  const copy = $('printable').cloneNode(true); fxStatic(copy);
   const html = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="color-scheme" content="only light"><meta name="darkreader-lock">' +
-    h('title', null, title).outerHTML + '<style>' + keyFileCss() + '</style></head><body><div id="printable">' + $('printable').innerHTML + '</div></body></html>\n';
+    h('title', null, title).outerHTML + '<style>' + keyFileCss() + '</style></head><body><div id="printable">' + copy.innerHTML + '</div></body></html>\n';
   const name = safeFileName('Klassenquiz - ' + t('answerLabel') + ' - ' + quizName(quiz)) + '.html';
   shareFile(html, name, 'text/html', t('keySaved', { name }));
 }
@@ -91,6 +94,7 @@ async function keyPages(scale, each) {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     await Promise.all(Array.from(pr.querySelectorAll('img'), im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
     const { ops, units, height } = keyDrawOps(pr);
+    await Promise.all(ops.filter(o => o.k === 'mol').map(molImage));
     if (document.fonts && document.fonts.load) await Promise.all([...new Set(ops.filter(o => o.k === 't').map(o => o.font))].map(f => document.fonts.load(f).catch(() => {})));
     const starts = pageStarts(ops, units, H);
     const cv = document.createElement('canvas'); cv.width = Math.round(PAPER.w * scale); cv.height = Math.round(PAPER.h * scale);
@@ -119,7 +123,20 @@ function keyDrawOps(pr) {
     const cs = getComputedStyle(el), b = box(el);
     if (!b.w || !b.h || cs.display === 'none') continue;
     const r = parseFloat(cs.borderTopLeftRadius) || 0;
-    if (tag === 'svg') { ops.push(Object.assign({ k: 'icon', el, color: cs.color, lw: parseFloat(cs.strokeWidth) || 2 }, b)); continue; }
+    if (tag === 'svg') {
+      // Structural formulas become a picture; formula parts (root signs, arrows) are filled shapes, clipped like on screen.
+      if (el.classList.contains('fx-mol')) ops.push(Object.assign({ k: 'mol', el, color: cs.color }, b));
+      else if (el.closest('.katex')) {
+        const clip = { x: b.x, y: b.y, w: b.w, h: b.h };
+        for (let p = el.parentElement; p && p !== pr; p = p.parentElement) {
+          if (getComputedStyle(p).overflowX === 'visible') { if (p.classList.contains('katex')) break; continue; }
+          const q = box(p), x0 = Math.max(clip.x, q.x), y0 = Math.max(clip.y, q.y);
+          clip.w = Math.max(0, Math.min(clip.x + clip.w, q.x + q.w) - x0); clip.h = Math.max(0, Math.min(clip.y + clip.h, q.y + q.h) - y0); clip.x = x0; clip.y = y0;
+        }
+        ops.push(Object.assign({ k: 'kx', el, color: cs.color, clip }, b));
+      } else ops.push(Object.assign({ k: 'icon', el, color: cs.color, lw: parseFloat(cs.strokeWidth) || 2 }, b));
+      continue;
+    }
     if (tag === 'img') { ops.push(Object.assign({ k: 'img', el, r }, b)); continue; }
     if (visible(cs.backgroundColor)) ops.push(Object.assign({ k: 'fill', color: cs.backgroundColor, r }, b));
     const sides = ['Top', 'Right', 'Bottom', 'Left'].map(s => ({ s, w: cs['border' + s + 'Style'] === 'none' ? 0 : parseFloat(cs['border' + s + 'Width']) || 0, c: cs['border' + s + 'Color'] }));
@@ -177,6 +194,14 @@ function roundPath(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 const fontAscent = {};
+// A structural formula as an image for the PDF: the SVG with its colour filled in, at three times the size for sharp lines.
+function molImage(o) {
+  const c = o.el.cloneNode(true);
+  c.removeAttribute('style'); c.setAttribute('width', Math.round(o.w * 3)); c.setAttribute('height', Math.round(o.h * 3));
+  const src = new XMLSerializer().serializeToString(c).replace(/currentColor/g, o.color);
+  const img = new Image();
+  return new Promise(res => { img.onload = img.onerror = () => res(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); }).then(() => { o.img = img; });
+}
 function drawOp(ctx, o) {
   if (o.k === 'fill') { ctx.fillStyle = o.color; roundPath(ctx, o.x, o.y, o.w, o.h, o.r); ctx.fill(); }
   else if (o.k === 'stroke') { ctx.strokeStyle = o.color; ctx.lineWidth = o.lw; roundPath(ctx, o.x + o.lw / 2, o.y + o.lw / 2, o.w - o.lw, o.h - o.lw, o.r - o.lw / 2); ctx.stroke(); }
@@ -188,6 +213,24 @@ function drawOp(ctx, o) {
   } else if (o.k === 'img') {
     ctx.save(); roundPath(ctx, o.x, o.y, o.w, o.h, o.r); ctx.clip();
     try { ctx.drawImage(o.el, o.x, o.y, o.w, o.h); } catch (e) {}
+    ctx.restore();
+  } else if (o.k === 'mol') {
+    try { if (o.img && o.img.naturalWidth) ctx.drawImage(o.img, o.x, o.y, o.w, o.h); } catch (e) {}
+  } else if (o.k === 'kx') {
+    const vb = (o.el.getAttribute('viewBox') || '0 0 ' + o.w + ' ' + o.h).split(/[\s,]+/).map(Number);
+    const par = (o.el.getAttribute('preserveAspectRatio') || 'xMidYMid meet').split(/\s+/);
+    let sx = o.w / vb[2], sy = o.h / vb[3];
+    if (par[0] !== 'none') sx = sy = par[1] === 'slice' ? Math.max(sx, sy) : Math.min(sx, sy);
+    const off = (a, free) => /Max/.test(a) ? free : /Mid/.test(a) ? free / 2 : 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(o.clip.x, o.clip.y, o.clip.w, o.clip.h); ctx.clip();
+    ctx.translate(o.x + off((par[0] || '').slice(0, 4), o.w - vb[2] * sx), o.y + off((par[0] || '').slice(4), o.h - vb[3] * sy));
+    ctx.scale(sx, sy); ctx.translate(-vb[0], -vb[1]);
+    ctx.fillStyle = ctx.strokeStyle = o.color;
+    o.el.querySelectorAll('path').forEach(p => ctx.fill(new Path2D(p.getAttribute('d') || '')));
+    o.el.querySelectorAll('line').forEach(l => {
+      const g = n => parseFloat(l.getAttribute(n)) || 0;
+      ctx.lineWidth = g('stroke-width') || 1; ctx.beginPath(); ctx.moveTo(g('x1'), g('y1')); ctx.lineTo(g('x2'), g('y2')); ctx.stroke();
+    });
     ctx.restore();
   } else if (o.k === 'icon') {
     const vb = (o.el.getAttribute('viewBox') || '0 0 24 24').split(/[\s,]+/).map(Number);

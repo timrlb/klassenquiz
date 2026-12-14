@@ -9,7 +9,7 @@ function renderOptions(box, item, reveal) {
   if (!list.length) { box.classList.add('hidden'); return; }
   box.className = 'qopts' + (reveal ? ' reveal' : '') + (tf ? ' tf' : '');
   list.forEach((o, i) => box.append(h('div', { class: 'qopt' + (reveal ? (o.ok ? ' right' : ' wrong') : ''), style: '--ac:' + (tf ? ['#10b981', '#ef4444'][i] : ANSWER_COLORS[i]) },
-    tf ? null : h('span', { class: 'qopt-key' }, 'ABCD'[i]), h('span', { class: 'qopt-text' }, o.t), reveal && o.ok ? icon('check', 'qopt-ok') : null)));
+    tf ? null : h('span', { class: 'qopt-key' }, 'ABCD'[i]), h('span', { class: 'qopt-text' }, tf ? o.t : fx(o.t)), reveal && o.ok ? icon('check', 'qopt-ok') : null)));
 }
 let qTiming = null;
 function openQuestion(id, fromEl, skipReveal, backSide) {
@@ -29,20 +29,22 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   $('questionValue').textContent = valText; $('answerValue').textContent = valText;
   $('jokerNotice').textContent = '★ ' + tg('jokerX2'); $('jokerNotice').classList.toggle('hidden', !joker);
   const qt = $('questionText'), hasQ = !!item.q.trim();
-  qt.textContent = hasQ ? item.q : (item.img ? '' : tg('emptyQuestion'));
+  if (hasQ) setFx(qt, item.q); else qt.textContent = item.img ? '' : tg('emptyQuestion');
   qt.classList.toggle('placeholder', !hasQ); qt.classList.toggle('hidden', !hasQ && !!item.img);
-  sizeClass(qt, item.q.length);
+  sizeClass(qt, fxText(item.q).length);
   setImg($('questionImage'), item.img);
   renderOptions($('questionOpts'), item, false);
   // Back side
   const at = $('answerText'), note = $('answerNote'); $('answerLabel').textContent = tg('solution');
   if (item.type === 'open') {
-    at.textContent = item.a.trim() ? item.a : (item.aimg ? '' : tg('noAnswer')); at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
-    sizeClass(at, item.a.length); note.classList.add('hidden');
+    if (item.a.trim()) setFx(at, item.a); else at.textContent = item.aimg ? '' : tg('noAnswer');
+    at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
+    sizeClass(at, fxText(item.a).length); note.classList.add('hidden');
   } else {
     const right = item.type === 'tf' ? (item.tf === null ? '' : tg(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
-    at.textContent = right || tg('noAnswer'); at.classList.remove('hidden'); sizeClass(at, right.length);
-    note.textContent = item.a; note.classList.toggle('hidden', !item.a.trim());
+    if (right) setFx(at, right); else at.textContent = tg('noAnswer');
+    at.classList.remove('hidden'); sizeClass(at, fxText(right).length);
+    setFx(note, item.a); note.classList.toggle('hidden', !item.a.trim());
   }
   renderOptions($('answerOpts'), item, true);
   setImg($('answerImage'), item.aimg);

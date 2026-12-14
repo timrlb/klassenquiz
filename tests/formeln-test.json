@@ -1,0 +1,71 @@
+{
+ "app": "classroom-quiz",
+ "format": 2,
+ "quiz": {
+  "topic": "Formeln, Chemie und Code (Test)",
+  "lang": "de",
+  "points": [
+   100
+  ],
+  "categories": [
+   {
+    "name": "Potenzen",
+    "items": [
+     {
+      "type": "mc",
+      "q": "Welcher Bruch entspricht \\(5^{-2}\\)?",
+      "a": "\\(5^{-2} = \\frac{1}{5^2} = \\frac{1}{25}\\)",
+      "opts": [
+       {
+        "t": "\\(\\frac{1}{25}\\)",
+        "ok": true
+       },
+       {
+        "t": "\\(-25\\)",
+        "ok": false
+       },
+       {
+        "t": "\\(\\frac{1}{10}\\)",
+        "ok": false
+       },
+       {
+        "t": "\\(-\\frac{1}{25}\\)",
+        "ok": false
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Gleichungen",
+    "items": [
+     {
+      "type": "open",
+      "q": "Löse die quadratische Gleichung:\n\\[x^2 - 5x + 6 = 0\\]",
+      "a": "\\(x_1 = 2\\) und \\(x_2 = 3\\)\nmit \\(x_{1,2} = \\frac{5}{2} \\pm \\sqrt{\\frac{25}{4} - 6}\\)"
+     }
+    ]
+   },
+   {
+    "name": "Chemie",
+    "items": [
+     {
+      "type": "open",
+      "q": "Welcher Stoff ist hier abgebildet?\n\\smiles{CCO}",
+      "a": "Ethanol \\ce{C2H5OH}\nVerbrennung: \\ce{C2H5OH + 3O2 -> 2CO2 + 3H2O}"
+     }
+    ]
+   },
+   {
+    "name": "Informatik",
+    "items": [
+     {
+      "type": "open",
+      "q": "Was gibt dieses Programm aus?\n```python\nsumme = 0\nfor i in range(1, 4):\n    summe += i  # aufaddieren\nprint(\"Summe:\", summe)\n```",
+      "a": "`Summe: 6`  (1 + 2 + 3)"
+     }
+    ]
+   }
+  ]
+ }
+}

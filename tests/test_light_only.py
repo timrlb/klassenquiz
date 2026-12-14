@@ -31,7 +31,9 @@ async def main():
         helper = await (await b.new_context()).new_page()
         lum = lambda png: helper.evaluate(LUM, base64.b64encode(png).decode())
         html = open(ROOT / 'index.html', encoding='utf-8').read()
-        check(errors, 'no dark variants in the built app', 'prefers-color-scheme' not in html and 'inverted-colors' not in html)
+        # The app's CSS and code (the bundled code highlighter lists every CSS media feature for its CSS grammar, that does not count)
+        own = html.split('<style>', 1)[1].split('</style>', 1)[0] + html.split('\nconst VENDOR = {', 1)[0] + html.split("\n};\n'use strict';", 1)[1]
+        check(errors, 'no dark variants in the built app', 'prefers-color-scheme' not in own and 'inverted-colors' not in own)
 
         light = await b.new_context(viewport={'width':1366,'height':1024}, color_scheme='light', locale='de-DE')
         lp = await light.new_page(); await lp.goto(URL); await ready(lp)

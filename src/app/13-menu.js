@@ -103,8 +103,21 @@ const PAGES = {
       sumTimers.set(it.id, setTimeout(() => { const host = els.get(it.id), pos = itemIndex.get(it.id); if (host && pos && host.firstChild && host.firstChild.classList.contains('qsum')) host.firstChild.replaceWith(summary(it, pos.r)); }, 200));
     }
     function editor(it, c) {
-      const q = h('textarea', { class: 'inp', rows: 2, maxlength: String(Math.max(LIMITS.q, it.q.length)), placeholder: t('questionPh'), oninput: e => { it.q = e.target.value; grow(e.target); markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); } }); q.value = it.q;
-      const a = h('textarea', { class: 'inp', rows: 2, maxlength: String(Math.max(LIMITS.a, it.a.length)), placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: e => { it.a = e.target.value; grow(e.target); markQuiz(); refreshSum(it); } }); a.value = it.a;
+      const q = h('textarea', { class: 'inp', rows: 2, maxlength: String(Math.max(LIMITS.q, it.q.length)), placeholder: t('questionPh'), oninput: e => { it.q = e.target.value; grow(e.target); markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); } }); q.value = it.q;
+      const a = h('textarea', { class: 'inp', rows: 2, maxlength: String(Math.max(LIMITS.a, it.a.length)), placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: e => { it.a = e.target.value; grow(e.target); markQuiz(); refreshSum(it); prevSoon(); } }); a.value = it.a;
+      // Preview of formulas, structures and code, only while the texts contain any (with a note on what cannot be read).
+      const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
+      const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
+      function drawPrev() {
+        const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
+        prev.classList.toggle('hidden', !texts.some(hasFx)); if (prev.classList.contains('hidden')) { prev.replaceChildren(); return; }
+        const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : t('fxErrFormula', { src: e.src, err: e.err })))];
+        prev.replaceChildren(h('div', { class: 'fx-prev-label' }, t('fxPreview')),
+          it.q.trim() ? h('div', { class: 'fx-prev-part' }, fx(it.q)) : null,
+          opts.length ? h('div', { class: 'fx-prev-part' }, it.opts.map((o, i) => o.t.trim() ? h('span', { class: 'fx-prev-opt' + (o.ok ? ' ok' : '') }, h('span', { class: 'fx-prev-key' }, 'ABCD'[i] + (o.ok ? ' ✓' : '')), h('span', null, fx(o.t))) : null)) : null,
+          it.a.trim() ? h('div', { class: 'fx-prev-part' }, fx(it.a)) : null,
+          errs.length ? h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))) : null);
+      }
       const typeSeg = h('div', { class: 'seg seg-sm typebar', role: 'group', 'aria-label': t('typeLabel') }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) =>
         h('button', { class: 'segbtn' + (it.type === k ? ' active' : ''), onclick: () => {
           if (it.type === k) return; it.type = k;
@@ -118,10 +131,10 @@ const PAGES = {
         const draw = () => {
           list.replaceChildren();
           it.opts.forEach((o, i) => {
-            const inp = h('input', { class: 'inp', value: o.t, maxlength: String(LIMITS.opt), placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: e => { o.t = e.target.value; markQuiz(); refreshSum(it); } });
-            const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); } }, icon('check'), t('correctShort'));
+            const inp = h('input', { class: 'inp', value: o.t, maxlength: String(LIMITS.opt), placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: e => { o.t = e.target.value; markQuiz(); refreshSum(it); prevSoon(); } });
+            const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('check'), t('correctShort'));
             list.append(h('div', { class: 'mcopt' }, h('span', { class: 'mckey', style: '--ac:' + ANSWER_COLORS[i] }, 'ABCD'[i]), inp, ok,
-              it.opts.length > 2 ? h('button', { class: 'sbtn sm danger', 'aria-label': t('delete'), title: t('delete'), onclick: () => { it.opts.splice(i, 1); markQuiz(); draw(); refreshSum(it); } }, icon('x')) : null));
+              it.opts.length > 2 ? h('button', { class: 'sbtn sm danger', 'aria-label': t('delete'), title: t('delete'), onclick: () => { it.opts.splice(i, 1); markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('x')) : null));
           });
           if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', style: 'margin:0 0 12px', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
         };
@@ -152,11 +165,11 @@ const PAGES = {
         draw(); return row;
       }
       const idx = order.indexOf(it.id);
-      const box = h('div', { class: 'qedit' }, typeSeg, fieldC(t('questionLabel'), q, LIMITS.q), picker(t('questionImage'), 'img'), ansArea, picker(t('answerImage'), 'aimg'),
+      const box = h('div', { class: 'qedit' }, typeSeg, fieldC(t('questionLabel'), q, LIMITS.q, h('small', { class: 'field-hint' }, t('fxHint'))), picker(t('questionImage'), 'img'), ansArea, prev, picker(t('answerImage'), 'aimg'),
         h('div', { class: 'qedit-actions' },
           h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
           idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));
-      setTimeout(() => { grow(q); grow(a); }, 0);
+      setTimeout(() => { grow(q); grow(a); }, 0); drawPrev();
       return { box, focus: () => { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } } };
     }
     function rebuild(id, focus) {

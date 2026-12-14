@@ -5,6 +5,7 @@
 :root{color-scheme:only light;--vh:100vh;
   --fnum:"KQ Num",var(--f);
   --f:"KQ Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fmono:"KQ Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --bg:#f4f4fb;--ink:#1c1b3f;--ink2:#4a4d6e;--muted:#646883;--line:rgba(28,27,63,.08);
   /* Structure: one indigo family. Gold is reserved for rewards (joker, lead, winner). */
   --g1:#202973;--g2:#2835a4;--g3:#394de7;--brand:linear-gradient(120deg,#2835a4,#394de7 60%,#506cf3);
@@ -415,6 +416,41 @@ body.ready .app{opacity:1}
 .k-sol-label .ico{width:15px;height:15px}
 .k-ans{font-size:16px;font-weight:850;color:var(--ink);line-height:1.4;white-space:pre-line}
 .k-note{font-size:14px;color:var(--ink2);line-height:1.45;white-space:pre-line}
+
+/* ---------- formulas, structures and code in quiz texts (01b-formula.js) ---------- */
+/* Formulas take the weight of the text around them (bold on the card), structures and code scale with its size. */
+.fx-m,.fx-pre,.fx-c{letter-spacing:0}
+.fx-m .katex{font-weight:inherit}
+.fx-d{display:block;text-align:center;margin:.15em 0}
+.fx-d .katex-display{margin:0}
+.fx-s{display:inline-block;vertical-align:middle;max-width:100%;margin:.08em .12em;--mol:1.1em}
+.fx-mol{display:block;max-width:100%;height:auto;overflow:visible}
+.fx-c{font-family:var(--fmono);font-size:.9em;padding:0 .2em;border-radius:.22em;background:rgba(40,53,164,.08);white-space:pre-wrap;font-variant-ligatures:none}
+/* Code blocks: as large as the longest line allows (character width .6em), at most --code, then the lines wrap. */
+.fx-pre{display:block;container-type:inline-size;margin:.25em 0;padding:.5em .7em;border-radius:14px;background:var(--surface2);box-shadow:inset 0 0 0 1px rgba(28,27,63,.1);text-align:left}
+.fx-code{display:block;font-family:var(--fmono);font-size:clamp(10px,calc(100cqw / (var(--cols) * .6 + .4)),var(--code,.92em));line-height:1.42;white-space:pre-wrap;tab-size:4;font-variant-ligatures:none;overflow-wrap:anywhere}
+.qtext,.atext{--code:.62em}
+.qtext .fx-s,.atext .fx-s{--mol:1.9em}
+.k-body .fx-s{--mol:2.1em}
+.k-body .fx-d .katex-display>.katex{text-align:left}
+.fx-code .hljs-keyword,.fx-code .hljs-selector-tag,.fx-code .hljs-literal,.fx-code .hljs-name,.fx-code .hljs-doctag{color:var(--g2);font-weight:700}
+.fx-code .hljs-string,.fx-code .hljs-regexp,.fx-code .hljs-selector-attr,.fx-code .hljs-template-tag,.fx-code .hljs-meta .hljs-string{color:#0b7a3e}
+.fx-code .hljs-number,.fx-code .hljs-meta,.fx-code .hljs-symbol,.fx-code .hljs-bullet{color:#b0460c}
+.fx-code .hljs-comment,.fx-code .hljs-quote{color:var(--muted);font-style:italic}
+.fx-code .hljs-title,.fx-code .hljs-section,.fx-code .hljs-selector-id,.fx-code .hljs-selector-class{color:#a3236f}
+.fx-code .hljs-built_in,.fx-code .hljs-type,.fx-code .hljs-title.class_{color:#0b6b87}
+.fx-code .hljs-attr,.fx-code .hljs-attribute,.fx-code .hljs-variable,.fx-code .hljs-template-variable,.fx-code .hljs-property{color:#8a4b0b}
+.fx-code .hljs-params,.fx-code .hljs-subst{color:inherit}
+/* Editor preview */
+.fx-prev{margin:-4px 0 14px;padding:10px 14px 12px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.fx-prev-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fx-prev-part+.fx-prev-part{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.fx-prev-opt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400;color:var(--ink2)}
+.fx-prev-opt.ok{font-weight:800;color:var(--ink)}
+.fx-prev-key{flex:none;min-width:2.4em;color:var(--muted)}
+.fx-prev-opt.ok .fx-prev-key{color:var(--okd)}
+.fx-prev .fx-err{color:#c02a2f;text-decoration:underline wavy;text-underline-offset:3px}
+.fx-prev-errs{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;font-weight:400;line-height:1.4;color:#b4232a;white-space:normal}
 .k-opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;max-width:760px}
 @media(max-width:600px){.k-opts{grid-template-columns:1fr}}
 .k-opts li{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--muted);line-height:1.35}
@@ -663,6 +699,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 #printable .k-sol-label .ico{width:9pt;height:9pt}
 #printable .k-ans{font-size:10.5pt;font-weight:800;color:#111}
 #printable .k-note{font-size:9.5pt;color:#333}
+#printable .fx-pre{background:none;box-shadow:none;border:.75pt solid #bbb;border-radius:4pt;padding:3pt 6pt}
+#printable .fx-c{background:none;padding:0}
 #printable .k-opts{grid-template-columns:1fr 1fr;gap:1pt 14pt}
 #printable .k-opts li{font-size:10pt;color:#666}
 #printable .k-opts li.ok{color:#111;font-weight:800}

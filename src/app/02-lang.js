@@ -38,7 +38,7 @@ const LANG_HINTS = {
   es: 'el los las y es una del por para con se lo no está son cuál qué verdadero falso'
 };
 function guessLang(q) {
-  const words = (q.topic + ' ' + q.categories.map(c => c.name + ' ' + c.items.map(it => it.q + ' ' + (it.opts || []).map(o => o.t).join(' ')).join(' ')).join(' ')).toLowerCase().match(/[a-zäöüßàâçéèêëîïôûùœñáíóú]+/g) || [];
+  const words = (q.topic + ' ' + q.categories.map(c => c.name + ' ' + c.items.map(it => fxText(it.q) + ' ' + (it.opts || []).map(o => fxText(o.t)).join(' ')).join(' ')).join(' ')).toLowerCase().match(/[a-zäöüßàâçéèêëîïôûùœñáíóú]+/g) || [];
   const score = {}, sets = {};
   LANGS.forEach(l => { score[l] = 0; sets[l] = new Set(LANG_HINTS[l].split(' ')); });
   words.forEach(w => LANGS.forEach(l => { if (sets[l].has(w)) score[l]++; }));
