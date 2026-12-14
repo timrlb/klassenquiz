@@ -111,7 +111,8 @@ function molMarkup(code) {
   return fxCached('s' + code, () => {
     try {
       const SD = lib('smiles', 'SmilesDrawer'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const drawer = new SD.SvgDrawer({ scale: 1, bondThickness: 1.7, bondLength: 30, compactDrawing: false, fontSizeLarge: 13, fontSizeSmall: 8, padding: 4, themes: { kq: MOL_THEME } });
+      // H atoms only where the SMILES writes them as atoms ([H], Valenzstrichformel); otherwise stereo centres stay uncluttered.
+      const drawer = new SD.SvgDrawer({ scale: 1, bondThickness: 1.7, bondLength: 30, compactDrawing: false, explicitHydrogens: code.indexOf('[H]') >= 0, fontSizeLarge: 13, fontSizeSmall: 8, padding: 4, themes: { kq: MOL_THEME } });
       let err = null;
       SD.parse(code, tree => drawer.draw(tree, svg, 'kq'), e => { err = e || 'SMILES'; });
       const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
@@ -206,4 +207,19 @@ function fxStatic(root) {
     const d = el.classList.contains('fx-d');
     try { el.innerHTML = lib('katex', 'katex').renderToString(texInline(texFor(el.getAttribute('data-tex'), quiz.lang), d), { displayMode: d, output: 'mathml', throwOnError: false, strict: 'ignore' }); } catch (e) {}
   });
+}
+// A formula wider than its line gets smaller (down to 30 %), so nothing is cut off at the edge of the card or page.
+// Line breaks come first: KaTeX may break after = and +; only a part that cannot break is scaled.
+function fitFx(root) {
+  for (const el of root.querySelectorAll('.fx-m')) {
+    el.style.fontSize = '';
+    let box = el.parentElement;
+    while (box && box !== root && /^inline/.test(getComputedStyle(box).display)) box = box.parentElement;
+    if (!box) continue;
+    // Measured without the card's zoom animation (rects are scaled, clientWidth is not).
+    const cs = getComputedStyle(box), avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const zoom = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 1;
+    const k = el.querySelector('.katex'), wide = k && zoom > 0 ? Math.max(0, ...Array.from(k.getClientRects(), r => r.width)) / zoom : 0;
+    if (avail > 0 && wide > avail + 0.5) el.style.fontSize = Math.max(0.3, Math.floor(avail / wide * 100) / 100) + 'em';
+  }
 }

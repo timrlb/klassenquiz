@@ -2675,7 +2675,8 @@ function molMarkup(code) {
   return fxCached('s' + code, () => {
     try {
       const SD = lib('smiles', 'SmilesDrawer'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const drawer = new SD.SvgDrawer({ scale: 1, bondThickness: 1.7, bondLength: 30, compactDrawing: false, fontSizeLarge: 13, fontSizeSmall: 8, padding: 4, themes: { kq: MOL_THEME } });
+      // H atoms only where the SMILES writes them as atoms ([H], Valenzstrichformel); otherwise stereo centres stay uncluttered.
+      const drawer = new SD.SvgDrawer({ scale: 1, bondThickness: 1.7, bondLength: 30, compactDrawing: false, explicitHydrogens: code.indexOf('[H]') >= 0, fontSizeLarge: 13, fontSizeSmall: 8, padding: 4, themes: { kq: MOL_THEME } });
       let err = null;
       SD.parse(code, tree => drawer.draw(tree, svg, 'kq'), e => { err = e || 'SMILES'; });
       const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
@@ -2770,6 +2771,21 @@ function fxStatic(root) {
     const d = el.classList.contains('fx-d');
     try { el.innerHTML = lib('katex', 'katex').renderToString(texInline(texFor(el.getAttribute('data-tex'), quiz.lang), d), { displayMode: d, output: 'mathml', throwOnError: false, strict: 'ignore' }); } catch (e) {}
   });
+}
+// A formula wider than its line gets smaller (down to 30 %), so nothing is cut off at the edge of the card or page.
+// Line breaks come first: KaTeX may break after = and +; only a part that cannot break is scaled.
+function fitFx(root) {
+  for (const el of root.querySelectorAll('.fx-m')) {
+    el.style.fontSize = '';
+    let box = el.parentElement;
+    while (box && box !== root && /^inline/.test(getComputedStyle(box).display)) box = box.parentElement;
+    if (!box) continue;
+    // Measured without the card's zoom animation (rects are scaled, clientWidth is not).
+    const cs = getComputedStyle(box), avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const zoom = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 1;
+    const k = el.querySelector('.katex'), wide = k && zoom > 0 ? Math.max(0, ...Array.from(k.getClientRects(), r => r.width)) / zoom : 0;
+    if (avail > 0 && wide > avail + 0.5) el.style.fontSize = Math.max(0.3, Math.floor(avail / wide * 100) / 100) + 'em';
+  }
 }
 // ----------------------------------------------------------------- i18n
 // The app's name is the same in every language.
@@ -3623,11 +3639,19 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   setImg($('answerImage'), item.aimg);
   $('customAward').classList.add('hidden');
   renderAwards(); show($('quizOverlay')); renderPuCard();
+  fitCardFx();
   $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
   zoomIn(card, fromEl); Sound.play('open');
   startTimer();
 }
+// Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
+function fitCardFx() {
+  const card = $('qcard'); if (!card.querySelector('.fx-m')) return;
+  fitFx(card);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('quizOverlay').classList.contains('active')) fitFx(card); });
+}
+window.addEventListener('resize', debounce(() => { if ($('quizOverlay').classList.contains('active')) fitCardFx(); }, 150));
 // Question and answer share the same three text sizes.
 function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
@@ -4610,6 +4634,7 @@ async function keyPages(scale, each) {
     const pr = root.getElementById('printable');
     void pr.offsetHeight;
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    fitFx(pr);
     await Promise.all(Array.from(pr.querySelectorAll('img'), im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
     const { ops, units, height } = keyDrawOps(pr);
     await Promise.all(ops.filter(o => o.k === 'mol').map(molImage));
@@ -4814,7 +4839,7 @@ function prepareKeyPdf() {
   return job;
 }
 function openTeacherKey() {
-  buildKeys(); show($('teacherOverlay'));
+  buildKeys(); show($('teacherOverlay')); fitFx($('keylist'));
   if (printBlocked()) setTimeout(() => { if ($('teacherOverlay').classList.contains('active')) prepareKeyPdf(); }, 450);
 }
 function sharePdf(file, late) {
@@ -5641,7 +5666,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, htmlTableToTsv, aiPrompt, render() { renderTeams(); renderBoard(); } };
+    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, render() { renderTeams(); renderBoard(); } };
 }
 boot();
 })();

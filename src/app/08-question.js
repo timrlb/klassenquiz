@@ -50,11 +50,19 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   setImg($('answerImage'), item.aimg);
   $('customAward').classList.add('hidden');
   renderAwards(); show($('quizOverlay')); renderPuCard();
+  fitCardFx();
   $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
   zoomIn(card, fromEl); Sound.play('open');
   startTimer();
 }
+// Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
+function fitCardFx() {
+  const card = $('qcard'); if (!card.querySelector('.fx-m')) return;
+  fitFx(card);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('quizOverlay').classList.contains('active')) fitFx(card); });
+}
+window.addEventListener('resize', debounce(() => { if ($('quizOverlay').classList.contains('active')) fitCardFx(); }, 150));
 // Question and answer share the same three text sizes.
 function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }

@@ -83,6 +83,15 @@ async def main():
             check(errors, 'answer %d: set, no source visible' % (n + 1), back['fx'] >= 1 and '\\(' not in back['text'] and '\\ce' not in back['text'], back)
             if n < 3: await pg.locator('.award-btn').first.click(); await wait(1300)
             else: await pg.click('#closeQuestion'); await wait(600)  # the last one stays open, so no ceremony starts
+        # Hydrogens: only drawn as atoms where the SMILES writes [H] (stereo centres of a sugar stay clean)
+        hs = await pg.evaluate('''() => ['\\\\smiles{OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O}', '\\\\smiles{[H]OC([H])([H])[H]}'].map(s => {
+          const d = document.createElement('div'); d.append(__cq.fx(s)); return [...d.querySelectorAll('text')].filter(t => t.textContent === 'H').length; })''')
+        check(errors, 'H atoms only where written', hs == [0, 4], hs)
+        # A long reaction in a narrow line: smaller instead of cut off
+        fit = await pg.evaluate('''() => { const d = document.createElement('h2'); d.className = 'qtext'; d.style.cssText = 'width:420px;position:fixed;left:0;top:0';
+          d.append(__cq.fx('\\\\ce{C6H12O6 + 6O2 -> 6CO2 + 6H2O}')); document.body.append(d); const w0 = d.querySelector('.katex').getBoundingClientRect().width;
+          __cq.fitFx(d); const r = d.querySelector('.katex').getBoundingClientRect(), out = [Math.round(w0), Math.round(r.width), d.querySelector('.fx-m').style.fontSize]; d.remove(); return out; }''')
+        check(errors, 'long formula shrinks to fit its line', fit[0] > 420 and fit[1] <= 421 and fit[2].endswith('em'), fit)
         fonts = await pg.evaluate('[document.fonts.check("700 20px \\"KQ Mono\\""), document.fonts.check("20px KaTeX_Main"), document.fonts.check("bold 20px KaTeX_Main")]')
         check(errors, 'code and formula fonts embedded and loaded', all(fonts), fonts)
 

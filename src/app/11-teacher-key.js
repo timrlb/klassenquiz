@@ -92,6 +92,7 @@ async function keyPages(scale, each) {
     const pr = root.getElementById('printable');
     void pr.offsetHeight;
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    fitFx(pr);
     await Promise.all(Array.from(pr.querySelectorAll('img'), im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {})));
     const { ops, units, height } = keyDrawOps(pr);
     await Promise.all(ops.filter(o => o.k === 'mol').map(molImage));
@@ -296,7 +297,7 @@ function prepareKeyPdf() {
   return job;
 }
 function openTeacherKey() {
-  buildKeys(); show($('teacherOverlay'));
+  buildKeys(); show($('teacherOverlay')); fitFx($('keylist'));
   if (printBlocked()) setTimeout(() => { if ($('teacherOverlay').classList.contains('active')) prepareKeyPdf(); }, 450);
 }
 function sharePdf(file, late) {
