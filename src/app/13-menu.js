@@ -47,7 +47,7 @@ function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h(
 // A text field with "＋ Einfügen" (formulas, structures, code, characters; 13b-fxedit.js) in its head row.
 function fieldFx(label, el, max, hint) {
   fxTrack(el);
-  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), h('span', { class: 'field-tools' }, fxBar(() => el), counter(el, max))), el, hint || null);
+  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), counter(el, max)), h('div', { class: 'fx-box' }, fxBar(() => el), el), hint || null);
 }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
@@ -148,7 +148,7 @@ const PAGES = {
           if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', style: 'margin:0 0 12px', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
         };
         draw();
-        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect')), h('span', { class: 'field-tools' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt]))), list), fieldFx(t('explanation'), a, LIMITS.a));
+        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect'))), h('div', { class: 'fx-box fx-box-list' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt]), list)), fieldFx(t('explanation'), a, LIMITS.a));
       } else if (it.type === 'tf') {
         const seg = h('div', { class: 'seg' });
         const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };

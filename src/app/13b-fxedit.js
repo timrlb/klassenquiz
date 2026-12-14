@@ -1,16 +1,15 @@
 // ------------------------------------------------------------ editor: insert and correct formulas, structures, code, characters
-// Concept (Tim, Dec 2026): teachers without LaTeX knowledge insert a formula, a unit, a chemical equation, a structural formula,
-// program code or special characters through "＋ Einfügen" next to the text field, and fix a single one by tapping it in the
+// Concept (Tim, Dec 2026): teachers without LaTeX knowledge insert a formula, a chemical equation or structural formula,
+// program code or special characters through the tool bar on the text field, and fix a single one by tapping it in the
 // preview. The quiz keeps storing plain text in the notation of 01b-formula.js, so nothing changes for saved quizzes, export or
 // the AI import. Every editor shows a live preview the way the card shows it on the projector.
-const FX_KINDS = ['formula', 'unit', 'chem', 'mol', 'code', 'chars'];
-const FX_TILE = { formula: 'x²', unit: 'm/s', chem: 'H₂O', mol: '', code: '</>', chars: 'Ωé' };
+// Tim, 14.12.2026 after the first test: four tools only (Formel, Chemie, Code, Sonderzeichen) as a bar on the field itself,
+// no subject names, no unit tool (units are typed as text), structures as a tab of "Chemie" (list only), code language and
+// inline/block chosen automatically.
+const FX_KINDS = ['formula', 'chem', 'code', 'chars'];
+const FX_TILE = { formula: '√x', chem: 'H₂O', code: '</>', chars: 'Ωé' };
 const tk = (prefix, k) => t(prefix + k); // keys chosen in code, listed in tools/check_i18n.js
-const FX_RECENT = 'klassenquiz-fx-recent'; // the two kinds used last on this device (quick buttons), not quiz data
-const FX_HEX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 9.2v5.6M12 18.4l4.6-2.7M16.6 8.3L12 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-function fxTileGlyph(kind) { const g = h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }); if (kind === 'mol') g.innerHTML = FX_HEX; else g.textContent = FX_TILE[kind]; return g; }
-function fxRecent() { try { return (JSON.parse(localStorage.getItem(FX_RECENT)) || []).filter(k => FX_KINDS.includes(k)).slice(0, 2); } catch (e) { return []; } }
-function fxRemember(kind) { try { localStorage.setItem(FX_RECENT, JSON.stringify([kind, ...fxRecent().filter(k => k !== kind)].slice(0, 2))); } catch (e) {} }
+function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }, FX_TILE[kind]); }
 
 // ---- the text field: remember the cursor, insert at it, replace one part
 function fxTrack(field) {
@@ -51,10 +50,10 @@ function fxReplace(field, part, src) {
 // ---- which editor belongs to a part of the text (fxParse)
 function fxBraceEnd(s, from) { for (let d = 0, j = from; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) return j + 1; } return -1; }
 function fxKindOf(p) {
-  if (p.k === 'mol') return 'mol';
+  if (p.k === 'mol') return 'chem';
   if (p.k === 'code') return 'code';
   const m = p.tex.match(/^\\(ce|pu)\s*\{/);
-  if (m && fxBraceEnd(p.tex, m[0].length - 1) === p.tex.length) return m[1] === 'ce' ? 'chem' : 'unit';
+  if (m && fxBraceEnd(p.tex, m[0].length - 1) === p.tex.length) return 'chem'; // \pu (units) is mhchem too
   return 'formula';
 }
 function fxInner(tex) { const i = tex.indexOf('{'); return tex.slice(i + 1, -1); }
@@ -81,28 +80,17 @@ function fxEditPart(field, p) {
   fxDialog(kind, { part: p, single: field.tagName !== 'TEXTAREA' }).then(src => { if (src != null) fxReplace(field, p, src); });
 }
 
-// ---- "＋ Einfügen": quick buttons for the kinds used last, then the tile picker
+// ---- the tool bar on top of a text field (like the formatting bar of Word, Google Docs or Moodle): always visible
 function fxBar(getField) {
-  const bar = h('span', { class: 'fx-bar' });
   const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: f.tagName !== 'TEXTAREA' }).then(src => { if (src) fxInsert(f, src, kind === 'chars' ? null : fxIsBlock(src)); }); };
-  const draw = () => {
-    bar.replaceChildren(...fxRecent().map(k => h('button', { type: 'button', class: 'fx-quick', title: tk('fxKind_', k), 'aria-label': tk('fxKind_', k), onclick: () => open(k) }, fxTileGlyph(k))),
-      h('button', { type: 'button', class: 'fx-add', onclick: () => fxPicker().then(k => { if (k) open(k); }) }, icon('plus'), t('fxInsert')));
-  };
-  draw(); bar._redraw = draw;
-  return bar;
+  return h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') },
+    FX_KINDS.map(k => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick: () => open(k) }, fxTileGlyph(k), h('span', null, tk('fxKind_', k)))));
 }
 function fxIsBlock(src) { return /^```|^\\\[|^\$\$/.test(src); }
-function fxPicker() {
-  return modal({ cls: 'fxe-box fxe-pick', title: t('fxPickTitle'), dismiss: null,
-    body: h('div', { class: 'fxe-tiles' }, FX_KINDS.map(k => h('button', { type: 'button', class: 'fxe-tile', onclick: () => { if (modalClose) modalClose(k); } },
-      fxTileGlyph(k), h('b', null, tk('fxKind_', k)), h('small', null, tk('fxSubj_', k))))),
-    actions: [{ label: t('cancel'), value: null }] });
-}
 // One frame for every kind: live preview at the top (like the card), the editor, "Abbrechen" and "Einfügen"/"Übernehmen".
 // Resolves with the new source text, '' to remove the part, or null when cancelled.
 function fxDialog(kind, o) {
-  const make = { formula: fxFormulaEditor, unit: fxUnitEditor, chem: fxChemEditor, mol: fxMolEditor, code: fxCodeEditor, chars: fxCharsEditor }[kind];
+  const make = { formula: fxFormulaEditor, chem: fxChemEditor, code: fxCodeEditor, chars: fxCharsEditor }[kind];
   const prev = h('div', { class: 'fxe-prev', 'aria-live': 'polite' }), note = h('div', { class: 'fxe-note' });
   let ed = null, result = null;
   const refresh = () => {
@@ -122,11 +110,9 @@ function fxDialog(kind, o) {
   } });
   const p = modal({ cls: 'fxe-box fxe-k-' + kind, title: tk('fxKind_', kind), focus: false, dismiss: null,
     body: [prev, note, ed.body], actions });
-  fxRemember(kind);
   setTimeout(() => { refresh(); if (ed.shown) ed.shown(); }, 0);
   return p.then(v => {
     if (ed.closed) ed.closed();
-    document.querySelectorAll('.fx-bar').forEach(b => b._redraw && b._redraw());
     return v === '__ok' ? result : v === '__rm' ? '' : null;
   });
 }
@@ -269,66 +255,86 @@ function fxFormulaEditor(part, ctx) {
   };
 }
 
-// ---- Einheit: number and unit from buttons (mhchem \pu)
-const FX_PREFIX = ['G', 'M', 'k', 'h', 'd', 'c', 'm', 'µ', 'n'];
-const FX_UNITS = ['m', 's', 'g', 'kg', 'N', 'J', 'W', 'Wh', 'V', 'A', 'Ω', 'Pa', 'bar', 'Hz', 'mol', 'K', '°C', 'L', 'h', 'min', 'eV', 'C', 'T', '%'];
-function fxUnitToPu(u) { return u.replace(/°C/g, '\\degree C').replace(/°/g, '\\degree ').replace(/Ω/g, '\\Omega ').replace(/[µμ]/g, '\\mu ').replace(/·/g, '*').replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, ' ').trim(); }
-function fxPuToUnit(u) { return u.replace(/\\degree\s*/g, '°').replace(/\\Omega\s*/g, 'Ω').replace(/\\mu\s*/g, 'µ').replace(/\*/g, '·').replace(/\^\{?-1\}?/g, '⁻¹').replace(/\^\{?-2\}?/g, '⁻²').replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³'); }
-function fxUnitEditor(part, ctx) {
-  let num = '', unit = '';
-  if (part) { const m = fxInner(part.tex).trim().match(/^([-+−]?[\d.,]+(?:\s*[eE][-+]?\d+)?)?\s*(.*)$/); num = (m && m[1]) || ''; unit = fxPuToUnit((m && m[2]) || ''); }
-  const n = h('input', { class: 'inp fxe-num', inputmode: 'decimal', value: num, placeholder: t('fxNumPh'), oninput: () => ctx.changed() });
-  const u = h('input', { class: 'inp fxe-unit', value: unit, placeholder: t('fxUnitPh'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
-  u.addEventListener('focus', () => { u._lastFocus = true; });
-  const put = s => fxTypeAt(u, s);
-  return {
-    body: h('div', null,
-      h('div', { class: 'fxe-row2' }, h('label', { class: 'field' }, h('span', null, t('fxNum')), n), h('label', { class: 'field fxe-grow' }, h('span', null, t('fxUnit')), u)),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxPrefixes'))), fxKeys(FX_PREFIX.map(p => [p, p]), put, 'small'),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxUnits'))), fxKeys(FX_UNITS.map(x => [x, x]), put),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxOps'))), fxKeys([['·', '·', t('fxTimes')], ['/', '/', t('fxPer')], ['²', '²'], ['³', '³'], ['⁻¹', '⁻¹'], ['( )', '()']], v => v === '()' ? fxTypeAt(u, '()', 1) : put(v), 'small')),
-    getSrc() { const a = n.value.trim().replace(/−/g, '-'), b = fxUnitToPu(u.value); return a || b ? '\\pu{' + [a, b].filter(Boolean).join(' ') + '}' : ''; },
-    shown() { fxFocus(part ? u : n); }
-  };
-}
-
-// ---- Chemie: type the equation as you would write it, the preview sets indices, charges and arrows (mhchem \ce)
+// ---- Chemie: two tabs. "Formel & Reaktion": type the equation as you would write it, the preview sets indices, charges and
+// arrows (mhchem \ce; an older \pu part keeps its command). "Strukturformel": a substance from the list (13c-moledit.js).
 function fxChemEditor(part, ctx) {
-  const inp = h('input', { class: 'inp fxe-chem', value: part ? fxInner(part.tex) : '', placeholder: '2H2 + O2 -> 2H2O', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
+  const isMol = !!part && part.k === 'mol', cmd = part && !isMol && /^\\pu/.test(part.tex) ? 'pu' : 'ce';
+  let tab = isMol ? 'mol' : 'eq', mol = isMol ? part.code : '';
+  const inp = h('input', { class: 'inp fxe-chem', value: part && !isMol ? fxInner(part.tex) : '', placeholder: '2H2 + O2 -> 2H2O', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
   const put = v => { const [s, back] = Array.isArray(v) ? v : [v, 0]; fxTypeAt(inp, s, back); };
+  const pEq = h('div', null, h('label', { class: 'field' }, h('span', null, t('fxChemLabel')), inp, h('small', { class: 'field-hint' }, t('fxChemHint'))),
+    h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxArrows'))),
+    fxKeys([['→', ' -> ', t('fxReacts')], ['⇌', ' <=> ', t('fxEquil')], ['→ mit Δ', ' ->[\\Delta] ', t('fxHeat')], ['+', ' + '], ['↑', ' ^', t('fxGas')], ['↓', ' v', t('fxPrecip')]], put),
+    h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxCharges'))),
+    fxKeys([['⁺', '^+'], ['⁻', '^-'], ['²⁺', '^2+'], ['²⁻', '^2-'], ['³⁺', '^3+'], ['³⁻', '^3-'], ['e⁻', 'e^-', t('fxElectron')], ['δ⁺', '^{\\delta+}'], ['δ⁻', '^{\\delta-}']], put, 'small'),
+    h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxStates'))),
+    fxKeys([['(s)', '(s)'], ['(l)', '(l)'], ['(g)', '(g)'], ['(aq)', '(aq)'], ['·', '*', t('fxAdduct')], ['[ ]', ['[]', 1]]], put, 'small'));
+  const pMol = fxMolPane(mol, s => { mol = s; ctx.changed(); });
+  const seg = fxSeg([['eq', t('fxChemEq')], ['mol', t('fxChemMol')]], tab, k => { tab = k; show(); ctx.changed(); if (k === 'eq') fxFocus(inp); });
+  function show() { pEq.classList.toggle('hidden', tab !== 'eq'); pMol.classList.toggle('hidden', tab !== 'mol'); }
+  show();
   return {
-    body: h('div', null, h('label', { class: 'field' }, h('span', null, t('fxChemLabel')), inp, h('small', { class: 'field-hint' }, t('fxChemHint'))),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxArrows'))),
-      fxKeys([['→', ' -> ', t('fxReacts')], ['⇌', ' <=> ', t('fxEquil')], ['→ mit Δ', ' ->[\\Delta] ', t('fxHeat')], ['+', ' + '], ['↑', ' ^', t('fxGas')], ['↓', ' v', t('fxPrecip')]], put),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxCharges'))),
-      fxKeys([['⁺', '^+'], ['⁻', '^-'], ['²⁺', '^2+'], ['²⁻', '^2-'], ['³⁺', '^3+'], ['³⁻', '^3-'], ['e⁻', 'e^-', t('fxElectron')], ['δ⁺', '^{\\delta+}'], ['δ⁻', '^{\\delta-}']], put, 'small'),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxStates'))),
-      fxKeys([['(s)', '(s)'], ['(l)', '(l)'], ['(g)', '(g)'], ['(aq)', '(aq)'], ['·', '*', t('fxAdduct')], ['[ ]', ['[]', 1]]], put, 'small')),
-    getSrc() { const v = inp.value.trim(); return v ? '\\ce{' + v + '}' : ''; },
-    shown() { fxFocus(inp); }
+    body: h('div', null, h('div', { class: 'fxe-seg' }, seg), pEq, pMol),
+    getSrc() { if (tab === 'mol') return mol ? '\\smiles{' + mol + '}' : ''; const v = inp.value.trim(); return v ? '\\' + cmd + '{' + v + '}' : ''; },
+    shown() { if (tab === 'eq') fxFocus(inp); }
   };
 }
 
-// ---- Code
-const FX_CODE_LANGS = [['', 'Automatisch'], ['python', 'Python'], ['java', 'Java'], ['javascript', 'JavaScript'], ['html', 'HTML'], ['css', 'CSS'], ['sql', 'SQL'], ['c', 'C'], ['cpp', 'C++'], ['csharp', 'C#'], ['php', 'PHP']];
+// ---- Code: language and inline/block are worked out (Tim: "Sprache einfach automatisch erkennen, oft Java oder Python";
+// a short one-liner goes into the sentence, several lines or a long line become a block). The window says what it found.
+const FX_CODE_INLINE_MAX = 40;
+const FX_LANG_NAMES = { python: 'Python', java: 'Java', javascript: 'JavaScript', html: 'HTML', css: 'CSS', sql: 'SQL', c: 'C', cpp: 'C++', csharp: 'C#', php: 'PHP' };
+function fxCodeGuess(code) {
+  // Clear signs first: short school snippets give highlight.js too little to go on (Java came out as C#, SQL as Java).
+  const c = code, has = re => re.test(c);
+  if (has(/^\s*(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE)\b/i)) return 'sql';
+  if (has(/<\?php/) || has(/^\s*\$\w+\s*=.*;\s*$/m)) return 'php';
+  if (has(/^\s*<(!DOCTYPE|html|head|body|div|p|h[1-6]|ul|ol|li|a|img|table|form|span)\b/i)) return 'html';
+  if (has(/#include\s*</)) return has(/\b(std::|cout|cin|using namespace)\b/) ? 'cpp' : 'c';
+  if (has(/\bConsole\.(Write|Read)/)) return 'csharp';
+  if (has(/\bconsole\.log\(|\bdocument\.|\bfunction\s+\w+\s*\(|\b(let|const)\s+\w+\s*=|=>/)) return 'javascript';
+  if (has(/^\s*[.#]?[\w-]+(\s*[,>+~]\s*[.#]?[\w-]+)*\s*\{\s*$/m) && has(/^\s*[\w-]+\s*:\s*[^;]+;\s*$/m) && !has(/[()]/)) return 'css';
+  let py = 0, jv = 0;
+  if (has(/^\s*(def|class)\s+\w+.*:\s*$/m)) py += 3;
+  if (has(/^\s*(for|while|if|elif|else|try|except|with)\b.*:\s*$/m)) py += 2;
+  if (has(/\b(elif|None|True|False|self|range\(|len\(|input\(|import \w+\s*$)/m)) py += 2;
+  if (has(/^\s*print\(.*\)\s*$/m)) py += 1;
+  if (has(/^\s*#/m)) py += 1;
+  if (has(/System\.out\.print|\bpublic\s+(static\s+)?(class|void|int|String)|\bnew\s+[A-Z]\w*\s*\(|\bString\[\]/)) jv += 4;
+  if (has(/\b(int|double|float|boolean|char|long|String|void)\s+\w+\s*(=|;|\(|\[)/)) jv += 2;
+  if (has(/;\s*$/m)) jv += 1;
+  if (has(/[{}]/)) jv += 1;
+  if (has(/\b(true|false|null)\b|\/\/|\+\+/)) jv += 1;
+  if (py >= 2 && py > jv) return 'python';
+  if (jv >= 2 && jv > py) return 'java';
+  try {
+    const all = lib('hljs', 'hljs').highlightAuto(c, [...new Set(Object.values(CODE_LANGS))]);
+    if (all.language && all.relevance >= 5) return Object.keys(FX_LANG_NAMES).find(k => CODE_LANGS[k] === all.language) || '';
+  } catch (e) {}
+  return py > jv ? 'python' : jv > py ? 'java' : '';
+}
 function fxCodeEditor(part, ctx) {
-  let lang = part ? part.lang || '' : '', block = part ? !!part.block : !ctx.single;
-  if (ctx.single) block = false;
-  const ta = h('textarea', { class: 'inp fxe-code', rows: 6, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => ctx.changed() });
+  const found = h('small', { class: 'field-hint fxe-found' });
+  const ta = h('textarea', { class: 'inp fxe-code', rows: 6, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => { ctx.changed(); info(); } });
   ta.value = part ? part.code : '';
   ta.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); fxTypeAt(ta, '    '); } });
-  const langSel = h('select', { class: 'inp fxe-lang', onchange: () => { lang = langSel.value; ctx.changed(); } }, FX_CODE_LANGS.map(([k, l]) => h('option', { value: k, selected: k === lang ? 'selected' : null }, l)));
-  langSel.value = CODE_LANGS[lang] || !lang ? lang : '';
-  const how = fxSeg([['inline', t('fxCodeInline')], ['block', t('fxCodeBlock')]], block ? 'block' : 'inline', k => { block = k === 'block'; ta.rows = block ? 6 : 2; ctx.changed(); });
+  const code = () => ta.value.replace(/\s+$/, '').replace(/^\n+/, '');
+  const isBlock = c => !ctx.single && (c.indexOf('\n') >= 0 || c.length > FX_CODE_INLINE_MAX);
+  const lang = c => part && part.lang && c === part.code ? part.lang : fxCodeGuess(c);
+  function info() {
+    const c = code();
+    if (!c.trim()) { found.textContent = t('fxCodeHint'); return; }
+    const l = isBlock(c) ? lang(c) : null;
+    found.textContent = l == null ? t('fxCodeFoundInline') : l ? t('fxCodeFoundBlock', { lang: FX_LANG_NAMES[l] || l }) : t('fxCodeBlockAuto');
+  }
+  info();
   return {
-    body: h('div', null,
-      h('div', { class: 'fxe-row2' }, h('label', { class: 'field' }, h('span', null, t('fxCodeLang')), langSel), ctx.single ? null : h('div', { class: 'field fxe-grow' }, h('span', null, t('fxCodeHow')), how)),
-      h('label', { class: 'field' }, h('span', null, t('fxCodeLabel')), ta, h('small', { class: 'field-hint' }, t('fxCodeHint')))),
+    body: h('div', null, h('label', { class: 'field' }, h('span', null, t('fxCodeLabel')), ta, found)),
     getSrc() {
-      const code = ta.value.replace(/\s+$/, '').replace(/^\n+/, '');
-      if (!code.trim()) return '';
-      if (block || code.indexOf('\n') >= 0 && !ctx.single) return '```' + (lang || '') + '\n' + code.replace(/```/g, "'''") + '\n```';
-      const one = code.replace(/\s*\n\s*/g, ' ');
+      const c = code();
+      if (!c.trim()) return '';
+      if (isBlock(c)) return '```' + lang(c) + '\n' + c.replace(/```/g, "'''") + '\n```';
+      const one = c.replace(/\s*\n\s*/g, ' ');
       return one.indexOf('`') >= 0 ? '`` ' + one + ' ``' : '`' + one + '`';
     },
     shown() { fxFocus(ta); }

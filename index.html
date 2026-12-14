@@ -483,15 +483,18 @@ body.ready .app{opacity:1}
 .fx-prev-errs{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;font-weight:400;line-height:1.4;color:#b4232a;white-space:normal}
 .fx-prev-fix{color:var(--muted);margin-top:2px}
 .fx-prev-tip{margin-top:8px;font-size:12.5px;font-weight:400;color:var(--muted);white-space:normal}
-/* Editor: "Einfügen" and tappable parts of the preview (13b-fxedit.js) */
-.field-tools{display:flex;align-items:center;gap:10px;min-width:0}
-.fx-bar{display:inline-flex;align-items:center;gap:6px}
-.fx-add,.fx-quick{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:999px;min-height:36px;font-size:13.5px;font-weight:800;color:var(--g2);background:var(--tint);box-shadow:inset 0 0 0 1px rgba(40,53,164,.16)}
-.fx-add{padding:0 14px 0 10px}
-.fx-add .ico{width:16px;height:16px}
-.fx-quick{width:40px;padding:0}
-.fx-quick .fxe-glyph{font-size:13px}
-.fx-quick .fxe-glyph svg{width:20px;height:20px}
+/* Editor: tool bar on the text field (13b-fxedit.js) and tappable parts of the preview */
+.fx-box{border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,33,61,.14);overflow:hidden}
+.fx-box:focus-within{box-shadow:inset 0 0 0 2px var(--g2),0 0 0 4px rgba(57,77,231,.14)}
+.fx-box>textarea.inp{border-radius:0;box-shadow:none;background:transparent}
+.fx-box>textarea.inp:focus{box-shadow:none}
+.fx-box-list{padding-bottom:4px}
+.fx-box-list>div{padding:8px 10px 4px}
+.fx-bar{display:flex;gap:4px;padding:5px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.fx-bar::-webkit-scrollbar{display:none}
+.fx-tool{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px 0 6px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:800;color:var(--ink2);white-space:nowrap;transition:transform .15s var(--spring)}
+.fx-tool .fxe-glyph{min-width:30px;height:26px;padding:0 4px;border-radius:7px;background:var(--brand);color:#fff;font-size:13px}
+.fx-tool:active{transform:scale(.95);background:var(--tint)}
 .fxe-glyph{display:inline-grid;place-items:center;font-weight:900;letter-spacing:-.01em;line-height:1;white-space:nowrap}
 .fxe-glyph.mono{font-family:var(--fmono)}
 .fx-tap{position:relative;cursor:pointer;border-radius:8px;box-shadow:0 0 0 1.5px rgba(40,53,164,.28);outline:0;padding-right:14px}
@@ -501,17 +504,8 @@ body.ready .app{opacity:1}
 .fx-pen{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--g2);color:#fff;box-shadow:var(--sh1)}
 .fx-pen .ico{width:13px;height:13px}
 .fx-err .fx-pen{background:#c02a2f}
-@media(hover:hover){.fx-tap:hover{box-shadow:0 0 0 2px var(--g3);background:rgba(57,77,231,.05)}.fx-add:hover,.fx-quick:hover{background:#dfe6ff}}
+@media(hover:hover){.fx-tap:hover{box-shadow:0 0 0 2px var(--g3);background:rgba(57,77,231,.05)}.fx-tool:hover{background:var(--tint);color:var(--g2)}}
 .modal-box.fxe-box{width:min(780px,100%)}
-.fxe-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:600px){.fxe-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fxe-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px 16px;border:0;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-align:center;transition:transform .2s var(--spring)}
-.fxe-tile:active{transform:scale(.96)}
-.fxe-tile .fxe-glyph{width:64px;height:64px;border-radius:18px;background:var(--brand);color:#fff;font-size:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -12px rgba(40,53,164,.8)}
-.fxe-tile .fxe-glyph svg{width:36px;height:36px}
-.fxe-tile b{font-size:17px;font-weight:900}
-.fxe-tile small{font-size:13px;color:var(--muted);line-height:1.3}
-@media(hover:hover){.fxe-tile:hover{box-shadow:inset 0 0 0 2px var(--g3)}}
 .fxe-prev{min-height:96px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:16px 20px;margin:0 0 6px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px rgba(40,53,164,.14),0 12px 30px -22px rgba(20,33,61,.5);font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.3;color:var(--ink);text-align:center;overflow-wrap:anywhere;--mol:1.5em;--code:.62em}
 .fxe-prev .fx-pre{width:100%}
 .fxe-empty{font-size:15px;font-weight:700;color:var(--muted)}
@@ -525,11 +519,9 @@ body.ready .app{opacity:1}
 .fxe-row2{display:flex;gap:12px;align-items:flex-end}
 .fxe-row2>.field{margin-bottom:12px}
 .fxe-grow{flex:1;min-width:0}
-.fxe-num{width:150px}
-.fxe-chem,.fxe-smiles,.fxe-src,.fxe-code,.fxe-unit{font-family:var(--fmono);font-variant-ligatures:none}
+.fxe-chem,.fxe-src,.fxe-code{font-family:var(--fmono);font-variant-ligatures:none}
 .fxe-chem{font-size:20px}
 textarea.fxe-code{font-size:15px;white-space:pre;overflow-x:auto;tab-size:4}
-.fxe-lang{min-width:170px}
 .fxe-seg{margin:0 0 14px}
 .fxe-tabs{overflow-x:auto;margin:0 -4px 6px;padding:0 4px}
 .fxe-tabs .seg{width:max-content;min-width:100%}
@@ -538,6 +530,7 @@ textarea.fxe-code{font-size:15px;white-space:pre;overflow-x:auto;tab-size:4}
 .fxe-details{margin-top:6px}
 .fxe-details summary{cursor:pointer;font-size:13.5px;font-weight:800;color:var(--g2);padding:8px 0}
 .fxe-hint{display:block;margin:8px 0 4px}
+.fxe-found{font-weight:700;color:var(--g2)}
 .fxe-mf math-field{display:block;width:100%;min-height:64px;padding:10px 14px;border-radius:16px;font-size:30px;background:#fff;box-shadow:inset 0 0 0 2px rgba(40,53,164,.28);--caret-color:var(--g3);--selection-background-color:#dfe6ff;--primary-color:var(--g2);--contains-highlight-background-color:#f1f4ff}
 .fxe-mf math-field:focus-within{box-shadow:inset 0 0 0 2px var(--g3)}
 .fxe-mf math-field::part(menu-toggle){display:none}
@@ -550,22 +543,6 @@ textarea.fxe-code{font-size:15px;white-space:pre;overflow-x:auto;tab-size:4}
 .mol-chips{display:flex;flex-wrap:wrap;gap:6px}
 .mol-chip{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:700;color:var(--ink)}
 .mol-chip.on{background:var(--brand);color:#fff}
-.mol-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.mol-btn{min-width:46px;height:46px;padding:0 8px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.12),var(--sh1);display:inline-grid;place-items:center;font-size:17px;font-weight:900;color:var(--ink2)}
-.mol-btn svg{width:26px;height:26px}
-.mol-btn .ico{width:22px;height:22px}
-.mol-btn.on{box-shadow:0 0 0 3px var(--g3),var(--sh1);background:var(--tint);color:var(--g2)}
-.mol-more{padding:8px;border-radius:14px;background:var(--surface2)}
-.mol-area{position:relative;height:min(42vh,360px);border-radius:18px;background:#fff radial-gradient(circle,rgba(40,53,164,.12) 1px,transparent 1.3px) 0 0/23px 23px;box-shadow:inset 0 0 0 2px rgba(40,53,164,.16);overflow:hidden;touch-action:none;margin-bottom:6px}
-.mol-canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-.mol-empty{position:absolute;inset:auto 0 50% 0;transform:translateY(50%);text-align:center;font-size:15px;font-weight:700;color:var(--muted);pointer-events:none;padding:0 20px}
-.mol-area.has-atoms .mol-empty{display:none}
-.mol-bond{stroke:#1c1b3f;stroke-width:2.6;stroke-linecap:round}
-.mol-hit{stroke:transparent;stroke-width:26;fill:transparent}
-.mol-bg{fill:#fff}
-.mol-label{font-family:var(--f);font-weight:800;text-anchor:middle;dominant-baseline:central;stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
-.mol-dot{fill:#8c90ad}
-.mol-ghost{stroke:var(--g3);stroke-width:3;stroke-dasharray:6 5;stroke-linecap:round}
 .mol-note{display:block;color:#a5480f;font-weight:700;margin-bottom:6px}
 .mol-note:empty{display:none}
 .k-opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;max-width:760px}
@@ -1120,14 +1097,15 @@ de: {
   fxChars_la: "Latein",
   fxChars_math: "Mathe",
   fxChars_sci: "Bio, Physik, Musik",
+  fxChemEq: "Formel & Reaktion",
   fxChemHint: "Einfach so tippen, wie man es schreibt: Zahlen werden automatisch tiefgestellt, -> wird zum Pfeil. Was die Tastatur nicht hat, gibt es unten.",
   fxChemLabel: "Formel oder Reaktionsgleichung",
-  fxCodeBlock: "Als Block",
-  fxCodeHint: "Ein Block steht auf eigenen Zeilen und bekommt Syntaxfarben; im Satz passt eine kurze Zeile in den Text.",
-  fxCodeHow: "Darstellung",
-  fxCodeInline: "Im Satz",
+  fxChemMol: "Strukturformel",
+  fxCodeBlockAuto: "Steht als eigener Block.",
+  fxCodeFoundBlock: "Erkannt: {lang} · steht als eigener Block mit Farben.",
+  fxCodeFoundInline: "Kurzer Code: steht im Satz.",
+  fxCodeHint: "Code einfach einfügen oder abtippen. Eine kurze Zeile steht im Satz, längerer Code als eigener Block; die Sprache wird erkannt.",
   fxCodeLabel: "Programmcode",
-  fxCodeLang: "Sprache",
   fxEditThis: "Antippen zum Ändern",
   fxElectron: "Elektron",
   fxEquil: "Gleichgewicht",
@@ -1137,22 +1115,15 @@ de: {
   fxFormulaPh: "Formel hier eingeben",
   fxGas: "Gas entweicht",
   fxHeat: "Pfeil mit Δ (Erhitzen)",
-  fxHint: "Formeln, Chemie, Strukturformeln, Programmcode und Sonderzeichen über „Einfügen“. Kenner können auch direkt LaTeX schreiben: \\(\\frac{1}{2}\\), \\ce{H2SO4}, \\smiles{CCO}, `print(x)`.",
+  fxHint: "Formeln, Chemie, Code und Sonderzeichen über die Leiste oben im Feld. Kenner können auch direkt schreiben: \\(\\frac{1}{2}\\), \\ce{H2SO4}, \\smiles{CCO}, `print(x)`.",
   fxInsert: "Einfügen",
+  fxInsertTitle: "Einfügen",
   fxKind_chars: "Sonderzeichen",
   fxKind_chem: "Chemie",
-  fxKind_code: "Programmcode",
+  fxKind_code: "Code",
   fxKind_formula: "Formel",
-  fxKind_mol: "Strukturformel",
-  fxKind_unit: "Größe mit Einheit",
   fxNothing: "Noch leer: Bitte erst etwas eingeben.",
-  fxNum: "Zahl",
-  fxNumPh: "z. B. 9,81",
-  fxOps: "Zusammensetzen",
-  fxPer: "pro (geteilt)",
-  fxPickTitle: "Was möchtest du einfügen?",
   fxPrecip: "Niederschlag",
-  fxPrefixes: "Vorsätze",
   fxPrevEmpty: "Hier erscheint die Vorschau",
   fxPreview: "Vorschau",
   fxReacts: "reagiert zu",
@@ -1161,18 +1132,8 @@ de: {
   fxSource: "Quelltext (LaTeX)",
   fxSourceHint: "Für Fortgeschrittene: Änderungen hier erscheinen sofort oben im Formelfeld.",
   fxStates: "Zustände und mehr",
-  fxSubj_chars: "Sprachen, Lautschrift, Symbole",
-  fxSubj_chem: "Chemie, Biologie",
-  fxSubj_code: "Informatik",
-  fxSubj_formula: "Mathe, Physik, Wirtschaft",
-  fxSubj_mol: "Chemie, Biologie",
-  fxSubj_unit: "Physik, Chemie, Technik",
   fxTapToEdit: "Formeln, Strukturen und Code antippen, um sie zu ändern.",
   fxTapToRepair: "Rot markierte Stellen antippen, um sie zu reparieren.",
-  fxTimes: "mal",
-  fxUnit: "Einheit",
-  fxUnitPh: "z. B. m/s²",
-  fxUnits: "Einheiten",
   gameBoard: "Spielbrett",
   gameLanguage: "Spielsprache",
   gameLanguageHint: "Sprache von Spielbrett, Fragekarte und Siegerehrung. Das Menü bleibt auf Deutsch.",
@@ -1211,25 +1172,9 @@ de: {
   modeOneDesc: "Die Teams sind reihum dran. Das Team wählt eine Frage und antwortet. Ist die Antwort richtig, bekommt es die Punkte.",
   modeOneShort: "Ein Team",
   modeQ: "Wer antwortet?",
-  molBenzene: "Benzolring",
-  molCannotDraw: "Diese Strukturformel lässt sich hier nicht zum Zeichnen öffnen. Du kannst sie unter „SMILES“ ändern oder neu zeichnen.",
-  molCanvas: "Zeichenfläche für die Strukturformel",
-  molClear: "Alles löschen",
-  molDraw: "Zeichnen",
-  molElement: "Element {el}",
-  molEmpty: "Antippen setzt ein Atom, Ziehen von einem Atom zeichnet eine Bindung.",
-  molErase: "Radierer",
-  molFromList: "Aus der Liste",
-  molHint: "Atom antippen: Element ändern bzw. Kette verlängern · Bindung antippen: einfach, doppelt, dreifach · Ring wählen und auf Atom, Bindung oder freie Fläche tippen.",
-  molMinus: "Negative Ladung",
-  molMore: "Weitere Elemente",
   molNone: "Nichts gefunden. Du kannst das Molekül auch zeichnen.",
-  molPlus: "Positive Ladung",
-  molRing: "{n}er-Ring",
+  molNotInList: "Diese Strukturformel stammt nicht aus der Liste. Sie bleibt, bis du hier einen anderen Stoff wählst.",
   molSearch: "Molekül suchen, z. B. Glucose",
-  molSmiles: "SMILES-Code",
-  molSmilesHint: "Für Fortgeschrittene, z. B. CCO für Ethanol. Die Vorschau zeigt sofort das Ergebnis.",
-  molStereoLost: "Hinweis: Diese Formel enthält räumliche Angaben (Keile). Sobald du hier etwas änderst, gehen sie verloren.",
   more: "Mehr",
   morePoints: "Weitere Optionen",
   moveDown: "Nach unten",
@@ -8572,7 +8517,7 @@ function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h(
 // A text field with "＋ Einfügen" (formulas, structures, code, characters; 13b-fxedit.js) in its head row.
 function fieldFx(label, el, max, hint) {
   fxTrack(el);
-  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), h('span', { class: 'field-tools' }, fxBar(() => el), counter(el, max))), el, hint || null);
+  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), counter(el, max)), h('div', { class: 'fx-box' }, fxBar(() => el), el), hint || null);
 }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
@@ -8673,7 +8618,7 @@ const PAGES = {
           if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', style: 'margin:0 0 12px', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
         };
         draw();
-        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect')), h('span', { class: 'field-tools' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt]))), list), fieldFx(t('explanation'), a, LIMITS.a));
+        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect'))), h('div', { class: 'fx-box fx-box-list' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt]), list)), fieldFx(t('explanation'), a, LIMITS.a));
       } else if (it.type === 'tf') {
         const seg = h('div', { class: 'seg' });
         const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
@@ -9006,18 +8951,17 @@ function setGameLang(l) {
 }
 
 // ------------------------------------------------------------ editor: insert and correct formulas, structures, code, characters
-// Concept (Tim, Dec 2026): teachers without LaTeX knowledge insert a formula, a unit, a chemical equation, a structural formula,
-// program code or special characters through "＋ Einfügen" next to the text field, and fix a single one by tapping it in the
+// Concept (Tim, Dec 2026): teachers without LaTeX knowledge insert a formula, a chemical equation or structural formula,
+// program code or special characters through the tool bar on the text field, and fix a single one by tapping it in the
 // preview. The quiz keeps storing plain text in the notation of 01b-formula.js, so nothing changes for saved quizzes, export or
 // the AI import. Every editor shows a live preview the way the card shows it on the projector.
-const FX_KINDS = ['formula', 'unit', 'chem', 'mol', 'code', 'chars'];
-const FX_TILE = { formula: 'x²', unit: 'm/s', chem: 'H₂O', mol: '', code: '</>', chars: 'Ωé' };
+// Tim, 14.12.2026 after the first test: four tools only (Formel, Chemie, Code, Sonderzeichen) as a bar on the field itself,
+// no subject names, no unit tool (units are typed as text), structures as a tab of "Chemie" (list only), code language and
+// inline/block chosen automatically.
+const FX_KINDS = ['formula', 'chem', 'code', 'chars'];
+const FX_TILE = { formula: '√x', chem: 'H₂O', code: '</>', chars: 'Ωé' };
 const tk = (prefix, k) => t(prefix + k); // keys chosen in code, listed in tools/check_i18n.js
-const FX_RECENT = 'klassenquiz-fx-recent'; // the two kinds used last on this device (quick buttons), not quiz data
-const FX_HEX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 9.2v5.6M12 18.4l4.6-2.7M16.6 8.3L12 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-function fxTileGlyph(kind) { const g = h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }); if (kind === 'mol') g.innerHTML = FX_HEX; else g.textContent = FX_TILE[kind]; return g; }
-function fxRecent() { try { return (JSON.parse(localStorage.getItem(FX_RECENT)) || []).filter(k => FX_KINDS.includes(k)).slice(0, 2); } catch (e) { return []; } }
-function fxRemember(kind) { try { localStorage.setItem(FX_RECENT, JSON.stringify([kind, ...fxRecent().filter(k => k !== kind)].slice(0, 2))); } catch (e) {} }
+function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }, FX_TILE[kind]); }
 
 // ---- the text field: remember the cursor, insert at it, replace one part
 function fxTrack(field) {
@@ -9058,10 +9002,10 @@ function fxReplace(field, part, src) {
 // ---- which editor belongs to a part of the text (fxParse)
 function fxBraceEnd(s, from) { for (let d = 0, j = from; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) return j + 1; } return -1; }
 function fxKindOf(p) {
-  if (p.k === 'mol') return 'mol';
+  if (p.k === 'mol') return 'chem';
   if (p.k === 'code') return 'code';
   const m = p.tex.match(/^\\(ce|pu)\s*\{/);
-  if (m && fxBraceEnd(p.tex, m[0].length - 1) === p.tex.length) return m[1] === 'ce' ? 'chem' : 'unit';
+  if (m && fxBraceEnd(p.tex, m[0].length - 1) === p.tex.length) return 'chem'; // \pu (units) is mhchem too
   return 'formula';
 }
 function fxInner(tex) { const i = tex.indexOf('{'); return tex.slice(i + 1, -1); }
@@ -9088,28 +9032,17 @@ function fxEditPart(field, p) {
   fxDialog(kind, { part: p, single: field.tagName !== 'TEXTAREA' }).then(src => { if (src != null) fxReplace(field, p, src); });
 }
 
-// ---- "＋ Einfügen": quick buttons for the kinds used last, then the tile picker
+// ---- the tool bar on top of a text field (like the formatting bar of Word, Google Docs or Moodle): always visible
 function fxBar(getField) {
-  const bar = h('span', { class: 'fx-bar' });
   const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: f.tagName !== 'TEXTAREA' }).then(src => { if (src) fxInsert(f, src, kind === 'chars' ? null : fxIsBlock(src)); }); };
-  const draw = () => {
-    bar.replaceChildren(...fxRecent().map(k => h('button', { type: 'button', class: 'fx-quick', title: tk('fxKind_', k), 'aria-label': tk('fxKind_', k), onclick: () => open(k) }, fxTileGlyph(k))),
-      h('button', { type: 'button', class: 'fx-add', onclick: () => fxPicker().then(k => { if (k) open(k); }) }, icon('plus'), t('fxInsert')));
-  };
-  draw(); bar._redraw = draw;
-  return bar;
+  return h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') },
+    FX_KINDS.map(k => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick: () => open(k) }, fxTileGlyph(k), h('span', null, tk('fxKind_', k)))));
 }
 function fxIsBlock(src) { return /^```|^\\\[|^\$\$/.test(src); }
-function fxPicker() {
-  return modal({ cls: 'fxe-box fxe-pick', title: t('fxPickTitle'), dismiss: null,
-    body: h('div', { class: 'fxe-tiles' }, FX_KINDS.map(k => h('button', { type: 'button', class: 'fxe-tile', onclick: () => { if (modalClose) modalClose(k); } },
-      fxTileGlyph(k), h('b', null, tk('fxKind_', k)), h('small', null, tk('fxSubj_', k))))),
-    actions: [{ label: t('cancel'), value: null }] });
-}
 // One frame for every kind: live preview at the top (like the card), the editor, "Abbrechen" and "Einfügen"/"Übernehmen".
 // Resolves with the new source text, '' to remove the part, or null when cancelled.
 function fxDialog(kind, o) {
-  const make = { formula: fxFormulaEditor, unit: fxUnitEditor, chem: fxChemEditor, mol: fxMolEditor, code: fxCodeEditor, chars: fxCharsEditor }[kind];
+  const make = { formula: fxFormulaEditor, chem: fxChemEditor, code: fxCodeEditor, chars: fxCharsEditor }[kind];
   const prev = h('div', { class: 'fxe-prev', 'aria-live': 'polite' }), note = h('div', { class: 'fxe-note' });
   let ed = null, result = null;
   const refresh = () => {
@@ -9129,11 +9062,9 @@ function fxDialog(kind, o) {
   } });
   const p = modal({ cls: 'fxe-box fxe-k-' + kind, title: tk('fxKind_', kind), focus: false, dismiss: null,
     body: [prev, note, ed.body], actions });
-  fxRemember(kind);
   setTimeout(() => { refresh(); if (ed.shown) ed.shown(); }, 0);
   return p.then(v => {
     if (ed.closed) ed.closed();
-    document.querySelectorAll('.fx-bar').forEach(b => b._redraw && b._redraw());
     return v === '__ok' ? result : v === '__rm' ? '' : null;
   });
 }
@@ -9276,66 +9207,86 @@ function fxFormulaEditor(part, ctx) {
   };
 }
 
-// ---- Einheit: number and unit from buttons (mhchem \pu)
-const FX_PREFIX = ['G', 'M', 'k', 'h', 'd', 'c', 'm', 'µ', 'n'];
-const FX_UNITS = ['m', 's', 'g', 'kg', 'N', 'J', 'W', 'Wh', 'V', 'A', 'Ω', 'Pa', 'bar', 'Hz', 'mol', 'K', '°C', 'L', 'h', 'min', 'eV', 'C', 'T', '%'];
-function fxUnitToPu(u) { return u.replace(/°C/g, '\\degree C').replace(/°/g, '\\degree ').replace(/Ω/g, '\\Omega ').replace(/[µμ]/g, '\\mu ').replace(/·/g, '*').replace(/⁻¹/g, '^-1').replace(/⁻²/g, '^-2').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, ' ').trim(); }
-function fxPuToUnit(u) { return u.replace(/\\degree\s*/g, '°').replace(/\\Omega\s*/g, 'Ω').replace(/\\mu\s*/g, 'µ').replace(/\*/g, '·').replace(/\^\{?-1\}?/g, '⁻¹').replace(/\^\{?-2\}?/g, '⁻²').replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³'); }
-function fxUnitEditor(part, ctx) {
-  let num = '', unit = '';
-  if (part) { const m = fxInner(part.tex).trim().match(/^([-+−]?[\d.,]+(?:\s*[eE][-+]?\d+)?)?\s*(.*)$/); num = (m && m[1]) || ''; unit = fxPuToUnit((m && m[2]) || ''); }
-  const n = h('input', { class: 'inp fxe-num', inputmode: 'decimal', value: num, placeholder: t('fxNumPh'), oninput: () => ctx.changed() });
-  const u = h('input', { class: 'inp fxe-unit', value: unit, placeholder: t('fxUnitPh'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
-  u.addEventListener('focus', () => { u._lastFocus = true; });
-  const put = s => fxTypeAt(u, s);
-  return {
-    body: h('div', null,
-      h('div', { class: 'fxe-row2' }, h('label', { class: 'field' }, h('span', null, t('fxNum')), n), h('label', { class: 'field fxe-grow' }, h('span', null, t('fxUnit')), u)),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxPrefixes'))), fxKeys(FX_PREFIX.map(p => [p, p]), put, 'small'),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxUnits'))), fxKeys(FX_UNITS.map(x => [x, x]), put),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxOps'))), fxKeys([['·', '·', t('fxTimes')], ['/', '/', t('fxPer')], ['²', '²'], ['³', '³'], ['⁻¹', '⁻¹'], ['( )', '()']], v => v === '()' ? fxTypeAt(u, '()', 1) : put(v), 'small')),
-    getSrc() { const a = n.value.trim().replace(/−/g, '-'), b = fxUnitToPu(u.value); return a || b ? '\\pu{' + [a, b].filter(Boolean).join(' ') + '}' : ''; },
-    shown() { fxFocus(part ? u : n); }
-  };
-}
-
-// ---- Chemie: type the equation as you would write it, the preview sets indices, charges and arrows (mhchem \ce)
+// ---- Chemie: two tabs. "Formel & Reaktion": type the equation as you would write it, the preview sets indices, charges and
+// arrows (mhchem \ce; an older \pu part keeps its command). "Strukturformel": a substance from the list (13c-moledit.js).
 function fxChemEditor(part, ctx) {
-  const inp = h('input', { class: 'inp fxe-chem', value: part ? fxInner(part.tex) : '', placeholder: '2H2 + O2 -> 2H2O', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
+  const isMol = !!part && part.k === 'mol', cmd = part && !isMol && /^\\pu/.test(part.tex) ? 'pu' : 'ce';
+  let tab = isMol ? 'mol' : 'eq', mol = isMol ? part.code : '';
+  const inp = h('input', { class: 'inp fxe-chem', value: part && !isMol ? fxInner(part.tex) : '', placeholder: '2H2 + O2 -> 2H2O', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
   const put = v => { const [s, back] = Array.isArray(v) ? v : [v, 0]; fxTypeAt(inp, s, back); };
+  const pEq = h('div', null, h('label', { class: 'field' }, h('span', null, t('fxChemLabel')), inp, h('small', { class: 'field-hint' }, t('fxChemHint'))),
+    h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxArrows'))),
+    fxKeys([['→', ' -> ', t('fxReacts')], ['⇌', ' <=> ', t('fxEquil')], ['→ mit Δ', ' ->[\\Delta] ', t('fxHeat')], ['+', ' + '], ['↑', ' ^', t('fxGas')], ['↓', ' v', t('fxPrecip')]], put),
+    h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxCharges'))),
+    fxKeys([['⁺', '^+'], ['⁻', '^-'], ['²⁺', '^2+'], ['²⁻', '^2-'], ['³⁺', '^3+'], ['³⁻', '^3-'], ['e⁻', 'e^-', t('fxElectron')], ['δ⁺', '^{\\delta+}'], ['δ⁻', '^{\\delta-}']], put, 'small'),
+    h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxStates'))),
+    fxKeys([['(s)', '(s)'], ['(l)', '(l)'], ['(g)', '(g)'], ['(aq)', '(aq)'], ['·', '*', t('fxAdduct')], ['[ ]', ['[]', 1]]], put, 'small'));
+  const pMol = fxMolPane(mol, s => { mol = s; ctx.changed(); });
+  const seg = fxSeg([['eq', t('fxChemEq')], ['mol', t('fxChemMol')]], tab, k => { tab = k; show(); ctx.changed(); if (k === 'eq') fxFocus(inp); });
+  function show() { pEq.classList.toggle('hidden', tab !== 'eq'); pMol.classList.toggle('hidden', tab !== 'mol'); }
+  show();
   return {
-    body: h('div', null, h('label', { class: 'field' }, h('span', null, t('fxChemLabel')), inp, h('small', { class: 'field-hint' }, t('fxChemHint'))),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxArrows'))),
-      fxKeys([['→', ' -> ', t('fxReacts')], ['⇌', ' <=> ', t('fxEquil')], ['→ mit Δ', ' ->[\\Delta] ', t('fxHeat')], ['+', ' + '], ['↑', ' ^', t('fxGas')], ['↓', ' v', t('fxPrecip')]], put),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxCharges'))),
-      fxKeys([['⁺', '^+'], ['⁻', '^-'], ['²⁺', '^2+'], ['²⁻', '^2-'], ['³⁺', '^3+'], ['³⁻', '^3-'], ['e⁻', 'e^-', t('fxElectron')], ['δ⁺', '^{\\delta+}'], ['δ⁻', '^{\\delta-}']], put, 'small'),
-      h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxStates'))),
-      fxKeys([['(s)', '(s)'], ['(l)', '(l)'], ['(g)', '(g)'], ['(aq)', '(aq)'], ['·', '*', t('fxAdduct')], ['[ ]', ['[]', 1]]], put, 'small')),
-    getSrc() { const v = inp.value.trim(); return v ? '\\ce{' + v + '}' : ''; },
-    shown() { fxFocus(inp); }
+    body: h('div', null, h('div', { class: 'fxe-seg' }, seg), pEq, pMol),
+    getSrc() { if (tab === 'mol') return mol ? '\\smiles{' + mol + '}' : ''; const v = inp.value.trim(); return v ? '\\' + cmd + '{' + v + '}' : ''; },
+    shown() { if (tab === 'eq') fxFocus(inp); }
   };
 }
 
-// ---- Code
-const FX_CODE_LANGS = [['', 'Automatisch'], ['python', 'Python'], ['java', 'Java'], ['javascript', 'JavaScript'], ['html', 'HTML'], ['css', 'CSS'], ['sql', 'SQL'], ['c', 'C'], ['cpp', 'C++'], ['csharp', 'C#'], ['php', 'PHP']];
+// ---- Code: language and inline/block are worked out (Tim: "Sprache einfach automatisch erkennen, oft Java oder Python";
+// a short one-liner goes into the sentence, several lines or a long line become a block). The window says what it found.
+const FX_CODE_INLINE_MAX = 40;
+const FX_LANG_NAMES = { python: 'Python', java: 'Java', javascript: 'JavaScript', html: 'HTML', css: 'CSS', sql: 'SQL', c: 'C', cpp: 'C++', csharp: 'C#', php: 'PHP' };
+function fxCodeGuess(code) {
+  // Clear signs first: short school snippets give highlight.js too little to go on (Java came out as C#, SQL as Java).
+  const c = code, has = re => re.test(c);
+  if (has(/^\s*(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE)\b/i)) return 'sql';
+  if (has(/<\?php/) || has(/^\s*\$\w+\s*=.*;\s*$/m)) return 'php';
+  if (has(/^\s*<(!DOCTYPE|html|head|body|div|p|h[1-6]|ul|ol|li|a|img|table|form|span)\b/i)) return 'html';
+  if (has(/#include\s*</)) return has(/\b(std::|cout|cin|using namespace)\b/) ? 'cpp' : 'c';
+  if (has(/\bConsole\.(Write|Read)/)) return 'csharp';
+  if (has(/\bconsole\.log\(|\bdocument\.|\bfunction\s+\w+\s*\(|\b(let|const)\s+\w+\s*=|=>/)) return 'javascript';
+  if (has(/^\s*[.#]?[\w-]+(\s*[,>+~]\s*[.#]?[\w-]+)*\s*\{\s*$/m) && has(/^\s*[\w-]+\s*:\s*[^;]+;\s*$/m) && !has(/[()]/)) return 'css';
+  let py = 0, jv = 0;
+  if (has(/^\s*(def|class)\s+\w+.*:\s*$/m)) py += 3;
+  if (has(/^\s*(for|while|if|elif|else|try|except|with)\b.*:\s*$/m)) py += 2;
+  if (has(/\b(elif|None|True|False|self|range\(|len\(|input\(|import \w+\s*$)/m)) py += 2;
+  if (has(/^\s*print\(.*\)\s*$/m)) py += 1;
+  if (has(/^\s*#/m)) py += 1;
+  if (has(/System\.out\.print|\bpublic\s+(static\s+)?(class|void|int|String)|\bnew\s+[A-Z]\w*\s*\(|\bString\[\]/)) jv += 4;
+  if (has(/\b(int|double|float|boolean|char|long|String|void)\s+\w+\s*(=|;|\(|\[)/)) jv += 2;
+  if (has(/;\s*$/m)) jv += 1;
+  if (has(/[{}]/)) jv += 1;
+  if (has(/\b(true|false|null)\b|\/\/|\+\+/)) jv += 1;
+  if (py >= 2 && py > jv) return 'python';
+  if (jv >= 2 && jv > py) return 'java';
+  try {
+    const all = lib('hljs', 'hljs').highlightAuto(c, [...new Set(Object.values(CODE_LANGS))]);
+    if (all.language && all.relevance >= 5) return Object.keys(FX_LANG_NAMES).find(k => CODE_LANGS[k] === all.language) || '';
+  } catch (e) {}
+  return py > jv ? 'python' : jv > py ? 'java' : '';
+}
 function fxCodeEditor(part, ctx) {
-  let lang = part ? part.lang || '' : '', block = part ? !!part.block : !ctx.single;
-  if (ctx.single) block = false;
-  const ta = h('textarea', { class: 'inp fxe-code', rows: 6, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => ctx.changed() });
+  const found = h('small', { class: 'field-hint fxe-found' });
+  const ta = h('textarea', { class: 'inp fxe-code', rows: 6, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => { ctx.changed(); info(); } });
   ta.value = part ? part.code : '';
   ta.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); fxTypeAt(ta, '    '); } });
-  const langSel = h('select', { class: 'inp fxe-lang', onchange: () => { lang = langSel.value; ctx.changed(); } }, FX_CODE_LANGS.map(([k, l]) => h('option', { value: k, selected: k === lang ? 'selected' : null }, l)));
-  langSel.value = CODE_LANGS[lang] || !lang ? lang : '';
-  const how = fxSeg([['inline', t('fxCodeInline')], ['block', t('fxCodeBlock')]], block ? 'block' : 'inline', k => { block = k === 'block'; ta.rows = block ? 6 : 2; ctx.changed(); });
+  const code = () => ta.value.replace(/\s+$/, '').replace(/^\n+/, '');
+  const isBlock = c => !ctx.single && (c.indexOf('\n') >= 0 || c.length > FX_CODE_INLINE_MAX);
+  const lang = c => part && part.lang && c === part.code ? part.lang : fxCodeGuess(c);
+  function info() {
+    const c = code();
+    if (!c.trim()) { found.textContent = t('fxCodeHint'); return; }
+    const l = isBlock(c) ? lang(c) : null;
+    found.textContent = l == null ? t('fxCodeFoundInline') : l ? t('fxCodeFoundBlock', { lang: FX_LANG_NAMES[l] || l }) : t('fxCodeBlockAuto');
+  }
+  info();
   return {
-    body: h('div', null,
-      h('div', { class: 'fxe-row2' }, h('label', { class: 'field' }, h('span', null, t('fxCodeLang')), langSel), ctx.single ? null : h('div', { class: 'field fxe-grow' }, h('span', null, t('fxCodeHow')), how)),
-      h('label', { class: 'field' }, h('span', null, t('fxCodeLabel')), ta, h('small', { class: 'field-hint' }, t('fxCodeHint')))),
+    body: h('div', null, h('label', { class: 'field' }, h('span', null, t('fxCodeLabel')), ta, found)),
     getSrc() {
-      const code = ta.value.replace(/\s+$/, '').replace(/^\n+/, '');
-      if (!code.trim()) return '';
-      if (block || code.indexOf('\n') >= 0 && !ctx.single) return '```' + (lang || '') + '\n' + code.replace(/```/g, "'''") + '\n```';
-      const one = code.replace(/\s*\n\s*/g, ' ');
+      const c = code();
+      if (!c.trim()) return '';
+      if (isBlock(c)) return '```' + lang(c) + '\n' + c.replace(/```/g, "'''") + '\n```';
+      const one = c.replace(/\s*\n\s*/g, ' ');
       return one.indexOf('`') >= 0 ? '`` ' + one + ' ``' : '`' + one + '`';
     },
     shown() { fxFocus(ta); }
@@ -9371,10 +9322,7 @@ function fxCharsEditor(part, ctx) {
     allowBad: true
   };
 }
-// ------------------------------------------------------------ editor: structural formulas (list, drawing, SMILES)
-// Own small touch editor instead of a ready-made one (Ketcher > 15 MB, JSME 0.56 MB, desktop-sized controls): it writes SMILES,
-// the preview and the quiz show it with SmilesDrawer as before. A structure that is already there opens with SmilesDrawer's
-// coordinates, so a wrong bond or atom can be fixed in place. Not drawn here: wedges (stereo), reactions, lone pairs.
+// ------------------------------------------------------------ editor: structural formulas from a list (chemistry window, tab "Strukturformel")
 const MOL_LIST = [
   ['Alkane', [['Methan', 'C'], ['Ethan', 'CC'], ['Propan', 'CCC'], ['Butan', 'CCCC'], ['2-Methylpropan (Isobutan)', 'CC(C)C'], ['Pentan', 'CCCCC'], ['Hexan', 'CCCCCC'],
     ['Heptan', 'CCCCCCC'], ['Octan', 'CCCCCCCC'], ['Nonan', 'CCCCCCCCC'], ['Decan', 'CCCCCCCCCC'], ['Cyclopentan', 'C1CCCC1'], ['Cyclohexan', 'C1CCCCC1']]],
@@ -9405,350 +9353,25 @@ const MOL_LIST = [
     ['Phosphorsäure', 'OP(=O)(O)O'], ['Wasserstoffperoxid', 'OO'], ['Ozon', '[O-][O+]=O'], ['Chlorwasserstoff', 'Cl'], ['Schwefelwasserstoff', 'S'], ['Blausäure', 'C#N']]]
 ];
 // Valences: the lowest one that fits the bonds (as in SMILES); charges as usual (N+ 4, O- 1, C+/- 3 …).
-const MOL_VAL = { C: [4], N: [3, 5], O: [2], S: [2, 4, 6], P: [3, 5], B: [3], Si: [4], F: [1], Cl: [1, 3, 5, 7], Br: [1, 3, 5], I: [1, 3, 5, 7], H: [1], Se: [2, 4, 6] };
-const MOL_ORGANIC = new Set(['B', 'C', 'N', 'O', 'P', 'S', 'F', 'Cl', 'Br', 'I']);
-const MOL_ELEMENTS = ['C', 'H', 'O', 'N', 'S', 'P', 'F', 'Cl', 'Br', 'I'];
-const MOL_MORE = ['Si', 'B', 'Na', 'K', 'Li', 'Mg', 'Ca', 'Al', 'Fe', 'Cu', 'Zn', 'Ag', 'Se'];
-const MOL_COLOR = { O: '#d0302f', N: '#2456d6', F: '#15803d', Cl: '#15803d', Br: '#a5480f', I: '#7e22ce', P: '#c2410c', S: '#a16207', B: '#c2410c', Si: '#a5480f' };
-function molValence(el, q, used) {
-  const base = MOL_VAL[el]; if (!base) return used; // metals: no hydrogens
-  const shift = (el === 'N' || el === 'P') ? q : (el === 'O' || el === 'S') ? q : (el === 'C' || el === 'B') ? -Math.abs(q) : -Math.abs(q);
-  for (const v of base) { const w = v + shift; if (w >= used) return w; }
-  return used;
-}
-function molBondSum(m, a) { let s = 0; for (const b of m.bonds) if (b.a === a || b.b === a) s += b.o; return s; }
-function molHCount(m, a) { if (a.el === 'H' || !MOL_VAL[a.el]) return 0; const used = molBondSum(m, a); return Math.max(0, molValence(a.el, a.q, used) - used); }
-function molMaxBonds(a) { const v = MOL_VAL[a.el]; if (!v) return 8; return v[v.length - 1] + Math.abs(a.q || 0); }
-function molNeighbors(m, a) { const out = []; for (const b of m.bonds) { if (b.a === a) out.push(b.b); else if (b.b === a) out.push(b.a); } return out; }
-function molBondOf(m, a, b) { return m.bonds.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)); }
-
-// ---- SMILES writer (Kekulé form, no stereo): DFS with ring closures, branches in parentheses, components joined by "."
-function molToSmiles(m) {
-  const seen = new Set(), parts = [];
-  for (const start0 of m.atoms) {
-    if (seen.has(start0)) continue;
-    // start at an atom with one neighbour if this component has one (reads like a chain: CCO instead of C(C)O)
-    const comp = [], stack = [start0]; const inComp = new Set([start0]);
-    while (stack.length) { const a = stack.pop(); comp.push(a); for (const n of molNeighbors(m, a)) if (!inComp.has(n)) { inComp.add(n); stack.push(n); } }
-    const start = comp.find(a => molNeighbors(m, a).length === 1 && a.el !== 'H') || comp.find(a => a.el !== 'H') || start0;
-    // pass 1: DFS tree, preorder, back edges (ring closures)
-    const order = new Map(), children = new Map(), closures = [];
-    const visit = (a, from) => {
-      order.set(a, order.size); seen.add(a); children.set(a, []);
-      for (const n of molNeighbors(m, a)) {
-        if (n === from) continue;
-        if (!order.has(n)) { children.get(a).push(n); visit(n, a); }
-        else if (order.get(n) < order.get(a) && !closures.some(c => (c[0] === n && c[1] === a))) closures.push([n, a]);
-      }
-    };
-    visit(start, null);
-    // pass 2: write
-    const open = new Map(), free = [];
-    let next = 1;
-    const num = d => d < 10 ? String(d) : '%' + d;
-    const bsym = b => b.o === 2 ? '=' : b.o === 3 ? '#' : '';
-    const write = a => {
-      let s = molAtomSmiles(m, a);
-      for (const c of closures) {
-        if (c[0] === a) { const d = free.length ? free.sort((x, y) => x - y).shift() : next++; open.set(c, d); s += bsym(molBondOf(m, c[0], c[1])) + num(d); }
-        else if (c[1] === a) { const d = open.get(c); s += num(d); free.push(d); }
-      }
-      const kids = children.get(a);
-      kids.forEach((k, i) => { const sub = bsym(molBondOf(m, a, k)) + write(k); s += i < kids.length - 1 ? '(' + sub + ')' : sub; });
-      return s;
-    };
-    parts.push(write(start));
-  }
-  return parts.join('.');
-}
-function molAtomSmiles(m, a) {
-  const q = a.q || 0, qs = q ? (q > 0 ? '+' : '-') + (Math.abs(q) > 1 ? Math.abs(q) : '') : '';
-  if (a.el === 'H') return '[H' + qs + ']';
-  if (!q && MOL_ORGANIC.has(a.el)) return a.el;
-  const hc = molHCount(m, a);
-  return '[' + a.el + (hc ? 'H' + (hc > 1 ? hc : '') : '') + qs + ']';
-}
-
-// ---- SMILES reader: SmilesDrawer parses and lays out; aromatic rings are turned into alternating double bonds (Kekulé)
-function molFromSmiles(code) {
-  const SD = lib('smiles', 'SmilesDrawer');
-  let m = null, err = null;
-  SD.parse(code, tree => {
-    const d = new SD.SvgDrawer({ bondLength: 30, explicitHydrogens: true, compactDrawing: false });
-    d.draw(tree, document.createElementNS('http://www.w3.org/2000/svg', 'svg'), 'light');
-    const g = d.preprocessor.graph;
-    const atoms = g.vertices.map(v => ({ el: v.value.element.length > 1 ? v.value.element[0].toUpperCase() + v.value.element.slice(1).toLowerCase() : v.value.element.toUpperCase(),
-      x: v.position.x / 30, y: v.position.y / 30, q: (v.value.bracket && v.value.bracket.charge) || 0, hc: v.value.bracket ? v.value.bracket.hcount : null, ar: !!v.value.isPartOfAromaticRing }));
-    const bonds = g.edges.map(e => ({ a: atoms[e.sourceId], b: atoms[e.targetId], o: e.bondType === '=' ? 2 : e.bondType === '#' ? 3 : 1, ar: !!e.isPartOfAromaticRing }));
-    m = { atoms, bonds };
-    molKekulize(m);
-    atoms.forEach(a => { delete a.hc; delete a.ar; }); bonds.forEach(b => delete b.ar);
-  }, e => { err = e || 'SMILES'; });
-  if (err || !m) throw new Error(String(err && err.message || err || 'SMILES'));
-  return m;
-}
-function molKekulize(m) {
-  const arBonds = m.bonds.filter(b => b.ar && b.o === 1);
-  if (!arBonds.length) return;
-  const need = new Set(m.atoms.filter(a => a.ar && (a.el === 'C' || ((a.el === 'N' || a.el === 'P') && !a.hc && molNeighbors(m, a).length < 3))
-    && !m.bonds.some(b => (b.a === a || b.b === a) && b.o === 2)));
-  const used = new Set();
-  const solve = () => {
-    const a = [...need].find(x => !used.has(x)); if (!a) return true;
-    for (const b of arBonds) {
-      const o = b.a === a ? b.b : b.b === a ? b.a : null;
-      if (!o || used.has(o) || !need.has(o)) continue;
-      used.add(a); used.add(o); b.o = 2;
-      if (solve()) return true;
-      used.delete(a); used.delete(o); b.o = 1;
-    }
-    return false;
-  };
-  if (!solve()) arBonds.forEach(b => { b.o = 1; });
-}
-
-// ---- the drawing area
-function molDrawer(m0, onChange) {
-  let m = m0 || { atoms: [], bonds: [] };
-  let tool = { t: 'atom', el: 'C' };
-  const undo = [];
-  const SNAP = () => JSON.stringify({ a: m.atoms.map(a => [a.x, a.y, a.el, a.q || 0]), b: m.bonds.map(b => [m.atoms.indexOf(b.a), m.atoms.indexOf(b.b), b.o]) });
-  const LOAD = s => { const d = JSON.parse(s); const atoms = d.a.map(([x, y, el, q]) => ({ x, y, el, q })); m = { atoms, bonds: d.b.map(([a, b, o]) => ({ a: atoms[a], b: atoms[b], o })) }; };
-  const push = () => { undo.push(SNAP()); if (undo.length > 80) undo.shift(); };
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'mol-canvas'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', t('molCanvas'));
-  const wrap = h('div', { class: 'mol-area' }, svg, h('div', { class: 'mol-empty' }, t('molEmpty')));
-  let S = 46, ox = 0, oy = 0; // pixels per bond length and the offset of the origin
-  const W = () => wrap.clientWidth || 600, H = () => wrap.clientHeight || 360;
-  const toPx = (x, y) => [x * S + ox, y * S + oy], toW = (px, py) => [(px - ox) / S, (py - oy) / S];
-  function fit() {
-    if (!m.atoms.length) { S = 52; ox = W() / 2; oy = H() / 2; return; }
-    const xs = m.atoms.map(a => a.x), ys = m.atoms.map(a => a.y);
-    const w = Math.max(...xs) - Math.min(...xs), hh = Math.max(...ys) - Math.min(...ys);
-    S = Math.max(18, Math.min(64, (W() - 80) / Math.max(w, 0.01), (H() - 70) / Math.max(hh, 0.01)));
-    ox = W() / 2 - (Math.max(...xs) + Math.min(...xs)) / 2 * S; oy = H() / 2 - (Math.max(...ys) + Math.min(...ys)) / 2 * S;
-  }
-  const NS = 'http://www.w3.org/2000/svg';
-  const el = (tag, attrs, txt) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt != null) e.textContent = txt; return e; };
-  const labelled = a => a.el !== 'C' || a.q || !molNeighbors(m, a).length;
-  function draw() {
-    svg.setAttribute('viewBox', '0 0 ' + W() + ' ' + H());
-    svg.replaceChildren();
-    wrap.classList.toggle('has-atoms', m.atoms.length > 0);
-    const g = el('g', { class: 'mol-bonds' });
-    for (const b of m.bonds) {
-      let [x1, y1] = toPx(b.a.x, b.a.y), [x2, y2] = toPx(b.b.x, b.b.y);
-      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
-      const cut = 0.36 * S;
-      if (labelled(b.a)) { x1 += ux * cut; y1 += uy * cut; }
-      if (labelled(b.b)) { x2 -= ux * cut; y2 -= uy * cut; }
-      const nx = -uy, ny = ux, off = Math.max(3.5, S * 0.1);
-      const offs = b.o === 2 ? [-off / 1.4, off / 1.4] : b.o === 3 ? [-off, 0, off] : [0];
-      g.append(el('line', { x1, y1, x2, y2, class: 'mol-hit' }));
-      for (const o of offs) g.append(el('line', { x1: x1 + nx * o, y1: y1 + ny * o, x2: x2 + nx * o, y2: y2 + ny * o, class: 'mol-bond' }));
-    }
-    svg.append(g);
-    for (const a of m.atoms) {
-      const [x, y] = toPx(a.x, a.y), ga = el('g', { class: 'mol-atom' });
-      ga.append(el('circle', { cx: x, cy: y, r: Math.max(16, S * 0.36), class: 'mol-hit' }));
-      if (labelled(a)) {
-        const hc = molHCount(m, a), q = a.q || 0, fs = Math.round(Math.max(14, S * 0.42)), fill = MOL_COLOR[a.el] || '#1c1b3f';
-        // element symbol centred on the atom, H group on the side away from the bonds (like the preview)
-        const nb = molNeighbors(m, a), left = nb.length && nb.reduce((s2, o) => s2 + (o.x - a.x), 0) > 0.05;
-        const txt = el('text', { x, y, class: 'mol-label', fill, 'font-size': fs }, a.el);
-        const half = fs * (a.el.length > 1 ? 0.62 : 0.36);
-        let side = null;
-        if (hc || q) {
-          side = el('text', { x: left ? x - half : x + half, y, class: 'mol-label', fill, 'font-size': fs, style: 'text-anchor:' + (left ? 'end' : 'start') });
-          if (hc) { side.append(document.createTextNode('H')); if (hc > 1) side.append(el('tspan', { dy: fs * 0.28, 'font-size': '70%' }, String(hc))); }
-          if (q) side.append(el('tspan', { dy: hc > 1 ? -fs * 0.62 : -fs * 0.34, 'font-size': '70%' }, (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−')));
-        }
-        ga.append(el('circle', { cx: x, cy: y, r: Math.max(11, S * 0.3), class: 'mol-bg' }), txt);
-        if (side) ga.append(side);
-      } else ga.append(el('circle', { cx: x, cy: y, r: 3.2, class: 'mol-dot' }));
-      svg.append(ga);
-    }
-    if (ghost) svg.append(el('line', { x1: ghost[0], y1: ghost[1], x2: ghost[2], y2: ghost[3], class: 'mol-ghost' }));
-  }
-  function changed() { draw(); onChange(); }
-  // hit tests in pixels
-  function atomAt(px, py, skip) { let best = null, bd = Math.max(20, S * 0.42); for (const a of m.atoms) { if (a === skip) continue; const [x, y] = toPx(a.x, a.y), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = a; } } return best; }
-  function bondAt(px, py) {
-    let best = null, bd = 14;
-    for (const b of m.bonds) {
-      const [x1, y1] = toPx(b.a.x, b.a.y), [x2, y2] = toPx(b.b.x, b.b.y), dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1;
-      const t0 = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2)), d = Math.hypot(x1 + t0 * dx - px, y1 + t0 * dy - py);
-      if (d < bd && t0 > 0.15 && t0 < 0.85) { bd = d; best = b; }
-    }
-    return best;
-  }
-  // a free direction for a new bond at atom a (zigzag for chains, the largest gap otherwise)
-  function freeDir(a) {
-    const ns = molNeighbors(m, a);
-    const angs = ns.map(n => Math.atan2(n.y - a.y, n.x - a.x)).sort((x, y) => x - y);
-    let cands;
-    if (!angs.length) cands = [-Math.PI / 6];
-    else if (angs.length === 1) {
-      const n = ns[0], nn = molNeighbors(m, n).filter(x => x !== a);
-      const base = angs[0];
-      cands = [base + 2 * Math.PI / 3, base - 2 * Math.PI / 3];
-      if (nn.length) { // continue the zigzag: the new bond points away from the side of the previous one
-        const prev = Math.atan2(nn[0].y - n.y, nn[0].x - n.x), side = Math.sin(prev - base);
-        cands.sort((p, q) => Math.sign(Math.sin(q - base)) * side - Math.sign(Math.sin(p - base)) * side);
-      }
-    } else {
-      cands = [];
-      for (let i = 0; i < angs.length; i++) { const a1 = angs[i], a2 = i + 1 < angs.length ? angs[i + 1] : angs[0] + 2 * Math.PI; cands.push([a2 - a1, (a1 + a2) / 2]); }
-      cands = cands.sort((p, q) => q[0] - p[0]).map(c => c[1]);
-    }
-    const crowd = ang => { const x = a.x + Math.cos(ang), y = a.y + Math.sin(ang); return Math.min(9, ...m.atoms.filter(o => o !== a).map(o => Math.hypot(o.x - x, o.y - y))); };
-    return cands.find(c => crowd(c) > 0.55) ?? cands.sort((p, q) => crowd(q) - crowd(p))[0];
-  }
-  function canBond(a, add) { return molBondSum(m, a) + add <= molMaxBonds(a); }
-  function addAtom(x, y, elx) { const a = { x, y, el: elx, q: 0 }; m.atoms.push(a); return a; }
-  function addBond(a, b, o) { if (a === b || molBondOf(m, a, b)) return null; const bd = { a, b, o: o || 1 }; m.bonds.push(bd); return bd; }
-  function grow(a, elx) {
-    if (!canBond(a, 1)) return false;
-    const ang = freeDir(a), x = a.x + Math.cos(ang), y = a.y + Math.sin(ang);
-    const near = m.atoms.find(o => o !== a && Math.hypot(o.x - x, o.y - y) < 0.3);
-    if (near) { if (!canBond(near, 1)) return false; addBond(a, near, 1); } else addBond(a, addAtom(x, y, elx), 1);
-    return true;
-  }
-  function ring(n, arom, at) { // at: null (free point {x,y}), an atom or a bond
-    const R = 1 / (2 * Math.sin(Math.PI / n));
-    let verts = [], cx, cy, startAng, dir = 1;
-    if (at && at.bond) {
-      const { a, b } = at.bond, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
-      let nx = -dy / l, ny = dx / l;
-      const side = s => m.atoms.filter(o => (o.x - mx) * nx * s + (o.y - my) * ny * s > 0.1 && Math.hypot(o.x - mx, o.y - my) < 2.2).length;
-      if (side(1) > side(-1)) { nx = -nx; ny = -ny; }
-      const ap = 1 / (2 * Math.tan(Math.PI / n)); cx = mx + nx * ap; cy = my + ny * ap;
-      startAng = Math.atan2(a.y - cy, a.x - cx);
-      const angB = Math.atan2(b.y - cy, b.x - cx); dir = Math.sin(angB - startAng) > 0 ? 1 : -1;
-      verts = [a, b];
-    } else if (at && at.atom) {
-      const a = at.atom, ang = freeDir(a); cx = a.x + Math.cos(ang) * R; cy = a.y + Math.sin(ang) * R;
-      startAng = Math.atan2(a.y - cy, a.x - cx); verts = [a];
-    } else { cx = at.x; cy = at.y; startAng = -Math.PI / 2; }
-    for (let k = verts.length; k < n; k++) {
-      const ang = startAng + dir * k * 2 * Math.PI / n, x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R;
-      verts.push(m.atoms.find(o => Math.hypot(o.x - x, o.y - y) < 0.3) || addAtom(x, y, 'C'));
-    }
-    const ringBonds = [];
-    for (let k = 0; k < n; k++) { const a = verts[k], b = verts[(k + 1) % n]; ringBonds.push(molBondOf(m, a, b) || addBond(a, b, 1)); }
-    if (arom) { // alternating double bonds, starting where they fit
-      for (const par of [0, 1]) {
-        const ok = ringBonds.every((b, k) => k % 2 !== par || b.o === 2 || (canBond(b.a, 1) && canBond(b.b, 1) && !m.bonds.some(o => o !== b && o.o === 2 && (o.a === b.a || o.b === b.a || o.a === b.b || o.b === b.b))));
-        if (ok) { ringBonds.forEach((b, k) => { if (k % 2 === par) b.o = 2; }); break; }
-      }
-    }
-  }
-  function erase(a, b) {
-    if (a) { m.atoms = m.atoms.filter(x => x !== a); m.bonds = m.bonds.filter(x => x.a !== a && x.b !== a); }
-    if (b) m.bonds = m.bonds.filter(x => x !== b);
-    m.atoms = m.atoms.filter(x => x.el !== 'H' || molNeighbors(m, x).length || x === a); // stray explicit H go with their atom
-  }
-  // pointer handling: tap = place/change, drag from an atom = new bond
-  let down = null, ghost = null;
-  const pt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * W() / r.width, (e.clientY - r.top) * H() / r.height]; };
-  svg.addEventListener('pointerdown', e => {
-    e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (x) {}
-    const [px, py] = pt(e); down = { px, py, atom: atomAt(px, py), bond: null, moved: false };
-    if (!down.atom) down.bond = bondAt(px, py);
-  });
-  svg.addEventListener('pointermove', e => {
-    if (!down || !down.atom || tool.t === 'erase') return;
-    const [px, py] = pt(e);
-    if (!down.moved && Math.hypot(px - down.px, py - down.py) < 10) return;
-    down.moved = true;
-    const tgt = atomAt(px, py, down.atom), [ax, ay] = toPx(down.atom.x, down.atom.y);
-    if (tgt) { const [tx, ty] = toPx(tgt.x, tgt.y); ghost = [ax, ay, tx, ty]; }
-    else { const ang = Math.round(Math.atan2(py - ay, px - ax) / (Math.PI / 6)) * Math.PI / 6; ghost = [ax, ay, ax + Math.cos(ang) * S, ay + Math.sin(ang) * S]; down.ang = ang; }
-    down.tgt = tgt; draw();
-  });
-  const finish = e => {
-    if (!down) return;
-    const d = down; down = null; ghost = null;
-    const [px, py] = pt(e);
-    push(); let did = true;
-    const elx = tool.t === 'atom' ? tool.el : 'C';
-    if (d.moved && d.atom) {
-      if (d.tgt) { const b = molBondOf(m, d.atom, d.tgt); if (b) did = false; else if (canBond(d.atom, 1) && canBond(d.tgt, 1)) addBond(d.atom, d.tgt, 1); else did = false; }
-      else if (canBond(d.atom, 1)) addBond(d.atom, addAtom(d.atom.x + Math.cos(d.ang), d.atom.y + Math.sin(d.ang), elx), 1); else did = false;
-    } else if (tool.t === 'erase') { if (d.atom || d.bond) erase(d.atom, d.bond); else did = false; }
-    else if (tool.t === 'ring') ring(tool.n, tool.arom, d.atom ? { atom: d.atom } : d.bond ? { bond: d.bond } : (() => { const [x, y] = toW(px, py); return { x, y }; })());
-    else if (tool.t === 'charge') { if (d.atom) d.atom.q = Math.max(-3, Math.min(3, (d.atom.q || 0) + tool.d)); else did = false; }
-    else if (d.atom) {
-      if (d.atom.el !== tool.el) { d.atom.el = tool.el; if (molBondSum(m, d.atom) > molMaxBonds(d.atom)) { undo.pop(); LOAD(undo.length ? undo[undo.length - 1] : SNAP()); did = false; } }
-      else did = grow(d.atom, tool.el);
-    } else if (d.bond) {
-      const nb = d.bond.o % 3 + 1, add = nb - d.bond.o;
-      d.bond.o = add > 0 && !(canBond(d.bond.a, add) && canBond(d.bond.b, add)) ? 1 : nb;
-    } else { const [x, y] = toW(px, py); addAtom(x, y, tool.el); }
-    if (!did) undo.pop();
-    changed();
-  };
-  svg.addEventListener('pointerup', finish);
-  svg.addEventListener('pointercancel', () => { down = null; ghost = null; draw(); });
-  // toolbar
-  const bar1 = h('div', { class: 'mol-tools' }), bar2 = h('div', { class: 'mol-tools' }), more = h('div', { class: 'mol-tools mol-more hidden' });
-  const btns = [];
-  const tbtn = (label, tl, title, extra) => { const b = h('button', { type: 'button', class: 'mol-btn' + (extra || ''), title, 'aria-label': title, onclick: () => { tool = tl; sync(); } }, label); b._tool = tl; btns.push(b); return b; };
-  const sync = () => btns.forEach(b => { const on = b._tool.t === tool.t && b._tool.el === tool.el && b._tool.n === tool.n && b._tool.arom === tool.arom && b._tool.d === tool.d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  const ringIcon = (n, arom) => { const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 24 24'); const pts = []; for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / n; pts.push((12 + 9 * Math.cos(a)).toFixed(1) + ',' + (12 + 9 * Math.sin(a)).toFixed(1)); } sv.innerHTML = '<polygon points="' + pts.join(' ') + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' + (arom ? '<circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" stroke-width="1.8"/>' : ''); return sv; };
-  MOL_ELEMENTS.forEach(e => bar1.append(tbtn(h('span', { style: 'color:' + (MOL_COLOR[e] || 'inherit') }, e), { t: 'atom', el: e }, t('molElement', { el: e }), ' el')));
-  bar1.append(h('button', { type: 'button', class: 'mol-btn el', title: t('molMore'), 'aria-label': t('molMore'), onclick: () => more.classList.toggle('hidden') }, '…'));
-  MOL_MORE.forEach(e => more.append(tbtn(e, { t: 'atom', el: e }, t('molElement', { el: e }), ' el')));
-  [[3], [4], [5], [6], [6, true]].forEach(([n, ar]) => bar2.append(tbtn(ringIcon(n, ar), { t: 'ring', n, arom: !!ar }, ar ? t('molBenzene') : t('molRing', { n }))));
-  bar2.append(tbtn('+', { t: 'charge', d: 1 }, t('molPlus'), ' el'), tbtn('−', { t: 'charge', d: -1 }, t('molMinus'), ' el'), tbtn(icon('trash'), { t: 'erase' }, t('molErase')),
-    h('button', { type: 'button', class: 'mol-btn', title: t('undo'), 'aria-label': t('undo'), onclick: () => { if (!undo.length) return; LOAD(undo.pop()); changed(); } }, icon('undo')),
-    h('button', { type: 'button', class: 'mol-btn', title: t('molClear'), 'aria-label': t('molClear'), onclick: () => { if (!m.atoms.length) return; push(); m = { atoms: [], bonds: [] }; fit(); changed(); } }, icon('x')));
-  sync();
-  const ro = window.ResizeObserver ? new ResizeObserver(() => { if (!down) { fit(); draw(); } }) : null;
-  if (ro) ro.observe(wrap);
-  return {
-    el: h('div', { class: 'mol-drawer' }, bar1, more, bar2, wrap, h('small', { class: 'field-hint' }, t('molHint'))),
-    smiles: () => m.atoms.length ? molToSmiles(m) : '',
-    set(mm) { m = mm; undo.length = 0; fit(); draw(); },
-    show() { fit(); draw(); },
-    stop() { if (ro) ro.disconnect(); }
-  };
-}
-
-function fxMolEditor(part, ctx) {
-  let code = part ? part.code : '', mode = part ? 'draw' : 'list', drawer = null, drawnFrom = null;
-  const stereo = s => /[@\\/]/.test(s);
-  const smi = h('input', { class: 'inp fxe-smiles', value: code, placeholder: 'CCO', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => { code = smi.value.trim(); drawnFrom = null; ctx.changed(); } });
-  const note = h('div', { class: 'field-hint mol-note' });
-  const search = h('input', { class: 'inp', type: 'search', placeholder: t('molSearch'), oninput: () => drawList() });
+// Structure tab of the chemistry window: pick a substance from the list (Tim, 14.12.2026: drawing and SMILES input removed,
+// "das Zeichnen und die SMILES-Variante können doch wieder weg"). A structure that is not in the list stays as it is
+// until another substance is chosen; experts can still write \smiles{…} into the text.
+function fxMolPane(code, onPick) {
+  const search = h('input', { class: 'inp', type: 'search', placeholder: t('molSearch'), oninput: () => draw() });
   const list = h('div', { class: 'mol-list' });
-  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
-  function drawList() {
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+  const known = !code || MOL_LIST.some(([, items]) => items.some(([, s]) => s === code));
+  function draw() {
     const q = norm(search.value.trim());
     list.replaceChildren(...MOL_LIST.map(([grp, items]) => {
       const hit = items.filter(([n]) => !q || norm(n).includes(q) || norm(grp).includes(q));
       return hit.length ? h('div', { class: 'mol-grp' }, h('div', { class: 'mol-grp-name' }, grp), h('div', { class: 'mol-chips' }, hit.map(([n, s]) =>
-        h('button', { type: 'button', class: 'mol-chip' + (s === code ? ' on' : ''), onclick: () => { code = s; smi.value = s; drawnFrom = null; drawList(); ctx.changed(); } }, n)))) : null;
+        h('button', { type: 'button', class: 'mol-chip' + (s === code ? ' on' : ''), onclick: () => { code = s; draw(); onPick(s); } }, n)))) : null;
     }).filter(Boolean));
     if (!list.childNodes.length) list.append(h('p', { class: 'hint' }, t('molNone')));
   }
-  const pList = h('div', { class: 'mol-pane' }, search, list), pDraw = h('div', { class: 'mol-pane' }), pSmi = h('div', { class: 'mol-pane' }, h('label', { class: 'field' }, h('span', null, t('molSmiles')), smi, h('small', { class: 'field-hint' }, t('molSmilesHint'))));
-  function toDraw() {
-    if (!drawer) { drawer = molDrawer(null, () => { code = drawer.smiles(); smi.value = code; drawnFrom = code; ctx.changed(); }); pDraw.append(note, drawer.el); }
-    if (code && code !== drawnFrom) {
-      try { const mm = molFromSmiles(code); drawer.set(mm); note.textContent = stereo(code) ? t('molStereoLost') : ''; drawnFrom = code; }
-      catch (e) { note.textContent = t('molCannotDraw'); }
-    } else setTimeout(() => drawer.show(), 0);
-  }
-  const panes = { list: pList, draw: pDraw, smiles: pSmi };
-  const seg = fxSeg([['list', t('molFromList')], ['draw', t('molDraw')], ['smiles', 'SMILES']], mode, k => { mode = k; show(); });
-  function show() { Object.entries(panes).forEach(([k, p]) => p.classList.toggle('hidden', k !== mode)); if (mode === 'draw') toDraw(); if (mode === 'list') drawList(); }
-  return {
-    body: h('div', null, seg, pList, pDraw, pSmi),
-    getSrc() { return code ? '\\smiles{' + code + '}' : ''; },
-    shown() { show(); },
-    closed() { if (drawer) drawer.stop(); }
-  };
+  draw();
+  return h('div', { class: 'mol-pane' }, known ? null : h('small', { class: 'field-hint mol-note' }, t('molNotInList')), search, list);
 }
 // ============================================================== BOOT
 function bindStatic() {
@@ -9837,7 +9460,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, molFromSmiles, molToSmiles, molHCount, MOL_LIST, render() { renderTeams(); renderBoard(); } };
+    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, render() { renderTeams(); renderBoard(); } };
 }
 boot();
 })();
