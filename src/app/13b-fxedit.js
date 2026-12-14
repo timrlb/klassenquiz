@@ -11,41 +11,12 @@ const FX_ICON = { formula: 'sqrt', chem: 'flask', code: 'code', music: 'music' }
 const tk = (prefix, k) => t(prefix + k); // keys chosen in code, listed in tools/check_i18n.js
 function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' }, icon(FX_ICON[kind] || kind)); }
 
-// ---- the text field: remember the cursor, insert at it, replace one part
+// ---- the text field: remember the cursor
 const fxMulti = f => f.tagName === 'TEXTAREA' || !!f._multi;
 function fxTrack(field) {
   const keep = () => { try { field._fxSel = [field.selectionStart, field.selectionEnd]; } catch (e) {} };
   ['select', 'keyup', 'click', 'input', 'blur', 'focus'].forEach(ev => field.addEventListener(ev, keep));
   return field;
-}
-function fxSetValue(field, v, caret) {
-  field.value = v;
-  try { field.setSelectionRange(caret, caret); } catch (e) {}
-  field._fxSel = [caret, caret];
-  field.dispatchEvent(new Event('input', { bubbles: true }));
-}
-function fxInsert(field, src, block) {
-  const v = field.value, sel = field._fxSel || [v.length, v.length];
-  const a = Math.max(0, Math.min(sel[0], v.length)), b = Math.max(a, Math.min(sel[1], v.length));
-  let ins = src;
-  if (block && fxMulti(field)) {
-    if (a > 0 && v[a - 1] !== '\n') ins = '\n' + ins;
-    if (b < v.length && v[b] !== '\n') ins += '\n';
-  } else if (/```$/.test(v.slice(0, a)) && fxMulti(field)) ins = '\n' + ins; // after a code block: a new line
-  else if (block !== null) { // characters go in as they are; everything else gets a space where a word touches it
-    if (a > 0 && /[^\s(\[{„“"'‚]/.test(v[a - 1])) ins = ' ' + ins;
-    if (b < v.length && /[\wÀ-ɏ]/.test(v[b])) ins += ' ';
-  }
-  fxSetValue(field, v.slice(0, a) + ins + v.slice(b), a + ins.length);
-}
-function fxReplace(field, part, src) {
-  const v = field.value;
-  let a = part.a, b = part.b;
-  if (v.slice(a, b) !== part.src) { const i = v.indexOf(part.src); if (i < 0) return false; a = i; b = i + part.src.length; }
-  let before = v.slice(0, a), after = v.slice(b);
-  if (!src) { if (/ $/.test(before) && /^[ .,;:!?)]/.test(after)) before = before.slice(0, -1); }
-  fxSetValue(field, before + src + after, before.length + src.length);
-  return true;
 }
 
 // ---- which editor belongs to a part of the text (fxParse)
@@ -62,7 +33,7 @@ function fxInner(tex) { const i = tex.indexOf('{'); return tex.slice(i + 1, -1);
 // ---- tapping a formula, structure or code part in the field opens its window, filled in
 function fxEditPart(field, p) {
   const kind = fxKindOf(p);
-  fxDialog(kind, { part: p, single: !fxMulti(field) }).then(src => { if (src != null) fxReplace(field, p, src); });
+  fxPanel(field, kind, { part: p });
 }
 
 // ---- the tool bar (layout C, Tim 14.12.2026: one bar on top of the question card, for the field with the cursor): Formel,
@@ -74,10 +45,11 @@ function fxBar(getField, o) {
   // or Noten (no text input), only moves the insert point to its end.
   const open = kind => {
     const f = getField(); if (!f) return;
+    if (fxOpen) fxOpen.done();
     const a = f.selectionStart, b = f.selectionEnd, sel = b > a ? f.value.slice(a, b) : '';
     const seed = sel.trim() && kind !== 'music' && fxParse(sel).every(p => p.k === 't') ? sel.trim() : '';
     f._fxSel = seed ? [a, b] : [b, b];
-    fxDialog(kind, { single: !fxMulti(f), seed }).then(src => { if (src) fxInsert(f, src, fxIsBlock(src)); });
+    fxPanel(f, kind, { seed });
   };
   const tool = (k, label, onclick) => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick }, fxTileGlyph(k), h('span', null, label));
   const tools = FX_KINDS.map(k => tool(k, tk('fxKind_', k), () => open(k)));
@@ -97,34 +69,76 @@ function fxBar(getField, o) {
   return bar;
 }
 function fxIsBlock(src) { return /^```|^\\\[|^\$\$/.test(src); }
-// One frame for every kind: live preview at the top (like the card), the editor, "Abbrechen" and "Einfügen"/"Übernehmen".
-// Resolves with the new source text, '' to remove the part, or null when cancelled.
-function fxDialog(kind, o) {
+// ---- The editor opens right under its field (Tim, 14.12.2026: "direkt unter dem Textfeld … live im Text"; before: a window
+// with its own preview). Every change shows at once in the field, the part being edited is outlined. "Fertig" closes,
+// × (or Escape) takes the change back, "Entfernen" deletes the part. On narrow screens the panel is a sheet from below (CSS).
+let fxOpen = null;
+function fxPanel(field, kind, o) {
+  if (fxOpen) fxOpen.done();
   const make = { formula: fxFormulaEditor, chem: fxChemEditor, code: fxCodeEditor, music: fxMusicEditor }[kind];
-  const prev = h('div', { class: 'fxe-prev', 'aria-live': 'polite' }), note = h('div', { class: 'fxe-note' });
-  let ed = null, result = null;
+  const v0 = field.value, multi = fxMulti(field);
+  let a, len;
+  if (o.part) {
+    a = o.part.a; len = o.part.b - o.part.a;
+    if (v0.slice(a, a + len) !== o.part.src) { a = v0.indexOf(o.part.src); len = o.part.src.length; if (a < 0) return; }
+  } else {
+    const sel = field._fxSel || [v0.length, v0.length];
+    a = Math.max(0, Math.min(sel[0], v0.length)); len = Math.max(a, Math.min(sel[1], v0.length)) - a;
+  }
+  field.fxRecord(); // one undo step for the whole edit
+  const before = v0.slice(0, a), after = v0.slice(a + len);
+  let lead = 0; // characters put in front of the part (a space or a line break)
+  const wrap = src => { // a new part gets a space where a word touches it, a block its own line
+    if (o.part || !src) return ['', src, ''];
+    if (fxIsBlock(src) && multi) return [before && !/\n$/.test(before) ? '\n' : '', src, after && after[0] !== '\n' ? '\n' : ''];
+    if (/```$/.test(before) && multi) return ['\n', src, ''];
+    return [before && /[^\s(\[{„“"'‚]$/.test(before) ? ' ' : '', src, after && /^[\wÀ-ɏ]/.test(after) ? ' ' : ''];
+  };
+  const note = h('div', { class: 'fxe-note', 'aria-live': 'polite' });
+  let ed = null, last = o.part ? o.part.src : null, closed = false;
+  function put(src) {
+    if (src === last) return; last = src;
+    const [l, m, r] = wrap(src);
+    let b = before, e = after;
+    if (!src && o.part && / $/.test(b) && /^[ .,;:!?)]/.test(e)) b = b.slice(0, -1); // no double space where a part was removed
+    const ins = l + m + r;
+    field.fxQuiet(b + ins + e);
+    lead = l.length; len = ins.length; a = b.length;
+    field.fxMark(src ? a + lead : -1);
+  }
   const refresh = () => {
     const src = ed.getSrc();
-    if (!src) { prev.replaceChildren(h('span', { class: 'fxe-empty' }, t('fxPrevEmpty'))); note.textContent = ''; return; }
-    prev.replaceChildren(fx(src)); fitFx(prev);
-    const errs = fxErrors(src); note.textContent = errs.length ? (errs[0].mol ? t('fxBadMol') : t('fxBadFormula', { err: errs[0].err })) : '';
+    const errs = src ? fxErrors(src) : [];
+    note.textContent = errs.length ? (errs[0].mol ? t('fxBadMol') : t('fxBadFormula', { err: errs[0].err })) : '';
+    put(src);
   };
-  const ctx = { changed: () => refresh(), single: !!o.single, part: o.part || null, seed: o.seed || '' };
+  const ctx = { changed: () => refresh(), single: !multi, part: o.part || null, seed: o.seed || '' };
   ed = make(o.part, ctx);
-  const actions = [{ label: t('cancel'), value: null }];
-  if (o.part) actions.push({ label: t('fxRemove'), kind: 'bad', value: '__rm' });
-  actions.push({ label: o.part ? t('fxApply') : t('fxInsert'), kind: 'primary', value: '__ok', onClick: () => {
-    const src = ed.getSrc();
-    if (!src || fxErrors(src).length && !ed.allowBad) { refresh(); note.classList.remove('shake'); void note.offsetWidth; note.classList.add('shake'); if (!src) note.textContent = t('fxNothing'); return false; }
-    result = src; return true;
-  } });
-  const p = modal({ cls: 'fxe-box fxe-k-' + kind, title: tk('fxKind_', kind), focus: false, dismiss: null,
-    body: [prev, note, ed.body], actions });
-  setTimeout(() => { refresh(); if (ed.shown) ed.shown(); }, 0);
-  return p.then(v => {
+  function close(restore) {
+    if (closed) return; closed = true; fxOpen = null;
     if (ed.closed) ed.closed();
-    return v === '__ok' ? result : v === '__rm' ? '' : null;
-  });
+    panel.remove(); document.removeEventListener('keydown', onKey, true);
+    if (restore) field.fxQuiet(v0);
+    if (field.value === v0) field.fxDrop(); // nothing changed: no empty undo step
+    field.fxMark(-1);
+    const end = restore ? (o.part ? a + o.part.src.length : a) : a + len;
+    field._fxSel = [end, end];
+    if (!fxCoarse()) setTimeout(() => { try { field.focus({ preventScroll: true }); } catch (e) {} }, 0);
+  }
+  const onKey = e => { if (e.key === 'Escape' && !closed) { e.preventDefault(); e.stopPropagation(); close(true); } };
+  const head = h('div', { class: 'fxp-head' }, fxTileGlyph(kind), h('span', { class: 'fxp-title' }, tk('fxKind_', kind)),
+    h('button', { type: 'button', class: 'fxp-x', 'aria-label': t('cancel'), title: t('cancel'), onclick: () => close(true) }, icon('x')));
+  const foot = h('div', { class: 'fxp-foot' }, note,
+    o.part ? h('button', { type: 'button', class: 'btn bad fxp-rm', onclick: () => { last = null; put(''); close(false); } }, t('fxRemove')) : null,
+    h('button', { type: 'button', class: 'btn primary fxp-done', onclick: () => close(false) }, t('done')));
+  const panel = h('div', { class: 'fxp fxe-k-' + kind, role: 'group', 'aria-label': tk('fxKind_', kind) }, head, ed.body, foot);
+  (field.closest('.mcopt') || field).after(panel);
+  ctx.panel = panel;
+  document.addEventListener('keydown', onKey, true);
+  fxOpen = { done: () => close(false), field };
+  if (o.part) field.fxMark(a); else if (o.seed) refresh();
+  setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} if (ed.shown) ed.shown(); }, 0);
+  return fxOpen;
 }
 // Small helpers for the editors
 function fxKeys(list, onKey, cls) {
@@ -230,6 +244,7 @@ function fxMathOut(mf) {
   return fxBraces(s.replace(/\\placeholder(\[[^\]]*\])?\{([^{}]*)\}/g, '{$2}').replace(/\\differentialD\b/g, '\\mathrm{d}').replace(/\\exponentialE\b/g, '\\mathrm{e}').replace(/\\imaginaryI\b/g, '\\mathrm{i}')
     .replace(/\\mathrm\{\}/g, '').replace(/\{\}(?=[\^_])/g, '{\\,}').trim());
 }
+const FX_HWKB = 'klassenquiz-hw-keyboard'; // only a display preference, never quiz data
 function fxFormulaEditor(part, ctx) {
   const seed = !part && ctx.seed ? ctx.seed.replace(/^\\\(|\\\)$/g, '').replace(/^\$+|\$+$/g, '') : '';
   const tex0 = part ? part.tex : seed && seed.indexOf('\\') < 0 ? fxPlainToTex(seed) : seed;
@@ -248,7 +263,7 @@ function fxFormulaEditor(part, ctx) {
     mf.value = tex0;
     try { mf.placeholder = '\\text{' + t('fxFormulaPh') + '}'; } catch (e) {}
     mf.addEventListener('input', () => { if (!fromSrc) srcInp.value = fxMathOut(mf); ctx.changed(); });
-    mf.addEventListener('focus', () => { try { window.mathVirtualKeyboard.show(); } catch (e) {} });
+    mf.addEventListener('focus', () => { try { if (localStorage.getItem(FX_HWKB) !== '1') window.mathVirtualKeyboard.show(); } catch (e) {} });
     // pasted "1/3 + 3/8" becomes real fractions (MathLive would set 1/3 side by side); LaTeX goes in as it is
     mf.addEventListener('paste', e => {
       const txt = ((e.clipboardData && e.clipboardData.getData('text/plain')) || '').trim(); if (!txt) return;
@@ -261,7 +276,21 @@ function fxFormulaEditor(part, ctx) {
   srcInp.addEventListener('input', () => { if (mf) { fromSrc = true; mf.value = srcInp.value; fromSrc = false; } ctx.changed(); });
   // A formula that KaTeX cannot read opens with its source (MathLive would guess at it).
   if (part && fxErrors(part.src).length) details.open = true;
-  const pad = () => { const kb = window.mathVirtualKeyboard, m = $('modal'); if (!kb || !m) return; const r = kb.boundingRect; m.style.paddingBottom = (kb.visible && r && r.height ? r.height + 12 : 16) + 'px'; m.classList.toggle('kb-up', !!(kb.visible && r && r.height)); };
+  // room for the on-screen keys under the panel: the page around it gets padding, the panel scrolls into view
+  const scroller = () => ctx.panel && (ctx.panel.closest('#drawerBody') || ctx.panel.closest('.modal') || document.scrollingElement);
+  const pad = () => {
+    const kb = window.mathVirtualKeyboard, sc = scroller(); if (!kb || !sc) return;
+    const r = kb.boundingRect, hgt = kb.visible && r && r.height ? r.height : 0;
+    sc.style.paddingBottom = hgt ? hgt + 16 + 'px' : '';
+    if (ctx.panel && getComputedStyle(ctx.panel).position === 'fixed') { ctx.panel.style.bottom = hgt ? hgt + 'px' : ''; return; } // the sheet sits on the keys
+    if (hgt && ctx.panel) { const pr = ctx.panel.getBoundingClientRect(), top = innerHeight - hgt; if (pr.bottom > top - 8) sc.scrollTop += pr.bottom - top + 16; }
+  };
+  // With a real keyboard (Tim: "am iPad habe ich meist eine Tastatur verbunden") the on-screen keys are in the way: the first
+  // typed key hides them, and they stay hidden next time. The keyboard symbol in the field brings them back.
+  if (mf) mf.addEventListener('keydown', e => {
+    if (!e.isTrusted || e.ctrlKey || e.metaKey || !e.key || e.key.length !== 1) return;
+    try { if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide(); localStorage.setItem(FX_HWKB, '1'); } catch (err) {}
+  });
   const onGeo = () => pad();
   return {
     body: h('div', null, box, h('small', { class: 'field-hint fxe-hint' }, t('fxFormulaHint')), details),
@@ -270,11 +299,12 @@ function fxFormulaEditor(part, ctx) {
     shown() {
       if (!mf) return;
       try { window.mathVirtualKeyboard.addEventListener('geometrychange', onGeo); } catch (e) {}
-      setTimeout(() => { try { mf.focus(); window.mathVirtualKeyboard.show(); } catch (e) {} setTimeout(pad, 350); }, 60);
+      let hw = false; try { hw = localStorage.getItem(FX_HWKB) === '1'; } catch (e) {}
+      setTimeout(() => { try { mf.focus(); if (!hw) window.mathVirtualKeyboard.show(); } catch (e) {} setTimeout(pad, 350); }, 60);
     },
     closed() {
       try { window.mathVirtualKeyboard.removeEventListener('geometrychange', onGeo); window.mathVirtualKeyboard.hide(); } catch (e) {}
-      const m = $('modal'); m.style.paddingBottom = ''; m.classList.remove('kb-up');
+      const sc = scroller(); if (sc) sc.style.paddingBottom = '';
     }
   };
 }
@@ -631,6 +661,10 @@ function fxRich(o) {
   el.fxRedo = () => { if (!fut.length) return; hist.push(snap()); restore(fut.pop()); };
   el.fxCanUndo = () => hist.length > 0;
   el.fxRecord = () => record(false);
+  // set by the panel under the field: one undo step for the whole edit (recorded when it opens), the change shown at once
+  el.fxQuiet = v => { if (v === val) return; val = v; render(); el.dispatchEvent(new Event('input', { bubbles: true })); };
+  el.fxDrop = () => { const top = hist[hist.length - 1]; if (top && top.v === val) { hist.pop(); histEvent(); } }; // an edit that changed nothing
+  el.fxMark = pos => { const ps = fxParse(val).filter(p => p.k !== 't'), i = ps.findIndex(p => p.a === pos); el.querySelectorAll('.fx-chip').forEach((c, j) => c.classList.toggle('fx-editing', j === i)); };
   function splice(text) { // replace the selection with text in the source, draw again, caret after it
     const [a, b] = caretOffsets() || el._fxSel || [val.length, val.length];
     record(false);
@@ -722,10 +756,10 @@ function fxRich(o) {
   });
   // Focus without a tap (opening the editor, keyboard, a tool window closing): the caret goes back where it was, at first to the end,
   // so an inserted formula never lands in front of the question by surprise.
-  let tapped = false;
-  el.addEventListener('pointerdown', () => { tapped = true; });
+  let tapped = 0; // a tap that focuses sets the caret itself; a stale tap (on a formula, which opens its editor) does not count
+  el.addEventListener('pointerdown', () => { tapped = Date.now(); });
   el.addEventListener('focus', () => {
-    if (tapped) { tapped = false; return; }
+    if (Date.now() - tapped < 600) { tapped = 0; return; }
     const sel = (el._fxSel || [val.length, val.length]).map(n => Math.min(n, val.length));
     setCaret(sel[0], sel[1]); el._fxSel = sel;
   });

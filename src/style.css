@@ -500,9 +500,6 @@ body.ready .app{opacity:1}
 .fx-pen .ico{width:13px;height:13px}
 .fx-err .fx-pen{background:#c02a2f}
 @media(hover:hover){.fx-tap:hover{box-shadow:0 0 0 2px var(--g3);background:rgba(57,77,231,.05)}.fx-tool:hover{background:var(--tint);color:var(--g2)}}
-.modal-box.fxe-box{width:min(780px,100%)}
-.fxe-prev{min-height:96px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:16px 20px;margin:0 0 6px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 2px rgba(40,53,164,.14),0 12px 30px -22px rgba(20,33,61,.5);font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.3;color:var(--ink);text-align:center;overflow-wrap:anywhere;--mol:1.5em;--code:.62em}
-.fxe-prev .fx-pre{width:100%}
 .fxe-empty{font-size:15px;font-weight:700;color:var(--muted)}
 .fxe-note{min-height:18px;margin:0 0 10px;font-size:13.5px;font-weight:700;color:#b4232a;text-align:center}
 .fxe-note.shake{animation:shake .4s}
@@ -896,3 +893,20 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .mcopt .fx-rich:focus{box-shadow:inset 0 0 0 2px var(--g3)}
 .qe-card .fx-prev{margin:0;border-radius:0 0 18px 18px;box-shadow:none;border-top:1px solid var(--line);background:#fff8f8}
 .qe-card .fx-ask{margin:2px 0 10px}
+/* the editor under its field (13b-fxedit.js fxPanel): a light panel with a small tip pointing up at the field; on narrow screens
+   a sheet from below. The part being edited is outlined in the field. */
+.fx-chip.fx-editing{box-shadow:0 0 0 2.5px var(--g3);background:rgba(57,77,231,.12)}
+.fxp{position:relative;margin:12px 0 4px;padding:10px 14px 12px;border-radius:18px;background:#f3f5fc;box-shadow:inset 0 0 0 1.5px rgba(57,77,231,.3);animation:fxpIn .22s var(--spring)}
+.fxp::before{content:"";position:absolute;top:-8px;left:36px;width:14px;height:14px;background:#f3f5fc;transform:rotate(45deg);border-left:1.5px solid rgba(57,77,231,.3);border-top:1.5px solid rgba(57,77,231,.3)}
+@keyframes fxpIn{from{opacity:0;transform:translateY(-6px)}}
+.fxp-head{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:800;color:var(--g2)}
+.fxp-head .fxe-glyph .ico{width:18px;height:18px}
+.fxp-x{margin-left:auto;width:34px;height:34px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted)}
+.fxp-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.fxp-foot .fxe-note{flex:1;min-height:0;margin:0;text-align:left}
+.fxp-foot .btn{min-height:42px;padding:0 18px}
+.mcopt+.fxp{margin-left:0}
+@media(max-width:640px){
+  .fxp{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-modal);margin:0;max-height:78vh;overflow:auto;border-radius:20px 20px 0 0;background:#fff;box-shadow:0 -10px 40px rgba(20,33,61,.22);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .fxp::before{display:none}
+}
