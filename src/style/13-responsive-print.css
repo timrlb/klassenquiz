@@ -1,0 +1,39 @@
+/* ---------- Responsive ---------- */
+@media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
+@media(max-width:640px){.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
+@media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
+/* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
+
+@media print{
+@page{margin:1.4cm 1.5cm}
+html,body{background:#fff!important;color:#000!important;overflow:visible!important;height:auto!important}
+.app,.overlay,.drawer,.scrim,.modal,.toast,.snack,.results-overlay,.lightbox,.joker-reveal,.pu-reveal,.aurora,.fxlayer,.leadbanner{display:none!important}
+/* Printed teacher key: lines and coloured text only, no filled areas. */
+#printable{display:block!important;font-family:var(--f);font-size:10.5pt;line-height:1.38;color:#111}
+#printable .k-head{border-bottom:1.5pt solid var(--g2);padding-bottom:8pt;margin-bottom:12pt}
+#printable .k-brand{font-size:8.5pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--g3)}
+#printable h1{font-size:19pt;font-weight:900;margin:3pt 0 3pt;color:#111}
+#printable .k-meta{font-size:9pt;color:#555}
+#printable .k-section{display:block;margin:0 0 6pt}
+#printable .k-cat{display:flex;align-items:center;gap:8pt;font-size:13pt;font-weight:900;margin:14pt 0 6pt;padding-bottom:4pt;border-bottom:.75pt solid #c2cbf7;break-after:avoid;page-break-after:avoid;color:#111}
+#printable .k-catno{width:auto;height:auto;background:none;border:1.2pt solid var(--g3);color:var(--g2);border-radius:5pt;padding:0 5pt;font-size:10.5pt}
+#printable .k-q{display:grid;grid-template-columns:1.45cm minmax(0,1fr);gap:9pt;padding:6pt 0;border-radius:0;background:none;box-shadow:none;border-bottom:.5pt solid #ddd;break-inside:avoid;page-break-inside:avoid;opacity:1}
+#printable .k-pts{border:1.2pt solid var(--g3);color:var(--g2);border-radius:6pt;font-size:11pt;padding:2pt 0}
+#printable .k-body{gap:4pt}
+#printable .k-tags{font-size:7.5pt;color:#666;letter-spacing:.08em}
+#printable .k-question{font-size:10.5pt;font-weight:700;color:#111}
+#printable .k-body img{max-width:5.5cm;max-height:3.8cm;border-radius:4pt}
+#printable .k-sol{border-left:2.2pt solid var(--okm);padding:2pt 0 2pt 9pt;gap:3pt}
+#printable .k-sol-label{font-size:7.5pt;color:var(--okd);letter-spacing:.16em}
+#printable .k-sol-label .ico{width:9pt;height:9pt}
+#printable .k-ans{font-size:10.5pt;font-weight:800;color:#111}
+#printable .k-note{font-size:9.5pt;color:#333}
+#printable .fx-pre{background:none;box-shadow:none;border:.75pt solid #bbb;border-radius:4pt;padding:3pt 6pt}
+#printable .fx-c{background:none;padding:0}
+#printable .k-opts{grid-template-columns:1fr 1fr;gap:1pt 14pt}
+#printable .k-opts li{font-size:10pt;color:#666}
+#printable .k-opts li.ok{color:#111;font-weight:800}
+#printable .k-letter{width:13pt;height:13pt;border-radius:3pt;font-size:7.5pt;border-width:.8pt}
+#printable .k-opts li.ok .k-letter{background:none;color:var(--okd);border-color:var(--okm)}
+}
+

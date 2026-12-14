@@ -1,0 +1,31 @@
+/* ---------- Board ---------- */
+.board{position:relative;flex:1;min-height:0;display:grid;gap:clamp(7px,1vw,14px);padding:2px}
+.category{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:18px;padding:8px 12px;min-width:0;overflow:hidden;color:#fff;font-weight:800;letter-spacing:.012em;line-height:1.14;
+  font-size:clamp(12px,calc((100vw - 60px) / var(--cols,6) * .118),28px);
+  background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -14px rgba(32,41,115,.7);text-shadow:0 1px 2px rgba(0,0,0,.14);-webkit-hyphens:manual;hyphens:manual}
+.cat-text{display:block;max-width:100%;overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.category.cramped .cat-text{overflow-wrap:anywhere}
+.tile{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);overflow:hidden;
+  box-shadow:var(--sh1),inset 0 -3px 0 rgba(20,33,61,.04);transition:transform .25s var(--spring),box-shadow .25s;
+  font-size:min(50px,calc((100vw - 60px) / var(--cols,6) / (var(--digits,3) * .66 + .55)),calc((var(--vh) - 300px) / var(--rows,5) * .44))}
+@media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:var(--sh2)}}
+.tile:active{transform:scale(.95)}
+.tile-num{display:inline-block;font-family:var(--fnum);font-weight:900;letter-spacing:-.02em;font-variant-numeric:normal;line-height:1;
+  background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile.used{background:#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
+@media(hover:hover){.tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}}
+.tile.used .tile-num{background:none;color:rgba(28,27,63,.14)}
+.tile.won{border:clamp(4px,.5vw,7px) solid transparent;background:linear-gradient(#f1f3f9,#f1f3f9) padding-box,var(--back,linear-gradient(transparent,transparent));box-shadow:0 6px 16px -10px rgba(20,33,61,.25)}
+.tile.won .tile-num{color:rgba(28,27,63,.16)}
+.tile.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(20,33,61,.07)}
+.tile.empty .tile-num{opacity:.4}
+.tile.seen{box-shadow:var(--sh1),inset 0 0 0 3px rgba(124,58,237,.4)}
+.tile-seen{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--k1),var(--k2));color:#fff;box-shadow:0 4px 10px -4px var(--kg)}
+.tile-seen .ico{width:62%;height:62%}
+.board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
+.board.intro .category{animation-delay:0s}
+@keyframes tile-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(1.05)}40%{transform:rotate(5deg) scale(1.08)}60%{transform:rotate(-3deg) scale(1.06)}80%{transform:rotate(2deg)}}
+.tile.wiggle{animation:wiggle .5s ease-in-out;z-index:2;box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(245,179,1,.6)}
+

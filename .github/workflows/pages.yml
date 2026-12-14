@@ -1,0 +1,81 @@
+# Prüflauf vor jeder Veröffentlichung (Etappe 1, Dez. 2026): Bei jedem Push auf main wird geprüft, ob
+# index.html/sw.js zu src/ passen, ob alle Spieltexte übersetzt sind und ob alle Browser-Tests grün sind.
+# Nur dann geht die Seite auf GitHub Pages online. Voraussetzung: Settings → Pages → Source „GitHub Actions“.
+# Solange dort noch „Deploy from a branch“ steht, veröffentlicht GitHub wie bisher direkt vom Branch;
+# der Prüflauf läuft trotzdem und der Veröffentlichungsschritt sagt nur Bescheid.
+name: Prüfen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Prüfen (Build, Texte, Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Playwright (Python) installieren
+        # Die Tests nehmen das Google Chrome des Runners (/usr/bin/google-chrome), kein Browser-Download nötig.
+        run: pip install playwright
+      - name: index.html und sw.js passen zu src/
+        run: |
+          python3 tools/build.py
+          git diff --exit-code --stat -- index.html sw.js || { echo "::error::index.html/sw.js sind nicht neu gebaut: python3 tools/build.py ausführen und mit committen"; exit 1; }
+      - name: Texte in allen Sprachen
+        run: node tools/check_i18n.js
+      - name: Browser-Tests
+        run: python3 tests/run.py --retry
+
+  deploy:
+    name: Veröffentlichen (GitHub Pages)
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Quelle in den Pages-Einstellungen prüfen
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo unbekannt)
+          echo "Pages-Quelle: $type"
+          if [ "$type" = workflow ]; then echo "go=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Pages veröffentlicht noch direkt vom Branch. Settings → Pages → Source auf „GitHub Actions“ stellen, damit nur geprüfte Stände online gehen."; fi
+      - name: Seite zusammenstellen
+        if: steps.source.outputs.go
+        # Nur, was die App braucht (Seite, Service Worker, Manifest, Icons, Lizenz), nicht src/ oder tests/.
+        run: |
+          mkdir _site
+          cp index.html sw.js manifest.webmanifest *.png LICENSE _site/
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.source.outputs.go
+        with:
+          path: _site
+      - id: deployment
+        if: steps.source.outputs.go
+        uses: actions/deploy-pages@v5

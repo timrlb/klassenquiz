@@ -1,0 +1,29 @@
+/* ---------- formulas, structures and code in quiz texts (01b-formula.js) ---------- */
+/* Formulas take the weight of the text around them (bold on the card), structures and code scale with its size. */
+.fx-m,.fx-pre,.fx-c{letter-spacing:0}
+.fx-m .katex{font-weight:inherit}
+.fx-d{display:block;text-align:center;margin:.15em 0}
+.fx-d .katex-display{margin:0}
+.fx-s{display:inline-block;vertical-align:middle;max-width:100%;margin:.08em .12em;--mol:1.1em}
+.fx-mol{display:block;max-width:100%;height:auto;overflow:visible}
+.fx-c{font-family:var(--fmono);font-size:.9em;padding:0 .2em;border-radius:.22em;background:rgba(40,53,164,.08);white-space:pre-wrap;font-variant-ligatures:none}
+/* Code blocks: as large as the longest line allows (character width .6em), at most --code, then the lines wrap. */
+.fx-pre{display:block;container-type:inline-size;margin:.25em 0;padding:.5em .7em;border-radius:14px;background:var(--surface2);box-shadow:inset 0 0 0 1px rgba(28,27,63,.1);text-align:left}
+.fx-code{display:block;font-family:var(--fmono);font-size:clamp(10px,calc(100cqw / (var(--cols) * .6 + .4)),var(--code,.92em));line-height:1.42;white-space:pre-wrap;tab-size:4;font-variant-ligatures:none;overflow-wrap:anywhere}
+.qtext,.atext{--code:.62em}
+.qtext .fx-s,.atext .fx-s{--mol:1.9em}
+.k-body .fx-s{--mol:2.1em}
+.fx-abc{--abc:1.3em}
+.fx-rich .fx-abc{--abc:1.7em}
+.fx-abc{display:block;width:fit-content;margin:.15em 0}
+.qtext .fx-abc,.atext .fx-abc{--abc:1.35em}
+.k-body .fx-abc{--abc:1.4em}
+.k-body .fx-d .katex-display>.katex{text-align:left}
+.fx-code .hljs-keyword,.fx-code .hljs-selector-tag,.fx-code .hljs-literal,.fx-code .hljs-name,.fx-code .hljs-doctag{color:var(--g2);font-weight:700}
+.fx-code .hljs-string,.fx-code .hljs-regexp,.fx-code .hljs-selector-attr,.fx-code .hljs-template-tag,.fx-code .hljs-meta .hljs-string{color:#0b7a3e}
+.fx-code .hljs-number,.fx-code .hljs-meta,.fx-code .hljs-symbol,.fx-code .hljs-bullet{color:#b0460c}
+.fx-code .hljs-comment,.fx-code .hljs-quote{color:var(--muted);font-style:italic}
+.fx-code .hljs-title,.fx-code .hljs-section,.fx-code .hljs-selector-id,.fx-code .hljs-selector-class{color:#a3236f}
+.fx-code .hljs-built_in,.fx-code .hljs-type,.fx-code .hljs-title.class_{color:#0b6b87}
+.fx-code .hljs-attr,.fx-code .hljs-attribute,.fx-code .hljs-variable,.fx-code .hljs-template-variable,.fx-code .hljs-property{color:#8a4b0b}
+.fx-code .hljs-params,.fx-code .hljs-subst{color:inherit}

@@ -1,0 +1,63 @@
+/* =====================================================================
+   Klassenquiz design system: bright, rounded, soft depth, one brand
+   gradient (teal → blue → violet). Team colours are reserved for teams.
+   ===================================================================== */
+:root{color-scheme:only light;--vh:100vh;
+  --fnum:"KQ Num",var(--f);
+  --f:"KQ Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --fmono:"KQ Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#f4f4fb;--ink:#1c1b3f;--ink2:#4a4d6e;--muted:#646883;--line:rgba(28,27,63,.08);
+  /* Structure: one indigo family. Gold is reserved for rewards (joker, lead, winner). */
+  --g1:#202973;--g2:#2835a4;--g3:#394de7;--brand:linear-gradient(120deg,#2835a4,#394de7 60%,#506cf3);
+  --gold:#f5b301;--goldl:#fde68a;--goldd:#b77904;
+  --ok:#10b981;--okm:#059669;--okd:#047857;--red:#e5484d;--amber:#f59e0b;
+  /* Text on gold, pale indigo tint, light grey surfaces */
+  --goldt:#6b4103;--tint:#ecf1ff;--surface:#f6f8fc;--surface2:#f2f4f9;
+  /* Catch-up power-ups: pink to violet, apart from the six team colours and from gold (white text at least 4.6 : 1) */
+  --pu1:#db2777;--pu2:#7c3aed;--pug:linear-gradient(120deg,var(--pu1),var(--pu2));--pusd:rgba(124,58,237,.75);
+  /* Page layers, bottom to top. Small z-index values inside components (2, 3) only order their own children. */
+  --z-overlay:10;--z-joker:42;--z-pu:43;--z-results:45;--z-scrim:50;--z-drawer:51;--z-lightbox:60;--z-banner:65;--z-fx:66;--z-modal:80;--z-toast:90;--z-snack:95;
+  --sh1:0 1px 2px rgba(20,33,61,.06),0 6px 16px -6px rgba(20,33,61,.12);
+  --sh2:0 2px 6px rgba(20,33,61,.06),0 18px 36px -12px rgba(20,33,61,.22);
+  --sh3:0 40px 90px -24px rgba(15,23,42,.55);
+  --spring:cubic-bezier(.2,1.35,.35,1)}
+@supports(height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(57,77,231,.45);outline-offset:2px}
+button:disabled{opacity:.38;cursor:not-allowed}
+.hidden{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+.ico{display:inline-flex;width:1.25em;height:1.25em;flex:none}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Soft moving colour behind everything */
+.aurora{position:fixed;inset:-15%;z-index:-1;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;width:50vw;height:50vw;border-radius:50%;filter:blur(90px);opacity:.5}
+.aurora i:nth-child(1){background:#c2d4fe;left:-8%;top:-12%}
+.aurora i:nth-child(2){background:#dde8ff;right:-10%;top:4%}
+.aurora i:nth-child(3){background:#fef3c7;left:30%;bottom:-24%;opacity:.45}
+
+/* ---------- Layout ---------- */
+.app{height:var(--vh);display:flex;flex-direction:column;max-width:1720px;margin:auto;padding:max(12px,env(safe-area-inset-top)) clamp(14px,2vw,30px) max(env(safe-area-inset-bottom),14px);gap:clamp(10px,1.6vh,18px);opacity:0;transition:opacity .3s}
+body.ready .app{opacity:1}
+.top{position:relative;flex:none;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center}
+.glassbtn{position:relative;width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;transition:transform .25s var(--spring),box-shadow .25s,color .2s}
+@media(hover:hover){.glassbtn:hover{color:var(--g2);box-shadow:var(--sh2)}}
+.glassbtn:active{transform:scale(.94)}
+.glassbtn .ico{width:22px;height:22px}
+.glassbtn.dark{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none}
+@media(hover:hover){.glassbtn.dark:hover{background:rgba(255,255,255,.26);color:#fff}}
+.menubtn{position:absolute;left:0;top:50%;margin-top:-24px}
+.top-right{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:10px}
+.ringbtn .ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:rgba(20,33,61,.07);stroke-width:3}
+.ring-arc{fill:none;stroke:url(#ringGrad);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .9s var(--spring)}
+.ringbtn .ico{width:19px;height:19px}
+.wordmark{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 130px;min-width:0;max-width:100%}
+.wordmark h1{margin:0;padding-bottom:.06em;font-weight:900;font-size:clamp(26px,3.4vw,52px);letter-spacing:.045em;line-height:1.04;text-transform:uppercase;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 .05em}
+.strap{font-weight:750;letter-spacing:.01em;color:var(--ink2);font-size:clamp(14px,1.5vw,20px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+

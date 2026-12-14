@@ -1,12 +1,13 @@
 """Builds the single-file app -> index.html in the repository root (served as is by GitHub Pages), plus sw.js:
-src/template.html with fonts.css + style.css as CSS, and as JS: i18n.js, the default quizzes (src/quizzes)
+src/template.html with fonts.css + the design from src/style/*.css (in file name order) as CSS, and as JS: i18n.js, the default quizzes (src/quizzes)
 the libraries in src/vendor and the app logic from src/app/*.js (in file name order, wrapped in one strict-mode function)."""
 import hashlib, json, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
 tpl = (src / 'template.html').read_text(encoding='utf-8')
 vendor = src / 'vendor'  # libraries from tools/vendor.py (formulas, structures, code)
-css = ''.join((d / f).read_text(encoding='utf-8') for d, f in [(src, 'fonts.css'), (vendor, 'mono.css'), (vendor, 'katex.css'), (src, 'style.css')])
+# The design is split into src/style/NN-name.css; the order counts (later rules win), like one file.
+css = ''.join(f.read_text(encoding='utf-8') for f in [src / 'fonts.css', vendor / 'mono.css', vendor / 'katex.css'] + sorted((src / 'style').glob('*.css')))
 # Quizzes that every new installation starts with (src/quizzes, in this order).
 DEFAULTS = ['deutsch-6', 'englisch-7', 'franzoesisch-8', 'spanisch-9', 'englisch-k2']
 defaults = [json.loads((src / 'quizzes' / (n + '.json')).read_text(encoding='utf-8')) for n in DEFAULTS]

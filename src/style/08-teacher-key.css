@@ -1,0 +1,27 @@
+/* ---------- Teacher key ---------- */
+.dialog{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:28px;width:min(100%,1180px);max-height:calc(var(--vh) - 30px);padding:clamp(18px,3vw,38px);gap:14px;box-shadow:var(--sh3);overflow:auto}
+.dialoghead{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:13px;font-weight:900;color:var(--g1)}
+.teacher-title{font-size:clamp(24px,3vw,38px);margin:0;font-weight:900;color:var(--ink)}
+.close{width:46px;height:46px;border-radius:15px;border:0;background:var(--surface2);color:var(--ink2);font-size:24px;font-weight:700;flex:none}
+.hintpill{background:var(--tint);border-radius:12px;padding:9px 12px;color:var(--g2);font-size:13px;font-weight:650}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.keylist{display:grid;gap:18px}
+/* Teacher key (screen) */
+.k-section{display:grid;gap:10px}
+.k-cat{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:20px;font-weight:900;color:var(--ink)}
+.k-catno{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:#fff;font-family:var(--fnum);font-size:16px;flex:none}
+.k-q{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line),var(--sh1)}
+.k-q.played{opacity:.62}
+.k-pts{align-self:start;text-align:center;padding:6px 0;border-radius:12px;border:2px solid #c2cbf7;color:var(--g2);font-family:var(--fnum);font-weight:900;font-size:18px}
+.k-body{min-width:0;display:grid;gap:8px}
+.k-tags{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.k-question{margin:0;font-size:16px;font-weight:750;line-height:1.4;color:var(--ink);white-space:pre-line}
+.k-question.empty{color:var(--muted)}
+.k-body img{max-width:220px;max-height:140px;border-radius:10px;display:block}
+.k-sol{border-left:4px solid var(--ok);padding:6px 0 6px 14px;display:grid;gap:6px}
+.k-sol-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--okd)}
+.k-sol-label .ico{width:15px;height:15px}
+.k-ans{font-size:16px;font-weight:850;color:var(--ink);line-height:1.4;white-space:pre-line}
+.k-note{font-size:14px;color:var(--ink2);line-height:1.45;white-space:pre-line}
+

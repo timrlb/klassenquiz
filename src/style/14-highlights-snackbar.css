@@ -1,0 +1,40 @@
+/* ---------- v5: highlights, snackbar ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:26px 0 0;text-align:left}
+.stats:empty{display:none}
+.stat{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:#f6f6fd;box-shadow:inset 0 0 0 1px var(--line);opacity:0;transform:translateY(12px)}
+.stat.in{opacity:1;transform:none;transition:opacity .4s,transform .6s var(--spring)}
+.stat .sic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--tc,#506cf3),var(--tcd,var(--g2)));color:#fff;flex:none}
+.stat .sic.gold{background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt)}
+.stat .sic .ico{width:20px;height:20px}
+.stat b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:900;margin-bottom:2px}
+.stat span{display:block;font-size:15px;font-weight:750;color:var(--ink);line-height:1.35}
+.snack{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:var(--z-snack);transform:translate(-50%,30px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 20px;border-radius:18px;background:var(--ink);color:#fff;font-weight:800;font-size:15.5px;box-shadow:var(--sh2);overflow:hidden;transition:transform .45s var(--spring),opacity .25s,visibility 0s linear .45s;max-width:92vw}
+.snack.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .25s,visibility 0s}
+.snack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snack button{flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;padding:10px 16px;display:inline-flex;align-items:center;gap:6px}
+@media(hover:hover){.snack button:hover{background:rgba(255,255,255,.26)}}
+.snack button .ico{width:18px;height:18px}
+.snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
+.snack.show i{animation:snackbar 5s linear forwards}
+@keyframes snackbar{to{transform:scaleX(0)}}
+.team.pick{transform:translateY(-6px) scale(1.08);opacity:1;box-shadow:0 0 0 4px var(--tc),0 0 0 12px var(--tc30),0 0 50px 4px var(--tc50)}
+.leadbanner.neutral .lb-icon{background:var(--brand);color:#fff}
+.newgame-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:380px;min-height:58px;margin:4px auto 16px;border:0;border-radius:18px;background:var(--brand);color:#fff;font-weight:900;font-size:17.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 28px -12px rgba(40,53,164,.75);transition:transform .2s var(--spring)}
+.newgame-btn:active{transform:scale(.97)}
+.newgame-btn .ico{width:22px;height:22px}
+.decided-badge{width:76px;height:76px;margin:6px auto 4px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt);box-shadow:0 0 0 4px var(--tc30),0 16px 30px -12px rgba(183,121,4,.7);animation:pop-in .6s var(--spring) both}
+.decided-badge .ico{width:38px;height:38px}
+.decided{text-align:center;padding-top:4px}
+.decided h3{font-size:24px;margin:12px 0 8px}
+.decided + .modal-actions{justify-content:center}
+.scorebar.rolling .team{transition:none}
+.leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
+.leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(57,77,231,.18)),var(--sh2)}
+.leadbanner .lb-icon{width:42px;height:42px}
+.leadbanner .lb-icon .ico{width:22px;height:22px}
+.wordmark{transition:opacity .3s}
+.banner-on .wordmark{opacity:0}
+.inp.team-inp{box-shadow:inset 0 0 0 2px var(--tc50)}
+.inp.team-inp:focus{box-shadow:inset 0 0 0 2px var(--tc),0 0 0 4px var(--tc30)}
+.qtext.long,.atext.long{font-weight:750;letter-spacing:-.006em}
+.qtext.xlong,.atext.xlong{font-weight:700;letter-spacing:0}

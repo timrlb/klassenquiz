@@ -1,0 +1,44 @@
+/* ---------- Teams: white cards with a glow in the team colour ---------- */
+.scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.4vw,20px);padding:12px 4px 4px}
+.scorebar.has-pu{padding-top:22px}
+.team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
+  background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
+@media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}}
+.team.active{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--tc),0 0 0 10px var(--tc30),0 0 44px 0 var(--tc50),0 16px 32px -12px var(--tc50)}
+.scorebar.rolling .team:not(.pick){opacity:.5}
+.team-turn{display:none;position:absolute;top:-12px;left:50%;transform:translate(-50%,6px) scale(.8);opacity:0;background:var(--tc);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px -6px var(--tc);transition:opacity .35s,transform .45s var(--spring)}
+.team.active .team-turn{opacity:1;transform:translate(-50%,0) scale(1)}
+.team-name{display:flex;align-items:center;gap:6px;max-width:100%;font-weight:800;color:var(--ink2);font-size:clamp(15px,1.6vw,22px)}
+.team-name-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crown{display:none;color:var(--tcd)}
+.crown .ico{width:17px;height:17px}
+.team.lead .crown{display:inline-flex}
+.team-score{font-family:var(--fnum);font-weight:900;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.01em;color:var(--tcd)}
+.scorebar.many .team{padding:8px 8px 10px}
+/* Power-up badge: a pill on the top right edge of the team card (the "your turn" pill sits in the middle) */
+.pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
+.pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
+.pk-turbo{--k1:#fb923c;--k2:#dc2626;--kp1:#c2410c;--kp2:#b91c1c;--kg:rgba(234,88,12,.62);--kgl:rgba(234,88,12,.2)}
+.pk-extra{--k1:#22d3ee;--k2:#1d4ed8;--kp1:#0e7490;--kp2:#1e40af;--kg:rgba(37,99,235,.62);--kgl:rgba(37,99,235,.2)}
+/* Emblem: a glossy coin in the power-up's colours with a filled white glyph */
+.pu-emb{position:relative;display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
+  box-shadow:0 0 0 2.5px #fff,0 6px 14px -4px var(--kg),inset 0 -3px 7px rgba(0,0,0,.2)}
+.pu-emb svg{width:64%;height:64%;fill:#fff;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
+.pu-emb .g-a1,.pu-emb .g-a2,.pu-emb .g-flame{transform-box:fill-box;transform-origin:center}
+.pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
+.pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
+.pu-emb .g-flame{transform-origin:50% 0}
+.pu-badge{position:absolute;top:-24px;right:-12px;z-index:3;display:inline-flex;align-items:center;height:32px;padding:0 14px 0 0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg);animation:pu-glow 2.6s ease-in-out infinite}
+.pu-badge .pu-emb{width:42px;height:42px;margin:-5px 8px -5px -6px}
+.pu-badge::after{content:'';position:absolute;inset:-8px}
+.pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:3px}
+.pu-badge.armed{animation:pu-armed 1s ease-in-out infinite alternate}
+.scorebar.many .pu-badge{padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}
+.scorebar.many .pu-badge .pu-emb{margin:0}
+.scorebar.many .pu-label{display:none}
+@keyframes pu-glow{0%,100%{box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg)}50%{box-shadow:0 0 0 2.5px #fff,0 0 0 8px var(--kgl),0 8px 22px -6px var(--kg)}}
+@keyframes pu-armed{from{box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--kgl),0 8px 18px -6px var(--kg)}to{box-shadow:0 0 0 2.5px #fff,0 0 0 12px var(--kgl),0 8px 26px -4px var(--kg)}}
+.scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
+.scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
+

@@ -1,0 +1,109 @@
+/* Editor preview */
+.fx-prev{margin:-4px 0 14px;padding:10px 14px 12px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.fx-prev-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fx-prev-part+.fx-prev-part{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.fx-prev-opt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400;color:var(--ink2)}
+.fx-prev-opt.ok{font-weight:800;color:var(--ink)}
+.fx-prev-key{flex:none;min-width:2.4em;color:var(--muted)}
+.fx-prev-opt.ok .fx-prev-key{color:var(--okd)}
+.fx-prev .fx-err{color:#c02a2f;text-decoration:underline wavy;text-underline-offset:3px}
+.fx-prev-errs{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;font-weight:400;line-height:1.4;color:#b4232a;white-space:normal}
+.fx-prev-fix{color:var(--muted);margin-top:2px}
+.fx-prev-tip{margin-top:8px;font-size:12.5px;font-weight:400;color:var(--muted);white-space:normal}
+/* Editor: tool bar on the text field (13b-fxedit.js) and tappable parts of the preview */
+.fx-bar{display:flex;align-items:center;gap:2px;padding:4px 8px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.fx-bar::-webkit-scrollbar{display:none}
+.fx-tool{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 11px 0 9px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:transform .15s var(--spring),color .15s,opacity .15s}
+.fx-tool:disabled{opacity:.35}
+.fx-tool .fxe-glyph,.fx-ask .fxe-glyph{display:inline-grid;color:var(--g2)}
+.fxe-glyph .ico{width:19px;height:19px}
+.fx-undo{flex:none;margin-left:auto;width:34px;min-height:34px;display:inline-grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--g2);transition:transform .15s var(--spring),opacity .15s}
+.fx-undo svg{width:18px;height:18px}
+.fx-undo:disabled{opacity:.28}
+.fx-undo:not(:disabled):active{transform:scale(.9);background:var(--tint)}
+.fx-img{position:relative;display:flex;justify-content:flex-start;padding:2px 12px 12px}
+.fx-img-pic{display:block;max-width:min(100%,320px);max-height:180px;border-radius:12px;box-shadow:0 0 0 1px rgba(20,33,61,.1),var(--sh1);background:#f3f5f9}
+.fx-img-acts{display:flex;flex-direction:column;gap:6px;margin-left:8px}
+.fx-img-btn{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:11px;background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.12),var(--sh1);color:var(--g2)}
+.fx-img-btn svg{width:18px;height:18px}
+.fx-img-btn.bad{color:#b4232a}
+.fx-img-btn:active{transform:scale(.92)}
+.fx-tool:active{transform:scale(.95);background:var(--tint)}
+/* Variant C: the field shows formulas, structures and code finished; each is a chip that opens its window */
+.fx-rich{min-height:70px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;outline:0;--mol:1.7em;--code:.85em}
+.fx-rich.single{min-height:46px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.fx-rich.single::-webkit-scrollbar{display:none}
+.fx-rich.is-empty::before{content:attr(data-ph);color:var(--muted);font-weight:650;pointer-events:none}
+.fx-chip{display:inline-block;margin:2px 2px;padding:4px 7px;border-radius:8px;box-shadow:none;background:rgba(57,77,231,.075);cursor:pointer;user-select:none;-webkit-user-select:none;vertical-align:middle;white-space:normal}
+.fx-chip.block{display:inline-block;width:calc(100% - 8px);text-align:center}
+.fx-chip.block .fx-pre{text-align:left}
+.fx-chip.bad{background:#fff0f0;padding-right:16px;box-shadow:inset 0 0 0 1.5px rgba(192,42,47,.45)}
+.fx-chip:not(.bad) .fx-pen{display:none}
+.fx-chip .fx-pen{top:-7px;right:-7px;width:20px;height:20px}
+.fx-chip .fx-pen .ico{width:12px;height:12px}
+.fx-rich .fx-err{color:#c02a2f;text-decoration:underline wavy;text-underline-offset:3px;font-family:var(--fmono);font-size:.9em}
+.fxe-glyph{display:inline-grid;place-items:center;font-weight:900;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.fxe-glyph.mono{font-family:var(--fmono)}
+.fx-tap{position:relative;cursor:pointer;border-radius:8px;box-shadow:0 0 0 1.5px rgba(40,53,164,.28);outline:0;padding-right:14px}
+.fx-tap.fx-d,.fx-tap.fx-pre{padding-right:22px}
+.fx-tap:focus-visible{box-shadow:0 0 0 3px var(--g3)}
+.fx-tap.fx-err{box-shadow:0 0 0 1.5px rgba(192,42,47,.5)}
+.fx-pen{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--g2);color:#fff;box-shadow:var(--sh1)}
+.fx-pen .ico{width:13px;height:13px}
+.fx-err .fx-pen{background:#c02a2f}
+@media(hover:hover){.fx-tap:hover{box-shadow:0 0 0 2px var(--g3);background:rgba(57,77,231,.05)}.fx-tool:hover{background:var(--tint);color:var(--g2)}}
+.fxe-empty{font-size:15px;font-weight:700;color:var(--muted)}
+.fxe-note{min-height:18px;margin:0 0 10px;font-size:13.5px;font-weight:700;color:#b4232a;text-align:center}
+.fxe-note.shake{animation:shake .4s}
+.fxe-keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fxe-key{min-width:46px;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.12),var(--sh1);font-size:17px;font-weight:800;color:var(--ink);transition:transform .15s var(--spring)}
+.fxe-key:active{transform:scale(.92);background:var(--tint)}
+.fxe-keys.small .fxe-key{min-width:44px;font-size:16px}
+.fxe-row3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.fxe-row3 .fxe-sel{flex:1 1 140px;width:auto;min-height:44px}
+.fxe-lens .fxe-seg{margin:0}
+.fxe-lbl{font-size:13.5px;font-weight:800;color:var(--ink2)}
+.fxe-tog[aria-pressed=true]{background:var(--g2);color:#fff;box-shadow:none}
+.fxe-piano{display:flex;gap:3px;margin:0 0 12px;padding:6px;border-radius:14px;background:#eef0f7;overflow-x:auto}
+.fxe-pkey{flex:1 0 38px;min-height:88px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;border:0;border-radius:0 0 9px 9px;background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.14),0 2px 0 rgba(20,33,61,.12);font-size:15px;font-weight:800;color:var(--ink2);transition:transform .12s var(--spring)}
+.fxe-pkey:active{transform:translateY(2px);background:var(--tint)}
+.fxe-grow{flex:1;min-width:0}
+.fxe-chem,.fxe-src,.fxe-code{font-family:var(--fmono);font-variant-ligatures:none}
+/* every window has the same input box: one line high (64px), same frame as the formula field (Tim: "nicht jedes ein anders großes Eingabefeld") */
+.inp.fxe-input{display:block;min-height:64px;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 2px rgba(40,53,164,.28)}
+.inp.fxe-input:focus{box-shadow:inset 0 0 0 2px var(--g3)}
+.inp.fxe-input::placeholder{font-weight:400}
+.inp.fxe-chem{font-size:24px}
+textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;white-space:pre;overflow-x:auto;tab-size:4}
+.fxe-seg{margin:0 0 14px}
+.fxe-tabs{overflow-x:auto;margin:0 -4px 6px;padding:0 4px}
+.fxe-tabs .seg{width:max-content;min-width:100%}
+.fxe-details{margin-top:6px}
+.fxe-details summary{cursor:pointer;font-size:13.5px;font-weight:800;color:var(--g2);padding:8px 0}
+.fxe-hint{display:block;margin:8px 2px 4px}
+.fxe-found{font-weight:700;color:var(--g2)}
+.fxe-mf math-field{display:block;width:100%;min-height:64px;padding:7px 16px;border-radius:16px;font-size:30px;background:#fff;box-shadow:inset 0 0 0 2px rgba(40,53,164,.28);--caret-color:var(--g3);--selection-background-color:#dfe6ff;--primary-color:var(--g2);--contains-highlight-background-color:#f1f4ff}
+.fxe-mf math-field:focus-within{box-shadow:inset 0 0 0 2px var(--g3)}
+.fxe-mf math-field::part(menu-toggle){display:none}
+.modal.kb-up{align-items:flex-start}
+.modal.kb-up .modal-box{max-height:100%}
+/* Structural formulas: list and drawing area (13c-moledit.js) */
+.mol-list{max-height:min(46vh,380px);overflow:auto;margin-top:10px;padding-right:4px}
+.mol-grp+.mol-grp{margin-top:12px}
+.mol-grp-name{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mol-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mol-chip{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:700;color:var(--ink)}
+.mol-chip.on{background:var(--brand);color:#fff}
+.mol-note{display:block;color:#a5480f;font-weight:700;margin-bottom:6px}
+.mol-note:empty{display:none}
+.k-opts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;max-width:760px}
+@media(max-width:600px){.k-opts{grid-template-columns:1fr}}
+.k-opts li{display:flex;align-items:baseline;gap:8px;font-size:15px;color:var(--muted);line-height:1.35}
+.k-opts li.ok{color:var(--ink);font-weight:850}
+.k-letter{flex:none;width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;font-size:12px;font-weight:900;border:1.5px solid currentColor;transform:translateY(-1px)}
+.k-opts li.ok .k-letter{color:var(--okd);border-color:var(--ok);background:#ecfdf5}
+
+.lightbox{position:fixed;inset:0;z-index:var(--z-lightbox);background:rgba(10,15,30,.88);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.lightbox.active{display:flex}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;background:#fff}
+
