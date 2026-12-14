@@ -75,7 +75,7 @@ function fxParse(s) {
 function hasFx(s) { return FX_TEST.test(s || '') && fxParse(s).some(p => p.k !== 't'); }
 // Plain text for language guessing and text sizes: formulas without their commands, structures as a short placeholder.
 function fxText(s) {
-  return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? p.code : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : p.tex.replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}_^\\]/g, '').replace(/\s+/g, ' ')).join('');
+  return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : p.tex.replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}_^\\]/g, '').replace(/\s+/g, ' ')).join('');
 }
 // Replaces characters inside formulas and code (e.g. the | of a Markdown table or the ; between answer options) by a stand-in.
 // noDollar: leaves $ … $ alone (in a table row "5$ | 3$" would look like one).
@@ -144,6 +144,30 @@ function molMarkup(code) {
     } catch (e) { return { err: String(e && e.message || e).slice(0, 160) }; }
   });
 }
+// Sheet music: a ```abc block (ABC notation, abcjs) drawn as notes. Picture only, no sound. abcjs measures its text, so it draws
+// into a hidden box on the page; the SVG is cut to what it drew and sized with --abc like a structure with --mol.
+function abcMarkup(code) {
+  return fxCached('a' + code, () => {
+    const host = h('div', { style: 'position:absolute;left:-10000px;top:0;width:1200px;visibility:hidden', 'aria-hidden': 'true' });
+    try {
+      document.body.append(host);
+      const tunes = lib('abcjs', 'ABCJS').renderAbc(host, code, { paddingtop: 0, paddingbottom: 0, paddingleft: 0, paddingright: 0, foregroundColor: 'currentColor' });
+      const svg = host.querySelector('svg'), warn = tunes && tunes[0] && tunes[0].warnings;
+      if (warn && warn.length) return { err: String(warn[0]).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').slice(0, 160) };
+      const notes = tunes && tunes[0] && tunes[0].lines && tunes[0].lines.some(l => l.staff && l.staff.some(st => st.voices && st.voices.some(v => v.some(e => e.el_type === 'note'))));
+      if (!svg || !notes) return { err: 'ABC' };
+      const bb = svg.getBBox(), pad = 2;
+      svg.querySelectorAll('style').forEach(st => st.remove());
+      svg.removeAttribute('width'); svg.removeAttribute('height');
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svg.setAttribute('viewBox', [bb.x - pad, bb.y - pad, bb.width + 2 * pad, bb.height + 2 * pad].map(n => +n.toFixed(2)).join(' '));
+      svg.setAttribute('class', 'fx-mol fx-notes'); svg.setAttribute('aria-label', 'Noten');
+      svg.setAttribute('style', 'width:calc(var(--abc) * ' + ((bb.width + 2 * pad) / 40).toFixed(3) + ')');
+      return { html: svg.outerHTML };
+    } catch (e) { return { err: String(e && e.message || e).slice(0, 160) }; }
+    finally { host.remove(); }
+  });
+}
 let molSeq = 0;
 // highlight.js names; without a name the language is guessed (only shown when the guess is clear).
 const CODE_LANGS = { python: 'python', py: 'python', python3: 'python', java: 'java', javascript: 'javascript', js: 'javascript', html: 'xml', xml: 'xml', svg: 'xml',
@@ -175,6 +199,10 @@ function fx(s, lang) {
       const r = molMarkup(p.code);
       if (r.err) el = h('span', { class: 'fx-err', title: r.err }, p.src);
       else { el = h('span', { class: 'fx-s' }); const id = r.uid + 'k' + (++molSeq); el.innerHTML = r.uid ? r.html.split(r.uid).join(id) : r.html; }
+    } else if (p.block && p.lang === 'abc') {
+      const r = abcMarkup(p.code);
+      if (r.err) el = h('span', { class: 'fx-err', title: r.err }, p.src);
+      else { el = h('span', { class: 'fx-s fx-abc' }); el.innerHTML = r.html; }
     } else if (p.block) {
       const lines = p.code.replace(/\t/g, '    ').split('\n');
       el = h('span', { class: 'fx-pre', style: '--cols:' + Math.max(16, ...lines.map(l => l.length)) });
@@ -189,8 +217,8 @@ function setFx(el, s, lang) { el.replaceChildren(fx(s, lang)); }
 function fxErrors(s, lang) {
   const out = [];
   for (const p of fxParse(s)) {
-    const r = p.k === 'm' ? texHtml(p.tex, p.display, lang || (quiz && quiz.lang)) : p.k === 'mol' ? molMarkup(p.code) : null;
-    if (r && r.err) out.push({ src: p.src, err: r.err, mol: p.k === 'mol' });
+    const r = p.k === 'm' ? texHtml(p.tex, p.display, lang || (quiz && quiz.lang)) : p.k === 'mol' ? molMarkup(p.code) : p.k === 'code' && p.block && p.lang === 'abc' ? abcMarkup(p.code) : null;
+    if (r && r.err) out.push({ src: p.src, err: r.err, mol: p.k === 'mol', notes: p.k === 'code' });
   }
   return out;
 }

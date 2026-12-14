@@ -45,9 +45,15 @@ function counter(el, max) {
 }
 function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
 // A text field with "＋ Einfügen" (formulas, structures, code, characters; 13b-fxedit.js) in its head row.
-function fieldFx(label, el, max, hint) {
+// img: the picture of this field (question or answer), shown inside the box under the text, see editor()
+function fieldFx(label, el, max, hint, img) {
   fxTrack(el);
-  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), counter(el, max)), h('div', { class: 'fx-box' }, fxBar(() => el), el), hint || null);
+  const box = h('div', { class: 'fx-box' }, fxBar(() => el, { image: img && img.pick }), el, img ? img.view : null);
+  if (img) { // a picture dragged onto the field (computer) goes in like a pasted one
+    box.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
+    box.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); img.put(f); } });
+  }
+  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), counter(el, max)), box, hint || null);
 }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
@@ -95,12 +101,11 @@ const PAGES = {
     const els = new Map(), counters = new Map(); let openId = null;
     const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
     function summary(it, r) {
-      const txt = it.q.trim() ? it.q.replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion');
+      const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
       const flags = h('span', { class: 'qflags' }, it.img || it.aimg ? icon('image') : null, isFilled(it) && !answerReady(it) ? h('span', { class: 'warnflag', title: t('answerMissing') }, icon('alert')) : null);
       return h('button', { class: 'qsum', onclick: () => toggle(it.id), 'aria-expanded': openId === it.id ? 'true' : 'false' },
         h('span', { class: 'qbadge' }, String(quiz.points[r])), it.type !== 'open' ? h('span', { class: 'qtype' }, it.type === 'mc' ? 'MC' : t('tfShort')) : null, h('span', { class: 'qprev' + (it.q.trim() ? '' : ' empty') }, txt), flags);
     }
-    function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 420) + 'px'; }
     // Keep the collapsed summary line (type badge, warning flag) in step while editing.
     const sumTimers = new Map();
     function refreshSum(it) {
@@ -108,23 +113,44 @@ const PAGES = {
       sumTimers.set(it.id, setTimeout(() => { const host = els.get(it.id), pos = itemIndex.get(it.id); if (host && pos && host.firstChild && host.firstChild.classList.contains('qsum')) host.firstChild.replaceWith(summary(it, pos.r)); }, 200));
     }
     function editor(it, c) {
-      const q = h('textarea', { class: 'inp', rows: 2, maxlength: String(Math.max(LIMITS.q, it.q.length)), placeholder: t('questionPh'), oninput: e => { it.q = e.target.value; grow(e.target); markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); } }); q.value = it.q;
-      const a = h('textarea', { class: 'inp', rows: 2, maxlength: String(Math.max(LIMITS.a, it.a.length)), placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: e => { it.a = e.target.value; grow(e.target); markQuiz(); refreshSum(it); prevSoon(); } }); a.value = it.a;
-      // Preview of formulas, structures and code, only while the texts contain any (with a note on what cannot be read).
+      // Question and answer show formulas, structures and code finished in the field (fxRich, 13b-fxedit.js); the value stays text.
+      // Pictures (Tim, 14.12.2026: "direkt einfügen anstatt durch den extra Upload darunter"): the question picture (img) belongs
+      // to the question field, the answer picture (aimg) to the answer/explanation field. Bar button "Bild", pasting a picture
+      // or dragging it onto the field; shown inside the field, with change/remove. Same data fields as before.
+      const pics = {};
+      function picture(key, field) {
+        const view = h('div', { class: 'fx-img hidden' });
+        const file = h('input', { type: 'file', accept: 'image/*', class: 'vh', tabindex: '-1', onchange: e => { const f = e.target.files && e.target.files[0]; if (f) put(f); } });
+        const pick = () => { file.value = ''; file.click(); };
+        const set = v => { it[key] = v || ''; markQuiz(); flush(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); };
+        async function put(f) {
+          let url; try { url = await imageToDataURL(f); } catch (err) { uiAlert(t('imageError')); return; }
+          field().fxRecord(); set(url);
+        }
+        function draw() {
+          view.classList.toggle('hidden', !it[key]);
+          view.replaceChildren(file, ...(it[key] ? [h('img', { class: 'fx-img-pic', src: it[key], alt: '' }),
+            h('span', { class: 'fx-img-acts' },
+              h('button', { type: 'button', class: 'fx-img-btn', 'aria-label': t('replaceImage'), title: t('replaceImage'), onclick: pick }, icon('image')),
+              h('button', { type: 'button', class: 'fx-img-btn bad', 'aria-label': t('removeImage'), title: t('removeImage'), onclick: () => { field().fxRecord(); set(''); } }, icon('trash')))] : []));
+        }
+        draw();
+        return pics[key] = { view, pick, put, set: v => { it[key] = v || ''; markQuiz(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); } };
+      }
+      const q = fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
+        onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) });
+      const a = fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
+        onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) });
+      picture('img', () => q); picture('aimg', () => a);
+      // Only a note when something cannot be read (the field itself marks it red); no separate preview any more.
       const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
-      const optInputs = []; let lastOpt = null; // MC options: "Einfügen" goes into the option touched last
+      const optInputs = []; let lastOpt = null; // MC options: the tool bar goes into the option touched last
       const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
       function drawPrev() {
         const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
-        prev.classList.toggle('hidden', !texts.some(hasFx)); if (prev.classList.contains('hidden')) { prev.replaceChildren(); return; }
-        const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : t('fxErrFormula', { src: e.src, err: e.err })))];
-        prev.replaceChildren(...[h('div', { class: 'fx-prev-label' }, t('fxPreview')),
-          it.q.trim() ? h('div', { class: 'fx-prev-part' }, fxTappable(it.q, q)) : null,
-          opts.length ? h('div', { class: 'fx-prev-part' }, it.opts.map((o, i) => o.t.trim() ? h('span', { class: 'fx-prev-opt' + (o.ok ? ' ok' : '') }, h('span', { class: 'fx-prev-key' }, 'ABCD'[i] + (o.ok ? ' ✓' : '')), h('span', null, optInputs[i] ? fxTappable(o.t, optInputs[i]) : fx(o.t))) : null)) : null,
-          it.a.trim() ? h('div', { class: 'fx-prev-part' }, fxTappable(it.a, a)) : null,
-          errs.length ? h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))) : null,
-          errs.length ? h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair')) : null,
-          h('div', { class: 'fx-prev-tip' }, t('fxTapToEdit'))].filter(Boolean)); // replaceChildren writes null as text
+        const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : e.notes ? t('fxErrNotes', { err: e.err }) : t('fxErrFormula', { src: e.src, err: e.err })))];
+        prev.classList.toggle('hidden', !errs.length);
+        prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
       }
       const typeSeg = h('div', { class: 'seg seg-sm typebar', role: 'group', 'aria-label': t('typeLabel') }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) =>
         h('button', { class: 'segbtn' + (it.type === k ? ' active' : ''), onclick: () => {
@@ -139,7 +165,7 @@ const PAGES = {
         const draw = () => {
           list.replaceChildren(); optInputs.length = 0;
           it.opts.forEach((o, i) => {
-            const inp = fxTrack(h('input', { class: 'inp', value: o.t, maxlength: String(Math.max(LIMITS.opt, o.t.length)), placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: e => { o.t = e.target.value; markQuiz(); refreshSum(it); prevSoon(); } }));
+            const inp = fxTrack(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
             optInputs[i] = inp; inp.addEventListener('focus', () => { lastOpt = i; });
             const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('check'), t('correctShort'));
             list.append(h('div', { class: 'mcopt' }, h('span', { class: 'mckey', style: '--ac:' + ANSWER_COLORS[i] }, 'ABCD'[i]), inp, ok,
@@ -148,37 +174,19 @@ const PAGES = {
           if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', style: 'margin:0 0 12px', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
         };
         draw();
-        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect'))), h('div', { class: 'fx-box fx-box-list' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt]), list)), fieldFx(t('explanation'), a, LIMITS.a));
+        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect'))), h('div', { class: 'fx-box fx-box-list' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt], { single: true }), list)), fieldFx(t('explanation'), a, LIMITS.a, null, pics.aimg));
       } else if (it.type === 'tf') {
         const seg = h('div', { class: 'seg' });
         const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
         drawTf();
-        ansArea.append(h('div', { class: 'field' }, h('span', null, t('whichCorrect')), seg), fieldFx(t('explanation'), a, LIMITS.a));
-      } else ansArea.append(fieldFx(t('answerLabel'), a, LIMITS.a));
-      // Pictures for question and answer
-      function picker(label, key) {
-        const row = h('div', { class: 'imgrow' });
-        const file = h('input', { type: 'file', accept: 'image/*', class: 'vh', tabindex: '-1', onchange: async e => {
-          const f = e.target.files && e.target.files[0]; if (!f) return;
-          try { it[key] = await imageToDataURL(f); markQuiz(); flush(); draw(); renderBoardSoon(); refreshSum(it); } catch (err) { uiAlert(t('imageError')); }
-        } });
-        const pick = () => { file.value = ''; file.click(); };
-        function draw() {
-          updateCounter(c);
-          row.replaceChildren(h('span', { class: 'lbl' }, label), file);
-          if (it[key]) row.append(h('img', { class: 'imgthumb', src: it[key], alt: '' }),
-            h('button', { class: 'btn', onclick: pick }, icon('image'), t('replaceImage')),
-            h('button', { class: 'btn bad', onclick: () => { it[key] = ''; markQuiz(); draw(); renderBoardSoon(); refreshSum(it); } }, icon('trash'), t('removeImage')));
-          else row.append(h('button', { class: 'btn', onclick: pick }, icon('image'), t('addImage')));
-        }
-        draw(); return row;
-      }
+        ansArea.append(h('div', { class: 'field' }, h('span', null, t('whichCorrect')), seg), fieldFx(t('explanation'), a, LIMITS.a, null, pics.aimg));
+      } else ansArea.append(fieldFx(t('answerLabel'), a, LIMITS.a, null, pics.aimg));
       const idx = order.indexOf(it.id);
-      const box = h('div', { class: 'qedit' }, typeSeg, fieldFx(t('questionLabel'), q, LIMITS.q, h('small', { class: 'field-hint' }, t('fxHint'))), picker(t('questionImage'), 'img'), ansArea, prev, picker(t('answerImage'), 'aimg'),
+      const box = h('div', { class: 'qedit' }, typeSeg, fieldFx(t('questionLabel'), q, LIMITS.q, h('small', { class: 'field-hint' }, t('fxHint')), pics.img), ansArea, prev,
         h('div', { class: 'qedit-actions' },
           h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
           idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));
-      setTimeout(() => { grow(q); grow(a); }, 0); drawPrev();
+      drawPrev();
       return { box, focus: () => { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } } };
     }
     function rebuild(id, focus) {

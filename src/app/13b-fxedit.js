@@ -1,17 +1,18 @@
-// ------------------------------------------------------------ editor: insert and correct formulas, structures, code, characters
-// Concept (Tim, Dec 2026): teachers without LaTeX knowledge insert a formula, a chemical equation or structural formula,
-// program code or special characters through the tool bar on the text field, and fix a single one by tapping it in the
-// preview. The quiz keeps storing plain text in the notation of 01b-formula.js, so nothing changes for saved quizzes, export or
-// the AI import. Every editor shows a live preview the way the card shows it on the projector.
-// Tim, 14.12.2026 after the first test: four tools only (Formel, Chemie, Code, Sonderzeichen) as a bar on the field itself,
-// no subject names, no unit tool (units are typed as text), structures as a tab of "Chemie" (list only), code language and
-// inline/block chosen automatically.
-const FX_KINDS = ['formula', 'chem', 'code', 'chars'];
-const FX_TILE = { formula: '√x', chem: 'H₂O', code: '</>', chars: 'Ωé' };
+// ------------------------------------------------------------ editor: insert and correct formulas, structures, code, notes, pictures
+// Concept (Tim, Dec 2026): teachers without LaTeX knowledge insert a formula, a chemical equation or structural formula, program
+// code or a short melody through the quiet tool bar on the text field; everything appears finished in the field (fxRich, variant C)
+// and is tapped there to correct exactly that part. The quiz keeps storing plain text in the notation of 01b-formula.js, so nothing
+// changes for saved quizzes, export or the AI import. Every window shows a live preview the way the card shows it on the projector.
+// Tim, 14.12.2026 after his tests: no subject names, no unit tool, structures as a tab of "Chemie" (list only), code language and
+// inline/block chosen automatically, no special-character tool, pictures go into the field, a small undo arrow, pasted code or
+// formulas are offered for conversion.
+const FX_KINDS = ['formula', 'chem', 'code', 'music'];
+const FX_TILE = { formula: '√x', chem: 'H₂O', code: '</>', music: '♪' };
 const tk = (prefix, k) => t(prefix + k); // keys chosen in code, listed in tools/check_i18n.js
 function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }, FX_TILE[kind]); }
 
 // ---- the text field: remember the cursor, insert at it, replace one part
+const fxMulti = f => f.tagName === 'TEXTAREA' || !!f._multi;
 function fxTrack(field) {
   const keep = () => { try { field._fxSel = [field.selectionStart, field.selectionEnd]; } catch (e) {} };
   ['select', 'keyup', 'click', 'input', 'blur', 'focus'].forEach(ev => field.addEventListener(ev, keep));
@@ -27,10 +28,10 @@ function fxInsert(field, src, block) {
   const v = field.value, sel = field._fxSel || [v.length, v.length];
   const a = Math.max(0, Math.min(sel[0], v.length)), b = Math.max(a, Math.min(sel[1], v.length));
   let ins = src;
-  if (block && field.tagName === 'TEXTAREA') {
+  if (block && fxMulti(field)) {
     if (a > 0 && v[a - 1] !== '\n') ins = '\n' + ins;
     if (b < v.length && v[b] !== '\n') ins += '\n';
-  } else if (/```$/.test(v.slice(0, a)) && field.tagName === 'TEXTAREA') ins = '\n' + ins; // after a code block: a new line
+  } else if (/```$/.test(v.slice(0, a)) && fxMulti(field)) ins = '\n' + ins; // after a code block: a new line
   else if (block !== null) { // characters go in as they are; everything else gets a space where a word touches it
     if (a > 0 && /[^\s(\[{„“"'‚]/.test(v[a - 1])) ins = ' ' + ins;
     if (b < v.length && /[\wÀ-ɏ]/.test(v[b])) ins += ' ';
@@ -51,46 +52,43 @@ function fxReplace(field, part, src) {
 function fxBraceEnd(s, from) { for (let d = 0, j = from; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) return j + 1; } return -1; }
 function fxKindOf(p) {
   if (p.k === 'mol') return 'chem';
-  if (p.k === 'code') return 'code';
+  if (p.k === 'code') return p.block && p.lang === 'abc' ? 'music' : 'code';
   const m = p.tex.match(/^\\(ce|pu)\s*\{/);
   if (m && fxBraceEnd(p.tex, m[0].length - 1) === p.tex.length) return 'chem'; // \pu (units) is mhchem too
   return 'formula';
 }
 function fxInner(tex) { const i = tex.indexOf('{'); return tex.slice(i + 1, -1); }
 
-// ---- the preview under the fields: every formula, structure and code part can be tapped to correct it
-function fxTappable(text, field, lang) {
-  const out = fx(text, lang);
-  if (typeof out === 'string') return out;
-  const parts = fxParse(text).filter(p => p.k !== 't');
-  [...out.childNodes].filter(n => n.nodeType === 1).forEach((el, i) => {
-    const p = parts[i]; if (!p) return;
-    const bad = el.classList.contains('fx-err');
-    el.classList.add('fx-tap'); el.setAttribute('role', 'button'); el.tabIndex = 0;
-    el.setAttribute('aria-label', bad ? t('fxRepair') : t('fxEditThis'));
-    el.append(h('span', { class: 'fx-pen', 'aria-hidden': 'true' }, icon(bad ? 'alert' : 'edit')));
-    const go = e => { e.preventDefault(); e.stopPropagation(); fxEditPart(field, p); };
-    el.addEventListener('click', go);
-    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
-  });
-  return out;
-}
+// ---- tapping a formula, structure or code part in the field opens its window, filled in
 function fxEditPart(field, p) {
   const kind = fxKindOf(p);
-  fxDialog(kind, { part: p, single: field.tagName !== 'TEXTAREA' }).then(src => { if (src != null) fxReplace(field, p, src); });
+  fxDialog(kind, { part: p, single: !fxMulti(field) }).then(src => { if (src != null) fxReplace(field, p, src); });
 }
 
-// ---- the tool bar on top of a text field (like the formatting bar of Word, Google Docs or Moodle): always visible
-function fxBar(getField) {
-  const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: f.tagName !== 'TEXTAREA' }).then(src => { if (src) fxInsert(f, src, kind === 'chars' ? null : fxIsBlock(src)); }); };
-  return h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') },
-    FX_KINDS.map(k => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick: () => open(k) }, fxTileGlyph(k), h('span', null, tk('fxKind_', k)))));
+// ---- the tool bar on top of a text field (like the formatting bar of Word, Google Docs or Moodle): always visible, quiet.
+// o.single: a one-line field (MC option), no notes there. o.image: picks a picture for this field. On the right a small undo arrow
+// for the field touched last (the rich field keeps its own history, 13b fxRich).
+function fxBar(getField, o) {
+  o = o || {};
+  const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: !fxMulti(f) }).then(src => { if (src) fxInsert(f, src, fxIsBlock(src)); }); };
+  const tool = (cls, glyph, label, onclick) => h('button', { type: 'button', class: 'fx-tool ' + cls, onmousedown: e => e.preventDefault(), onclick }, glyph, h('span', null, label));
+  const undo = h('button', { type: 'button', class: 'fx-undo', disabled: true, 'aria-label': t('fxUndo'), title: t('fxUndo'), onmousedown: e => e.preventDefault(),
+    onclick: () => { const f = getField(); if (f && f.fxUndo) f.fxUndo(); sync(); } }, icon('undo'));
+  const bar = h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') },
+    FX_KINDS.filter(k => !(o.single && k === 'music')).map(k => tool('fx-tool-' + k, fxTileGlyph(k), tk('fxKind_', k), () => open(k))),
+    o.image ? tool('fx-tool-image', h('span', { class: 'fxe-glyph' }, icon('image')), t('fxImage'), o.image) : null,
+    undo);
+  function sync() { const f = getField(); undo.disabled = !(f && f.fxCanUndo && f.fxCanUndo()); }
+  bar.sync = sync;
+  // the field and the bar sit in one box: changes and focus there update the arrow
+  setTimeout(() => { const box = bar.parentNode; if (box) ['fxhist', 'focusin'].forEach(ev => box.addEventListener(ev, () => setTimeout(sync, 0))); sync(); }, 0);
+  return bar;
 }
 function fxIsBlock(src) { return /^```|^\\\[|^\$\$/.test(src); }
 // One frame for every kind: live preview at the top (like the card), the editor, "Abbrechen" and "Einfügen"/"Übernehmen".
 // Resolves with the new source text, '' to remove the part, or null when cancelled.
 function fxDialog(kind, o) {
-  const make = { formula: fxFormulaEditor, chem: fxChemEditor, code: fxCodeEditor, chars: fxCharsEditor }[kind];
+  const make = { formula: fxFormulaEditor, chem: fxChemEditor, code: fxCodeEditor, music: fxMusicEditor }[kind];
   const prev = h('div', { class: 'fxe-prev', 'aria-live': 'polite' }), note = h('div', { class: 'fxe-note' });
   let ed = null, result = null;
   const refresh = () => {
@@ -122,6 +120,12 @@ function fxKeys(list, onKey, cls) {
     const [label, val, title] = Array.isArray(k) ? k : [k, k];
     return h('button', { type: 'button', class: 'fxe-key', title: title || null, onclick: () => onKey(val) }, label);
   }));
+}
+function fxPutAt(inp, text) { // like fxTypeAt, without focusing the field (no keyboard popping up on the iPad)
+  const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
+  inp.value = inp.value.slice(0, a) + text + inp.value.slice(b);
+  try { inp.setSelectionRange(a + text.length, a + text.length); } catch (e) {}
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function fxTypeAt(inp, text, back) { // types text at the cursor of an input (back: move the cursor back by n characters)
   const a = inp.selectionStart == null ? inp.value.length : inp.selectionStart, b = inp.selectionEnd == null ? a : inp.selectionEnd;
@@ -313,6 +317,30 @@ function fxCodeGuess(code) {
   } catch (e) {}
   return py > jv ? 'python' : jv > py ? 'java' : '';
 }
+// the source for a piece of code: a block with its language (several lines or a long one), otherwise in the sentence
+function fxCodeSrc(c, single, lang) {
+  if (!single && (c.indexOf('\n') >= 0 || c.length > FX_CODE_INLINE_MAX)) return '```' + (lang == null ? fxCodeGuess(c) : lang) + '\n' + c.replace(/```/g, "'''") + '\n```';
+  const one = c.replace(/\s*\n\s*/g, ' ');
+  return one.indexOf('`') >= 0 ? '`` ' + one + ' ``' : '`' + one + '`';
+}
+// ---- Pasted text that looks like code, a LaTeX formula or a reaction equation (Tim, 14.12.2026, idea 2): it goes in as text and
+// the field asks once, quietly, whether to show it as such. Only clear cases, so normal sentences are never asked about.
+const FX_CODE_LINE = /[;{}]\s*$|^\s*(def|class|public|private|static|import|from|return|print|System\.|console\.|for|while|elif|else|try|except|#include|SELECT|FROM|WHERE|INSERT|UPDATE)\b|^\s*<\/?[a-z][\w-]*[\s>\/]|^(\s{2,}|\t)\S|^\s*(if|for|while)\s*\(|^\s*(if|for|while|def|else|elif)\b.*:\s*$|^\s*\w+(\.\w+)*\s*\(.*\)\s*;?\s*$|^\s*\w+\s*(=|\+=|-=)\s*\S.*;?\s*$|^\s*\}/;
+const FX_CODE_ONE = /^\s*(print\(.*\)|System\.out\.print\w*\(.*\);?|console\.log\(.*\);?|def \w+\(.*\):|public \w+.*[({]|import [\w.]+;?|#include\s*<\w+(\.h)?>|SELECT\s.+\sFROM\s.+|<(\w+)[^>]*>.*<\/\w+>)\s*$/i;
+const FX_TEX_HINT = /\\(frac|dfrac|sqrt|sum|int|prod|lim|cdot|times|div|pm|alpha|beta|gamma|delta|lambda|mu|pi|sigma|omega|Delta|le|leq|ge|geq|neq|approx|infty|vec|overline|mathbb|left|right|sin|cos|tan|log|ln)(?![a-zA-Z])|[\^_]\{/;
+const FX_CHEM_EQ = /^\s*(\d*\s*[A-Z][\w()\[\]^+-]*(\s*\([slgaq]+\))?\s*\+\s*)*\d*\s*[A-Z][\w()\[\]^+-]*(\s*\([slgaq]+\))?\s*(->|→|<=>|⇌|<->)\s*(\d*\s*[A-Z][\w()\[\]^+-]*(\s*\([slgaq]+\))?\s*(\+\s*)?)+\s*$/;
+function fxPasteKind(text, single) {
+  const s = text.trim();
+  if (s.length < 3 || fxParse(text).some(p => p.k !== 't')) return null;
+  if (FX_CHEM_EQ.test(s) && /[A-Z][a-z]?\d/.test(s)) return { kind: 'chem', src: '\\ce{' + s.replace(/→/g, '->').replace(/⇌/g, '<=>') + '}' };
+  // LaTeX commands, or a short equation with powers (a^2 + b^2 = c^2) and no real words
+  if ((FX_TEX_HINT.test(s) || /^[\w\s+\-*/=^().,]+$/.test(s) && /\w\^\w/.test(s) && /=/.test(s) && !/[a-zA-Z]{4,}/.test(s)) && s.indexOf('\n') < 0) return { kind: 'formula', src: '\\(' + s.replace(/^\$+|\$+$/g, '') + '\\)' };
+  const lines = s.split('\n').filter(l => l.trim());
+  const code = lines.length >= 2 ? lines.filter(l => FX_CODE_LINE.test(l)).length / lines.length >= 0.6 : FX_CODE_ONE.test(s);
+  if (!code) return null;
+  const c = s.replace(/^\n+|\s+$/g, ''), lang = fxCodeGuess(c);
+  return { kind: 'code', lang, src: fxCodeSrc(c, single, lang) };
+}
 function fxCodeEditor(part, ctx) {
   const found = h('small', { class: 'field-hint fxe-found' });
   const ta = h('textarea', { class: 'inp fxe-code', rows: 6, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'print("Hallo")', oninput: () => { ctx.changed(); info(); } });
@@ -330,43 +358,314 @@ function fxCodeEditor(part, ctx) {
   info();
   return {
     body: h('div', null, h('label', { class: 'field' }, h('span', null, t('fxCodeLabel')), ta, found)),
-    getSrc() {
-      const c = code();
-      if (!c.trim()) return '';
-      if (isBlock(c)) return '```' + lang(c) + '\n' + c.replace(/```/g, "'''") + '\n```';
-      const one = c.replace(/\s*\n\s*/g, ' ');
-      return one.indexOf('`') >= 0 ? '`` ' + one + ' ``' : '`' + one + '`';
-    },
+    getSrc() { const c = code(); return c.trim() ? fxCodeSrc(c, ctx.single, isBlock(c) ? lang(c) : '') : ''; },
     shown() { fxFocus(ta); }
   };
 }
 
-// ---- Zeichen: special characters for languages, phonetics, maths and sciences (inserted as the characters themselves)
-const FX_CHARS = [
-  ['common', '± · × ÷ ≈ ≠ ≤ ≥ ° € ∞ → ← ↔ ⇒ ⇔ ½ ¼ ¾ ‰ § … „ “ ‚ ‘ « » – —'],
-  ['math', '² ³ ⁴ ⁿ ¹ ⁰ ₀ ₁ ₂ ₃ ₄ ₙ √ ∑ ∫ ∆ ∂ ∞ π ∈ ∉ ⊂ ∪ ∩ ∅ ∧ ∨ ¬ ∀ ∃ ∠ ⊥ ∥ ′ ″'],
-  ['greek', 'α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω'],
-  ['fr', 'é è ê ë à â æ ç î ï ô œ ù û ü ÿ É È Ê À Â Ç Î Ô Œ Ù Û « » ’'],
-  ['es', 'á é í ó ú ñ ü ¿ ¡ Á É Í Ó Ú Ñ Ü º ª'],
-  ['la', 'ā ē ī ō ū ȳ ă ĕ ĭ ŏ ŭ Ā Ē Ī Ō Ū æ œ'],
-  ['ipa', 'ə ɪ ʊ ʌ æ ɑ ɒ ɔ ɜ ɛ e i u ː θ ð ʃ ʒ ŋ ɡ ɹ ʔ ç x ʁ ɐ ø œ y ˈ ˌ / [ ]'],
-  ['de', 'ä ö ü ß Ä Ö Ü ẞ „ “ ‚ ‘ » «'],
-  ['sci', '♂ ♀ ⚥ ☿ ♃ ♄ ⇌ ⇄ ↑ ↓ ° ′ ″ Ω µ Å ℃ ⌀ ∼ ♯ ♭ ♮ 𝄞 ♩ ♪ ♫']
-];
-function fxCharsEditor(part, ctx) {
-  const inp = h('input', { class: 'inp fxe-chars', placeholder: t('fxCharsPh'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', oninput: () => ctx.changed() });
-  const grid = h('div');
-  const tabs = fxSeg(FX_CHARS.map(([k]) => [k, tk('fxChars_', k)]), 'common', k => draw(k));
-  function draw(k) {
-    const set = FX_CHARS.find(x => x[0] === k)[1].split(' ');
-    grid.replaceChildren(fxKeys(set.map(c => [c, c]), c => fxTypeAt(inp, c), 'chars'));
+// ---- Noten (Tim, 14.12.2026: "Musik als Option"): a short melody as sheet music, drawn by abcjs from a ```abc block. Picture only,
+// no sound. Clef, key and time from lists; notes from a keyboard with German names (h, c', c''), length and accidental chosen
+// before the key. The notes go in ABC notation into a source field that experts can open; other header lines (title, tempo)
+// of an existing tune stay as they are.
+const FX_ABC_KEYS = [['C', 'C-Dur'], ['G', 'G-Dur'], ['D', 'D-Dur'], ['A', 'A-Dur'], ['E', 'E-Dur'], ['F', 'F-Dur'], ['Bb', 'B-Dur'], ['Eb', 'Es-Dur'], ['Ab', 'As-Dur'],
+  ['Am', 'a-Moll'], ['Em', 'e-Moll'], ['Bm', 'h-Moll'], ['Dm', 'd-Moll'], ['Gm', 'g-Moll'], ['Cm', 'c-Moll']];
+const FX_ABC_METERS = ['4/4', '3/4', '2/4', '6/8', '3/8', '2/2'];
+const FX_ABC_LENS = [['1', [1, 1]], ['½', [1, 2]], ['¼', [1, 4]], ['⅛', [1, 8]], ['1/16', [1, 16]]];
+const FX_ABC_NAMES = 'CDEFGAB', FX_ABC_DE = 'cdefgah';
+const fxGcd = (a, b) => b ? fxGcd(b, a % b) : a;
+function fxAbcSplit(code) {
+  const lines = (code || '').split('\n'), head = {}, other = [];
+  let i = 0;
+  for (; i < lines.length && /^[A-Za-z]:/.test(lines[i]); i++) {
+    const k = lines[i][0], v = lines[i].slice(2).trim();
+    if (k === 'M' || k === 'L' || k === 'K') head[k] = v; else other.push(lines[i]);
+    if (k === 'K') { i++; break; }
   }
-  draw('common');
-  return {
-    body: h('div', null, h('div', { class: 'fxe-tabs' }, tabs), grid,
-      h('label', { class: 'field fxe-collect' }, h('span', null, t('fxCharsLabel')), h('div', { class: 'fxe-row2' }, inp,
-        h('button', { type: 'button', class: 'sbtn', 'aria-label': t('delete'), title: t('delete'), onclick: () => { const v = [...inp.value]; v.pop(); inp.value = v.join(''); inp.dispatchEvent(new Event('input')); } }, icon('backspace'))))),
-    getSrc() { return inp.value; },
-    allowBad: true
+  return { head, other, body: lines.slice(i).join('\n') };
+}
+function fxMusicEditor(part, ctx) {
+  const s = fxAbcSplit(part ? part.code : '');
+  const km = (s.head.K || 'C').match(/^\s*([A-G][b#]?m?)?\s*(.*)$/);
+  let key = km[1] || 'C', bass = /bass/.test(km[2] || ''), meter = s.head.M || '4/4', unit = s.head.L || '1/4';
+  const keyRest = (km[2] || '').replace(/\s*clef\s*=\s*\w+/g, '').trim();
+  let len = [1, 4], dotted = false, acc = '';
+  const src = h('textarea', { class: 'inp fxe-src', rows: 3, spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', placeholder: 'C D E F | G2 G2 |]', oninput: () => ctx.changed() });
+  src.value = s.body.trim();
+  const details = h('details', { class: 'fxe-details' }, h('summary', null, t('fxMusicSource')), src, h('small', { class: 'field-hint' }, t('fxMusicSourceHint')));
+  if (part && fxErrors(part.src).length) details.open = true;
+  const sel = (items, v, on, label) => {
+    const el = h('select', { class: 'inp fxe-sel', 'aria-label': label, onchange: e => { on(e.target.value); ctx.changed(); } }, items.map(([k, l]) => h('option', { value: k }, l)));
+    if (!items.some(x => x[0] === v)) el.prepend(h('option', { value: v }, v));
+    el.value = v; return el;
   };
+  // length of a note relative to L:, written the ABC way (2, /2, 3/2)
+  const unitFr = () => { const m = unit.match(/^(\d+)\/(\d+)$/); return m ? [+m[1], +m[2]] : [1, 8]; };
+  function lenText(fr) {
+    const u = unitFr(); let n = fr[0] * u[1], d = fr[1] * u[0]; const g = fxGcd(n, d); n /= g; d /= g;
+    return d === 1 ? (n === 1 ? '' : String(n)) : n === 1 ? (d === 2 ? '/' : '/' + d) : n + '/' + d;
+  }
+  const cur = () => dotted ? [len[0] * 3, len[1] * 2] : len;
+  // a space between notes unless short notes follow each other within one beat (they are then beamed)
+  function lenOf(tok) { const m = tok.match(/(\d*)(\/(\d*))?$/), u = unitFr(); const n = +(m[1] || 1), d = m[2] ? +(m[3] || 2) : 1; return n * u[0] / (d * u[1]); }
+  function put(tok, isNote) {
+    const a = src.selectionStart == null ? src.value.length : src.selectionStart, before = src.value.slice(0, a);
+    let gap = before && !/\s$/.test(before) ? ' ' : '';
+    if (gap && isNote) {
+      const run = (before.match(/(?:[_^=]*[A-Ga-gz][,']*[\d/]*)+$/) || [''])[0], toks = run.match(/[_^=]*[A-Ga-gz][,']*[\d/]*/g) || [];
+      const beat = /^(6|9|12)\/8$/.test(meter) ? 3 / 8 : /^\d+\/8$/.test(meter) ? 1 / 8 : 1 / 4, me = cur()[0] / cur()[1];
+      const sum = toks.reduce((x, tk2) => x + lenOf(tk2), 0);
+      if (toks.length && me < 1 / 4 && toks.every(tk2 => lenOf(tk2) < 1 / 4) && sum + me <= beat + 1e-9) gap = '';
+    }
+    fxPutAt(src, gap + tok);
+  }
+  const notesRow = h('div', { class: 'fxe-piano' });
+  function drawKeys() {
+    const octs = bass ? [[',,', ''], [',', '']] : [['', "'"], ['', "''"]];
+    const keys = [];
+    octs.forEach(([abc, de], o) => FX_ABC_NAMES.split('').forEach((n, i) => {
+      const letter = !bass && o === 1 ? n.toLowerCase() : n;
+      keys.push([letter + (bass ? abc : ''), (bass && o === 0 ? FX_ABC_DE[i].toUpperCase() : FX_ABC_DE[i]) + de]);
+    }));
+    keys.push(bass ? ['C', "c'"] : ["c'", "c'''"]);
+    notesRow.replaceChildren(...keys.map(([abc, label]) => h('button', { type: 'button', class: 'fxe-pkey', onclick: () => { put(acc + abc + lenText(cur()), true); setAcc(''); } }, label)));
+  }
+  const lenSeg = fxSeg(FX_ABC_LENS.map(([l], i) => [String(i), l]), '2', k => { len = FX_ABC_LENS[+k][1]; });
+  const dotBtn = h('button', { type: 'button', class: 'fxe-key fxe-tog', 'aria-pressed': 'false', title: t('fxMusicDotted'), onclick: () => { dotted = !dotted; dotBtn.setAttribute('aria-pressed', String(dotted)); } }, '♩.');
+  const accBtns = [['♯', '^', t('fxMusicSharp')], ['♭', '_', t('fxMusicFlat')], ['♮', '=', t('fxMusicNatural')]].map(([l, v, title]) =>
+    h('button', { type: 'button', class: 'fxe-key fxe-tog', 'aria-pressed': 'false', title, 'data-acc': v, onclick: () => setAcc(acc === v ? '' : v) }, l));
+  function setAcc(v) { acc = v; accBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.acc === v && !!v))); }
+  const back = () => { const a = src.selectionStart == null ? src.value.length : src.selectionStart; const before = src.value.slice(0, a).replace(/\s*(\|\]|\|\||\||[_^=]*[A-Ga-gz][,']*[\d/]*|\S)\s*$/, ''); src.value = before + src.value.slice(a); try { src.setSelectionRange(before.length, before.length); } catch (e) {} ctx.changed(); };
+  const tools = fxKeys([[t('fxMusicRest'), 'rest'], ['|', '|', t('fxMusicBar')], ['‖', '|]', t('fxMusicEnd')], ['↵', '\n', t('fxMusicLine')], ['⌫', 'back', t('delete')]], v => {
+    if (v === 'rest') put('z' + lenText(cur()), true); else if (v === 'back') back(); else if (v === '\n') fxPutAt(src, '\n'); else put(v);
+  }, 'small');
+  drawKeys();
+  return {
+    body: h('div', null,
+      h('div', { class: 'fxe-row3' },
+        sel([['treble', t('fxMusicTreble')], ['bass', t('fxMusicBass')]], bass ? 'bass' : 'treble', v => { bass = v === 'bass'; drawKeys(); }, t('fxMusicClef')),
+        sel(FX_ABC_KEYS, key, v => { key = v; }, t('fxMusicKey')),
+        sel(FX_ABC_METERS.map(m => [m, m]), meter, v => { meter = v; }, t('fxMusicMeter'))),
+      h('div', { class: 'fxe-row3 fxe-lens' }, h('span', { class: 'fxe-lbl' }, t('fxMusicLen')), lenSeg, dotBtn, ...accBtns),
+      notesRow, tools, details),
+    getSrc() {
+      const body = src.value.replace(/\s+$/, '').replace(/^\n+/, '');
+      if (!body.trim()) return '';
+      const k = [key, keyRest, bass ? 'clef=bass' : ''].filter(Boolean).join(' ');
+      return '```abc\n' + [...s.other, 'M:' + meter, 'L:' + unit, 'K:' + k, body.replace(/```/g, '')].join('\n') + '\n```';
+    },
+    shown() { try { src.setSelectionRange(src.value.length, src.value.length); } catch (e) {} }
+  };
+}
+
+// ---- Variant C (Tim, 14.12.2026): formulas, chemistry, structures, code and notes appear finished right in the text field and
+// are tapped there to change them, like in Word, OneNote or Notion. The field stays plain text underneath (`value` is the source,
+// e.g. "Wasser \ce{H2O}"), so the quiz data, the AI import and the counters do not change. Typing goes into text nodes; every
+// formula part is a chip (contenteditable=false) that carries its source in data-src. Line breaks and pasted text are applied to
+// the source and the field is drawn again, so no browser markup (div, font, b) ever ends up in a quiz.
+const FX_ZW = '​'; // lets the caret stand after a chip at the end of a line (Safari), never part of the value
+function fxRich(o) {
+  const el = h('div', { class: 'inp fx-rich' + (o.single ? ' single' : ''), contenteditable: 'true', role: 'textbox', 'aria-multiline': o.single ? 'false' : 'true',
+    'data-ph': o.placeholder || '', spellcheck: 'true', autocapitalize: 'sentences' });
+  el._multi = !o.single;
+  let val = '';
+  const isChip = n => n.nodeType === 1 && n.classList.contains('fx-chip');
+  // source text of the field, or of the part before a DOM point
+  function srcUpTo(stopNode, stopOff) {
+    let out = '', done = false;
+    const walk = (node, first) => {
+      for (let i = 0; i < node.childNodes.length && !done; i++) {
+        if (node === stopNode && i === stopOff) { done = true; return; }
+        const n = node.childNodes[i];
+        if (n.nodeType === 3) {
+          if (n === stopNode) { out += n.data.slice(0, stopOff).split(FX_ZW).join(''); done = true; return; }
+          out += n.data.split(FX_ZW).join('');
+        } else if (isChip(n)) out += n.dataset.src;
+        else if (n.nodeName === 'BR') out += '\n';
+        else if (n.nodeType === 1) { if (/^(DIV|P)$/.test(n.nodeName) && out && !out.endsWith('\n')) out += '\n'; walk(n); }
+      }
+    };
+    walk(el);
+    return out;
+  }
+  const serialize = () => { let s = srcUpTo(null, -1); if (o.single) s = s.replace(/\n/g, ' '); return s; };
+  // DOM point for a position in the source
+  function pointAt(pos) {
+    let acc = 0;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const n = el.childNodes[i];
+      if (n.nodeType === 3) {
+        const d = n.data;
+        let k = 0, j = 0; // k: index in data, j: counted source characters
+        for (; k < d.length; k++) { if (d[k] === FX_ZW) continue; if (acc + j === pos) return [n, k]; j++; }
+        if (acc + j === pos && i === el.childNodes.length - 1) return [n, d.length];
+        acc += j;
+      } else {
+        const len = isChip(n) ? n.dataset.src.length : 1;
+        if (pos <= acc) return [el, i];
+        acc += len;
+        if (pos < acc) return [el, i + 1];
+      }
+    }
+    return [el, el.childNodes.length];
+  }
+  function chip(p) {
+    const block = p.display || (p.k === 'code' && p.block);
+    const c = h('span', { class: 'fx-chip fx-tap' + (block ? ' block' : ''), contenteditable: 'false', 'data-src': p.src, role: 'button', tabindex: '-1' });
+    c.append(fx(p.src));
+    const bad = !!c.querySelector('.fx-err');
+    c.classList.toggle('bad', bad);
+    c.setAttribute('aria-label', bad ? t('fxRepair') : t('fxEditThis'));
+    c.append(h('span', { class: 'fx-pen', 'aria-hidden': 'true' }, icon(bad ? 'alert' : 'edit')));
+    return c;
+  }
+  function render() {
+    const nodes = [];
+    const parts = fxParse(val);
+    parts.forEach((p, i) => {
+      if (p.k === 't') { nodes.push(document.createTextNode(p.src)); return; }
+      const next = parts[i + 1];
+      nodes.push(chip(p));
+      if (!next || next.k !== 't' || next.src[0] === '\n') nodes.push(document.createTextNode(FX_ZW)); // caret room after the chip
+    });
+    if (/\n$/.test(val)) nodes.push(document.createTextNode(FX_ZW)); // a last empty line needs something in it, or the caret stays above
+    el.replaceChildren(...nodes);
+    el.classList.toggle('is-empty', !val);
+    fitFx(el);
+  }
+  function caretOffsets() {
+    const s = window.getSelection();
+    if (!s || !s.rangeCount || !el.contains(s.anchorNode)) return null;
+    const r = s.getRangeAt(0);
+    return [srcUpTo(r.startContainer, r.startOffset).length, srcUpTo(r.endContainer, r.endOffset).length];
+  }
+  function setCaret(a, b) {
+    const s = window.getSelection(); if (!s) return;
+    const [n1, o1] = pointAt(a), [n2, o2] = pointAt(b == null ? a : b);
+    try { const r = document.createRange(); r.setStart(n1, o1); r.setEnd(n2, o2); s.removeAllRanges(); s.addRange(r); } catch (e) {}
+  }
+  const changed = () => { el.classList.toggle('is-empty', !val); el._fxSel = caretOffsets() || el._fxSel; if (o.oninput) o.oninput(val); };
+  // Undo (Tim: "unauffällig und dezent"): the browser's own undo does not know the chips and the redrawn field, so the field keeps
+  // its own history of the source text (and of its picture, o.getExtra/o.setExtra). Typing within a second counts as one step.
+  // Ctrl/Cmd+Z, Shake/the undo key of the iPad keyboard and the small arrow in the bar use it.
+  const hist = [], fut = []; let ready = false, lastTyped = 0;
+  const snap = () => ({ v: val, sel: caretOffsets() || el._fxSel || [val.length, val.length], x: o.getExtra ? o.getExtra() : null });
+  const histEvent = () => el.dispatchEvent(new Event('fxhist', { bubbles: true }));
+  function record(typing) {
+    if (!ready) return;
+    const now = Date.now();
+    if (typing && now - lastTyped < 1000) { lastTyped = now; return; }
+    lastTyped = typing ? now : 0;
+    const sn = snap(), top = hist[hist.length - 1];
+    if (top && top.v === sn.v && top.x === sn.x) return;
+    hist.push(sn); if (hist.length > 100) hist.shift(); fut.length = 0; histEvent();
+  }
+  function restore(sn) {
+    const x = o.getExtra ? o.getExtra() : null;
+    val = sn.v; render(); lastTyped = 0;
+    if (o.setExtra && sn.x !== x) o.setExtra(sn.x);
+    el._fxSel = sn.sel; if (document.activeElement === el) setCaret(sn.sel[0], sn.sel[1]);
+    changed(); histEvent();
+  }
+  el.fxUndo = () => { if (!hist.length) return; fut.push(snap()); restore(hist.pop()); };
+  el.fxRedo = () => { if (!fut.length) return; hist.push(snap()); restore(fut.pop()); };
+  el.fxCanUndo = () => hist.length > 0;
+  el.fxRecord = () => record(false);
+  function splice(text) { // replace the selection with text in the source, draw again, caret after it
+    const [a, b] = caretOffsets() || el._fxSel || [val.length, val.length];
+    record(false);
+    val = val.slice(0, a) + text + val.slice(b);
+    render(); setCaret(a + text.length);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  el.addEventListener('beforeinput', e => {
+    if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); if (e.inputType === 'historyUndo') el.fxUndo(); else el.fxRedo(); return; }
+    if (/^(insert(Text|ReplacementText|CompositionText|FromComposition)|delete)/.test(e.inputType)) record(true);
+    if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') { e.preventDefault(); if (!o.single) splice('\n'); }
+    else if (e.inputType === 'insertFromDrop' || e.inputType === 'formatBold' || e.inputType === 'formatItalic' || e.inputType === 'formatUnderline') e.preventDefault();
+  });
+  el.addEventListener('paste', e => {
+    e.preventDefault();
+    const pic = o.onimage && e.clipboardData && [...(e.clipboardData.files || [])].find(f => /^image\//.test(f.type));
+    if (pic) { o.onimage(pic); return; }
+    let text = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+    text = text.replace(/\r\n?/g, '\n'); if (o.single) text = text.replace(/\s*\n\s*/g, ' ');
+    if (!text) return;
+    const at = (caretOffsets() || el._fxSel || [val.length])[0];
+    splice(text);
+    const guess = fxPasteKind(text, o.single);
+    if (guess) ask(guess, at, text);
+  });
+  // the quiet question under the field after pasting: "Als Code darstellen?" Typing on, or ×, leaves the text as it is.
+  let asking = null;
+  function ask(g, at, text) {
+    hideAsk();
+    const box = el.closest('.fx-box') || el.parentNode; if (!box) return;
+    const msg = g.kind === 'code' ? (g.lang && FX_LANG_NAMES[g.lang] ? t('fxAskCodeLang', { lang: FX_LANG_NAMES[g.lang] }) : t('fxAskCode')) : tk('fxAsk_', g.kind);
+    const yes = () => {
+      hideAsk();
+      let a = val.slice(at, at + text.length) === text ? at : val.indexOf(text); if (a < 0) return;
+      const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0];
+      let src = g.src;
+      if (fxIsBlock(src) && !o.single) { if (a > 0 && val[a - 1] !== '\n') src = '\n' + src; if (a + text.length < val.length && val[a + text.length] !== '\n') src += '\n'; }
+      else { src = lead + src + trail; if (/```$/.test(val.slice(0, a)) && !o.single) src = '\n' + src.replace(/^[ \t]+/, ''); }
+      record(false);
+      val = val.slice(0, a) + src + val.slice(a + text.length);
+      render(); el._fxSel = [a + src.length, a + src.length]; if (document.activeElement === el) setCaret(a + src.length);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    asking = h('div', { class: 'fx-ask', role: 'status' }, h('span', { class: 'fxe-glyph' + (g.kind === 'code' ? ' mono' : '') }, FX_TILE[g.kind]), h('span', { class: 'fx-ask-t' }, msg),
+      h('button', { type: 'button', class: 'fx-ask-yes', onmousedown: e => e.preventDefault(), onclick: yes }, t('fxAskYes')),
+      h('button', { type: 'button', class: 'fx-ask-no', 'aria-label': t('fxAskNo'), title: t('fxAskNo'), onmousedown: e => e.preventDefault(), onclick: hideAsk }, icon('x')));
+    box.append(asking);
+    asking._timer = setTimeout(hideAsk, 15000);
+  }
+  function hideAsk() { if (asking) { clearTimeout(asking._timer); asking.remove(); asking = null; } }
+  el.addEventListener('input', hideAsk); // the paste's own input event came before the question
+  const copySrc = (e, cut) => {
+    const off = caretOffsets(); if (!off || off[0] === off[1]) return;
+    e.preventDefault(); e.clipboardData.setData('text/plain', val.slice(off[0], off[1]));
+    if (cut) splice('');
+  };
+  el.addEventListener('copy', e => copySrc(e, false));
+  el.addEventListener('cut', e => copySrc(e, true));
+  el.addEventListener('input', () => {
+    const v = serialize();
+    // the browser added markup of its own (a div, a span from autocorrect): draw clean again, caret kept
+    const odd = [...el.childNodes].some(n => n.nodeType === 1 && !isChip(n) && n.nodeName !== 'BR');
+    if (odd) { const off = caretOffsets(); val = v; render(); if (off) setCaret(off[0]); }
+    else val = v;
+    changed();
+  });
+  // Typed by hand (\ce{…}, `code`): becomes a chip when the field is left
+  el.addEventListener('blur', () => { const chips = el.querySelectorAll('.fx-chip').length, parts = fxParse(val).filter(p => p.k !== 't').length; if (chips !== parts) render(); });
+  el.addEventListener('click', e => {
+    const c = e.target.closest && e.target.closest('.fx-chip'); if (!c || !el.contains(c)) return;
+    e.preventDefault();
+    const at = srcUpTo(c.parentNode, [...c.parentNode.childNodes].indexOf(c)).length;
+    const p = fxParse(val).find(x => x.k !== 't' && x.a === at);
+    if (p) fxEditPart(el, p);
+  });
+  // Focus without a tap (opening the editor, keyboard, a tool window closing): the caret goes back where it was, at first to the end,
+  // so an inserted formula never lands in front of the question by surprise.
+  let tapped = false;
+  el.addEventListener('pointerdown', () => { tapped = true; });
+  el.addEventListener('focus', () => {
+    if (tapped) { tapped = false; return; }
+    const sel = (el._fxSel || [val.length, val.length]).map(n => Math.min(n, val.length));
+    setCaret(sel[0], sel[1]); el._fxSel = sel;
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && o.single) e.preventDefault();
+    const k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'z' && !e.shiftKey) el.fxUndo(); else el.fxRedo(); }
+  });
+  Object.defineProperty(el, 'value', { get: () => val, set: v => { v = String(v == null ? '' : v); if (v !== val) record(false); val = v; render(); } });
+  Object.defineProperty(el, 'selectionStart', { get: () => (caretOffsets() || el._fxSel || [val.length])[0] });
+  Object.defineProperty(el, 'selectionEnd', { get: () => (caretOffsets() || el._fxSel || [0, val.length])[1] });
+  el.setSelectionRange = (a, b) => { if (document.activeElement === el) setCaret(a, b); el._fxSel = [a, b == null ? a : b]; };
+  const onSel = () => { if (!el.isConnected) { if (el._seen) document.removeEventListener('selectionchange', onSel); return; } el._seen = true; const off = caretOffsets(); if (off) el._fxSel = off; };
+  document.addEventListener('selectionchange', onSel);
+  el.value = o.value || '';
+  ready = true;
+  return el;
 }

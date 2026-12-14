@@ -4,11 +4,12 @@
 - highlight.js core with a few school languages: syntax colours in ```code``` blocks
 - JetBrains Mono 400/700 (Latin): font for program code ("KQ Mono")
 - MathLive: visual formula editor with an on-screen keyboard (editor only; uses the KaTeX fonts above, no sounds)
+- abcjs: sheet music from ABC notation (```abc blocks), drawing only, no sound
 All MIT/BSD/OFL licensed; see src/vendor/README.md. build.py puts them into index.html."""
 import base64, pathlib, re, subprocess, tarfile, tempfile
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / 'src' / 'vendor'
-PKGS = {'katex': '0.19.1', 'smiles-drawer': '2.4.2', '@highlightjs/cdn-assets': '11.12.0', '@fontsource/jetbrains-mono': '5.3.1', 'mathlive': '0.111.4'}
+PKGS = {'katex': '0.19.1', 'smiles-drawer': '2.4.2', '@highlightjs/cdn-assets': '11.12.0', '@fontsource/jetbrains-mono': '5.3.1', 'mathlive': '0.111.4', 'abcjs': '6.7.3'}
 HL_LANGS = ['python', 'java', 'javascript', 'xml', 'css', 'sql', 'c', 'cpp', 'csharp', 'php']
 
 def fetch(tmp):
@@ -55,6 +56,12 @@ def main():
         ml, n = re.subn(r'(\.currentScript\)==null\?void 0:\w+\.src\)\|\|)\w+\(\)', r'\1""', ml)
         assert n == 1, 'MathLive: location guess not found'
         (out / 'mathlive.js').write_text(re.sub(r'\n//# sourceMappingURL=\S+\s*$', '\n', ml), encoding='utf-8')
+        # abcjs (UMD build, sets window.ABCJS); only renderAbc is used.
+        ab = (p['abcjs'] / 'dist' / 'abcjs-basic-min.js').read_text(encoding='utf-8')
+        # its UMD wrapper attaches to `this`, which inside VENDOR.abcjs() is the VENDOR object: attach to self instead
+        ab, n = re.subn(r'^(.*?e\.ABCJS=t\(\)\}\()this,', r'\1self,', ab, count=1, flags=re.S)
+        assert n == 1, 'abcjs: UMD wrapper not found'
+        (out / 'abcjs.js').write_text(re.sub(r'\n//# sourceMappingURL=\S+\s*$', '\n', ab), encoding='utf-8')
     for f in sorted(out.glob('*.*')):
         if f.suffix in ('.js', '.css'): assert '</script' not in f.read_text(encoding='utf-8').lower(), f
         print(f.name, f.stat().st_size)

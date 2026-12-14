@@ -116,18 +116,20 @@ async def main():
         await kp.screenshot(path=SH + '12_phone_file.png', full_page=True); await kp.close()
         await pg.click('#closeTeacher'); await wait(400)
 
-        # Editor: preview with formulas, note on a broken one
+        # Editor: formulas finished in the field, note on a broken one
         await pg.click('#menuBtn'); await wait(400)
         await pg.locator('.mitem', has_text='Quiz bearbeiten').click(); await wait(500)
         await pg.locator('.qsum').first.click(); await wait(500)
-        check(errors, 'editor preview shows the formula', await pg.locator('.fx-prev:not(.hidden) .katex').count() >= 2)
-        ta = pg.locator('.qedit textarea').first
+        ta = pg.locator('.qedit .fx-rich').first
+        check(errors, 'editor shows the formula in the field', await pg.locator('.qedit .fx-rich .fx-chip .katex').count() >= 2)
         await ta.fill('Kaputt: \\(\\frac{1}{\\) und \\smiles{C((C}'); await wait(600)
+        await ta.evaluate('t => t.blur()'); await wait(200)
         errs = await pg.locator('.fx-prev-errs li').all_inner_texts()
         check(errors, 'editor names broken formula and structure', len(errs) == 2 and errs[0].startswith('Formel nicht lesbar') and errs[1].startswith('Strukturformel'), errs)
+        check(errors, 'broken parts red in the field', await ta.locator('.fx-chip.bad').count() == 2)
         await pg.screenshot(path=SH + '20_editor.png')
         await ta.fill('Ohne Formel'); await wait(600)
-        check(errors, 'preview follows the text, no notes left', (await pg.locator('.fx-prev-part').first.inner_text()).strip() == 'Ohne Formel' and await pg.locator('.fx-prev-errs').count() == 0)
+        check(errors, 'notes gone with the formulas', await ta.locator('.fx-chip').count() == 0 and await pg.locator('.fx-prev.hidden').count() == 1)
         print('errors', errors)
         await b.close()
 asyncio.run(main())

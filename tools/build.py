@@ -16,7 +16,7 @@ parts = sorted((src / 'app').glob('*.js'))
 app = "'use strict';\n(function () {\n" + ''.join(p.read_text(encoding='utf-8') for p in parts) + '})();\n'
 # Libraries load on first use (VENDOR.katex() etc.), so a quiz without formulas or code starts as fast as before.
 lib = 'const VENDOR = {\n' + ',\n'.join('  %s: function () {\n%s}' % (k, (vendor / f).read_text(encoding='utf-8')) for k, f in
-                                     [('katex', 'katex.js'), ('smiles', 'smiles-drawer.js'), ('hljs', 'highlight.js'), ('mathlive', 'mathlive.js')]) + '\n};'
+                                     [('katex', 'katex.js'), ('smiles', 'smiles-drawer.js'), ('hljs', 'highlight.js'), ('mathlive', 'mathlive.js'), ('abcjs', 'abcjs.js')]) + '\n};'
 js = '\n'.join([(src / 'i18n.js').read_text(encoding='utf-8'), sample, lib, app])
 assert '</script' not in js.lower(), 'script end tag inside JS'
 out = tpl.replace('/*__CSS__*/', css).replace('/*__JS__*/', js)
