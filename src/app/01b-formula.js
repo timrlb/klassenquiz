@@ -75,7 +75,22 @@ function fxParse(s) {
 function hasFx(s) { return FX_TEST.test(s || '') && fxParse(s).some(p => p.k !== 't'); }
 // Plain text for language guessing and text sizes: formulas without their commands, structures as a short placeholder.
 function fxText(s) {
-  return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : p.tex.replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}_^\\]/g, '').replace(/\s+/g, ' ')).join('');
+  return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : texPlain(p.tex)).join('');
+}
+// A formula as plain text for the question list and the text size of the card: \frac{3}{4} -> 3/4, \ce{H2O} -> H₂O.
+const TEX_SYM = { cdot: '·', times: '×', div: '÷', pm: '±', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', approx: '≈', infty: '∞', to: '→', rightarrow: '→',
+  pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', lambda: 'λ', mu: 'μ', sigma: 'σ', omega: 'ω', Omega: 'Ω', varphi: 'φ', phi: 'φ', degree: '°', circ: '°' };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', n: 'ⁿ' };
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+function texPlain(tex) {
+  const ce = tex.match(/^\\(ce|pu)\s*\{([\s\S]*)\}$/);
+  if (ce) return ce[2].replace(/([A-Za-z)\]])(\d+)/g, (m, a, d) => a + [...d].map(x => SUB[x]).join('')).replace(/<=>|<->/g, '⇌').replace(/->/g, '→');
+  let s = tex, prevS;
+  const wrap = x => /^[\w.,·]+$/.test(x) ? x : '(' + x + ')';
+  do { prevS = s; s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) => wrap(a) + '/' + wrap(b)).replace(/\\sqrt\s*\{([^{}]*)\}/g, (m, a) => '√' + wrap(a)).replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, '$1'); } while (s !== prevS);
+  s = s.replace(/\^\{?([0-9+\-n])\}?(?![0-9])/g, (m, d) => SUP[d] || m).replace(/_\{?([0-9])\}?/g, (m, d) => SUB[d]);
+  s = s.replace(/\\([a-zA-Z]+)/g, (m, w) => TEX_SYM[w] != null ? TEX_SYM[w] : ' ').replace(/\\[,;!: ]/g, ' ').replace(/[{}\\]/g, '').replace(/\s+/g, ' ');
+  return s.trim();
 }
 // Replaces characters inside formulas and code (e.g. the | of a Markdown table or the ; between answer options) by a stand-in.
 // noDollar: leaves $ … $ alone (in a table row "5$ | 3$" would look like one).

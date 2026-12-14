@@ -73,8 +73,10 @@ async def main():
         async def end(n):
             await pg.evaluate('([s, n]) => { const t = document.querySelectorAll(s)[n]; t.setSelectionRange(t.value.length, t.value.length); }', [RICH, n])
 
-        async def tool(name, n=0):
-            await pg.locator('.qedit .fx-bar').nth(n).locator('.fx-tool', has_text=name).click(); await wait(700)
+        async def tool(name, n=None):  # one bar for the whole card; it works in the field touched last
+            if n is not None:
+                await pg.evaluate('([s, n]) => document.querySelectorAll(s)[n].focus()', [RICH, n])
+            await pg.locator('.qedit .fx-bar .fx-tool', has_text=name).click(); await wait(700)
 
         async def ok():
             await pg.locator('.modal-actions .btn.primary').click(); await wait(500)
@@ -88,7 +90,9 @@ async def main():
         check(errors, 'no browser markup in the field', await qf.evaluate('t => !t.querySelector("div,p,b,i,font,span:not(.fx-chip):not(.fx-chip *)")'))
         await setv(0, 'Gleichung: ')
         tools = await pg.locator('.qedit .fx-bar').first.inner_text()
-        check(errors, 'every text field has the bar: Formel, Chemie, Code, Noten, Bild, no subjects', await pg.locator('.qedit .fx-bar').count() >= 2 and tools.split() == ['√x', 'Formel', 'H₂O', 'Chemie', '</>', 'Code', '♪', 'Noten', 'Bild'], tools.split())
+        check(errors, 'one bar for the whole card: Formel, Chemie, Code, Noten, Bild, no subjects', await pg.locator('.qedit .fx-bar').count() == 1 and tools.split() == ['Formel', 'Chemie', 'Code', 'Noten', 'Bild'], tools.split())
+        check(errors, 'tools have line icons, no short help', await pg.locator('.qedit .fx-bar .fx-tool .ico').count() == 5 and await pg.locator('.qedit .fx-help, .qedit .qhelp').count() == 0)
+        check(errors, 'question type is a select', await pg.locator('.qedit .qe-type-sel').count() == 1 and await pg.locator('.qedit .typebar').count() == 0)
         check(errors, 'no separate picture rows under the fields any more', await pg.locator('.qedit .imgrow').count() == 0)
         await pg.screenshot(path=SH + '01_toolbar.png')
 
@@ -185,8 +189,9 @@ async def main():
         await pg.locator('.modal-actions .btn', has_text='Abbrechen').click(); await wait(300)
 
         # Undo: the arrow in the bar takes back the last change of that field (here the notes)
-        check(errors, 'undo arrow active after a change', await pg.locator('.qedit .fx-bar').nth(1).locator('.fx-undo').is_enabled())
-        await pg.locator('.qedit .fx-bar').nth(1).locator('.fx-undo').click(); await wait(300)
+        await af.focus(); await wait(100)
+        check(errors, 'undo arrow active after a change', await pg.locator('.qedit .fx-bar .fx-undo').is_enabled())
+        await pg.locator('.qedit .fx-bar .fx-undo').click(); await wait(300)
         check(errors, 'undo takes out the notes only', await a() == 'Lösung: `print(x)` gibt aus:\n```python\nfor i in range(3):\n    print(i)\n```', await a())
         await af.focus(); await pg.keyboard.press('Control+Shift+z'); await wait(300)
         check(errors, 'redo (Ctrl+Shift+Z) brings them back', '```abc' in await a())
@@ -197,15 +202,15 @@ async def main():
         await pg.evaluate(PASTE, [RICH, 0, '', png()]); await wait(800)
         img = await pg.evaluate('__cq.quiz.categories[0].items[0].img')
         check(errors, 'picture pasted into the question field becomes the question picture', img.startswith('data:image/'), img[:30])
-        check(errors, 'picture shown inside the field box', await pg.locator('.qedit .fx-box').first.locator('.fx-img img').count() == 1)
+        check(errors, 'picture shown inside the question section', await pg.locator('.qedit .qsec').first.locator('.fx-img img').count() == 1)
         await pg.screenshot(path=SH + '07_picture.png')
-        await pg.locator('.qedit .fx-box').first.locator('.fx-img-btn.bad').click(); await wait(300)
+        await pg.locator('.qedit .qsec').first.locator('.fx-img-btn.bad').click(); await wait(300)
         check(errors, 'picture removed', await pg.evaluate('__cq.quiz.categories[0].items[0].img') == '')
-        await pg.locator('.qedit .fx-bar').first.locator('.fx-undo').click(); await wait(300)
+        await qf.focus(); await pg.locator('.qedit .fx-bar .fx-undo').click(); await wait(300)
         check(errors, 'undo brings the picture back', await pg.evaluate('__cq.quiz.categories[0].items[0].img') == img)
         await pg.evaluate(PASTE, [RICH, 1, '', png(30, 30)]); await wait(800)
         check(errors, 'picture pasted into the answer field becomes the answer picture', (await pg.evaluate('__cq.quiz.categories[0].items[0].aimg')).startswith('data:image/'))
-        await pg.locator('.qedit .fx-box').nth(1).locator('.fx-img-btn.bad').click(); await wait(300)
+        await pg.locator('.qedit .qsec').last.locator('.fx-img-btn.bad').click(); await wait(300)
 
         # Pasted code is offered for conversion; typing on leaves it as text
         await end(1)
@@ -252,17 +257,18 @@ async def main():
         check(errors, 'error note gone', await pg.locator('.fx-prev.hidden').count() == 1)
 
         # MC option: the bar above the options goes into the option touched last; code there stays inline; no notes, no picture
-        await pg.locator('.qedit .typebar .segbtn', has_text='Multiple Choice').click(); await wait(400)
+        await pg.locator('.qedit .qe-type-sel').select_option('mc'); await wait(400)
         OPT = '.qedit .mcopt .fx-rich'
-        mcbar = (await pg.locator('.qedit .fx-bar').nth(1).inner_text()).split()
-        check(errors, 'MC bar: no notes and no picture', 'Noten' not in mcbar and 'Bild' not in mcbar, mcbar)
+        await pg.locator(OPT).nth(0).focus(); await wait(200)
+        dim = await pg.evaluate('[...document.querySelectorAll(".qedit .fx-bar .fx-tool")].filter(b => b.disabled).map(b => b.textContent.trim())')
+        check(errors, 'in an MC option: notes and picture switched off', dim == ['Noten', 'Bild'], dim)
         await pg.evaluate('([s]) => { const t = document.querySelectorAll(s)[1]; t.value = "Wasser "; t.setSelectionRange(7, 7); t.dispatchEvent(new Event("input", { bubbles: true })); t.focus(); t.blur(); }', [OPT])
-        await tool('Chemie', 1)
+        await tool('Chemie')
         await pg.locator('.fxe-chem').fill('H2O'); await ok()
         o1 = await pg.evaluate('__cq.quiz.categories[0].items[0].opts[1].t')
         check(errors, 'MC option got the formula', o1 == 'Wasser \\ce{H2O}', o1)
         await pg.locator(OPT).nth(2).click(); await pg.keyboard.press('Control+a'); await pg.keyboard.press('Delete')
-        await tool('Code', 1)
+        await tool('Code')
         await pg.locator('.fxe-code').fill('System.out.println("Hallo Welt");'); await ok()
         o2 = await pg.evaluate('__cq.quiz.categories[0].items[0].opts[2].t')
         check(errors, 'code in an option is inline even when long', o2 == '`System.out.println("Hallo Welt");`', o2)
@@ -284,7 +290,7 @@ async def main():
         wide = await pg.evaluate('document.querySelector(".modal-box").scrollWidth <= document.querySelector(".modal-box").clientWidth + 1')
         check(errors, 'narrow: nothing sticks out sideways', wide)
         await pg.locator('.modal-actions .btn', has_text='Abbrechen').click(); await wait(300)
-        await tool('Noten')
+        await tool('Noten', 0)
         await pg.screenshot(path=SH + '12_narrow_notes.png')
         wide = await pg.evaluate('document.querySelector(".modal-box").scrollWidth <= document.querySelector(".modal-box").clientWidth + 1')
         check(errors, 'narrow: notes window fits', wide)

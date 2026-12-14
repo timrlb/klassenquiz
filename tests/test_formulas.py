@@ -31,7 +31,7 @@ async def main():
         check(errors, 'code inline and as block with language', await parts('`x = 1` und\n```Python\nprint(1)\n```') == ['c::x = 1', 't: und\n', 'B:python:print(1)'])
         check(errors, 'no formula inside code', await parts('`\\(x\\)`') == ['c::\\(x\\)'])
         check(errors, 'unclosed brackets stay text', await parts('Ein \\( ohne Ende und ` allein') == ['t:Ein \\( ohne Ende und ` allein'])
-        check(errors, 'text length without commands', (await pg.evaluate('__cq.fxText("\\\\(\\\\frac{1}{25}\\\\)")')).strip() == '125')
+        check(errors, 'plain text of a formula', (await pg.evaluate('__cq.fxText("\\\\(\\\\frac{1}{25}\\\\)")')).strip() == '1/25', 'fractions read as 1/25')
 
         # Table import: | inside formulas and code in a Markdown table, ; inside formulas and code between options, a cell with <br>
         md = ('| Kategorie | Punkte | Typ | Frage | Antwort |\n|---|---|---|---|---|\n'

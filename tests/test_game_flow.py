@@ -106,7 +106,7 @@ async def main():
         # editor live summary
         await pg.click('#menuBtn'); await settle(pg, 400); await pg.locator('.mitem', has_text='Quiz bearbeiten').click(); await settle(pg, 500)
         await pg.locator('#drawerBody .qcat').nth(0).locator('.qsum').nth(0).click(); await settle(pg, 300)
-        await pg.locator('.qedit .segbtn', has_text='Multiple Choice').click(); await settle(pg, 300)
+        await pg.locator('.qedit .qe-type-sel').select_option('mc'); await settle(pg, 300)
         check(errors, 'editor warns while the MC answer is missing', await pg.locator('#drawerBody .qitem.open .warnflag').count() == 1)
         opts = pg.locator('.mcopt .inp')
         for k2, v in enumerate(['A1','B1','C1','D1']): await opts.nth(k2).fill(v)

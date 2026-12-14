@@ -489,17 +489,12 @@ body.ready .app{opacity:1}
 .fx-prev-fix{color:var(--muted);margin-top:2px}
 .fx-prev-tip{margin-top:8px;font-size:12.5px;font-weight:400;color:var(--muted);white-space:normal}
 /* Editor: tool bar on the text field (13b-fxedit.js) and tappable parts of the preview */
-.fx-box{border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,33,61,.14);overflow:hidden}
-.fx-box:focus-within{box-shadow:inset 0 0 0 2px var(--g2),0 0 0 4px rgba(57,77,231,.14)}
-.fx-box-list{padding-bottom:4px}
-.fx-box-list>div{padding:8px 10px 4px}
-.fx-bar{display:flex;gap:2px;padding:3px 6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.fx-bar{display:flex;align-items:center;gap:2px;padding:4px 8px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .fx-bar::-webkit-scrollbar{display:none}
-.fx-tool{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 6px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;transition:transform .15s var(--spring),color .15s}
-.fx-tool .fxe-glyph{min-width:24px;font-size:13px;color:var(--g2)}
-.fx-box:focus-within .fx-tool{color:var(--ink2)}
-.fx-tool-music .fxe-glyph{font-size:17px}
-.fx-tool .fxe-glyph svg{width:17px;height:17px;vertical-align:-3px}
+.fx-tool{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 11px 0 9px;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:transform .15s var(--spring),color .15s,opacity .15s}
+.fx-tool:disabled{opacity:.35}
+.fx-tool .fxe-glyph,.fx-ask .fxe-glyph{display:inline-grid;color:var(--g2)}
+.fxe-glyph .ico{width:19px;height:19px}
 .fx-undo{flex:none;margin-left:auto;width:34px;min-height:34px;display:inline-grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--g2);transition:transform .15s var(--spring),opacity .15s}
 .fx-undo svg{width:18px;height:18px}
 .fx-undo:disabled{opacity:.28}
@@ -517,12 +512,11 @@ body.ready .app{opacity:1}
 .fx-rich.single{min-height:46px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .fx-rich.single::-webkit-scrollbar{display:none}
 .fx-rich.is-empty::before{content:attr(data-ph);color:var(--muted);font-weight:650;pointer-events:none}
-.fx-box>.fx-rich{border-radius:0;box-shadow:none;background:transparent}
-.fx-box>.fx-rich:focus{box-shadow:none}
-.fx-chip{display:inline-block;margin:1px 3px;padding:0 16px 0 4px;background:#f3f5ff;cursor:pointer;user-select:none;-webkit-user-select:none;vertical-align:middle;white-space:normal}
+.fx-chip{display:inline-block;margin:2px 2px;padding:4px 7px;border-radius:8px;box-shadow:none;background:rgba(57,77,231,.075);cursor:pointer;user-select:none;-webkit-user-select:none;vertical-align:middle;white-space:normal}
 .fx-chip.block{display:inline-block;width:calc(100% - 8px);text-align:center}
 .fx-chip.block .fx-pre{text-align:left}
-.fx-chip.bad{background:#fff3f3}
+.fx-chip.bad{background:#fff0f0;padding-right:16px;box-shadow:inset 0 0 0 1.5px rgba(192,42,47,.45)}
+.fx-chip:not(.bad) .fx-pen{display:none}
 .fx-chip .fx-pen{top:-7px;right:-7px;width:20px;height:20px}
 .fx-chip .fx-pen .ico{width:12px;height:12px}
 .fx-rich .fx-err{color:#c02a2f;text-decoration:underline wavy;text-underline-offset:3px;font-family:var(--fmono);font-size:.9em}
@@ -729,7 +723,6 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .qitem.open .qsum{background:var(--tint)}
 .qedit{padding:12px 12px 14px}
 .qedit .field{margin-bottom:12px}
-.typebar{margin:0 0 14px}
 .mcopt{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .mckey{width:36px;height:36px;border-radius:11px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
 .mcopt .inp{flex:1;min-width:0;min-height:42px;padding:8px 10px;font-size:16px}
@@ -905,6 +898,31 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .fxe-sel{appearance:none;-webkit-appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232835a4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
 @media(max-width:640px){.fxe-pkey{flex-basis:30px;min-height:76px;font-size:13px}}
 
+/* question editor, layout C (Tim, 14.12.2026): type as a small choice, one card with one bar and the fields as sections */
+.qe-type{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 4px 0 14px;border-radius:999px;background:#eceff6;font-size:13.5px;font-weight:800;color:var(--ink2)}
+.qe-type-sel{appearance:none;-webkit-appearance:none;border:0;min-height:38px;padding:0 32px 0 4px;background:transparent url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232835a4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/15px;font:inherit;font-weight:800;color:var(--g2);cursor:pointer;outline:0}
+.qe-card{margin:0 0 14px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,33,61,.14)}
+.qe-card:focus-within{box-shadow:inset 0 0 0 2px var(--g2),0 0 0 4px rgba(57,77,231,.14)}
+.qe-card>.fx-bar{position:sticky;top:0;z-index:3;border-radius:18px 18px 0 0;background:#fff}
+.qe-card:focus-within>.fx-bar{box-shadow:inset 2px 2px 0 var(--g2),inset -2px 0 0 var(--g2)}
+.qsec{padding:12px 16px 6px}
+.qsec+.qsec{border-top:1px solid var(--line)}
+.qsec-head{display:flex;align-items:center;gap:8px;min-height:22px;margin-bottom:2px}
+.qsec-lbl{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.qsec:focus-within .qsec-lbl{color:var(--g2)}
+.qsec-rest{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted)}
+.qsec-rest.over{color:#b4232a}
+.qsec>.fx-rich{padding:4px 0 8px;border-radius:0;box-shadow:none;background:transparent;min-height:48px}
+.qsec>.fx-rich:focus{box-shadow:none}
+.qsec .fx-img{padding:0 0 10px}
+.qsec .seg{margin:4px 0 10px}
+.mclist{padding:4px 0 6px}
+.mclist .addbtn{margin:0 0 4px}
+.mcopt .fx-rich{background:var(--surface);box-shadow:none;border-radius:11px}
+.mcopt .fx-rich:focus{box-shadow:inset 0 0 0 2px var(--g3)}
+.qe-card .fx-prev{margin:0;border-radius:0 0 18px 18px;box-shadow:none;border-top:1px solid var(--line);background:#fff8f8}
+.qe-card .fx-ask{margin:2px 0 10px}
+
 </style>
 </head>
 <body>
@@ -1077,6 +1095,8 @@ de: {
   catsN: "{n} Kategorien",
   catsN_1: "1 Kategorie",
   ceremony: "Zur Siegerehrung",
+  charsLeft: "Noch {n} Zeichen",
+  charsOver: "{n} Zeichen zu viel",
   close: "Schließen",
   copyManual: "Automatisches Kopieren ist hier nicht möglich. Markiere den Text und kopiere ihn von Hand.",
   copyManualTitle: "Bitte manuell kopieren",
@@ -1150,7 +1170,6 @@ de: {
   fxFormulaPh: "Formel hier eingeben",
   fxGas: "Gas entweicht",
   fxHeat: "Pfeil mit Δ (Erhitzen)",
-  fxHint: "Formeln, Chemie, Code, Noten und Bilder über die Leiste im Feld einfügen (Bilder auch einfach hineinkopieren); im Feld antippen, um sie zu ändern. Kenner können auch direkt schreiben: \\(\\frac{1}{2}\\), \\ce{H2SO4}, \\smiles{CCO}, `print(x)`.",
   fxImage: "Bild",
   fxInsert: "Einfügen",
   fxInsertTitle: "Einfügen",
@@ -5917,6 +5936,10 @@ const ICONS = {
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/>',
+  sqrt: '<path d="M3 13h3l3 7 5-16h7"/>',
+  flask: '<path d="M9 3h6"/><path d="M10 3v6l-5.2 9.1A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.9L14 9V3"/><path d="M7 15h10"/>',
+  code: '<path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 4l-3 16"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   sparkle: '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   shuffle: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/>',
@@ -6043,7 +6066,22 @@ function fxParse(s) {
 function hasFx(s) { return FX_TEST.test(s || '') && fxParse(s).some(p => p.k !== 't'); }
 // Plain text for language guessing and text sizes: formulas without their commands, structures as a short placeholder.
 function fxText(s) {
-  return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : p.tex.replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}_^\\]/g, '').replace(/\s+/g, ' ')).join('');
+  return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : texPlain(p.tex)).join('');
+}
+// A formula as plain text for the question list and the text size of the card: \frac{3}{4} -> 3/4, \ce{H2O} -> H₂O.
+const TEX_SYM = { cdot: '·', times: '×', div: '÷', pm: '±', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', approx: '≈', infty: '∞', to: '→', rightarrow: '→',
+  pi: 'π', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', lambda: 'λ', mu: 'μ', sigma: 'σ', omega: 'ω', Omega: 'Ω', varphi: 'φ', phi: 'φ', degree: '°', circ: '°' };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', n: 'ⁿ' };
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+function texPlain(tex) {
+  const ce = tex.match(/^\\(ce|pu)\s*\{([\s\S]*)\}$/);
+  if (ce) return ce[2].replace(/([A-Za-z)\]])(\d+)/g, (m, a, d) => a + [...d].map(x => SUB[x]).join('')).replace(/<=>|<->/g, '⇌').replace(/->/g, '→');
+  let s = tex, prevS;
+  const wrap = x => /^[\w.,·]+$/.test(x) ? x : '(' + x + ')';
+  do { prevS = s; s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (m, a, b) => wrap(a) + '/' + wrap(b)).replace(/\\sqrt\s*\{([^{}]*)\}/g, (m, a) => '√' + wrap(a)).replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, '$1'); } while (s !== prevS);
+  s = s.replace(/\^\{?([0-9+\-n])\}?(?![0-9])/g, (m, d) => SUP[d] || m).replace(/_\{?([0-9])\}?/g, (m, d) => SUB[d]);
+  s = s.replace(/\\([a-zA-Z]+)/g, (m, w) => TEX_SYM[w] != null ? TEX_SYM[w] : ' ').replace(/\\[,;!: ]/g, ' ').replace(/[{}\\]/g, '').replace(/\s+/g, ' ');
+  return s.trim();
 }
 // Replaces characters inside formulas and code (e.g. the | of a Markdown table or the ; between answer options) by a stand-in.
 // noDollar: leaves $ … $ alone (in a table row "5$ | 3$" would look like one).
@@ -8596,16 +8634,11 @@ function counter(el, max) {
   el.addEventListener('input', upd); upd(); return c;
 }
 function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
-// A text field with "＋ Einfügen" (formulas, structures, code, characters; 13b-fxedit.js) in its head row.
-// img: the picture of this field (question or answer), shown inside the box under the text, see editor()
-function fieldFx(label, el, max, hint, img) {
-  fxTrack(el);
-  const box = h('div', { class: 'fx-box' }, fxBar(() => el, { image: img && img.pick }), el, img ? img.view : null);
-  if (img) { // a picture dragged onto the field (computer) goes in like a pasted one
-    box.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
-    box.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); img.put(f); } });
-  }
-  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), counter(el, max)), box, hint || null);
+// Characters left, only shortly before the limit (Tim: "erst kurz vor Schluss ‚Noch … Zeichen'"), pale at the top right of the section
+function rest(el, max) {
+  const c = h('small', { class: 'qsec-rest', 'aria-live': 'polite' });
+  const upd = () => { const n = el.value.length; c.textContent = n > max ? t('charsOver', { n: n - max }) : n >= max * 0.85 ? t('charsLeft', { n: max - n }) : ''; c.classList.toggle('over', n > max); };
+  el.addEventListener('input', upd); upd(); return c;
 }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
@@ -8689,14 +8722,20 @@ const PAGES = {
         draw();
         return pics[key] = { view, pick, put, set: v => { it[key] = v || ''; markQuiz(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); } };
       }
-      const q = fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
-        onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) });
-      const a = fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
-        onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) });
+      // Layout C (Tim, 14.12.2026: "überladen und uneinheitlich" -> "alles in einer Karte"): the question type as a small choice,
+      // then one card with one tool bar on top and the fields as sections (Frage, Antworten, Lösung/Erklärung). The bar works in
+      // the field with the cursor. Help sits behind a small "?", counters only show near the limit.
+      let active = null;
+      const own = el => { fxTrack(el); el.addEventListener('focus', () => { active = el; }); return el; };
+      const q = own(fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
+        onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) }));
+      const a = own(fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
+        onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) }));
       picture('img', () => q); picture('aimg', () => a);
-      // Only a note when something cannot be read (the field itself marks it red); no separate preview any more.
+      const cur = () => active && active.isConnected ? active : q;
+      const bar = fxBar(cur, { imageFor: f => f === q ? pics.img : f === a ? pics.aimg : null });
+      // Only a note when something cannot be read (the field itself marks it red).
       const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
-      const optInputs = []; let lastOpt = null; // MC options: the tool bar goes into the option touched last
       const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
       function drawPrev() {
         const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
@@ -8704,37 +8743,43 @@ const PAGES = {
         prev.classList.toggle('hidden', !errs.length);
         prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
       }
-      const typeSeg = h('div', { class: 'seg seg-sm typebar', role: 'group', 'aria-label': t('typeLabel') }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) =>
-        h('button', { class: 'segbtn' + (it.type === k ? ' active' : ''), onclick: () => {
-          if (it.type === k) return; it.type = k;
-          if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
-          markQuiz(); rebuild(it.id); renderBoardSoon();
-        } }, t(key))));
-      // Answer area depends on the question type.
-      const ansArea = h('div');
+      const sec = (label, extra, ...body) => h('div', { class: 'qsec' }, h('div', { class: 'qsec-head' }, h('span', { class: 'qsec-lbl' }, label), ...extra), ...body);
+      const typeSel = h('select', { class: 'qe-type-sel', 'aria-label': t('typeLabel'), onchange: e => {
+        const k = e.target.value; if (it.type === k) return; it.type = k;
+        if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
+        markQuiz(); rebuild(it.id); renderBoardSoon();
+      } }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) => h('option', { value: k }, t(key))));
+      typeSel.value = it.type;
+      // Answer part depends on the question type.
+      const ansSecs = [];
       if (it.type === 'mc') {
-        const list = h('div');
+        const list = h('div', { class: 'mclist' });
         const draw = () => {
-          list.replaceChildren(); optInputs.length = 0;
+          list.replaceChildren();
           it.opts.forEach((o, i) => {
-            const inp = fxTrack(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
-            optInputs[i] = inp; inp.addEventListener('focus', () => { lastOpt = i; });
+            const inp = own(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
             const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('check'), t('correctShort'));
             list.append(h('div', { class: 'mcopt' }, h('span', { class: 'mckey', style: '--ac:' + ANSWER_COLORS[i] }, 'ABCD'[i]), inp, ok,
               it.opts.length > 2 ? h('button', { class: 'sbtn sm danger', 'aria-label': t('delete'), title: t('delete'), onclick: () => { it.opts.splice(i, 1); markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('x')) : null));
           });
-          if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', style: 'margin:0 0 12px', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
+          if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
         };
         draw();
-        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect'))), h('div', { class: 'fx-box fx-box-list' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt], { single: true }), list)), fieldFx(t('explanation'), a, LIMITS.a, null, pics.aimg));
+        ansSecs.push(sec(t('whichCorrect'), [], list), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
       } else if (it.type === 'tf') {
-        const seg = h('div', { class: 'seg' });
+        const seg = h('div', { class: 'seg seg-sm' });
         const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
         drawTf();
-        ansArea.append(h('div', { class: 'field' }, h('span', null, t('whichCorrect')), seg), fieldFx(t('explanation'), a, LIMITS.a, null, pics.aimg));
-      } else ansArea.append(fieldFx(t('answerLabel'), a, LIMITS.a, null, pics.aimg));
+        ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      const card = h('div', { class: 'qe-card' }, bar,
+        sec(t('questionLabel'), [rest(q, LIMITS.q)], q, pics.img.view),
+        ...ansSecs, prev);
+      // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
+      card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
+      card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
       const idx = order.indexOf(it.id);
-      const box = h('div', { class: 'qedit' }, typeSeg, fieldFx(t('questionLabel'), q, LIMITS.q, h('small', { class: 'field-hint' }, t('fxHint')), pics.img), ansArea, prev,
+      const box = h('div', { class: 'qedit' }, h('label', { class: 'qe-type' }, h('span', null, t('typeLabel')), typeSel), card,
         h('div', { class: 'qedit-actions' },
           h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
           idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));
@@ -9049,9 +9094,9 @@ function setGameLang(l) {
 // inline/block chosen automatically, no special-character tool, pictures go into the field, a small undo arrow, pasted code or
 // formulas are offered for conversion.
 const FX_KINDS = ['formula', 'chem', 'code', 'music'];
-const FX_TILE = { formula: '√x', chem: 'H₂O', code: '</>', music: '♪' };
+const FX_ICON = { formula: 'sqrt', chem: 'flask', code: 'code', music: 'music' }; // the same line icons as the rest of the app
 const tk = (prefix, k) => t(prefix + k); // keys chosen in code, listed in tools/check_i18n.js
-function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }, FX_TILE[kind]); }
+function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' }, icon(FX_ICON[kind] || kind)); }
 
 // ---- the text field: remember the cursor, insert at it, replace one part
 const fxMulti = f => f.tagName === 'TEXTAREA' || !!f._multi;
@@ -9107,22 +9152,26 @@ function fxEditPart(field, p) {
   fxDialog(kind, { part: p, single: !fxMulti(field) }).then(src => { if (src != null) fxReplace(field, p, src); });
 }
 
-// ---- the tool bar on top of a text field (like the formatting bar of Word, Google Docs or Moodle): always visible, quiet.
-// o.single: a one-line field (MC option), no notes there. o.image: picks a picture for this field. On the right a small undo arrow
-// for the field touched last (the rich field keeps its own history, 13b fxRich).
+// ---- the tool bar (layout C, Tim 14.12.2026: one bar on top of the question card, for the field with the cursor): Formel,
+// Chemie, Code, Noten, Bild and a small undo arrow. o.imageFor(field) gives the picture slot of a field (question, answer) or null;
+// tools that do not fit the field (notes in an MC option, no picture slot) are dimmed.
 function fxBar(getField, o) {
   o = o || {};
   const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: !fxMulti(f) }).then(src => { if (src) fxInsert(f, src, fxIsBlock(src)); }); };
-  const tool = (cls, glyph, label, onclick) => h('button', { type: 'button', class: 'fx-tool ' + cls, onmousedown: e => e.preventDefault(), onclick }, glyph, h('span', null, label));
+  const tool = (k, label, onclick) => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick }, fxTileGlyph(k), h('span', null, label));
+  const tools = FX_KINDS.map(k => tool(k, tk('fxKind_', k), () => open(k)));
+  const img = o.imageFor ? tool('image', t('fxImage'), () => { const p = o.imageFor(getField()); if (p) p.pick(); }) : null;
   const undo = h('button', { type: 'button', class: 'fx-undo', disabled: true, 'aria-label': t('fxUndo'), title: t('fxUndo'), onmousedown: e => e.preventDefault(),
     onclick: () => { const f = getField(); if (f && f.fxUndo) f.fxUndo(); sync(); } }, icon('undo'));
-  const bar = h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') },
-    FX_KINDS.filter(k => !(o.single && k === 'music')).map(k => tool('fx-tool-' + k, fxTileGlyph(k), tk('fxKind_', k), () => open(k))),
-    o.image ? tool('fx-tool-image', h('span', { class: 'fxe-glyph' }, icon('image')), t('fxImage'), o.image) : null,
-    undo);
-  function sync() { const f = getField(); undo.disabled = !(f && f.fxCanUndo && f.fxCanUndo()); }
+  const bar = h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') }, tools, img, undo);
+  function sync() {
+    const f = getField();
+    undo.disabled = !(f && f.fxCanUndo && f.fxCanUndo());
+    tools[FX_KINDS.indexOf('music')].disabled = !!f && !fxMulti(f);
+    if (img) img.disabled = !o.imageFor(f);
+  }
   bar.sync = sync;
-  // the field and the bar sit in one box: changes and focus there update the arrow
+  // changes and focus inside the box that holds bar and fields update the bar
   setTimeout(() => { const box = bar.parentNode; if (box) ['fxhist', 'focusin'].forEach(ev => box.addEventListener(ev, () => setTimeout(sync, 0))); sync(); }, 0);
   return bar;
 }
@@ -9641,7 +9690,7 @@ function fxRich(o) {
   let asking = null;
   function ask(g, at, text) {
     hideAsk();
-    const box = el.closest('.fx-box') || el.parentNode; if (!box) return;
+    const box = el.closest('.qsec, .fx-box') || el.parentNode; if (!box) return;
     const msg = g.kind === 'code' ? (g.lang && FX_LANG_NAMES[g.lang] ? t('fxAskCodeLang', { lang: FX_LANG_NAMES[g.lang] }) : t('fxAskCode')) : tk('fxAsk_', g.kind);
     const yes = () => {
       hideAsk();
@@ -9655,7 +9704,7 @@ function fxRich(o) {
       render(); el._fxSel = [a + src.length, a + src.length]; if (document.activeElement === el) setCaret(a + src.length);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    asking = h('div', { class: 'fx-ask', role: 'status' }, h('span', { class: 'fxe-glyph' + (g.kind === 'code' ? ' mono' : '') }, FX_TILE[g.kind]), h('span', { class: 'fx-ask-t' }, msg),
+    asking = h('div', { class: 'fx-ask', role: 'status' }, fxTileGlyph(g.kind), h('span', { class: 'fx-ask-t' }, msg),
       h('button', { type: 'button', class: 'fx-ask-yes', onmousedown: e => e.preventDefault(), onclick: yes }, t('fxAskYes')),
       h('button', { type: 'button', class: 'fx-ask-no', 'aria-label': t('fxAskNo'), title: t('fxAskNo'), onmousedown: e => e.preventDefault(), onclick: hideAsk }, icon('x')));
     box.append(asking);

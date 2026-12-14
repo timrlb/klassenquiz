@@ -44,16 +44,11 @@ function counter(el, max) {
   el.addEventListener('input', upd); upd(); return c;
 }
 function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
-// A text field with "＋ Einfügen" (formulas, structures, code, characters; 13b-fxedit.js) in its head row.
-// img: the picture of this field (question or answer), shown inside the box under the text, see editor()
-function fieldFx(label, el, max, hint, img) {
-  fxTrack(el);
-  const box = h('div', { class: 'fx-box' }, fxBar(() => el, { image: img && img.pick }), el, img ? img.view : null);
-  if (img) { // a picture dragged onto the field (computer) goes in like a pasted one
-    box.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
-    box.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); img.put(f); } });
-  }
-  return h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', { onclick: () => el.focus() }, label), counter(el, max)), box, hint || null);
+// Characters left, only shortly before the limit (Tim: "erst kurz vor Schluss ‚Noch … Zeichen'"), pale at the top right of the section
+function rest(el, max) {
+  const c = h('small', { class: 'qsec-rest', 'aria-live': 'polite' });
+  const upd = () => { const n = el.value.length; c.textContent = n > max ? t('charsOver', { n: n - max }) : n >= max * 0.85 ? t('charsLeft', { n: max - n }) : ''; c.classList.toggle('over', n > max); };
+  el.addEventListener('input', upd); upd(); return c;
 }
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
@@ -137,14 +132,20 @@ const PAGES = {
         draw();
         return pics[key] = { view, pick, put, set: v => { it[key] = v || ''; markQuiz(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); } };
       }
-      const q = fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
-        onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) });
-      const a = fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
-        onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) });
+      // Layout C (Tim, 14.12.2026: "überladen und uneinheitlich" -> "alles in einer Karte"): the question type as a small choice,
+      // then one card with one tool bar on top and the fields as sections (Frage, Antworten, Lösung/Erklärung). The bar works in
+      // the field with the cursor. No short help (Tim: not needed); counters only show near the limit.
+      let active = null;
+      const own = el => { fxTrack(el); el.addEventListener('focus', () => { active = el; }); return el; };
+      const q = own(fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
+        onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) }));
+      const a = own(fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
+        onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) }));
       picture('img', () => q); picture('aimg', () => a);
-      // Only a note when something cannot be read (the field itself marks it red); no separate preview any more.
+      const cur = () => active && active.isConnected ? active : q;
+      const bar = fxBar(cur, { imageFor: f => f === q ? pics.img : f === a ? pics.aimg : null });
+      // Only a note when something cannot be read (the field itself marks it red).
       const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
-      const optInputs = []; let lastOpt = null; // MC options: the tool bar goes into the option touched last
       const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
       function drawPrev() {
         const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
@@ -152,37 +153,43 @@ const PAGES = {
         prev.classList.toggle('hidden', !errs.length);
         prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
       }
-      const typeSeg = h('div', { class: 'seg seg-sm typebar', role: 'group', 'aria-label': t('typeLabel') }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) =>
-        h('button', { class: 'segbtn' + (it.type === k ? ' active' : ''), onclick: () => {
-          if (it.type === k) return; it.type = k;
-          if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
-          markQuiz(); rebuild(it.id); renderBoardSoon();
-        } }, t(key))));
-      // Answer area depends on the question type.
-      const ansArea = h('div');
+      const sec = (label, extra, ...body) => h('div', { class: 'qsec' }, h('div', { class: 'qsec-head' }, h('span', { class: 'qsec-lbl' }, label), ...extra), ...body);
+      const typeSel = h('select', { class: 'qe-type-sel', 'aria-label': t('typeLabel'), onchange: e => {
+        const k = e.target.value; if (it.type === k) return; it.type = k;
+        if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
+        markQuiz(); rebuild(it.id); renderBoardSoon();
+      } }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) => h('option', { value: k }, t(key))));
+      typeSel.value = it.type;
+      // Answer part depends on the question type.
+      const ansSecs = [];
       if (it.type === 'mc') {
-        const list = h('div');
+        const list = h('div', { class: 'mclist' });
         const draw = () => {
-          list.replaceChildren(); optInputs.length = 0;
+          list.replaceChildren();
           it.opts.forEach((o, i) => {
-            const inp = fxTrack(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
-            optInputs[i] = inp; inp.addEventListener('focus', () => { lastOpt = i; });
+            const inp = own(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
             const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('check'), t('correctShort'));
             list.append(h('div', { class: 'mcopt' }, h('span', { class: 'mckey', style: '--ac:' + ANSWER_COLORS[i] }, 'ABCD'[i]), inp, ok,
               it.opts.length > 2 ? h('button', { class: 'sbtn sm danger', 'aria-label': t('delete'), title: t('delete'), onclick: () => { it.opts.splice(i, 1); markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('x')) : null));
           });
-          if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', style: 'margin:0 0 12px', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
+          if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
         };
         draw();
-        ansArea.append(h('div', { class: 'field' }, h('div', { class: 'field-head' }, h('span', null, t('whichCorrect'))), h('div', { class: 'fx-box fx-box-list' }, fxBar(() => optInputs[lastOpt == null || !optInputs[lastOpt] ? 0 : lastOpt], { single: true }), list)), fieldFx(t('explanation'), a, LIMITS.a, null, pics.aimg));
+        ansSecs.push(sec(t('whichCorrect'), [], list), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
       } else if (it.type === 'tf') {
-        const seg = h('div', { class: 'seg' });
+        const seg = h('div', { class: 'seg seg-sm' });
         const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
         drawTf();
-        ansArea.append(h('div', { class: 'field' }, h('span', null, t('whichCorrect')), seg), fieldFx(t('explanation'), a, LIMITS.a, null, pics.aimg));
-      } else ansArea.append(fieldFx(t('answerLabel'), a, LIMITS.a, null, pics.aimg));
+        ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      const card = h('div', { class: 'qe-card' }, bar,
+        sec(t('questionLabel'), [rest(q, LIMITS.q)], q, pics.img.view),
+        ...ansSecs, prev);
+      // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
+      card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
+      card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
       const idx = order.indexOf(it.id);
-      const box = h('div', { class: 'qedit' }, typeSeg, fieldFx(t('questionLabel'), q, LIMITS.q, h('small', { class: 'field-hint' }, t('fxHint')), pics.img), ansArea, prev,
+      const box = h('div', { class: 'qedit' }, h('label', { class: 'qe-type' }, h('span', null, t('typeLabel')), typeSel), card,
         h('div', { class: 'qedit-actions' },
           h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
           idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));

@@ -7,9 +7,9 @@
 // inline/block chosen automatically, no special-character tool, pictures go into the field, a small undo arrow, pasted code or
 // formulas are offered for conversion.
 const FX_KINDS = ['formula', 'chem', 'code', 'music'];
-const FX_TILE = { formula: '√x', chem: 'H₂O', code: '</>', music: '♪' };
+const FX_ICON = { formula: 'sqrt', chem: 'flask', code: 'code', music: 'music' }; // the same line icons as the rest of the app
 const tk = (prefix, k) => t(prefix + k); // keys chosen in code, listed in tools/check_i18n.js
-function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' + (kind === 'code' ? ' mono' : '') }, FX_TILE[kind]); }
+function fxTileGlyph(kind) { return h('span', { class: 'fxe-glyph' }, icon(FX_ICON[kind] || kind)); }
 
 // ---- the text field: remember the cursor, insert at it, replace one part
 const fxMulti = f => f.tagName === 'TEXTAREA' || !!f._multi;
@@ -65,22 +65,26 @@ function fxEditPart(field, p) {
   fxDialog(kind, { part: p, single: !fxMulti(field) }).then(src => { if (src != null) fxReplace(field, p, src); });
 }
 
-// ---- the tool bar on top of a text field (like the formatting bar of Word, Google Docs or Moodle): always visible, quiet.
-// o.single: a one-line field (MC option), no notes there. o.image: picks a picture for this field. On the right a small undo arrow
-// for the field touched last (the rich field keeps its own history, 13b fxRich).
+// ---- the tool bar (layout C, Tim 14.12.2026: one bar on top of the question card, for the field with the cursor): Formel,
+// Chemie, Code, Noten, Bild and a small undo arrow. o.imageFor(field) gives the picture slot of a field (question, answer) or null;
+// tools that do not fit the field (notes in an MC option, no picture slot) are dimmed.
 function fxBar(getField, o) {
   o = o || {};
   const open = kind => { const f = getField(); if (!f) return; fxDialog(kind, { single: !fxMulti(f) }).then(src => { if (src) fxInsert(f, src, fxIsBlock(src)); }); };
-  const tool = (cls, glyph, label, onclick) => h('button', { type: 'button', class: 'fx-tool ' + cls, onmousedown: e => e.preventDefault(), onclick }, glyph, h('span', null, label));
+  const tool = (k, label, onclick) => h('button', { type: 'button', class: 'fx-tool fx-tool-' + k, onmousedown: e => e.preventDefault(), onclick }, fxTileGlyph(k), h('span', null, label));
+  const tools = FX_KINDS.map(k => tool(k, tk('fxKind_', k), () => open(k)));
+  const img = o.imageFor ? tool('image', t('fxImage'), () => { const p = o.imageFor(getField()); if (p) p.pick(); }) : null;
   const undo = h('button', { type: 'button', class: 'fx-undo', disabled: true, 'aria-label': t('fxUndo'), title: t('fxUndo'), onmousedown: e => e.preventDefault(),
     onclick: () => { const f = getField(); if (f && f.fxUndo) f.fxUndo(); sync(); } }, icon('undo'));
-  const bar = h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') },
-    FX_KINDS.filter(k => !(o.single && k === 'music')).map(k => tool('fx-tool-' + k, fxTileGlyph(k), tk('fxKind_', k), () => open(k))),
-    o.image ? tool('fx-tool-image', h('span', { class: 'fxe-glyph' }, icon('image')), t('fxImage'), o.image) : null,
-    undo);
-  function sync() { const f = getField(); undo.disabled = !(f && f.fxCanUndo && f.fxCanUndo()); }
+  const bar = h('div', { class: 'fx-bar', role: 'toolbar', 'aria-label': t('fxInsertTitle') }, tools, img, undo);
+  function sync() {
+    const f = getField();
+    undo.disabled = !(f && f.fxCanUndo && f.fxCanUndo());
+    tools[FX_KINDS.indexOf('music')].disabled = !!f && !fxMulti(f);
+    if (img) img.disabled = !o.imageFor(f);
+  }
   bar.sync = sync;
-  // the field and the bar sit in one box: changes and focus there update the arrow
+  // changes and focus inside the box that holds bar and fields update the bar
   setTimeout(() => { const box = bar.parentNode; if (box) ['fxhist', 'focusin'].forEach(ev => box.addEventListener(ev, () => setTimeout(sync, 0))); sync(); }, 0);
   return bar;
 }
@@ -599,7 +603,7 @@ function fxRich(o) {
   let asking = null;
   function ask(g, at, text) {
     hideAsk();
-    const box = el.closest('.fx-box') || el.parentNode; if (!box) return;
+    const box = el.closest('.qsec, .fx-box') || el.parentNode; if (!box) return;
     const msg = g.kind === 'code' ? (g.lang && FX_LANG_NAMES[g.lang] ? t('fxAskCodeLang', { lang: FX_LANG_NAMES[g.lang] }) : t('fxAskCode')) : tk('fxAsk_', g.kind);
     const yes = () => {
       hideAsk();
@@ -613,7 +617,7 @@ function fxRich(o) {
       render(); el._fxSel = [a + src.length, a + src.length]; if (document.activeElement === el) setCaret(a + src.length);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     };
-    asking = h('div', { class: 'fx-ask', role: 'status' }, h('span', { class: 'fxe-glyph' + (g.kind === 'code' ? ' mono' : '') }, FX_TILE[g.kind]), h('span', { class: 'fx-ask-t' }, msg),
+    asking = h('div', { class: 'fx-ask', role: 'status' }, fxTileGlyph(g.kind), h('span', { class: 'fx-ask-t' }, msg),
       h('button', { type: 'button', class: 'fx-ask-yes', onmousedown: e => e.preventDefault(), onclick: yes }, t('fxAskYes')),
       h('button', { type: 'button', class: 'fx-ask-no', 'aria-label': t('fxAskNo'), title: t('fxAskNo'), onmousedown: e => e.preventDefault(), onclick: hideAsk }, icon('x')));
     box.append(asking);
