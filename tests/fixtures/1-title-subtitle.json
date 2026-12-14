@@ -1,0 +1,210 @@
+{
+ "about": "Erste Generation (bis Anfang Dez. 2026): Quiz mit title/subtitle und jokers je Quiz, Punkte teils als Text, eine Kategorie mit zu wenigen Fragen; Spiel von vor dem Startbildschirm (kein started, keine Joker), Korrektur adjust, ein Eintrag mit all.",
+ "quiz": {
+  "id": "qOld",
+  "title": "Klassenquiz",
+  "subtitle": "Bruchrechnung 5b",
+  "points": [
+   100,
+   200,
+   "300"
+  ],
+  "jokers": {
+   "count": 3,
+   "factor": 3
+  },
+  "categories": [
+   {
+    "id": "c1",
+    "name": "Brüche",
+    "items": [
+     {
+      "id": "i1",
+      "q": "1/2 + 1/4?",
+      "a": "3/4"
+     },
+     {
+      "id": "i2",
+      "q": "Frage 2",
+      "a": "A2"
+     },
+     {
+      "id": "i3",
+      "q": "Frage 3",
+      "a": "A3"
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "name": "Dezimalzahlen",
+    "items": [
+     {
+      "id": "i4",
+      "q": "0,5 = ?",
+      "a": "1/2"
+     }
+    ]
+   }
+  ]
+ },
+ "game": {
+  "teams": [
+   {
+    "id": "tA",
+    "name": "Adler",
+    "adjust": 50
+   },
+   {
+    "id": "tB",
+    "name": "Bären"
+   }
+  ],
+  "played": {
+   "i1": {
+    "alloc": {
+     "tA": 100,
+     "tB": 0
+    },
+    "at": 1700000000000
+   },
+   "i2": {
+    "alloc": {
+     "tA": 0,
+     "tB": 200
+    },
+    "all": true
+   }
+  }
+ },
+ "expect_quiz": {
+  "id": "qOld",
+  "topic": "Bruchrechnung 5b",
+  "points": [
+   100,
+   200,
+   300
+  ],
+  "categories": [
+   {
+    "id": "c1",
+    "name": "Brüche",
+    "items": [
+     {
+      "id": "i1",
+      "q": "1/2 + 1/4?",
+      "a": "3/4",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "i2",
+      "q": "Frage 2",
+      "a": "A2",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "i3",
+      "q": "Frage 3",
+      "a": "A3",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     }
+    ]
+   },
+   {
+    "id": "c2",
+    "name": "Dezimalzahlen",
+    "items": [
+     {
+      "id": "i4",
+      "q": "0,5 = ?",
+      "a": "1/2",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "*",
+      "q": "",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "*",
+      "q": "",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     }
+    ]
+   }
+  ],
+  "updated": "*",
+  "lang": "de"
+ },
+ "expect_game": {
+  "teams": [
+   {
+    "id": "tA",
+    "name": "Adler",
+    "adjust": 50
+   },
+   {
+    "id": "tB",
+    "name": "Bären",
+    "adjust": 0
+   }
+  ],
+  "played": {
+   "i1": {
+    "alloc": {
+     "tA": 100,
+     "tB": 0
+    },
+    "at": 1700000000000
+   },
+   "i2": {
+    "alloc": {
+     "tA": 0,
+     "tB": 200
+    },
+    "all": true
+   }
+  },
+  "jokers": [],
+  "finishedShown": false,
+  "decidedShown": false,
+  "ended": false,
+  "pu": {},
+  "puDone": 0,
+  "puLast": 0,
+  "turbo": [],
+  "extra": null,
+  "seen": [],
+  "swap": null,
+  "second": null,
+  "started": true,
+  "turnSet": false,
+  "turn": "tA"
+ }
+}

@@ -45,7 +45,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(600)
         # reset game with jokers off
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400)
-        await pg.locator('.newgame-btn').click(); await pg.wait_for_timeout(300)
+        await pg.locator('.reset-btn').click(); await pg.wait_for_timeout(300)
         await pg.locator('#modalBox .btn.primary').click(); await pg.wait_for_timeout(600)
         check(errors, 'reset with jokers off: no jokers, zero points', await pg.evaluate('[__cq.game.jokers.length, __cq.game.teams.map(t=>__cq.teamScore(t))]') == [0, [0, 0]])
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400)

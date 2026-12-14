@@ -147,6 +147,68 @@ async def main():
         check(errors, 'fallback: scores survive a reload', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == [450, 200])
         keys = await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('classroom-quiz:')).sort()")
         check(errors, 'fallback: storage keys unchanged', keys == ['classroom-quiz:game:qOld', 'classroom-quiz:meta', 'classroom-quiz:quiz:qOld'], keys)
+
+        # ------------------------------------------------- D1: a failed write is tried again
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror-retry', str(e))))
+        await pg.goto(SAME_ORIGIN)
+        await pg.evaluate(SEED_IDB, [META, Q_OLD, G_OLD, Q_NEW, G_NEW])
+        await pg.goto(URL); await ready(pg)
+        # every write of the game fails for a while (e.g. storage full, lost connection)
+        await pg.evaluate("""() => { const put = IDBObjectStore.prototype.put; window.__failing = true;
+          IDBObjectStore.prototype.put = function (v, k) { if (window.__failing && String(k).startsWith('game:')) throw new DOMException('full', 'QuotaExceededError'); return put.call(this, v, k); }; }""")
+        await play_first_open(pg, 2, 0)
+        check(errors, 'failed write: the teacher is told', 'Speichern fehlgeschlagen' in await pg.inner_text('#toast'))
+        raw = await pg.evaluate(READ_IDB)
+        check(errors, 'failed write: not in the database yet', 'i3' not in raw['data']['game:qOld']['played'])
+        await pg.evaluate('() => { window.__failing = false; }'); await pg.wait_for_timeout(4500)
+        raw = await pg.evaluate(READ_IDB)
+        check(errors, 'failed write is tried again by itself and arrives', raw['data']['game:qOld']['played'].get('i3', {}).get('alloc') == {'tA': 300, 'tB': 0}, raw['data']['game:qOld']['played'].keys())
+        await ctx.close()
+
+        # ------------------------------------------------- D1: IndexedDB hangs at the start
+        # ?hang=N: the first N requests to open the database never answer (Safari sometimes does this on the first open).
+        HANG = """(() => { const m = /[?&]hang=(\\d+)/.exec(location.search); if (!m || !window.indexedDB) return; let n = +m[1];
+          const open = IDBFactory.prototype.open; IDBFactory.prototype.open = function (...a) { if (n > 0) { n--; return {}; } return open.apply(this, a); }; })()"""
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
+        await ctx.add_init_script(HANG)
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(('pageerror-hang', str(e))))
+        await pg.goto(SAME_ORIGIN)
+        await pg.evaluate(SEED_IDB, [META, Q_OLD, G_OLD, Q_NEW, G_NEW])
+        await pg.goto(URL + '?hang=1'); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=20000); await pg.wait_for_timeout(300)
+        check(errors, 'one hanging open: tried again, real quizzes there', await pg.evaluate('[__cq.mode, __cq.store.order]') == ['idb', ['qOld', 'qNew']])
+
+        # IndexedDB never answers: localStorage, but said loudly; the real data stays untouched
+        await pg.goto(URL + '?hang=99'); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000); await pg.wait_for_timeout(300)
+        check(errors, 'no answer at all: falls back to localStorage', await pg.evaluate('__cq.mode') == 'ls')
+        check(errors, 'fallback: a visible warning at the start', 'antwortet gerade nicht' in await pg.inner_text('#toast'), await pg.inner_text('#toast'))
+        await pg.click('#menuBtn'); await pg.wait_for_timeout(400)
+        check(errors, 'fallback: the menu says so as well', await pg.locator('#drawerBody .warn', has_text='nicht geantwortet').count() == 1)
+        await pg.screenshot(path=SH + '02_fallback_menu.png')
+        # a change in this session: rename the open sample quiz
+        await pg.locator('.mitem', has_text='Quiz bearbeiten').click(); await pg.wait_for_timeout(400)
+        await pg.locator('#drawerBody input.inp').first.fill('Notfall-Quiz'); await pg.wait_for_timeout(200)
+        await pg.click('#drawerClose'); await pg.wait_for_timeout(300); await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(300)
+        samples = await pg.evaluate('__cq.store.order.length')
+        marker = await pg.evaluate("JSON.parse(localStorage.getItem('classroom-quiz:__fallback'))")
+        check(errors, 'fallback: written keys are remembered', marker is not None and any(k.startswith('quiz:') for k in marker['keys']) and len(marker['seeded']) == samples, marker and list(marker['keys']))
+        await pg.goto(SAME_ORIGIN); raw = await pg.evaluate(READ_IDB)   # (on the app page with ?hang the test's own open would hang too)
+        check(errors, 'fallback: the real database is untouched', raw['data']['meta']['order'] == ['qOld', 'qNew'] and len([k for k in raw['data'] if k != '__probe']) == 5, sorted(raw['data'].keys()))
+
+        # next start reaches IndexedDB: the changed quiz is handed over, unchanged samples are not, localStorage is cleaned up
+        await pg.goto(URL); await ready(pg)
+        order = await pg.evaluate('__cq.store.order')
+        topics = await pg.evaluate('__cq.store.order.map(id => __cq.quizzes[id].topic)')
+        check(errors, 'hand-over: real quizzes plus the changed one, no unchanged samples', order[:2] == ['qOld', 'qNew'] and topics[2:] == ['Notfall-Quiz'], topics)
+        check(errors, 'hand-over: the teacher is told', 'übernommen' in await pg.inner_text('#toast'))
+        check(errors, 'hand-over: real scores untouched', await pg.evaluate("__cq.games.qOld.teams.map(t => __cq.teamScore(t))") == [150, 200])
+        left = await pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('classroom-quiz:') && !k.endsWith(':meta'))")
+        check(errors, 'hand-over: copies and marker gone from localStorage', left == [], left)
+        await pg.reload(); await ready(pg)
+        check(errors, 'hand-over happens once', await pg.evaluate('__cq.store.order.length') == 3)
+        await ctx.close()
         print('errors', errors)
         await b.close()
 asyncio.run(main())

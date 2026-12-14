@@ -10,12 +10,14 @@ function bindStatic() {
   $('revealBtn').onclick = () => flipCard(true);
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;
-  $('editQuestionBtn').onclick = () => { const id = activeItem; drawer.open('edit', { focus: id }); };
+  // B2: from a question that is still open in a running game, the answer of this question is covered until tapped.
+  $('editQuestionBtn').onclick = () => { const id = activeItem, veil = game.started && !game.played[id] && !$('qcard').classList.contains('flipped'); drawer.open('edit', { focus: id, veil }); };
   ['questionImage', 'answerImage'].forEach(k => { $(k).onclick = () => { $('lightboxImg').src = $(k).src; show($('lightbox')); }; });
   $('lightbox').onclick = () => hide($('lightbox'));
   $('closeTeacher').onclick = () => hide($('teacherOverlay'));
   $('printBtn').onclick = printKey;
   $('shareKeyBtn').onclick = shareKey;
+  $('revealAllBtn').onclick = unveilAll;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
   $('puReveal').addEventListener('click', tapPuReveal);
   $('resultsBack').onclick = hideResults;
@@ -69,22 +71,27 @@ async function boot() {
   const seeded = Number.isInteger(meta.seed) ? meta.seed : 0;
   if (seeded < SEED_VERSION || !store.order.length) {
     const have = new Set(Object.values(quizzes).map(q => q.topic.trim().toLowerCase()));
+    const added = {};
     defaultQuizzes().forEach(q => {
       const key = q.topic.trim().toLowerCase();
       if (have.has(key) || (SEED_OLD_TOPICS[key] || []).some(o => have.has(o))) return;
-      quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id);
+      quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id); added[q.id] = q.updated;
     });
+    Store.seeded(added);
   }
   store.activeId = quizzes[meta.activeId] ? meta.activeId : sortedQuizIds()[0];
   quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
   document.body.classList.add('ready');
+  // Never silently on the wrong storage (D1): say so, and say when changes of such a session were handed over.
+  if (Store.fellBack) toast(t('storageFallback'), 10000);
+  else if (Store.merged) toast(t('storageMerged'), 5000);
   undoHostInversion(); setTimeout(undoHostInversion, 1200);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); } };
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); } };
 }
 boot();

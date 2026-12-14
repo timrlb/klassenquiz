@@ -446,6 +446,13 @@ body.ready .app{opacity:1}
 .k-sol-label .ico{width:15px;height:15px}
 .k-ans{font-size:16px;font-weight:850;color:var(--ink);line-height:1.4;white-space:pre-line}
 .k-note{font-size:14px;color:var(--ink2);line-height:1.45;white-space:pre-line}
+/* B2: solutions covered while a game runs (key on screen, pencil on the question card); tap shows them */
+.k-veil,.qe-veil{position:relative}
+.k-veil>.k-sol,.qe-veil>.qe-veil-in{filter:blur(10px);opacity:.55;user-select:none;-webkit-user-select:none;pointer-events:none}
+.k-veil>.k-sol{min-height:52px}
+.k-reveal{position:absolute;inset:0;margin:auto;width:max-content;height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;background:#fff;color:var(--g2);font-weight:800;font-size:15px;box-shadow:0 0 0 1.5px #c2cbf7,var(--sh1)}
+.k-reveal .ico{width:19px;height:19px}
+@media(hover:hover){.k-reveal:hover{background:var(--tint)}}
 
 /* ---------- formulas, structures and code in quiz texts (01b-formula.js) ---------- */
 /* Formulas take the weight of the text around them (bold on the card), structures and code scale with its size. */
@@ -621,6 +628,10 @@ textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;w
 .switch.on{background:linear-gradient(120deg,var(--g1),var(--g2))}
 .switch.on::after{transform:translateX(20px)}
 .foot-note{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 0;line-height:1.5}
+/* B6 (Dec 2026): "Spiel zurücksetzen" is no longer the biggest button, a quiet text button at the end of the menu (with 5 s undo) */
+.reset-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 4px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:var(--ink2);font-weight:700;font-size:15px}
+.reset-btn .ico{width:18px;height:18px}
+@media(hover:hover){.reset-btn:hover{background:var(--surface)}}
 .warn{background:#fff7e6;color:#8a5a1c;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin:0 0 16px;box-shadow:inset 0 0 0 1px #f5deb3}
 
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
@@ -848,9 +859,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 @keyframes snackbar{to{transform:scaleX(0)}}
 .team.pick{transform:translateY(-6px) scale(1.08);opacity:1;box-shadow:0 0 0 4px var(--tc),0 0 0 12px var(--tc30),0 0 50px 4px var(--tc50)}
 .leadbanner.neutral .lb-icon{background:var(--brand);color:#fff}
-.newgame-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:380px;min-height:58px;margin:4px auto 16px;border:0;border-radius:18px;background:var(--brand);color:#fff;font-weight:900;font-size:17.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 28px -12px rgba(40,53,164,.75);transition:transform .2s var(--spring)}
-.newgame-btn:active{transform:scale(.97)}
-.newgame-btn .ico{width:22px;height:22px}
 .decided-badge{width:76px;height:76px;margin:6px auto 4px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt);box-shadow:0 0 0 4px var(--tc30),0 16px 30px -12px rgba(183,121,4,.7);animation:pop-in .6s var(--spring) both}
 .decided-badge .ico{width:38px;height:38px}
 .decided{text-align:center;padding-top:4px}
@@ -1011,8 +1019,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 <section class="overlay" id="teacherOverlay" role="dialog" aria-modal="true">
   <div class="dialog">
     <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close">×</button></div>
-    <div class="hintpill" data-i18n="teacherHint"></div>
-    <div class="btnrow"><button class="btn primary" id="shareKeyBtn" data-i18n="shareKey"></button><button class="btn" id="printBtn" data-i18n="print"></button></div>
+    <div class="hintpill" id="teacherHintText"></div>
+    <div class="btnrow"><button class="btn primary" id="shareKeyBtn" data-i18n="shareKey"></button><button class="btn" id="printBtn" data-i18n="print"></button><button class="btn hidden" id="revealAllBtn" data-i18n="keyRevealAll"></button></div>
     <div class="keylist" id="keylist"></div>
   </div>
 </section>
@@ -1242,6 +1250,8 @@ de: {
   jokersNoneLeft: "Joker an. In diesem Spiel sind zu wenige Fragen offen, ab dem nächsten Spiel sind sie dabei.",
   jokersRemoved: "Joker entfernt",
   keepPlaying: "Weiterspielen",
+  keyReveal: "Lösung anzeigen",
+  keyRevealAll: "Alle Lösungen zeigen",
   keySaved: "Lösung gespeichert: {name}",
   langSelf: "Deutsch",
   leader: "{name} führt!",
@@ -1370,6 +1380,7 @@ de: {
   snackAward: "{n} für {name}",
   snackMany: "{n} für {count} Teams",
   snackNone: "Keine Punkte vergeben",
+  snackReset: "Spiel zurückgesetzt",
   snackSplit: "Punkte verteilt",
   solution: "Lösung",
   sounds: "Töne",
@@ -1399,10 +1410,14 @@ de: {
   statStreakX: "{name} gewann {n} Fragen in Folge.",
   statTimeT: "Spielzeit",
   statTimeX: "{n} Fragen in {m} Min.",
+  storageFallback: "Der Speicher dieses Geräts antwortet gerade nicht, deshalb fehlen deine Quizze. Sie sind nicht verloren: Bitte die App schließen und neu öffnen.",
+  storageFallbackMenu: "Der Speicher dieses Geräts hat beim Start nicht geantwortet, deshalb fehlen hier deine Quizze. Sie sind nicht verloren: App schließen und neu öffnen. Was du jetzt änderst, wird beim nächsten Start übernommen.",
   storageFull: "Speichern fehlgeschlagen, vermutlich ist der Speicher voll. Bitte Bilder entfernen oder das Quiz als Datei sichern.",
+  storageMerged: "Änderungen aus der letzten Sitzung übernommen.",
   tableCreated: "Neues Quiz mit {n} Fragen erstellt",
   teacherEyebrow: "Lehrerschlüssel",
   teacherHint: "Bei gespiegeltem Bildschirm sieht die Klasse diese Übersicht. Tipp: „Aufs Handy schicken“ (z. B. per AirDrop), dann hast du die Lösungen während des Spiels in der Hand.",
+  teacherHintVeiled: "Das Spiel läuft: Die Lösungen offener Fragen sind verdeckt, falls die Klasse mitsieht. Antippen zeigt eine Lösung. Tipp: „Aufs Handy schicken“, dann hast du alle Lösungen in der Hand.",
   teacherKey: "Lehrerschlüssel & Drucken",
   teacherTitle: "Alle Fragen & Antworten",
   teamN: "Team {n}",
@@ -1514,6 +1529,7 @@ en: {
   snackAward: "{n} for {name}",
   snackMany: "{n} for {count} teams",
   snackNone: "No points given",
+  snackReset: "Game reset",
   snackSplit: "Points shared",
   solution: "Answer",
   splitAll: "Split · +{n} each",
@@ -1635,6 +1651,7 @@ fr: {
   snackAward: "{n} pour {name}",
   snackMany: "{n} pour {count} équipes",
   snackNone: "Aucun point attribué",
+  snackReset: "Partie réinitialisée",
   snackSplit: "Points partagés",
   solution: "Réponse",
   splitAll: "Partager · +{n} chacun",
@@ -1756,6 +1773,7 @@ es: {
   snackAward: "{n} para {name}",
   snackMany: "{n} para {count} equipos",
   snackNone: "Sin puntos",
+  snackReset: "Partida reiniciada",
   snackSplit: "Puntos repartidos",
   solution: "Respuesta",
   splitAll: "Repartir · +{n} cada uno",
@@ -6332,26 +6350,40 @@ function guessLang(q) {
 }
 
 // -------------------------------------------------------------- storage
+// Saved data must never get lost (D1, Dec 2026). IndexedDB first; Safari sometimes leaves the very first open hanging, so a hang
+// is retried with a fresh request before the app falls back. If IndexedDB still does not answer, the session runs on localStorage
+// with a visible warning (the real quizzes are not there), remembers every key it wrote (FALLBACK marker) and hands these over to
+// IndexedDB at the next start that reaches it. A lost connection during the lesson (iPad back from sleep) is opened again.
 const Store = (() => {
-  const PREFIX = 'classroom-quiz:';
-  let mode = 'memory', db = null; const mem = {};
+  const PREFIX = 'classroom-quiz:', FALLBACK = PREFIX + '__fallback';
+  let mode = 'memory', db = null, fellBack = false, merged = 0; const mem = {};
   function openIDB() {
     return new Promise((res, rej) => {
       try {
         const r = indexedDB.open('classroom-quiz', 1);
         r.onupgradeneeded = () => { r.result.createObjectStore('kv'); };
-        r.onsuccess = () => res(r.result);
+        r.onsuccess = () => { const d = r.result; d.onversionchange = () => { try { d.close(); } catch (e) {} if (db === d) db = null; }; res(d); };
         r.onerror = () => rej(r.error || new Error('idb'));
         r.onblocked = () => rej(new Error('blocked'));
       } catch (e) { rej(e); }
     });
   }
   function timeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+  async function connect() {
+    // up to three tries with a fresh request (3 + 4 + 5 s)
+    for (let i = 0; i < 3; i++) {
+      try { const d = await timeout(openIDB(), 3000 + i * 1000); db = d; await timeout(tx('readwrite', s => s.put(1, '__probe')), 3000); return true; }
+      catch (e) { try { if (db) db.close(); } catch (er) {} db = null; }
+    }
+    return false;
+  }
   async function init() {
     if (window.indexedDB) {
-      try { db = await timeout(openIDB(), 3000); await timeout(tx('readwrite', s => s.put(1, '__probe')), 3000); mode = 'idb'; return; } catch (e) { db = null; }
+      if (await connect()) { mode = 'idb'; return; }
+      fellBack = true;
     }
     try { localStorage.setItem(PREFIX + '__probe', '1'); localStorage.removeItem(PREFIX + '__probe'); mode = 'ls'; } catch (e) { mode = 'memory'; }
+    if (fellBack && mode === 'ls') note(null);
   }
   function tx(type, fn) {
     return new Promise((res, rej) => {
@@ -6360,33 +6392,91 @@ const Store = (() => {
       t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
     });
   }
-  async function getAll() {
-    const out = {};
-    if (mode === 'idb') {
-      await new Promise((res, rej) => {
-        const t = db.transaction('kv', 'readonly'); const c = t.objectStore('kv').openCursor();
-        c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } };
-        t.oncomplete = res; t.onerror = () => rej(t.error);
-      });
-    } else if (mode === 'ls') {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.indexOf(PREFIX) === 0 && k !== PREFIX + 'settings') { try { out[k.slice(PREFIX.length)] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }
-      }
-    } else Object.assign(out, clone(mem));
+  // One IndexedDB step; on a lost connection or a hang the database is opened again and the step tried once more.
+  async function idb(type, fn) {
+    try { if (!db) throw new Error('closed'); return await timeout(tx(type, fn), 8000); }
+    catch (e) {
+      try { if (db) db.close(); } catch (er) {} db = null;
+      db = await timeout(openIDB(), 5000);
+      return timeout(tx(type, fn), 8000);
+    }
+  }
+  async function readIDB() {
+    let out = {};
+    await idb('readonly', s => { out = {}; const c = s.openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } }; });
     return out;
   }
+  function readLS(onlyKeys) {
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(PREFIX) !== 0 || k === PREFIX + 'settings' || k.indexOf(PREFIX + '__') === 0) continue;
+      const key = k.slice(PREFIX.length);
+      if (onlyKeys && !onlyKeys.includes(key)) continue;
+      try { out[key] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+    }
+    return out;
+  }
+  // Fallback session: which keys were written (and which quizzes were only seeded), so the next start can hand them over.
+  function marker() { try { const m = JSON.parse(localStorage.getItem(FALLBACK)); if (m && typeof m === 'object' && m.keys && typeof m.keys === 'object') return m; } catch (e) {} return null; }
+  function note(key, seeded) {
+    try {
+      const m = marker() || { since: Date.now(), keys: {}, seeded: {} };
+      if (!m.seeded || typeof m.seeded !== 'object') m.seeded = {};
+      if (key) m.keys[key] = Date.now();
+      if (seeded) Object.assign(m.seeded, seeded);
+      localStorage.setItem(FALLBACK, JSON.stringify(m));
+    } catch (e) {}
+  }
+  // Changes from a fallback session go into IndexedDB: quizzes and games written there (a seeded sample quiz only if it was
+  // changed or played), new quizzes at the end of the order. Settings and the order of the real quizzes stay as they are.
+  async function adopt(all) {
+    const m = marker(); if (!m) return;
+    const keys = Object.keys(m.keys), ls = readLS(keys), seeded = m.seeded || {}, put = {};
+    const order = all.meta && Array.isArray(all.meta.order) ? all.meta.order.slice() : null;
+    const used = e => !!(e && e.played && typeof e.played === 'object' && Object.keys(e.played).length);
+    keys.forEach(k => {
+      const v = ls[k]; if (v == null || k === 'meta') return;
+      const i = k.indexOf(':'), type = k.slice(0, i), id = k.slice(i + 1);
+      if (type !== 'quiz' && type !== 'game') return;
+      const q = type === 'quiz' ? v : ls['quiz:' + id];
+      if (id in seeded && !all['quiz:' + id] && (!q || q.updated === seeded[id]) && !used(type === 'game' ? v : ls['game:' + id])) return;
+      if (type === 'game' && !all['quiz:' + id] && !put['quiz:' + id] && !ls['quiz:' + id]) return;
+      put[k] = v;
+      if (type === 'quiz' && order && !order.includes(id)) order.push(id);
+    });
+    if (order && Object.keys(put).some(k => k.indexOf('quiz:') === 0)) put.meta = Object.assign({}, all.meta, { order });
+    const ks = Object.keys(put);
+    if (ks.length) await idb('readwrite', s => { ks.forEach(k => s.put(put[k], k)); });
+    Object.assign(all, put); merged = ks.filter(k => k.indexOf('quiz:') === 0 || k.indexOf('game:') === 0).length;
+    // only after IndexedDB has them: the copies in localStorage would be stale at the next fallback
+    try { keys.forEach(k => localStorage.removeItem(PREFIX + k)); localStorage.removeItem(FALLBACK); } catch (e) {}
+  }
+  async function getAll() {
+    if (mode === 'idb') {
+      // reading may hang like opening: try again, then fall back (never start with an empty list over the real data)
+      for (let i = 0; i < 2; i++) {
+        try { const all = await readIDB(); try { await adopt(all); } catch (e) {} return all; } catch (e) {}
+      }
+      db = null; fellBack = true;
+      try { localStorage.setItem(PREFIX + '__probe', '1'); localStorage.removeItem(PREFIX + '__probe'); mode = 'ls'; note(null); } catch (e) { mode = 'memory'; }
+    }
+    if (mode === 'ls') return readLS();
+    return clone(mem);
+  }
   async function put(k, v) {
-    if (mode === 'idb') return tx('readwrite', s => s.put(v, k));
-    if (mode === 'ls') { localStorage.setItem(PREFIX + k, JSON.stringify(v)); return; }
+    if (mode === 'idb') return idb('readwrite', s => s.put(v, k));
+    if (mode === 'ls') { localStorage.setItem(PREFIX + k, JSON.stringify(v)); if (fellBack) note(k); return; }
     mem[k] = clone(v);
   }
   async function del(k) {
-    if (mode === 'idb') return tx('readwrite', s => s.delete(k));
+    if (mode === 'idb') return idb('readwrite', s => s.delete(k));
     if (mode === 'ls') { localStorage.removeItem(PREFIX + k); return; }
     delete mem[k];
   }
-  return { init, getAll, put, del, get mode() { return mode; } };
+  // boot: sample quizzes added in a fallback session (handed over later only if they were changed or played)
+  function seeded(map) { if (fellBack && mode === 'ls') note(null, map); }
+  return { init, getAll, put, del, seeded, get mode() { return mode; }, get fellBack() { return fellBack && mode !== 'idb'; }, get merged() { return merged; } };
 })();
 
 // ---------------------------------------------------------------- state
@@ -6399,7 +6489,7 @@ const JOKER_FACTOR = 2;
 const STAR_PATH = 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
 let quiz = null, game = null, itemIndex = new Map();
 
-const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false;
+const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false, retryTimer = null, retryDelay = 0;
 function markQuiz(id) { const q = quizzes[id || quiz.id]; if (!q) return; q.updated = Date.now(); dirty.add('quiz:' + q.id); schedule(); }
 function markGame(id) { dirty.add('game:' + (id || quiz.id)); schedule(); }
 function markMeta() { dirty.add('meta'); schedule(); }
@@ -6409,13 +6499,21 @@ function flush() {
   const keys = [...dirty]; dirty.clear();
   if (!keys.length) return saving;
   saving = saving.then(async () => {
+    const failed = [];
     for (const k of keys) {
       let v;
       if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, powerUps: settings.powerUps, seed: SEED_VERSION };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
-      catch (e) { if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); } }
+      catch (e) { failed.push(k); }
     }
+    if (failed.length) {
+      // A failed write stays in the queue and is tried again (after 2, 4, 8 … at most 30 s, and with every new change).
+      failed.forEach(k => dirty.add(k));
+      if (!storageWarned) { storageWarned = true; toast(t('storageFull'), 6000); setTimeout(() => { storageWarned = false; }, 20000); }
+      retryDelay = Math.min(retryDelay ? retryDelay * 2 : 2000, 30000);
+      clearTimeout(retryTimer); retryTimer = setTimeout(flush, retryDelay);
+    } else if (!dirty.size) retryDelay = 0;
   });
   return saving;
 }
@@ -7267,7 +7365,7 @@ function record(alloc) {
   const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
-  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null, pu: puSnapshot() };
+  undoState = { kind: 'award', snap: gameSnapshot(), id, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
   let keepTurn = false;
   // A correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
   if (prev) game.played[id] = Object.assign({}, prev, { alloc });
@@ -7325,19 +7423,29 @@ function showSnack(label) {
 }
 function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; snackLabel = null; }
 function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
+// Undo (D2, Dec 2026): a copy of the whole game before the change, written back in place (other code keeps its reference to
+// `game`). New fields of the game are covered automatically. Team names typed in the meantime stay.
+function gameSnapshot() { return { game, data: clone(game), lastLeaderId }; }
+function restoreGame(s) {
+  const names = new Map(game.teams.map(tm => [tm.id, tm.name]));
+  Object.keys(game).forEach(k => { delete game[k]; });
+  Object.assign(game, clone(s.data));
+  game.teams.forEach(tm => { if (names.has(tm.id)) tm.name = names.get(tm.id); });
+  lastLeaderId = s.lastLeaderId;
+}
+// Changes that the copy must not overwrite (teams added or removed, totals typed in) end the undo window.
+function dropUndo() { if (undoState) hideSnack(); }
 function undo() {
   const u = undoState; hideSnack();
-  if (!u || u.game !== game || !itemIndex.has(u.id)) return;
+  if (!u || u.snap.game !== game || (u.id && !itemIndex.has(u.id))) return;
   clearFollowUps(); stopRoll();
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
-  if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
-  puRestore(u.pu); puHidden = []; cancelPuReveal();
-  game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
-  lastLeaderId = u.lastLeaderId;
+  restoreGame(u.snap); puFitMode(game); puHidden = []; cancelPuReveal();
   markGame(); flush();
-  renderBoard(); renderTeams();
   Sound.play('undo');
+  if (u.kind === 'reset') { closeQuestion(); shownScores.clear(); renderAll(); return; }
+  renderBoard(); renderTeams();
   // Back to the answer side, so the points can be given again straight away.
   qTiming = u.timing;
   openQuestion(u.id, null, true, true);
@@ -7403,7 +7511,7 @@ function puEmblem(kind, cls) {
 }
 const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
 // Saved games without power-ups (older versions) simply start without any.
 function readPowerUps(raw, g) {
   clearPowerUps(g);
@@ -7416,6 +7524,9 @@ function readPowerUps(raw, g) {
   if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
   const sw = raw.swap;
   if (sw && typeof sw.from === 'string' && typeof sw.to === 'string' && Number.isSafeInteger(sw.base) && sw.base > 0) g.swap = { from: sw.from, to: sw.to, base: sw.base, team: typeof sw.team === 'string' ? sw.team : null };
+  // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
+  const sc = raw.second;
+  if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
   cleanPowerUps(g);
 }
 // Power-ups of teams that no longer exist are dropped.
@@ -7424,6 +7535,7 @@ function cleanPowerUps(g) {
   for (const k of Object.keys(g.pu)) if (!ids.has(k)) delete g.pu[k];
   g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
   if (g.extra && !ids.has(g.extra)) g.extra = null;
+  if (g.second && !ids.has(g.second.team)) g.second = null;
 }
 function puName(kind) { return tg(PU[kind].name); }
 // What a power-up does, in the current mode: with one team on turn the turbo doubles the question for every team that answers
@@ -7620,7 +7732,7 @@ function puPick(pool, tm) {
   Object.keys(game.pu).forEach(t => add(game.pu[t], t));
   game.turbo.forEach(t => add('turbo', t)); if (game.extra) add('extra', game.extra);
   if (game.swap) add('swap', game.swap.team);
-  if (secondUsed) add('second', secondUsed.team);
+  if (game.second) add('second', game.second.team);
   Object.keys(game.played).forEach(id => {
     const e = game.played[id]; if (!e) return;
     (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
@@ -7683,7 +7795,6 @@ function takeBackPowerUp(tm) {
   if (p.kind === 'turbo') game.turbo = game.turbo.filter(x => x !== tm.id); else game.extra = null;
   game.pu[tm.id] = p.kind; markGame(); flush(); renderTeams(); Sound.play('undo');
 }
-let secondUsed = null;
 function usePowerUp(tm, kind) {
   if (game.pu[tm.id] !== kind || !puUsable(tm, kind).ok) return;
   delete game.pu[tm.id];
@@ -7693,8 +7804,8 @@ function usePowerUp(tm, kind) {
   else if (kind === 'extra') game.extra = tm.id;
   else if (kind === 'second') {
     // The countdown starts again once the animation is over.
-    secondUsed = { id: activeItem, team: tm.id }; stopTimer();
-    next = () => { if (secondUsed && activeItem === secondUsed.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
+    game.second = { id: activeItem, team: tm.id }; stopTimer();
+    next = () => { if (game.second && activeItem === game.second.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
   }
   markGame(); flush(); renderTeams(); renderPuCard();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
@@ -7721,16 +7832,14 @@ function puRecord(id, e) {
   if (game.swap && game.swap.to === id) { e.base = game.swap.base; e.sw = game.swap.from; }
   game.swap = null; // a swap ends with the next answer, whichever question it was
   game.seen = game.seen.filter(x => x !== id);
-  if (secondUsed && secondUsed.id === id) e.sc = secondUsed.team;
-  secondUsed = null;
+  if (game.second && game.second.id === id) e.sc = game.second.team;
+  game.second = null;
 }
 // Extra turn: the team that switched it on stays on turn once.
 function puKeepsTurn(e) {
   if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
   game.extra = null; e.xt = true; return true;
 }
-function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, puLast: game.puLast, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
-function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; puFitMode(game); }
 
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
@@ -7997,8 +8106,11 @@ function hideResults() { podiumTimers.forEach(clearTimeout); podiumTimers = []; 
 async function newGameFlow() {
   if (!(await uiConfirm(t('newGameConfirm'), { title: t('startNewGame'), ok: t('newGameOk') }))) return;
   hideSnack(); clearFollowUps(); stopRoll();
+  const snap = game.started || Object.keys(game.played).length || game.teams.some(tm => tm.adjust) ? gameSnapshot() : null;
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll();
+  // B6: a reset can be taken back for 5 seconds, like points.
+  if (snap) { undoState = { kind: 'reset', snap }; showSnack(() => tg('snackReset')); }
 }
 // "Spiel starten": the board comes to life and the starting team is drawn.
 function startGame() {
@@ -8022,7 +8134,7 @@ function openScoreEditor() {
       const inputs = [...list.querySelectorAll('input')]; const vals = inputs.map(x => Number(x.value));
       if (inputs.some((x, i) => x.value.trim() === '' || !Number.isSafeInteger(vals[i]))) { toast(t('wholeNumbers')); return false; }
       inputs.forEach((x, i) => { const tm = game.teams.find(z => z.id === x.dataset.team); if (tm) tm.adjust = vals[i] - awardedTo(tm.id); });
-      markGame(); flush(); renderTeams(); resetLead(); toast(t('scoresSaved'));
+      dropUndo(); markGame(); flush(); renderTeams(); resetLead(); toast(t('scoresSaved'));
     } }]
   });
 }
@@ -8038,7 +8150,10 @@ function toggleFullscreen() {
 }
 // ------------------------------------------------------------ teacher key
 // Teacher key: the same entries on screen and on paper. Print uses lines and text colour only (little ink).
-function keyEntry(it, r) {
+// B2 (Dec 2026): while a game runs, the key on screen covers the solutions of open questions (the class may see the screen);
+// tapping one shows it, "Alle Lösungen zeigen" shows all. Paper, PDF and the phone file always show everything.
+function keyVeiled() { return game.started && !game.ended && !isComplete(); }
+function keyEntry(it, r, veil) {
   const tags = [];
   if (it.type === 'mc') tags.push(t('typeMC')); else if (it.type === 'tf') tags.push(t('typeTF'));
   if (isJoker(it.id)) tags.push('★ ' + t('jokerTag', { factor: JOKER_FACTOR }));
@@ -8060,10 +8175,17 @@ function keyEntry(it, r) {
       tags.length ? h('div', { class: 'k-tags' }, tags.join(' · ')) : null,
       h('p', { class: 'k-question' + (it.q.trim() ? '' : ' empty') }, it.q.trim() ? fx(it.q) : '—'),
       it.img ? h('img', { src: it.img, alt: '' }) : null,
-      sol));
+      veil && !game.played[it.id] ? veiled(sol) : sol));
 }
+function veiled(sol) {
+  sol.setAttribute('inert', ''); sol.setAttribute('aria-hidden', 'true');
+  const box = h('div', { class: 'k-veil' }, sol);
+  box.append(h('button', { class: 'k-reveal', onclick: () => unveil(box) }, icon('eye'), t('keyReveal')));
+  return box;
+}
+function unveil(box) { const sol = box.querySelector('.k-sol'); sol.removeAttribute('inert'); sol.removeAttribute('aria-hidden'); box.classList.remove('k-veil'); const b = box.querySelector('.k-reveal'); if (b) b.remove(); }
 function buildKeys() {
-  const kl = $('keylist'), pr = $('printable'); kl.replaceChildren(); pr.replaceChildren();
+  const kl = $('keylist'), pr = $('printable'), veil = keyVeiled(); kl.replaceChildren(); pr.replaceChildren();
   const jokerTxt = settings.jokers && game.jokers.length ? tn('jokerKeyInfo', game.jokers.length, { factor: JOKER_FACTOR }) : t('noJokers');
   const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
   pr.append(h('header', { class: 'k-head' },
@@ -8073,10 +8195,13 @@ function buildKeys() {
   quiz.categories.forEach((c, ci) => {
     const head = () => h('h2', { class: 'k-cat' }, h('span', { class: 'k-catno' }, String(ci + 1)), h('span', null, c.name.trim() || '—'));
     const screen = h('section', { class: 'k-section' }, head()), paper = h('section', { class: 'k-section' }, head());
-    c.items.forEach((it, r) => { screen.append(keyEntry(it, r)); paper.append(keyEntry(it, r)); });
+    c.items.forEach((it, r) => { screen.append(keyEntry(it, r, veil)); paper.append(keyEntry(it, r)); });
     kl.append(screen); pr.append(paper);
   });
+  const all = $('revealAllBtn'); all.classList.toggle('hidden', !kl.querySelector('.k-veil'));
+  $('teacherHintText').textContent = all.classList.contains('hidden') ? t('teacherHint') : t('teacherHintVeiled');
 }
+function unveilAll() { $('keylist').querySelectorAll('.k-veil').forEach(unveil); $('revealAllBtn').classList.add('hidden'); $('teacherHintText').textContent = t('teacherHint'); }
 // The key as a file for the teacher's phone (AirDrop, mail, messages): answers in hand while the projector shows the game.
 // Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
 const KEY_FILE_CSS = ':root{color-scheme:only light}body{margin:0;background:#fff;color:#000;-webkit-text-size-adjust:100%}' +
@@ -8661,6 +8786,7 @@ const PAGES = {
   home() {
     const body = h('div');
     if (Store.mode === 'memory') body.append(h('div', { class: 'warn' }, t('noStorage')));
+    else if (Store.fellBack) body.append(h('div', { class: 'warn' }, t('storageFallbackMenu')));
     body.append(section(t('secQuiz'), quizName(quiz), [
       mitem('edit', t('editQuiz'), filledCount(quiz) + '/' + itemIndex.size, () => drawer.push('edit')),
       mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes'))
@@ -8675,8 +8801,8 @@ const PAGES = {
       mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
-    body.append(h('button', { class: 'newgame-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
     body.append(h('p', { class: 'foot-note' }, t('autosave')));
+    body.append(h('button', { class: 'reset-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
     return { title: t('menu'), body };
   },
 
@@ -8697,7 +8823,7 @@ const PAGES = {
     wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
     wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
     const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
-    const els = new Map(), counters = new Map(); let openId = null;
+    const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
     const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
     function summary(it, r) {
       const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
@@ -8786,9 +8912,17 @@ const PAGES = {
         drawTf();
         ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
       } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
+      let ans = ansSecs;
+      if (veilId === it.id) {
+        const inner = h('div', { class: 'qe-veil-in', inert: '', 'aria-hidden': 'true' }, ...ansSecs);
+        const box = h('div', { class: 'qe-veil' }, inner);
+        box.append(h('button', { type: 'button', class: 'k-reveal', onclick: () => { veilId = null; box.classList.remove('qe-veil'); inner.removeAttribute('inert'); inner.removeAttribute('aria-hidden'); box.lastChild.remove(); } }, icon('eye'), t('keyReveal')));
+        ans = [box];
+      }
       const card = h('div', { class: 'qe-card' }, bar,
         sec(t('questionLabel'), [rest(q, LIMITS.q)], q, pics.img.view),
-        ...ansSecs, prev);
+        ...ans, prev);
       // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
       card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
       card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
@@ -8858,7 +8992,7 @@ const PAGES = {
         onchange: e => {
           const v = Number(e.target.value);
           if (e.target.value.trim() === '' || !Number.isSafeInteger(v)) { e.target.value = String(teamScore(tm)); toast(t('wholeNumbers')); return; }
-          tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
+          dropUndo(); tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
         } });
       list.append(h('div', { class: 'rowedit' },
         h('input', { class: 'inp team-inp', style: teamVars(tm), value: tm.name, maxlength: String(Math.max(LIMITS.team, tm.name.length)), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || tg('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
@@ -8868,7 +9002,7 @@ const PAGES = {
     const body = h('div', null,
       h('div', { class: 'colheads' }, h('span', null, t('teamName')), h('span', null, t('pointsWord'))),
       list,
-      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
+      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { dropUndo(); game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
       h('p', { class: 'hint', style: 'margin-top:16px' }, t('turnHint')),
       h('p', { class: 'hint' }, t('teamsHint')));
     return { title: t('teamsScores'), body };
@@ -9087,7 +9221,7 @@ async function deleteTeam(tm) {
   if (game.teams.length <= 1) return;
   const sc = teamScore(tm);
   if (sc !== 0 && !(await uiConfirm(t('deleteTeamConfirm', { name: tm.name, score: sc }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
-  game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); cleanPowerUps(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
+  dropUndo(); game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); cleanPowerUps(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
 }
 // Changing a quiz's language also renames teams that still carry a default name ("Team 2" -> "Equipo 2").
 function setGameLang(l) {
@@ -9943,12 +10077,14 @@ function bindStatic() {
   $('revealBtn').onclick = () => flipCard(true);
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;
-  $('editQuestionBtn').onclick = () => { const id = activeItem; drawer.open('edit', { focus: id }); };
+  // B2: from a question that is still open in a running game, the answer of this question is covered until tapped.
+  $('editQuestionBtn').onclick = () => { const id = activeItem, veil = game.started && !game.played[id] && !$('qcard').classList.contains('flipped'); drawer.open('edit', { focus: id, veil }); };
   ['questionImage', 'answerImage'].forEach(k => { $(k).onclick = () => { $('lightboxImg').src = $(k).src; show($('lightbox')); }; });
   $('lightbox').onclick = () => hide($('lightbox'));
   $('closeTeacher').onclick = () => hide($('teacherOverlay'));
   $('printBtn').onclick = printKey;
   $('shareKeyBtn').onclick = shareKey;
+  $('revealAllBtn').onclick = unveilAll;
   $('jokerReveal').addEventListener('click', finishJokerReveal);
   $('puReveal').addEventListener('click', tapPuReveal);
   $('resultsBack').onclick = hideResults;
@@ -10002,23 +10138,28 @@ async function boot() {
   const seeded = Number.isInteger(meta.seed) ? meta.seed : 0;
   if (seeded < SEED_VERSION || !store.order.length) {
     const have = new Set(Object.values(quizzes).map(q => q.topic.trim().toLowerCase()));
+    const added = {};
     defaultQuizzes().forEach(q => {
       const key = q.topic.trim().toLowerCase();
       if (have.has(key) || (SEED_OLD_TOPICS[key] || []).some(o => have.has(o))) return;
-      quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id);
+      quizzes[q.id] = q; games[q.id] = newGame(q); store.order.push(q.id); markQuiz(q.id); markGame(q.id); added[q.id] = q.updated;
     });
+    Store.seeded(added);
   }
   store.activeId = quizzes[meta.activeId] ? meta.activeId : sortedQuizIds()[0];
   quiz = quizzes[store.activeId]; game = games[quiz.id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
   markMeta(); markGame();
   bindStatic(); renderAll(); renderBoard(true); resetLead(); updateFullIcon();
   document.body.classList.add('ready');
+  // Never silently on the wrong storage (D1): say so, and say when changes of such a session were handed over.
+  if (Store.fellBack) toast(t('storageFallback'), 10000);
+  else if (Store.merged) toast(t('storageMerged'), 5000);
   undoHostInversion(); setTimeout(undoHostInversion, 1200);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); } };
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); } };
 }
 boot();
 })();

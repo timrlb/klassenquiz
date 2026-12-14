@@ -1,0 +1,205 @@
+{
+ "about": "Zweite Generation (Dez. 2026): Quiz mit topic, lang und Fragetypen; Spiel mit Power-Ups von vor der Rundenregel (puDone als Zähler, kein puLast), unbekannte Teams/Arten werden verworfen.",
+ "quiz": {
+  "id": "qNew",
+  "topic": "Les couleurs",
+  "lang": "fr",
+  "points": [
+   100,
+   200
+  ],
+  "updated": 1700000000000,
+  "categories": [
+   {
+    "id": "c9",
+    "name": "Couleurs",
+    "items": [
+     {
+      "id": "i9",
+      "q": "Le ciel est…",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "mc",
+      "opts": [
+       {
+        "t": "bleu",
+        "ok": true
+       },
+       {
+        "t": "vert",
+        "ok": false
+       }
+      ],
+      "tf": null
+     },
+     {
+      "id": "i10",
+      "q": "La neige est noire.",
+      "a": "Elle est blanche.",
+      "img": "",
+      "aimg": "",
+      "type": "tf",
+      "opts": [],
+      "tf": false
+     }
+    ]
+   }
+  ]
+ },
+ "game": {
+  "teams": [
+   {
+    "id": "tX",
+    "name": "Xénon"
+   },
+   {
+    "id": "tY",
+    "name": "Yack"
+   }
+  ],
+  "played": {
+   "i9": {
+    "alloc": {
+     "tX": 200,
+     "tY": 0
+    },
+    "at": 1700000000000,
+    "tb": [
+     "tX"
+    ],
+    "base": 100,
+    "sw": "iGone",
+    "sc": "tX",
+    "xt": true,
+    "turn": "tX"
+   }
+  },
+  "pu": {
+   "tY": "turbo",
+   "tZ": "swap",
+   "tX": "bogus"
+  },
+  "puDone": 2,
+  "turbo": [
+   "tX",
+   "tZ"
+  ],
+  "extra": "tY",
+  "seen": [
+   "iGone"
+  ],
+  "swap": {
+   "from": "iGone",
+   "to": "i9",
+   "base": 100,
+   "team": "tX"
+  },
+  "started": true,
+  "turn": "tY"
+ },
+ "expect_quiz": {
+  "id": "qNew",
+  "topic": "Les couleurs",
+  "points": [
+   100,
+   200
+  ],
+  "categories": [
+   {
+    "id": "c9",
+    "name": "Couleurs",
+    "items": [
+     {
+      "id": "i9",
+      "q": "Le ciel est…",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "mc",
+      "opts": [
+       {
+        "t": "bleu",
+        "ok": true
+       },
+       {
+        "t": "vert",
+        "ok": false
+       }
+      ],
+      "tf": null
+     },
+     {
+      "id": "i10",
+      "q": "La neige est noire.",
+      "a": "Elle est blanche.",
+      "img": "",
+      "aimg": "",
+      "type": "tf",
+      "opts": [],
+      "tf": false
+     }
+    ]
+   }
+  ],
+  "updated": 1700000000000,
+  "lang": "fr"
+ },
+ "expect_game": {
+  "teams": [
+   {
+    "id": "tX",
+    "name": "Xénon",
+    "adjust": 0
+   },
+   {
+    "id": "tY",
+    "name": "Yack",
+    "adjust": 0
+   }
+  ],
+  "played": {
+   "i9": {
+    "alloc": {
+     "tX": 200,
+     "tY": 0
+    },
+    "at": 1700000000000,
+    "turn": "tX",
+    "tb": [
+     "tX"
+    ],
+    "base": 100,
+    "sw": "iGone",
+    "sc": "tX",
+    "xt": true
+   }
+  },
+  "jokers": [],
+  "finishedShown": false,
+  "decidedShown": false,
+  "ended": false,
+  "pu": {
+   "tY": "turbo"
+  },
+  "puDone": 2,
+  "puLast": 0,
+  "turbo": [
+   "tX"
+  ],
+  "extra": "tY",
+  "seen": [
+   "iGone"
+  ],
+  "swap": {
+   "from": "iGone",
+   "to": "i9",
+   "base": 100,
+   "team": "tX"
+  },
+  "second": null,
+  "started": true,
+  "turnSet": false,
+  "turn": "tY"
+ }
+}

@@ -1,6 +1,9 @@
 // ------------------------------------------------------------ teacher key
 // Teacher key: the same entries on screen and on paper. Print uses lines and text colour only (little ink).
-function keyEntry(it, r) {
+// B2 (Dec 2026): while a game runs, the key on screen covers the solutions of open questions (the class may see the screen);
+// tapping one shows it, "Alle Lösungen zeigen" shows all. Paper, PDF and the phone file always show everything.
+function keyVeiled() { return game.started && !game.ended && !isComplete(); }
+function keyEntry(it, r, veil) {
   const tags = [];
   if (it.type === 'mc') tags.push(t('typeMC')); else if (it.type === 'tf') tags.push(t('typeTF'));
   if (isJoker(it.id)) tags.push('★ ' + t('jokerTag', { factor: JOKER_FACTOR }));
@@ -22,10 +25,17 @@ function keyEntry(it, r) {
       tags.length ? h('div', { class: 'k-tags' }, tags.join(' · ')) : null,
       h('p', { class: 'k-question' + (it.q.trim() ? '' : ' empty') }, it.q.trim() ? fx(it.q) : '—'),
       it.img ? h('img', { src: it.img, alt: '' }) : null,
-      sol));
+      veil && !game.played[it.id] ? veiled(sol) : sol));
 }
+function veiled(sol) {
+  sol.setAttribute('inert', ''); sol.setAttribute('aria-hidden', 'true');
+  const box = h('div', { class: 'k-veil' }, sol);
+  box.append(h('button', { class: 'k-reveal', onclick: () => unveil(box) }, icon('eye'), t('keyReveal')));
+  return box;
+}
+function unveil(box) { const sol = box.querySelector('.k-sol'); sol.removeAttribute('inert'); sol.removeAttribute('aria-hidden'); box.classList.remove('k-veil'); const b = box.querySelector('.k-reveal'); if (b) b.remove(); }
 function buildKeys() {
-  const kl = $('keylist'), pr = $('printable'); kl.replaceChildren(); pr.replaceChildren();
+  const kl = $('keylist'), pr = $('printable'), veil = keyVeiled(); kl.replaceChildren(); pr.replaceChildren();
   const jokerTxt = settings.jokers && game.jokers.length ? tn('jokerKeyInfo', game.jokers.length, { factor: JOKER_FACTOR }) : t('noJokers');
   const date = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
   pr.append(h('header', { class: 'k-head' },
@@ -35,10 +45,13 @@ function buildKeys() {
   quiz.categories.forEach((c, ci) => {
     const head = () => h('h2', { class: 'k-cat' }, h('span', { class: 'k-catno' }, String(ci + 1)), h('span', null, c.name.trim() || '—'));
     const screen = h('section', { class: 'k-section' }, head()), paper = h('section', { class: 'k-section' }, head());
-    c.items.forEach((it, r) => { screen.append(keyEntry(it, r)); paper.append(keyEntry(it, r)); });
+    c.items.forEach((it, r) => { screen.append(keyEntry(it, r, veil)); paper.append(keyEntry(it, r)); });
     kl.append(screen); pr.append(paper);
   });
+  const all = $('revealAllBtn'); all.classList.toggle('hidden', !kl.querySelector('.k-veil'));
+  $('teacherHintText').textContent = all.classList.contains('hidden') ? t('teacherHint') : t('teacherHintVeiled');
 }
+function unveilAll() { $('keylist').querySelectorAll('.k-veil').forEach(unveil); $('revealAllBtn').classList.add('hidden'); $('teacherHintText').textContent = t('teacherHint'); }
 // The key as a file for the teacher's phone (AirDrop, mail, messages): answers in hand while the projector shows the game.
 // Plain HTML without scripts and with the paper layout, so it also opens in the Files preview on an iPhone.
 const KEY_FILE_CSS = ':root{color-scheme:only light}body{margin:0;background:#fff;color:#000;-webkit-text-size-adjust:100%}' +

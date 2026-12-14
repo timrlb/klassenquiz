@@ -24,4 +24,11 @@
 .k-sol-label .ico{width:15px;height:15px}
 .k-ans{font-size:16px;font-weight:850;color:var(--ink);line-height:1.4;white-space:pre-line}
 .k-note{font-size:14px;color:var(--ink2);line-height:1.45;white-space:pre-line}
+/* B2: solutions covered while a game runs (key on screen, pencil on the question card); tap shows them */
+.k-veil,.qe-veil{position:relative}
+.k-veil>.k-sol,.qe-veil>.qe-veil-in{filter:blur(10px);opacity:.55;user-select:none;-webkit-user-select:none;pointer-events:none}
+.k-veil>.k-sol{min-height:52px}
+.k-reveal{position:absolute;inset:0;margin:auto;width:max-content;height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;background:#fff;color:var(--g2);font-weight:800;font-size:15px;box-shadow:0 0 0 1.5px #c2cbf7,var(--sh1)}
+.k-reveal .ico{width:19px;height:19px}
+@media(hover:hover){.k-reveal:hover{background:var(--tint)}}
 

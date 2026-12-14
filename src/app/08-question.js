@@ -182,7 +182,7 @@ function record(alloc) {
   const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
-  undoState = { game, id, prev, turn: game.turn, finishedShown: game.finishedShown, decidedShown: game.decidedShown, ended: game.ended, lastLeaderId, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null, pu: puSnapshot() };
+  undoState = { kind: 'award', snap: gameSnapshot(), id, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
   let keepTurn = false;
   // A correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
   if (prev) game.played[id] = Object.assign({}, prev, { alloc });
@@ -240,19 +240,29 @@ function showSnack(label) {
 }
 function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; snackLabel = null; }
 function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
+// Undo (D2, Dec 2026): a copy of the whole game before the change, written back in place (other code keeps its reference to
+// `game`). New fields of the game are covered automatically. Team names typed in the meantime stay.
+function gameSnapshot() { return { game, data: clone(game), lastLeaderId }; }
+function restoreGame(s) {
+  const names = new Map(game.teams.map(tm => [tm.id, tm.name]));
+  Object.keys(game).forEach(k => { delete game[k]; });
+  Object.assign(game, clone(s.data));
+  game.teams.forEach(tm => { if (names.has(tm.id)) tm.name = names.get(tm.id); });
+  lastLeaderId = s.lastLeaderId;
+}
+// Changes that the copy must not overwrite (teams added or removed, totals typed in) end the undo window.
+function dropUndo() { if (undoState) hideSnack(); }
 function undo() {
   const u = undoState; hideSnack();
-  if (!u || u.game !== game || !itemIndex.has(u.id)) return;
+  if (!u || u.snap.game !== game || (u.id && !itemIndex.has(u.id))) return;
   clearFollowUps(); stopRoll();
   if (modalClose) modalCancel();
   hideResults(); hideBanner();
-  if (u.prev) game.played[u.id] = u.prev; else delete game.played[u.id];
-  puRestore(u.pu); puHidden = []; cancelPuReveal();
-  game.turn = u.turn; game.finishedShown = u.finishedShown; game.decidedShown = u.decidedShown; game.ended = u.ended;
-  lastLeaderId = u.lastLeaderId;
+  restoreGame(u.snap); puFitMode(game); puHidden = []; cancelPuReveal();
   markGame(); flush();
-  renderBoard(); renderTeams();
   Sound.play('undo');
+  if (u.kind === 'reset') { closeQuestion(); shownScores.clear(); renderAll(); return; }
+  renderBoard(); renderTeams();
   // Back to the answer side, so the points can be given again straight away.
   qTiming = u.timing;
   openQuestion(u.id, null, true, true);

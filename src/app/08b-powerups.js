@@ -33,7 +33,7 @@ function puEmblem(kind, cls) {
 }
 const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
 // Saved games without power-ups (older versions) simply start without any.
 function readPowerUps(raw, g) {
   clearPowerUps(g);
@@ -46,6 +46,9 @@ function readPowerUps(raw, g) {
   if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
   const sw = raw.swap;
   if (sw && typeof sw.from === 'string' && typeof sw.to === 'string' && Number.isSafeInteger(sw.base) && sw.base > 0) g.swap = { from: sw.from, to: sw.to, base: sw.base, team: typeof sw.team === 'string' ? sw.team : null };
+  // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
+  const sc = raw.second;
+  if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
   cleanPowerUps(g);
 }
 // Power-ups of teams that no longer exist are dropped.
@@ -54,6 +57,7 @@ function cleanPowerUps(g) {
   for (const k of Object.keys(g.pu)) if (!ids.has(k)) delete g.pu[k];
   g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
   if (g.extra && !ids.has(g.extra)) g.extra = null;
+  if (g.second && !ids.has(g.second.team)) g.second = null;
 }
 function puName(kind) { return tg(PU[kind].name); }
 // What a power-up does, in the current mode: with one team on turn the turbo doubles the question for every team that answers
@@ -250,7 +254,7 @@ function puPick(pool, tm) {
   Object.keys(game.pu).forEach(t => add(game.pu[t], t));
   game.turbo.forEach(t => add('turbo', t)); if (game.extra) add('extra', game.extra);
   if (game.swap) add('swap', game.swap.team);
-  if (secondUsed) add('second', secondUsed.team);
+  if (game.second) add('second', game.second.team);
   Object.keys(game.played).forEach(id => {
     const e = game.played[id]; if (!e) return;
     (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
@@ -313,7 +317,6 @@ function takeBackPowerUp(tm) {
   if (p.kind === 'turbo') game.turbo = game.turbo.filter(x => x !== tm.id); else game.extra = null;
   game.pu[tm.id] = p.kind; markGame(); flush(); renderTeams(); Sound.play('undo');
 }
-let secondUsed = null;
 function usePowerUp(tm, kind) {
   if (game.pu[tm.id] !== kind || !puUsable(tm, kind).ok) return;
   delete game.pu[tm.id];
@@ -323,8 +326,8 @@ function usePowerUp(tm, kind) {
   else if (kind === 'extra') game.extra = tm.id;
   else if (kind === 'second') {
     // The countdown starts again once the animation is over.
-    secondUsed = { id: activeItem, team: tm.id }; stopTimer();
-    next = () => { if (secondUsed && activeItem === secondUsed.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
+    game.second = { id: activeItem, team: tm.id }; stopTimer();
+    next = () => { if (game.second && activeItem === game.second.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
   }
   markGame(); flush(); renderTeams(); renderPuCard();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
@@ -351,16 +354,14 @@ function puRecord(id, e) {
   if (game.swap && game.swap.to === id) { e.base = game.swap.base; e.sw = game.swap.from; }
   game.swap = null; // a swap ends with the next answer, whichever question it was
   game.seen = game.seen.filter(x => x !== id);
-  if (secondUsed && secondUsed.id === id) e.sc = secondUsed.team;
-  secondUsed = null;
+  if (game.second && game.second.id === id) e.sc = game.second.team;
+  game.second = null;
 }
 // Extra turn: the team that switched it on stays on turn once.
 function puKeepsTurn(e) {
   if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
   game.extra = null; e.xt = true; return true;
 }
-function puSnapshot() { return { pu: clone(game.pu), puDone: game.puDone, puLast: game.puLast, turbo: game.turbo.slice(), extra: game.extra, seen: game.seen.slice(), swap: game.swap ? clone(game.swap) : null, second: secondUsed }; }
-function puRestore(s) { game.pu = s.pu; game.puDone = s.puDone; game.puLast = s.puLast; game.turbo = s.turbo; game.extra = s.extra; game.seen = s.seen; game.swap = s.swap; secondUsed = s.second; puFitMode(game); }
 
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement

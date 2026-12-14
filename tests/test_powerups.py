@@ -236,8 +236,9 @@ async def main():
         await pg.screenshot(path=SH + '07b_second_reveal.png')
         check(errors, 'second chance animation over the card', await reveal('second'))
         check(errors, 'second chance used: button gone, power-up gone', await pg.locator('#puAction .qpu-act').count() == 0 and await pg.evaluate('__cq.game.pu') == {})
+        check(errors, 'second chance kept in the saved game until the answer', await pg.evaluate('__cq.game.second') == {'id': q5, 'team': t1})
         await pg.click('#revealBtn'); await wait(700); await award('Team 1')
-        check(errors, 'second chance recorded with the answer', await pg.evaluate('(id) => __cq.game.played[id].sc', q5) == t1)
+        check(errors, 'second chance recorded with the answer', await pg.evaluate('(id) => __cq.game.played[id].sc', q5) == t1 and await pg.evaluate('__cq.game.second') is None)
 
         # ------------------------------------------------------------ swap: same row first; the first question stays open and is marked
         await pg.evaluate('(t) => { __cq.game.turn = t; __cq.game.pu[t] = "swap"; __cq.render(); }', t2)

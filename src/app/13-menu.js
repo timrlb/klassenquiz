@@ -57,6 +57,7 @@ const PAGES = {
   home() {
     const body = h('div');
     if (Store.mode === 'memory') body.append(h('div', { class: 'warn' }, t('noStorage')));
+    else if (Store.fellBack) body.append(h('div', { class: 'warn' }, t('storageFallbackMenu')));
     body.append(section(t('secQuiz'), quizName(quiz), [
       mitem('edit', t('editQuiz'), filledCount(quiz) + '/' + itemIndex.size, () => drawer.push('edit')),
       mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes'))
@@ -71,8 +72,8 @@ const PAGES = {
       mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
-    body.append(h('button', { class: 'newgame-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
     body.append(h('p', { class: 'foot-note' }, t('autosave')));
+    body.append(h('button', { class: 'reset-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
     return { title: t('menu'), body };
   },
 
@@ -93,7 +94,7 @@ const PAGES = {
     wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
     wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
     const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
-    const els = new Map(), counters = new Map(); let openId = null;
+    const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
     const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
     function summary(it, r) {
       const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
@@ -182,9 +183,17 @@ const PAGES = {
         drawTf();
         ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
       } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
+      let ans = ansSecs;
+      if (veilId === it.id) {
+        const inner = h('div', { class: 'qe-veil-in', inert: '', 'aria-hidden': 'true' }, ...ansSecs);
+        const box = h('div', { class: 'qe-veil' }, inner);
+        box.append(h('button', { type: 'button', class: 'k-reveal', onclick: () => { veilId = null; box.classList.remove('qe-veil'); inner.removeAttribute('inert'); inner.removeAttribute('aria-hidden'); box.lastChild.remove(); } }, icon('eye'), t('keyReveal')));
+        ans = [box];
+      }
       const card = h('div', { class: 'qe-card' }, bar,
         sec(t('questionLabel'), [rest(q, LIMITS.q)], q, pics.img.view),
-        ...ansSecs, prev);
+        ...ans, prev);
       // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
       card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
       card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
@@ -254,7 +263,7 @@ const PAGES = {
         onchange: e => {
           const v = Number(e.target.value);
           if (e.target.value.trim() === '' || !Number.isSafeInteger(v)) { e.target.value = String(teamScore(tm)); toast(t('wholeNumbers')); return; }
-          tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
+          dropUndo(); tm.adjust = v - awardedTo(tm.id); markGame(); renderTeams();
         } });
       list.append(h('div', { class: 'rowedit' },
         h('input', { class: 'inp team-inp', style: teamVars(tm), value: tm.name, maxlength: String(Math.max(LIMITS.team, tm.name.length)), 'aria-label': t('teamName'), oninput: e => { tm.name = e.target.value.slice(0, 35) || tg('teamN', { n: i + 1 }); markGame(); renderTeams(); } }),
@@ -264,7 +273,7 @@ const PAGES = {
     const body = h('div', null,
       h('div', { class: 'colheads' }, h('span', null, t('teamName')), h('span', null, t('pointsWord'))),
       list,
-      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
+      addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { dropUndo(); game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
       h('p', { class: 'hint', style: 'margin-top:16px' }, t('turnHint')),
       h('p', { class: 'hint' }, t('teamsHint')));
     return { title: t('teamsScores'), body };
@@ -483,7 +492,7 @@ async function deleteTeam(tm) {
   if (game.teams.length <= 1) return;
   const sc = teamScore(tm);
   if (sc !== 0 && !(await uiConfirm(t('deleteTeamConfirm', { name: tm.name, score: sc }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
-  game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); cleanPowerUps(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
+  dropUndo(); game.teams = game.teams.filter(x => x !== tm); ensureTurn(game); cleanPowerUps(game); markGame(); renderTeams(); renderBoard(); drawer.refresh();
 }
 // Changing a quiz's language also renames teams that still carry a default name ("Team 2" -> "Equipo 2").
 function setGameLang(l) {

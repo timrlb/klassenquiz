@@ -3,8 +3,11 @@
 async function newGameFlow() {
   if (!(await uiConfirm(t('newGameConfirm'), { title: t('startNewGame'), ok: t('newGameOk') }))) return;
   hideSnack(); clearFollowUps(); stopRoll();
+  const snap = game.started || Object.keys(game.played).length || game.teams.some(tm => tm.adjust) ? gameSnapshot() : null;
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll();
+  // B6: a reset can be taken back for 5 seconds, like points.
+  if (snap) { undoState = { kind: 'reset', snap }; showSnack(() => tg('snackReset')); }
 }
 // "Spiel starten": the board comes to life and the starting team is drawn.
 function startGame() {
@@ -28,7 +31,7 @@ function openScoreEditor() {
       const inputs = [...list.querySelectorAll('input')]; const vals = inputs.map(x => Number(x.value));
       if (inputs.some((x, i) => x.value.trim() === '' || !Number.isSafeInteger(vals[i]))) { toast(t('wholeNumbers')); return false; }
       inputs.forEach((x, i) => { const tm = game.teams.find(z => z.id === x.dataset.team); if (tm) tm.adjust = vals[i] - awardedTo(tm.id); });
-      markGame(); flush(); renderTeams(); resetLead(); toast(t('scoresSaved'));
+      dropUndo(); markGame(); flush(); renderTeams(); resetLead(); toast(t('scoresSaved'));
     } }]
   });
 }
