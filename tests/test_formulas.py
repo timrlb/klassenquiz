@@ -36,12 +36,12 @@ async def main():
         # Table import: | inside formulas and code in a Markdown table, ; inside formulas and code between options, a cell with <br>
         md = ('| Kategorie | Punkte | Typ | Frage | Antwort |\n|---|---|---|---|---|\n'
               '| Mathe | 100 | offen | Was ist \\(|-3|\\)? | \\(3\\) |\n'
-              '| Mathe | 200 | mc | Welcher Term? | *\\(a\;b\\); \\(x;y\\); `int x = 1;`; d |\n'
+              '| Mathe | 200 | mc | Welcher Term? | *\\(a\\;b\\); \\(x;y\\); `int x = 1;`; d |\n'
               '| Info | 100 | offen | Ausgabe?<br>```python<br>if a or b:<br>    print(1)<br>``` | `1` |\n'
               '| Info | 200 | offen | Was macht `a || b`? | oder &amp; mehr |\n')
         r = await pg.evaluate('(t) => { const p = __cq.parseTable(t); return p && p.cats.map(c => [...c.byPts.values()].map(i => i.type === "mc" ? i.opts.map(o => (o.ok ? "*" : "") + o.t).join(" ~ ") : i.q + " => " + i.a)); }', md)
         check(errors, 'markdown: | inside a formula', r and r[0][0] == 'Was ist \\(|-3|\\)? => \\(3\\)', r)
-        check(errors, 'options: ; inside formulas and code', r and r[0][1] == '*\\(a\;b\\) ~ \\(x;y\\) ~ `int x = 1;` ~ d', r)
+        check(errors, 'options: ; inside formulas and code', r and r[0][1] == '*\\(a\\;b\\) ~ \\(x;y\\) ~ `int x = 1;` ~ d', r)
         check(errors, 'markdown: code block with <br> and indentation', r and r[1][0] == 'Ausgabe?\n```python\nif a or b:\n    print(1)\n``` => `1`', r)
         check(errors, 'markdown: | inside code, entities', r and r[1][1] == 'Was macht `a || b`? => oder & mehr', r)
         html = ('<table><tr><th>Kategorie</th><th>Punkte</th><th>Frage</th><th>Antwort</th></tr><tr><td>Mathe</td><td>100</td>'
