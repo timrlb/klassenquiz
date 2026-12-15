@@ -55,13 +55,6 @@ function banner(tm, text, ic, ms) {
   clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
 function hideBanner() { clearTimeout(banner.tm); $('leadBanner').classList.remove('show'); document.body.classList.remove('banner-on'); }
-// Returns true when it showed the "new leader" banner.
-function checkLead() {
-  const lead = leaders(), id = lead.length === 1 ? lead[0].id : null, shown = !!id && id !== lastLeaderId;
-  if (shown) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
-  if (lead.length) lastLeaderId = id;
-  return shown;
-}
 function resetLead() { const lead = leaders(); lastLeaderId = lead.length === 1 ? lead[0].id : null; }
 
 let revealTimer = null, revealNext = null;
@@ -72,16 +65,15 @@ function showJokerReveal(next) {
   revealNext = next; ov.classList.add('visible');
   spawnConfetti($('jokerRevealConfetti'), 26);
   Sound.play('tease');
-  clearTimeout(revealTimer); revealTimer = setTimeout(finishJokerReveal, 1700);
+  Flow.clear(revealTimer); revealTimer = Flow.after('joker', 1700, finishJokerReveal);
 }
 function finishJokerReveal() {
-  clearTimeout(revealTimer); const ov = $('jokerReveal'); if (!ov.classList.contains('visible')) return;
+  Flow.clear(revealTimer); revealTimer = null; if (!layerOpen('joker')) return; const ov = $('jokerReveal');
   ov.classList.remove('visible'); $('jokerRevealConfetti').replaceChildren();
   const n = revealNext; revealNext = null; if (n) n();
 }
-let podiumTimers = [];
 function showResults() {
-  podiumTimers.forEach(clearTimeout); podiumTimers = [];
+  Flow.cancel('podium');
   const complete = isComplete() || game.ended;
   const entries = game.teams.map(tm => ({ team: tm, score: teamScore(tm) })).sort((a, b) => b.score - a.score);
   entries.forEach(e => { e.rank = 1 + entries.filter(x => x.score > e.score).length; });
@@ -112,15 +104,15 @@ function showResults() {
   $('resultsStats').replaceChildren(...statEls);
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
-  const showStats = delay => statEls.forEach((el, i) => podiumTimers.push(setTimeout(() => el.classList.add('in'), delay + i * 260)));
+  const showStats = delay => statEls.forEach((el, i) => Flow.after('podium', delay + i * 260, () => el.classList.add('in')));
   if (complete) {
     // Build the podium from third place up, with a drum roll before the winner.
     const order = pods.slice().sort((a, b) => b.e.rank - a.e.rank), lastDelay = 400 + (order.length - 1) * 750;
     Sound.play('drumroll', lastDelay / 1000);
-    order.forEach((p, i) => podiumTimers.push(setTimeout(() => {
+    order.forEach((p, i) => Flow.after('podium', 400 + i * 750, () => {
       p.el.classList.add('in'); countUp(p.se, 0, p.e.score, 900);
       if (i === order.length - 1) { spawnConfetti($('resultsConfetti'), 48); Sound.play('fanfare'); }
-    }, 400 + i * 750)));
+    }));
     showStats(lastDelay + 1400);
   } else { pods.forEach(p => { p.el.classList.add('in'); p.se.textContent = String(p.e.score); }); statEls.forEach(el => el.classList.add('in')); }
 }
@@ -185,5 +177,5 @@ function highlights(entries) {
   if (pick.length < 3 && times.length >= 3) { const min = Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60000)); pick.push({ ic: 'clock', tm: null, title: tg('statTimeT'), text: tg('statTimeX', { n: plays.length, m: min }) }); }
   return pick;
 }
-function hideResults() { podiumTimers.forEach(clearTimeout); podiumTimers = []; $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+function hideResults() { Flow.cancel('podium'); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 

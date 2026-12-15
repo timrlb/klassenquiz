@@ -1,12 +1,9 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'ai_quiz_'
 errors = []
-async def _started(pg):
-    await pg.wait_for_function('document.body.classList.contains("ready")')
-    if await pg.evaluate("window.__cq && !__cq.game.started && (__cq.startGame(), true)"):
-        await pg.wait_for_timeout(4300)
+async def _started(pg): await start_game(pg)
 ANSWER = """| Kategorie | Punkte | Typ | Frage | Antwort |
 |---|---|---|---|---|
 | Animals | 100 | open | What do bees make? | Honey |

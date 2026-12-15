@@ -1,12 +1,9 @@
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, FRAME_JS
+from _common import URL, SHOTS, CHROME, check, FRAME_JS, start_game, open_tile, idle
 SH = SHOTS + 'scoring_'
 errors = []
-async def _started(pg):
-    await pg.wait_for_function('document.body.classList.contains("ready")')
-    if await pg.evaluate("window.__cq && !__cq.game.started && (__cq.startGame(), true)"):
-        await pg.wait_for_timeout(4300)
+async def _started(pg): await start_game(pg)
 
 async def settle(pg, ms=150): await pg.wait_for_timeout(ms)
 async def main():
@@ -28,7 +25,7 @@ async def main():
         active = lambda: pg.evaluate('__cq.game.teams.findIndex(t=>t.id===__cq.game.turn)')
         shown = lambda: pg.locator('.team-score').all_inner_texts()
         tiles = pg.locator('.tile')
-        await tiles.nth(normal[0]).click(); await settle(pg, 900); await pg.screenshot(path=SH+'02_front.png')
+        await open_tile(pg, tiles.nth(normal[0])); await pg.screenshot(path=SH+'02_front.png')
         await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'03_back.png')
         a1 = await active()   # the starting team is drawn at random
         await pg.locator('.award-btn').first.click(); await settle(pg, 450); await pg.screenshot(path=SH+'04_fly.png')
@@ -39,9 +36,9 @@ async def main():
         check(errors, 'turn passes to the next team', await active() == 1 - a1)
         check(errors, 'scorebar shows the scores', await shown() == [str(x) for x in s1], await shown())
         # second award to team 2 via main button -> tie, then team 1 none
-        await tiles.nth(normal[1]).click(); await settle(pg, 700); await pg.click('#revealBtn'); await settle(pg, 900)
+        await open_tile(pg, tiles.nth(normal[1])); await pg.click('#revealBtn'); await settle(pg, 900)
         await pg.locator('.achip.neutral').last.click(); await settle(pg, 300); await pg.screenshot(path=SH+'06_custom.png')
-        await pg.locator('#customAward .btn').nth(1).click(); await settle(pg, 2200)
+        await pg.locator('#customAward .btn').nth(1).click(); await idle(pg)
         s2 = await scores(); share = int(val(normal[1]) / 2 + 0.5)
         check(errors, 'split: every team gets half', s2 == [s1[0] + share, s1[1] + share], s2)
         check(errors, 'turn passes on again', await active() == a1)
@@ -61,10 +58,10 @@ async def main():
         check(errors, 'even split: two sections, first team on the left, gap in the middle of the top edge',
               len(top) == 2 and top[0][0] == C0 and top[1][0] == C1 and abs((top[0][2] + top[1][1]) / 2 - f['w'] / 2) < 2 and abs(f['total'][C0] - f['total'][C1]) < 3, f)
         s = await scores(); v = val(normal[2]); small = v // 10
-        await tiles.nth(normal[2]).click(); await settle(pg, 700); await pg.click('#revealBtn'); await settle(pg, 900)
+        await open_tile(pg, tiles.nth(normal[2])); await pg.click('#revealBtn'); await settle(pg, 900)
         await pg.locator('.achip.neutral').last.click(); await settle(pg, 300)
         await pg.locator('#customAward input').nth(0).fill(str(v - small)); await pg.locator('#customAward input').nth(1).fill(str(small))
-        await pg.locator('#customAward .btn.primary').click(); await settle(pg, 2200)
+        await pg.locator('#customAward .btn.primary').click(); await idle(pg)
         check(errors, 'uneven split booked', await scores() == [s[0] + v - small, s[1] + small], await scores())
         f = await frame(normal[2]); share = f['total'].get(C1, 0) / (f['total'].get(C0, 0) + f['total'].get(C1, 0) or 1)
         check(errors, 'uneven split 90/10: sections follow the points, the small one still visible', 0.07 < share < 0.2 and f['total'].get(C1, 0) > 12, share, f)
@@ -93,14 +90,17 @@ async def main():
         if mcIdx in jk: print('mc tile is joker')
         await tiles.nth(mcIdx).click(); await settle(pg, 2600 if mcIdx in jk else 900); await pg.screenshot(path=SH+'14_mc_front.png')
         await pg.click('#revealBtn'); await settle(pg, 1000); await pg.screenshot(path=SH+'15_mc_back.png')
-        await pg.locator('.award-btn').first.click(); await settle(pg, 1800)
+        await pg.locator('.award-btn').first.click(); await idle(pg)
         await tiles.nth(tfIdx).click(); await settle(pg, 2600 if tfIdx in jk else 900); await pg.screenshot(path=SH+'16_tf_front.png')
         await pg.click('#revealBtn'); await settle(pg, 1000); await pg.screenshot(path=SH+'17_tf_back.png')
         await pg.keyboard.press('Escape'); await settle(pg, 300)
         # countdown
-        await pg.evaluate('__cq.settings.timer=15'); 
-        await tiles.nth(normal[5]).click(); await settle(pg, 4000); await pg.screenshot(path=SH+'18_timer.png')
-        await settle(pg, 7500); await pg.screenshot(path=SH+'19_timer_warn.png'); await settle(pg, 4000); await pg.screenshot(path=SH+'20_timer_over.png')
+        # countdown of 8 s (the look is the same for every length): running, last 5 s, over
+        await pg.evaluate('__cq.settings.timer=8')
+        await tiles.nth(normal[5]).click(); await settle(pg, 1800); await pg.screenshot(path=SH+'18_timer.png')
+        await settle(pg, 3000); await pg.screenshot(path=SH+'19_timer_warn.png')
+        await pg.wait_for_selector('#qtimer.t-over', timeout=15000); await pg.screenshot(path=SH+'20_timer_over.png')
+        check(errors, 'countdown runs out', await pg.locator('#qtimer.t-over').count() == 1)
         await pg.keyboard.press('Escape'); await pg.evaluate('__cq.settings.timer=0')
         # teams page and team action
         await pg.locator('.team').nth(1).click(); await settle(pg, 400); await pg.screenshot(path=SH+'21_team_actions.png')
@@ -110,15 +110,16 @@ async def main():
         await pg.screenshot(path=SH+'22_teams_page.png')
         await pg.click('#drawerClose'); await settle(pg, 400)
         # play out (the "decided" message is tested in test_game_flow; here it would pop up at a random moment and block clicks)
-        await pg.evaluate('__cq.game.decidedShown = true')
+        # power-up moments would cover the board for seconds after a round end (they are tested in test_powerups)
+        await pg.evaluate('__cq.game.decidedShown = true; __cq.settings.powerUps = false')
         n = await tiles.count()
         for i in range(n):
             cls = await tiles.nth(i).get_attribute('class')
             if 'used' in cls: continue
-            await tiles.nth(i).click(); await settle(pg, 80)
-            if await pg.locator('#jokerReveal.visible').count(): await pg.locator('#jokerReveal').click(); await settle(pg, 80)
-            await pg.click('#revealBtn'); await settle(pg, 60)
-            await pg.locator('.award-btn').first.click(); await settle(pg, 80)
+            # quick play: the buttons get their click without waiting for the card to stop moving (tapping them is tested above)
+            await open_tile(pg, tiles.nth(i), calm=False)
+            await pg.dispatch_event('#revealBtn', 'click'); await settle(pg, 60)
+            await pg.locator('.award-btn').first.dispatch_event('click'); await settle(pg, 80)
         await settle(pg, 2600); await pg.screenshot(path=SH+'23_podium_mid.png')
         await settle(pg, 2500); await pg.screenshot(path=SH+'24_podium.png')
         s4 = await scores(); total = sum(val(i) for i in range(30))

@@ -29,14 +29,7 @@ function bindStatic() {
   $('resultsOverlay').addEventListener('click', e => { if (e.target === $('resultsOverlay')) hideResults(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (modalClose) { modalCancel(); return; }
-      if ($('lightbox').classList.contains('active')) { hide($('lightbox')); return; }
-      if ($('jokerReveal').classList.contains('visible')) { finishJokerReveal(); return; }
-      if ($('puReveal').classList.contains('visible')) { finishPuReveal(); return; }
-      if ($('resultsOverlay').classList.contains('visible')) { hideResults(); return; }
-      if ($('quizOverlay').classList.contains('active')) { closeQuestion(); return; }
-      if ($('teacherOverlay').classList.contains('active')) { hide($('teacherOverlay')); return; }
-      if (drawer.isOpen()) { if (drawer.stack.length > 1) drawer.back(); else drawer.close(); }
+      closeTopLayer();   // the table of layers in 06b-flow.js, topmost first
       return;
     }
     if ((e.key === ' ' || e.key === 'Enter') && activeItem && !modalClose && !drawer.isOpen() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !(e.key === 'Enter' && $('quizOverlay').contains(e.target))) { e.preventDefault(); flipCard(); }
@@ -92,6 +85,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); } };
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();

@@ -1,10 +1,10 @@
-"""Catch-up power-ups: who gets one when (round ends, gap between power-ups, deficit, order from the last team up, light/strong, mode), and each power-up
+"""Catch-up power-ups (the big moment in a real game: test_powerups_show.py): who gets one when (round ends, gap between power-ups, deficit, order from the last team up, light/strong, mode), and each power-up
 in the game: Turbo ×2 (doubles, kept on a joker, undo), extra turn, second chance (not for true/false), swap question (same row,
 cheaper row, dearer row at the chosen value, first question stays open and marked), correction, the menu switch and the
 "cannot be caught" message with a turbo."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'powerups_'
 errors = []
 
@@ -118,7 +118,7 @@ async def main():
         await pg.evaluate('''() => { const g = __cq.game; g.teams = g.teams.filter(t => t.id !== 'tC' && t.id !== 'tD'); g.pu = {}; __cq.settings.allAnswer = false; __cq.render(); }''')
         # ------------------------------------------------------------ start a real game; checks off (puDone high) until the last part
         await pg.evaluate('() => { const g = __cq.game; g.played = {}; g.teams.forEach(t => t.adjust = 0); g.pu = {}; g.puDone = 0; }')
-        await pg.evaluate('__cq.startGame()'); await wait(4600)
+        await start_game(pg)
         await pg.evaluate('() => { const g = __cq.game; g.turn = g.teams[0].id; g.puDone = 99; __cq.render(); }')
         jokers = await pg.evaluate('__cq.game.jokers')
         pts = await pg.evaluate('__cq.quiz.points')
@@ -129,8 +129,7 @@ async def main():
         t1 = await pg.evaluate('__cq.game.teams[0].id'); t2 = await pg.evaluate('__cq.game.teams[1].id')
         played = lambda iid: pg.evaluate('(id) => !!__cq.game.played[id]', iid)
         async def open_q(iid, reveal=True):
-            await tile(iid).click(); await wait(1000)
-            if await pg.locator('#jokerReveal.visible').count(): await pg.locator('#jokerReveal').click(); await wait(700)
+            await open_tile(pg, tile(iid))
             if reveal: await pg.click('#revealBtn'); await wait(700)
         async def award(name, ms=2300):
             main = pg.locator('#awardBar .award-btn', has_text=name)
@@ -368,77 +367,6 @@ async def main():
         s1 = await scores()
         check(errors, 'it counts the chosen value', s1[0] - s0[0] == pts[1], [s0, s1])
 
-        # ------------------------------------------------------------ a real catch-up: given after the 4th answer (both teams twice on turn)
-        await pg.evaluate('''() => { const g = __cq.game; g.played = {}; g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.decidedShown = false;
-          g.teams[0].adjust = 0; g.teams[1].adjust = 900; g.turn = g.teams[0].id; __cq.render(); }'''); await wait(300)
-        free = [x for x in plain if x not in await pg.evaluate('__cq.game.jokers')]
-        for i in range(4):
-            await open_q(free[i]); await award('Keine Punkte', 600 if i < 3 else 0)
-            if i == 2: check(errors, 'after 3 answers (round 2 not over): none yet', await pg.evaluate('__cq.game.pu') == {})
-        hidden = await pg.locator('.team[data-team="%s"] .pu-badge' % t1).count() == 0
-        got = await pg.evaluate('(t) => __cq.game.pu[t]', t1)
-        check(errors, 'after the 4th answer: team 1 (3 questions behind) gets a strong one', got in ('turbo', 'extra'), got)
-        check(errors, 'badge waits for the announcement', hidden)
-        # untouched: the moment builds up, the text stays long enough to read, then the coin flies to the team card
-        await pg.wait_for_function("document.getElementById('puReveal').classList.contains('visible')", timeout=6000)
-        await wait(3300)
-        sub = await pg.evaluate("() => { const e = document.getElementById('puRevealSub'); return [document.getElementById('puReveal').classList.contains('visible'), getComputedStyle(e).opacity, e.textContent]; }")
-        check(errors, 'after 3 s the effect is still there to read', sub[0] and sub[1] == '1' and len(sub[2]) > 10, sub)
-        await pg.screenshot(path=SH + '12_given.png')
-        check(errors, 'announced with the big animation', any(x.startswith('pk-' + got + '|') and 'holt auf' in x.lower() for x in await pg.evaluate('window.__rv.splice(0)')))
-        await pg.wait_for_selector('.pur-flyer', state='attached', timeout=6000); await wait(350)
-        await pg.screenshot(path=SH + '13_flight.png')
-        fl = await pg.evaluate('''(t) => { const f = document.querySelector('.pur-flyer'), b = document.querySelector('.team[data-team="' + t + '"] .pu-badge'); return [!!f, !!b && b.classList.contains('incoming')]; }''', t1)
-        check(errors, 'the coin flies to the team card, the badge waits for it', fl == [True, True], fl)
-        await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000); await wait(800)
-        await pg.screenshot(path=SH + '14_badge_landed.png')
-        check(errors, 'then the badge lands on the team card', await pg.locator('.team[data-team="%s"] .pu-badge.pk-%s:not(.incoming)' % (t1, got)).count() == 1)
-        check(errors, 'nothing of the flight is left over', await pg.locator('.pur-flyer, .pur-trail, .pur-land').count() == 0)
-
-        # ------------------------------------------------------------ 4 teams, two far behind: two at one round end, announced one after the other
-        await pg.evaluate('''() => { const g = __cq.game; g.teams.push({ id: 'tC', name: 'Team 3', adjust: 900 }, { id: 'tD', name: 'Team 4', adjust: 900 });
-          g.played = {}; g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.decidedShown = false;
-          g.teams[0].adjust = 0; g.teams[1].adjust = 300; g.turn = g.teams[0].id; __cq.render(); window.__rv = []; }'''); await wait(300)
-        for i in range(4):
-            await open_q(free[i]); await award('Keine Punkte', 600 if i < 3 else 0)
-        got2 = await pg.evaluate('(ts) => ts.map(t => __cq.game.pu[t] || null)', [t1, t2])
-        check(errors, '4 teams: the last two (900 and 600 behind) both get one after the first round', all(got2), got2)
-        check(errors, 'both badges wait for their announcement', await pg.locator('.pu-badge').count() == 0)
-        await pg.wait_for_function("document.getElementById('puReveal').classList.contains('visible')", timeout=6000); await wait(600)
-        await pg.click('#puReveal')   # tap: straight to the flight, then the next one starts
-        await pg.wait_for_function("window.__rv.some(x => x.includes('Team 2'))", timeout=8000); await wait(400)
-        await pg.screenshot(path=SH + '15_second_gift.png')
-        order = []
-        for x in await pg.evaluate('window.__rv.splice(0)'):
-            who = 'Team 1' if 'Team 1' in x else 'Team 2' if 'Team 2' in x else x
-            if not order or order[-1] != who: order.append(who)
-        check(errors, 'announced one after the other: Team 1, then Team 2', order == ['Team 1', 'Team 2'], order)
-        check(errors, 'while Team 2 is announced, Team 1 has its badge and Team 2 not yet', [await pg.locator('.team[data-team="%s"] .pu-badge:not(.incoming)' % t).count() for t in (t1, t2)] == [1, 0])
-        await pg.click('#puReveal'); await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000); await wait(800)
-        check(errors, 'then both badges are on their team cards', [await pg.locator('.team[data-team="%s"] .pu-badge.pk-%s:not(.incoming)' % (t, k)).count() for t, k in zip((t1, t2), got2)] == [1, 1])
-        await pg.screenshot(path=SH + '16_two_badges.png')
-        await ctx.close()
-
-        # ------------------------------------------------------------ "reduce motion" (often on at school PCs): the game's show still plays
-        ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE', reduced_motion='reduce')
-        pg = await ctx.new_page(); wait = pg.wait_for_timeout
-        pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
-        await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(500)
-        check(errors, 'reduced motion is on in this browser', await pg.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'))
-        await pg.evaluate('''() => { const g = __cq.game; g.pu = { [g.teams[0].id]: 'turbo' }; __cq.render();
-          __cq.showPuReveal('turbo', 'Team 1', 'Text zum Lesen', { read: 2000, fly: () => document.querySelector('.team .pu-badge .pu-emb') }); }''')
-        await wait(300)
-        anim = await pg.evaluate('''() => [document.querySelector('.pur-part').getAnimations().length > 0, document.querySelectorAll('#puRevealFx .fx-streak').length > 0,
-          !document.querySelector('.pur-coin')]''')
-        check(errors, 'reduced motion: the rocket still races in, with streaks, no coin', anim == [True, True, True], anim)
-        await pg.wait_for_selector('.pur-flyer', state='attached', timeout=6000)
-        check(errors, 'reduced motion: the rocket still flies to the team', await pg.locator('.pur-flyer svg').count() == 1)
-        await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000)
-        await pg.evaluate("() => document.getElementById('jokerReveal').classList.add('visible')"); await wait(100)
-        check(errors, 'reduced motion: the joker card still flips in', await pg.evaluate("getComputedStyle(document.querySelector('.joker-card')).animationName") != 'none')
-        ui = await pg.evaluate('''() => { const m = document.createElement('div'); m.className = 'modal-box'; document.body.append(m);
-          const r = [getComputedStyle(m).animationName, getComputedStyle(document.querySelector('.drawer')).transitionDuration, getComputedStyle(document.querySelector('.scrim')).transitionDuration]; m.remove(); return r; }''')
-        check(errors, 'reduced motion: dialogs still pop in, menu and backdrop still slide and fade', ui[0] == 'pop-in' and '0.45s' in ui[1] and ui[2] != '0s', ui)
         print('errors', errors)
         await b.close()
 asyncio.run(main())

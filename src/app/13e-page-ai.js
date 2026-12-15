@@ -1,0 +1,94 @@
+// ------------------------------------------------------ menu page "Neues Quiz mit KI" (split from 13-menu.js, D8)
+// The drawer and the other pages are in 13-menu.js; the prompt text and reading the answer table in 12-library.js.
+PAGES.ai = function () {
+  const d = loadAiDraft();
+  const save = () => saveAiDraft(d);
+  const step = (n, label) => h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, h('span', { class: 'stepno' }, String(n)), label));
+  const topic = h('input', { class: 'inp', value: d.topic, maxlength: String(LIMITS.topic), placeholder: t('aiTopicPh'), enterkeyhint: 'next' });
+  const audience = h('input', { class: 'inp', value: d.audience, maxlength: '80', placeholder: t('aiAudiencePh'), enterkeyhint: 'next' });
+  const points = h('input', { class: 'inp', value: d.points, maxlength: '80', inputmode: 'numeric', placeholder: AI_POINTS });
+  const notes = h('textarea', { class: 'inp', rows: 2, maxlength: '400', placeholder: t('aiNotesPh') }); notes.value = d.notes;
+  const langrow = h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') });
+  const drawLangs = () => langrow.replaceChildren(...LANGS.map(l => h('button', { class: 'langbtn' + (l === d.lang ? ' active' : ''), 'aria-pressed': l === d.lang ? 'true' : 'false', title: I18N[l].langSelf,
+    onclick: () => { d.lang = l; save(); drawLangs(); } }, flagImg(l), h('span', null, I18N[l].langSelf))));
+  drawLangs();
+  const catVal = h('div', { class: 'stepper-val', 'aria-live': 'polite' }, String(d.cats));
+  const catMinus = h('button', { class: 'sbtn big', 'aria-label': t('fewer'), onclick: () => setCats(d.cats - 1) }, icon('minus'));
+  const catPlus = h('button', { class: 'sbtn big', 'aria-label': t('more'), onclick: () => setCats(d.cats + 1) }, icon('plus'));
+  function setCats(n) { d.cats = clamp(n, 1, MAX_CATS); catVal.textContent = String(d.cats); catMinus.disabled = d.cats <= 1; catPlus.disabled = d.cats >= MAX_CATS; save(); }
+  setCats(d.cats);
+  const bMixed = h('button', { class: 'segbtn', onclick: () => setMixed(true) }, t('aiTypesMixed'));
+  const bOpen = h('button', { class: 'segbtn', onclick: () => setMixed(false) }, t('aiTypesOpen'));
+  function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
+  setMixed(d.mixed);
+
+  const copyBtn = h('button', { class: 'btn primary wide', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopy'));
+  const copyHint = h('p', { class: 'field-hint ai-hint' });
+  const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
+  function check() {
+    const ok = ready(); copyBtn.disabled = !ok;
+    copyHint.textContent = ok ? t('aiCopyHint') : !aiPointList(d.points).length && d.topic.trim() && d.audience.trim() ? t('aiNeedPoints') : t('aiNeedData');
+  }
+  topic.addEventListener('input', () => { d.topic = topic.value; save(); check(); });
+  audience.addEventListener('input', () => { d.audience = audience.value; save(); check(); });
+  points.addEventListener('input', () => { d.points = points.value; save(); check(); });
+  points.addEventListener('change', () => { const l = aiPointList(points.value); if (l.length) { points.value = d.points = l.join(', '); save(); } });
+  notes.addEventListener('input', () => { d.notes = notes.value; save(); });
+  topic.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); audience.focus(); } });
+  audience.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); audience.blur(); } });
+  check();
+
+  let parsed = null;
+  const ta = h('textarea', { class: 'inp mono ai-paste', rows: 7, placeholder: t('aiPastePh'), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', 'aria-label': t('aiStep3') });
+  ta.value = d.answer;
+  const status = h('div', { class: 'parse-status', 'aria-live': 'polite' });
+  const create = h('button', { class: 'btn primary wide', disabled: true, onclick: () => {
+    if (!parsed || !parsed.count) return;
+    createFromTable(parsed, { topic: d.topic, lang: d.lang });
+    // Class, language and format stay for next time; topic, notes and answer are done.
+    d.topic = ''; d.notes = ''; d.answer = ''; save();
+  } }, icon('check'), t('aiCreate'));
+  function update() {
+    d.answer = ta.value; save();
+    parsed = parseTable(ta.value); status.replaceChildren();
+    if (!ta.value.trim()) { create.disabled = true; return; }
+    if (!parsed || !parsed.count) { status.append(h('span', { class: 'bad' }, t('parseNothing'))); create.disabled = true; return; }
+    status.append(h('span', { class: 'ok' }, '✓ ' + t('parseOk', { cats: parsed.cats.length, rows: parsed.points.length, n: parsed.count })));
+    const notesList = [];
+    if (parsed.empty) notesList.push(t('parseEmpty', { n: parsed.empty }));
+    if (parsed.skipped) notesList.push(t('parseSkipped', { n: parsed.skipped }));
+    if (parsed.dupes) notesList.push(t('parseDupes', { n: parsed.dupes }));
+    if (parsed.truncCats) notesList.push(t('parseTruncCats', { max: MAX_CATS }));
+    if (parsed.truncRows) notesList.push(t('parseTruncRows', { max: MAX_ROWS }));
+    if (notesList.length) status.append(h('ul', null, notesList.map(n => h('li', null, n))));
+    create.disabled = false;
+  }
+  ta.addEventListener('input', update);
+  ta.addEventListener('paste', e => {
+    const html = e.clipboardData && e.clipboardData.getData('text/html');
+    if (html && /<table/i.test(html)) {
+      const tsv = htmlTableToTsv(html);
+      if (tsv) { e.preventDefault(); const s0 = ta.selectionStart, s1 = ta.selectionEnd; ta.value = ta.value.slice(0, s0) + tsv + ta.value.slice(s1); update(); }
+    }
+  });
+  if (d.answer.trim()) update();
+
+  const body = h('div', null,
+    h('p', { class: 'hint' }, t('aiIntro')),
+    step(1, t('aiStep1')),
+    field(t('aiTopic'), topic),
+    field(t('aiAudience'), audience),
+    h('div', { class: 'field' }, h('span', null, t('gameLanguage')), langrow),
+    h('div', { class: 'two-col' },
+      h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
+      field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
+    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg' }, bMixed, bOpen)),
+    field(t('aiNotes'), notes),
+    h('div', { class: 'gap' }),
+    step(2, t('aiStep2')),
+    copyBtn, copyHint,
+    h('div', { class: 'gap' }),
+    step(3, t('aiStep3')),
+    ta, status, create);
+  return { title: t('aiNewQuiz'), body, wide: true };
+};

@@ -62,7 +62,7 @@ async def main():
         await open_key(pg)
         native = await pg.pdf(format='A4', prefer_css_page_size=True)
         native_pages = len(re.findall(rb'/Type\s*/Page[^s]', native))
-        await pg.wait_for_function('window.__shared.length === 0'); await pg.wait_for_timeout(2500)   # made in the background after opening
+        await pg.wait_for_function('__cq.keyPdfReady()', timeout=60000)   # made in the background after opening (waited 2.5 s before D6, too short on a busy machine)
         await pg.click('#printBtn'); await pg.wait_for_timeout(200)
         check(errors, 'home screen app: no print dialog, share sheet right away with a hint', await pg.evaluate('window.__printed') == 0 and await pg.evaluate('window.__shared.length') == 1
               and 'Drucken' in await pg.inner_text('#toast'), await pg.inner_text('#toast'))

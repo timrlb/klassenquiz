@@ -2,7 +2,7 @@
 (B2: teacher key on screen, pencil on the question card)."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'undo_'
 errors = []
 
@@ -16,7 +16,7 @@ GAME = 'JSON.stringify(__cq.game)'
 async def open_free(pg, skip=None):
     f = await pg.evaluate(FREE, skip or [])
     await pg.locator('.tile').nth(f['i']).click()
-    await pg.wait_for_selector('#quizOverlay.active'); await wait(pg, 700)
+    await pg.wait_for_selector('#quizOverlay.active'); await idle(pg)
     return f
 
 async def main():
@@ -26,8 +26,7 @@ async def main():
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)
-        await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")')
-        await pg.evaluate('__cq.startGame()'); await wait(pg, 4300)
+        await pg.goto(URL); await start_game(pg)
 
         # ---------------------------------------------------------------- D2: one answer, undo = exactly the game before
         await pg.evaluate('''() => { const g = __cq.game; g.seen = ['xSeen']; g.puLast = 1; g.pu[g.teams[1].id] = 'turbo'; }''')
@@ -45,7 +44,7 @@ async def main():
         await pg.click('#snackUndo'); await wait(pg, 900)
         check(errors, 'undo keeps a team name typed in the meantime', await pg.evaluate('__cq.game.teams[0].name') == 'Adler')
         check(errors, '... and still removes the points', await pg.evaluate('(id) => !__cq.game.played[id]', f1['id']))
-        await pg.locator('.award-btn').first.click(); await wait(pg, 2600)
+        await pg.locator('.award-btn').first.click(); await idle(pg)
         await pg.evaluate('__cq.flush()')
 
         # ---------------------------------------------------------------- B2: teacher key covers the open solutions

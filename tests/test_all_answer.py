@@ -2,7 +2,7 @@
 correction, turn order, saving, switching off, and highlights without 'Punkteklau' for these questions."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, FRAME_JS
+from _common import URL, SHOTS, CHROME, check, FRAME_JS, start_game, open_tile, idle
 SH = SHOTS + 'all_answer_'
 errors = []
 
@@ -36,7 +36,7 @@ async def main():
         await pg.locator('.startlink', has_text='Spielmodus').click(); await wait(500)
         check(errors, 'start card link opens the mode page', await pg.inner_text('#drawerTitle') == 'Spielmodus & Joker' and await pg.locator('#drawerBody .mitem.mode').count() == 2)
         await pg.click('#drawerClose'); await wait(500)
-        await pg.evaluate('__cq.startGame()'); await wait(4500)
+        await start_game(pg)
 
         info = await pg.evaluate('(()=>{const q=__cq.quiz,cols=q.categories.length;const out=[];q.categories.forEach((c,ci)=>c.items.forEach((it,ri)=>out.push({i:ri*cols+ci,id:it.id,pts:q.points[ri],jk:__cq.game.jokers.includes(it.id)})));return out.sort((a,b)=>a.i-b.i)})()')
         normal = [x for x in info if not x['jk']]; joker = [x for x in info if x['jk']][0]
@@ -44,8 +44,7 @@ async def main():
         t0 = await turn()
 
         async def open_answer(x):
-            await tiles.nth(x['i']).click(); await wait(900)
-            if await pg.locator('#jokerReveal.visible').count(): await pg.locator('#jokerReveal').click(); await wait(400)
+            await open_tile(pg, tiles.nth(x['i']))
             if not await pg.locator('#qcard.flipped').count(): await pg.click('#revealBtn'); await wait(900)
         toggles = pg.locator('#awardBar .award-main.all .award-btn')
         confirm = pg.locator('#awardBar .achip.primary')
@@ -84,27 +83,27 @@ async def main():
         await pg.click('#snackUndo'); await wait(900)
         check(errors, 'undo takes the points back and reopens the answer', await scores() == [v, 0, v] and await pg.locator('#qcard.flipped').count() == 1)
         check(errors, 'after undo nothing is picked', await pg.locator('#awardBar .award-btn.picked').count() == 0)
-        await toggles.nth(1).click(); await confirm.click(); await wait(1800)
+        await toggles.nth(1).click(); await confirm.click(); await idle(pg)
         v2 = x2['pts']
         check(errors, 'second question: only team 2', await scores() == [v, v2, v], await scores())
 
         # correction of question 1: team 2 was right as well
-        await tiles.nth(x1['i']).click(); await wait(900)
+        await open_tile(pg, tiles.nth(x1['i']))
         if not await pg.locator('#qcard.flipped').count(): await pg.click('#revealBtn'); await wait(900)
         check(errors, 'correction starts with the earlier picks', [await toggles.nth(i).get_attribute('aria-pressed') for i in range(3)] == ['true', 'false', 'true'])
-        await toggles.nth(1).click(); await confirm.click(); await wait(1800)
+        await toggles.nth(1).click(); await confirm.click(); await idle(pg)
         check(errors, 'correction adds team 2', await scores() == [v, v2 + v, v], await scores())
         check(errors, 'corrected entry stays "all answer"', await pg.evaluate(f'__cq.game.played["{x1["id"]}"].all === true'))
         check(errors, 'correction does not move the turn', await turn() == (t0 + 2) % 3)
 
         # joker: double for every right team
         s = await scores(); await open_answer(joker)
-        await toggles.nth(0).click(); await toggles.nth(1).click(); await confirm.click(); await wait(2200)
+        await toggles.nth(0).click(); await toggles.nth(1).click(); await confirm.click(); await idle(pg)
         jv = joker['pts'] * 2
         check(errors, 'joker doubles for every right team', await scores() == [s[0] + jv, s[1] + jv, s[2]], await scores(), 'joker', jv)
         # nobody right
         s = await scores(); await open_answer(normal[2])
-        await pg.locator('#awardBar .achip.neutral').first.click(); await wait(1500)
+        await pg.locator('#awardBar .achip.neutral').first.click(); await idle(pg)
         check(errors, '"Keine Punkte" gives nobody points', await scores() == s)
         check(errors, 'four questions: turn moved four times', await turn() == (t0 + 4) % 3)
 
@@ -142,9 +141,8 @@ async def main():
         # phone
         ph = await (await b.new_context(viewport={'width': 390, 'height': 844}, locale='de-DE', device_scale_factor=2)).new_page()
         await ph.goto(URL); await ph.wait_for_function('document.body.classList.contains("ready")')
-        await ph.evaluate('__cq.settings.timer=0; __cq.settings.allAnswer=true; __cq.startGame()'); await ph.wait_for_timeout(4500)
-        await ph.locator('.tile').nth(normal[0]['i']).click(); await ph.wait_for_timeout(900)
-        if await ph.locator('#jokerReveal.visible').count(): await ph.locator('#jokerReveal').click(); await ph.wait_for_timeout(400)
+        await ph.evaluate('__cq.settings.timer=0; __cq.settings.allAnswer=true; __cq.startGame()'); await ph.wait_for_function('!document.querySelector("#board .startcard")'); await idle(ph)
+        await open_tile(ph, ph.locator('.tile').nth(normal[0]['i']))
         await ph.click('#revealBtn'); await ph.wait_for_timeout(900); await ph.locator('#awardBar .award-btn').first.click(); await ph.wait_for_timeout(300)
         await ph.screenshot(path=SH + '05_phone.png')
         check(errors, 'phone: no sideways scrolling', await ph.evaluate('document.documentElement.scrollWidth') <= 390)

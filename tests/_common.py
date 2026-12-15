@@ -20,3 +20,28 @@ FRAME_JS = '''(el) => { const bg = el.style.getPropertyValue('--back'), w = el.o
     const runs = []; for (let i = 0; i + 1 < stops.length; i++) if (stops[i][0] !== 'transparent' && stops[i][0] === stops[i + 1][0] && stops[i + 1][1] > stops[i][1]) runs.push([stops[i][0], stops[i][1], stops[i + 1][1]]);
     edges[m[3]] = runs; runs.forEach(r => total[r[0]] = (total[r[0]] || 0) + r[2] - r[1]); }
   return { w, h, rad: parseFloat(getComputedStyle(el).borderTopLeftRadius), edges, total }; }'''
+
+# D6 (Etappe 4, Dec 2026): wait for the app instead of fixed times. __cq.idle() is true when the screen is calm: nothing
+# scheduled in the flow (messages after an award, roulette, podium, joker and power-up moments), no flying points, no
+# finite animation running. Waiting for it is as fast as the app on a quiet machine and still right on a busy one.
+# Calm for 100 ms on end, so a callback that runs right after an animation (e.g. the next step) is not missed.
+IDLE_JS = '''(() => { const t = performance.now(); if (!(window.__cq && __cq.idle())) { window.__calm = 0; return false; }
+  window.__calm = window.__calm || t; return t - window.__calm >= 100; })()'''
+async def idle(pg, timeout=30000):
+    await pg.evaluate('window.__calm = 0')
+    await pg.wait_for_function(IDLE_JS, timeout=timeout)
+
+async def start_game(pg):
+    """Waits for the app, starts the game if it is not running and waits until "who starts?" is over."""
+    await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000)
+    if await pg.evaluate("window.__cq && !__cq.game.started && (__cq.startGame(), true)"):
+        await pg.wait_for_function('!document.querySelector("#board .startcard")', timeout=30000)
+        await idle(pg)
+
+async def open_tile(pg, tile, calm=True, timeout=30000):
+    """Taps a field and waits until its question card is open (a joker plays its moment first, it is not tapped away:
+    tapping it while it closes by itself made tests fail under load). calm: also until everything else is over (messages
+    and power-up moments of the last answer); False for quick play, where the next answer cuts those short anyway."""
+    await tile.click()
+    await pg.wait_for_function('!!document.querySelector("#quizOverlay.active")', timeout=timeout)
+    if calm: await idle(pg, timeout)

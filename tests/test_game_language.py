@@ -3,7 +3,7 @@ power-up badges, question card, start screen), the menu stays German, and nothin
 fields, jokers, power-ups, whose turn it is), also after a reload."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'game_language_'
 errors = []
 NAMES = {'de': 'Deutsch', 'en': 'English', 'fr': 'Français', 'es': 'Español'}
@@ -50,7 +50,7 @@ async def main():
         await switch('de')
 
         # A game in progress: three answers with points, a held power-up and an armed turbo, one team renamed
-        await pg.evaluate('__cq.startGame()'); await wait(4500)
+        await start_game(pg)
         for k in range(3):
             await open_free(4)
             await pg.click('#revealBtn'); await wait(600)

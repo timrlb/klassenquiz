@@ -1,12 +1,9 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'game_flow_'
 errors = []
-async def _started(pg):
-    await pg.wait_for_function('document.body.classList.contains("ready")')
-    if await pg.evaluate("window.__cq && !__cq.game.started && (__cq.startGame(), true)"):
-        await pg.wait_for_timeout(4300)
+async def _started(pg): await start_game(pg)
 
 async def settle(pg, ms=150): await pg.wait_for_timeout(ms)
 async def scores(pg): return await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
@@ -18,7 +15,7 @@ async def main():
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type in ('error','warning') and '404' not in m.text else None)
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         await pg.goto(URL); await _started(pg)
-        await settle(pg, 1600); await pg.screenshot(path=SH+'01_board.png')
+        await settle(pg, 300); await pg.screenshot(path=SH+'01_board.png')
         # three teams for a nicer test
         await pg.click('#menuBtn'); await settle(pg, 400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await settle(pg, 400)
         await pg.locator('#drawerBody .addbtn').first.click(); await settle(pg, 300)
@@ -30,19 +27,20 @@ async def main():
         tiles = pg.locator('.tile')
         await settle(pg, 600); await pg.screenshot(path=SH+'02_board3.png')
         # front & back spacing
-        await tiles.nth(normal[0]).click(); await settle(pg, 1300); await pg.screenshot(path=SH+'03_front.png')
+        await open_tile(pg, tiles.nth(normal[0])); await pg.screenshot(path=SH+'03_front.png')
         await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'04_back.png')
         turn0 = await pg.evaluate('__cq.game.turn'); s0 = await scores(pg)
-        await pg.locator('.award-btn').first.click(); await settle(pg, 600); await pg.screenshot(path=SH+'05_snack.png')
+        # the undo bar stays 5 s: tap it straight away (a screenshot first made this fail on a busy machine)
+        await pg.locator('.award-btn').first.click(); await pg.wait_for_selector('#snack.show', timeout=3000)
         check(errors, 'undo bar appears', await pg.locator('#snack.show').count() == 1, await pg.inner_text('#snackText'))
-        await pg.click('#snackUndo'); await settle(pg, 900)
+        await pg.click('#snackUndo'); await idle(pg)
         check(errors, 'undo restores the scores', await scores(pg) == s0, await scores(pg), 'was', s0)
         check(errors, 'undo restores the turn', await pg.evaluate('__cq.game.turn') == turn0)
         check(errors, 'undo reopens the answer side', await pg.locator('#quizOverlay.active').count() == 1 and await pg.locator('#qcard.flipped').count() == 1)
         check(errors, 'undo removes the played entry', await pg.evaluate('Object.keys(__cq.game.played).length') == 0)
         await pg.screenshot(path=SH+'06_after_undo.png')
         # give to another team via chip
-        await pg.locator('.achip:not(.neutral)').first.click(); await settle(pg, 2200)
+        await pg.locator('.achip:not(.neutral)').first.click(); await idle(pg)
         s1 = await scores(pg); e1 = await pg.evaluate('Object.values(__cq.game.played)[0]')
         ti = await pg.evaluate('id=>__cq.game.teams.findIndex(t=>t.id===id)', turn0)
         pts0 = await pg.evaluate(f'__cq.quiz.points[{normal[0] // 6}]')
@@ -53,21 +51,24 @@ async def main():
         await pg.evaluate('''(()=>{const it=__cq.quiz.categories[1].items[0];it.type='mc';it.q='Welches Verkehrsmittel fährt auf Schienen?';it.opts=[{t:'Bus',ok:false},{t:'Straßenbahn',ok:true},{t:'Fähre',ok:false},{t:'Fahrrad',ok:false}];})()''')
         idx = 1
         if idx in jk: print('mc tile is joker')
-        await tiles.nth(idx).click(); await settle(pg, 2600 if idx in jk else 1200); await pg.screenshot(path=SH+'08_mc_front.png')
+        await open_tile(pg, tiles.nth(idx)); await pg.screenshot(path=SH+'08_mc_front.png')
         await settle(pg, 300); await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'09_mc_back.png')
-        await pg.locator('.award-btn').first.click(); await settle(pg, 2200)
+        await pg.locator('.award-btn').first.click(); await idle(pg)
         # play a few with timing for stats
+        # (power-up moments are tested in test_powerups; here they would only make the test wait)
+        await pg.evaluate('__cq.settings.powerUps = false')
         for k, i in enumerate(normal[2:9]):
             if await pg.locator('.tile').nth(i).get_attribute('class') and 'used' in await pg.locator('.tile').nth(i).get_attribute('class'): continue
-            await tiles.nth(i).click(); await settle(pg, 1200 + 500*k)
+            await open_tile(pg, tiles.nth(i)); await settle(pg, 2100 if k == 0 else 200)   # only answer times of 2 s and more count for "fast answer"
             await pg.click('#revealBtn'); await settle(pg, 400)
             # mostly the same team -> streak
             if k % 3 == 2: await pg.locator('.achip:not(.neutral)').first.click()
             else: await pg.locator('.award-btn').first.click()
-            await settle(pg, 2700)
+            await idle(pg)
             if await pg.locator('#modal.open').count():
                 print('decided modal appeared early'); await pg.screenshot(path=SH+'10_decided_early.png'); await pg.locator('#modalBox .btn').first.click(); await settle(pg, 300)
         print('scores mid', await scores(pg))
+        await pg.evaluate('__cq.settings.powerUps = true')
         # trophy -> standings with End game
         await pg.click('#resultsBtn'); await settle(pg, 900); await pg.screenshot(path=SH+'11_standings.png')
         check(errors, 'standings: "end game" visible, "new game" hidden', [await pg.locator('#resultsEnd:not(.hidden)').count(), await pg.locator('#resultsNewGame.hidden').count()] == [1, 1])
@@ -77,10 +78,10 @@ async def main():
         i = None
         for cand in normal:
             if 'used' not in (await tiles.nth(cand).get_attribute('class')): i = cand; break
-        await tiles.nth(i).click(); await settle(pg, 900); await pg.click('#revealBtn'); await settle(pg, 700)
-        await pg.locator('.achip.neutral').first.click(); await settle(pg, 1500)
+        await open_tile(pg, tiles.nth(i)); await pg.click('#revealBtn'); await settle(pg, 700)
+        await pg.locator('.achip.neutral').first.click(); await idle(pg)
         print('modal before 2.6s?', await pg.locator('#modal.open').count())
-        await settle(pg, 1400); await pg.screenshot(path=SH+'12_decided.png')
+        await settle(pg, 400); await pg.screenshot(path=SH+'12_decided.png')
         check(errors, 'decided message appears', await pg.locator('#modal.open').count() == 1)
         await pg.locator('#modalBox .btn', has_text='Weiterspielen').click(); await settle(pg, 500)
         check(errors, 'decided message is remembered', await pg.evaluate('__cq.game.decidedShown'))
@@ -88,7 +89,7 @@ async def main():
         # end game via trophy
         await pg.click('#resultsBtn'); await settle(pg, 700)
         await pg.click('#resultsEnd'); await settle(pg, 1600); await pg.screenshot(path=SH+'13_ceremony_mid.png')
-        await settle(pg, 3800); await pg.screenshot(path=SH+'14_ceremony.png')
+        await idle(pg); await pg.screenshot(path=SH+'14_ceremony.png')
         print('stats', [await x.inner_text() for x in await pg.locator('.stat').all()])
         check(errors, 'game ended with highlights', await pg.evaluate('__cq.game.ended') and await pg.locator('.stat').count() >= 1)
         await pg.click('#resultsBack'); await settle(pg, 400)
@@ -96,8 +97,8 @@ async def main():
         check(errors, 'trophy reopens the final score', (await pg.inner_text('#resultsKicker')).lower() == 'endstand', await pg.inner_text('#resultsKicker'))
         # new game with roulette
         await pg.click('#resultsNewGame'); await settle(pg, 400); await pg.locator('#modalBox .btn.primary').click()
-        await settle(pg, 1500); await pg.screenshot(path=SH+'15_roulette.png')
-        await settle(pg, 2600); await pg.screenshot(path=SH+'16_roulette_done.png')
+        await settle(pg, 600); await pg.screenshot(path=SH+'15_roulette.png')
+        await idle(pg); await pg.screenshot(path=SH+'16_roulette_done.png')
         check(errors, 'new game starts empty', await pg.evaluate('[Object.keys(__cq.game.played).length, __cq.game.teams.map(t=>__cq.teamScore(t))]') == [0, [0, 0, 0]])
         check(errors, 'new game waits on the start screen', await pg.evaluate('__cq.game.started') is False and await pg.locator('.startbtn').count() == 1)
         # random start distribution

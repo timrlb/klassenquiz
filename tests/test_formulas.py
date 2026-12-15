@@ -3,7 +3,7 @@ in the teacher key (screen, PDF of the Home Screen app, file for the phone) and 
 ($ as currency, escapes, broken formulas); table import with | and ; inside formulas and code, and tables copied from chat pages."""
 import asyncio, json, pathlib
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'formulas_'
 QUIZ = (pathlib.Path(__file__).parent / 'formeln-test.json').read_text(encoding='utf-8')
 errors = []
@@ -60,7 +60,7 @@ async def main():
         await wait(800)
         check(errors, 'test quiz imported', await pg.evaluate('__cq.quiz.topic') == 'Formeln, Chemie und Code (Test)')
         await pg.click('#drawerClose'); await wait(500)
-        await pg.evaluate('__cq.startGame()'); await wait(4500)
+        await start_game(pg)
         await pg.screenshot(path=SH + '00_board.png')
         ids = await pg.evaluate('__cq.quiz.categories.map(c => c.items[0].id)')
         for n, qid in enumerate(ids):

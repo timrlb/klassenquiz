@@ -43,8 +43,8 @@ function invariants(R, st, label) {
 /**
  * Plays a whole game by the rules, the way the app does it: the team on turn uses a held power-up at the first chance
  * (turbo/extra on the board, swap/second on the card), picks a question (lower values a bit earlier), answers with its
- * strength (40–85 %), with o.steal another team steals now and then; with "all answer" every team answers. After every new answer: game over?
- * decided? else the power-up check. Returns { st, gifts: [[answer, kind, team index, behind]], answers }.
+ * strength (40–85 %), with o.steal another team steals now and then; with "all answer" every team answers. Every answer goes
+ * through settleAnswer, like in the app. Returns { st, gifts: [[answer, kind, team index, behind]], answers }.
  * o: { teams, cats, all, jokers, powerUps, steal, check: run invariants after every step, rand }
  */
 function playGame(R, o) {
@@ -78,15 +78,15 @@ function playGame(R, o) {
     if (mode.pick) g.teams.forEach((x, i) => { alloc[x.id] = rand() < p(i) ? R.valueForTeam(st, id, x.id) : 0; });
     else if (rand() < p(ti)) alloc[tm.id] = R.valueForTeam(st, id, tm.id);
     else if (o.steal && g.teams.length > 1 && rand() < 0.3) { const x = g.teams[(ti + 1 + Math.floor(rand() * (g.teams.length - 1))) % g.teams.length]; alloc[x.id] = R.valueForTeam(st, id, x.id); }
-    R.bookAnswer(st, id, alloc, { at: at.t++, timing: null });
+    // the same step as record() in the app: book, then finished? decided (shown once)? otherwise the catch-up check
+    const res = R.settleAnswer(st, id, alloc, { at: at.t++, timing: null, leader: null });
     answers++;
     if (o.check) invariants(R, st, 'after answer ' + answers);
-    // as in record(): finished? decided (shown once)? otherwise the catch-up check
-    if (R.completeIn(st)) break;
-    if (!g.decidedShown && R.decidedIn(st)) { g.decidedShown = true; continue; }
+    if (R.answerEvent(res, 'finished')) break;
+    if (R.answerEvent(res, 'decided')) { g.decidedShown = true; continue; }
     const top = Math.max(...g.teams.map(x => R.scoreOf(g, x)));
-    const r = R.givePowerUps(st);
-    if (r) r.forEach(x => {
+    const pu = R.answerEvent(res, 'powerUps');
+    if (pu) pu.gifts.forEach(x => {
       assert.ok(R.scoreOf(g, x.tm) < top, 'the leader never gets a power-up');
       assert.ok(mode.puKinds.includes(x.kind), 'only kinds of the mode');
       gifts.push([answers, x.kind, g.teams.indexOf(x.tm)]);

@@ -64,6 +64,15 @@ interface Mode {
   puDesc: Partial<Record<PuKind, string>>; puReplace: Partial<Record<PuKind, PuKind>>;
   winners: 'sole' | 'all'; sharedStreak: boolean;
 }
+/** What settling an answer brings, in the order the screen shows it (04e-rules-answer.js). */
+type AnswerEvent =
+  | { type: 'points'; deltas: { tm: Team; d: number }[]; double: boolean }
+  | { type: 'lead'; tm: Team }
+  | { type: 'extra'; tm: Team }
+  | { type: 'powerUps'; gifts: { tm: Team; kind: PuKind }[] }
+  | { type: 'finished' }
+  | { type: 'decided'; tm: Team };
+interface AnswerResult { prev: Played | null; keepTurn: boolean; leader: string | null; events: AnswerEvent[] }
 /** One entry of the power-up table (04c-rules-powerups.js): strength and text keys. */
 interface PuInfo { strong: boolean; name: string; short: string; desc: string; when: string }
 

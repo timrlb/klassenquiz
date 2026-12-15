@@ -84,9 +84,9 @@ function bump(el) {
   el.animate([{ transform: b + 'translateY(0)' }, { transform: b + 'translateY(-3px) scale(1.06)' }, { transform: b + 'translateY(0)' }], { duration: 600, easing: 'cubic-bezier(.2,1.4,.3,1)' });
 }
 // Who starts? A short "roulette" glow runs across the teams and stops on the (already chosen) starting team.
-let rolling = false, rollTimers = [];
+let rolling = false;
 function rollStart() {
-  rollTimers.forEach(clearTimeout); rollTimers = [];
+  Flow.cancel('roll');
   const sb = $('scorebar'), cards = game.teams.map(tm => sb.querySelector('[data-team="' + tm.id + '"]'));
   const target = game.teams.findIndex(tm => tm.id === game.turn), starter = game.teams[target];
   const announce = () => {
@@ -102,10 +102,10 @@ function rollStart() {
   let tAcc = 450;
   for (let i = 0; i <= steps; i++) {
     const k = i / steps, idx = i % n;
-    rollTimers.push(setTimeout(() => { cards.forEach((c, j) => c && c.classList.toggle('pick', j === idx)); Sound.play('roll', k); }, tAcc));
+    Flow.after('roll', tAcc, () => { cards.forEach((c, j) => c && c.classList.toggle('pick', j === idx)); Sound.play('roll', k); });
     tAcc += 95 + Math.pow(k, 2.4) * 420;
   }
-  rollTimers.push(setTimeout(announce, tAcc + 450));
+  Flow.after('roll', tAcc + 450, announce);
 }
 
 // Played tile: light field with a frame in the colours of the teams that scored (Tim, Dec 2026: full-colour fields were
@@ -235,7 +235,7 @@ function teamActions(tm) {
 }
 function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; if (!game.started) game.turnSet = true; markGame(); renderTeams(); Sound.play('turn'); }
 function stopRoll() {
-  rollTimers.forEach(clearTimeout); rollTimers = []; if (!rolling) return;
+  Flow.cancel('roll'); if (!rolling) return;
   rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); hideBanner();
 }
 

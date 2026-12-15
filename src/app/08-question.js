@@ -17,7 +17,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   hideSnack();
   if (isJoker(id) && !game.played[id] && !skipReveal) {
     if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
-    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), 420);
+    Flow.after('open', 420, () => showJokerReveal(() => openQuestion(id, null, true)));
     return;
   }
   activeItem = id; if (!backSide) qTiming = { id, open: Date.now(), flip: 0 };
@@ -60,9 +60,9 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 function fitCardFx() {
   const card = $('qcard'); if (!card.querySelector('.fx-m')) return;
   fitFx(card);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('quizOverlay').classList.contains('active')) fitFx(card); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (layerOpen('question')) fitFx(card); });
 }
-window.addEventListener('resize', debounce(() => { if ($('quizOverlay').classList.contains('active')) fitCardFx(); }, 150));
+window.addEventListener('resize', debounce(() => { if (layerOpen('question')) fitCardFx(); }, 150));
 // Question and answer share the same three text sizes.
 function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
@@ -175,41 +175,48 @@ function toggleCustomAward() {
   panel.append(row); panel.classList.remove('hidden');
   setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
 }
-let lastLeaderId = null, undoState = null, followUps = [];
+let lastLeaderId = null, undoState = null;
+// Points given (D8, Etappe 4): first the rule step settles the answer (settleAnswer in 04e: points, turn, power-ups and the
+// events that follow), then showAnswer only shows it: board, flying points, sounds, undo bar and the messages in order.
 function record(alloc) {
   if (!activeItem) return;
   for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(tg('wholeNumbers')); return; }
-  const id = activeItem, timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
-  const from = $('qcard').getBoundingClientRect();
-  clearFollowUps();
+  const id = activeItem, from = $('qcard').getBoundingClientRect();
+  showAnswer(id, alloc, commitAnswer(id, alloc), from);
+}
+// Books the answer and keeps a copy of the game before it for undo. A correction keeps everything recorded with the first
+// answer (joker, power-ups, whose turn it was).
+function commitAnswer(id, alloc) {
+  const timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+  Flow.cancel('answer');
   undoState = { kind: 'award', snap: gameSnapshot(), id, timing };
-  // The rule (bookAnswer): a correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
-  const { prev, keepTurn } = bookAnswer(ruleState(), id, alloc, { at: Date.now(), timing });
-  const justCompleted = isComplete() && !game.finishedShown;
-  if (justCompleted) game.finishedShown = true;
-  const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
-  // Catch-up power-up: checked after new answers only, not while the game is over or decided.
-  const gifts = !prev && !justCompleted && !decided && !game.ended ? puCheck() : null;
-  puHidden = gifts ? gifts.map(x => x.tm.id) : [];
+  const r = settleAnswer(ruleState(), id, alloc, { at: Date.now(), timing, leader: lastLeaderId });
+  const pu = answerEvent(r, 'powerUps');
+  puHidden = pu ? pu.gifts.map(x => x.tm.id) : [];   // new badges wait for their big moment
   markGame(); flush();
-  const deltas = game.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
-  const cur = game.played[id], joker = !prev && (isJoker(id) || !!(cur.tb && cur.tb.length)) && deltas.some(x => x.d > 0);
+  return r;
+}
+// The events on screen. Timing as before Etappe 4: points fly at once, the messages start after 1.3 s (0.2 s without points)
+// one after the other (new leader 2.6 s, extra turn 2.6 s, then the power-ups); the award ceremony after 2 s or the
+// "decided" message after 2.6 s run beside them.
+function showAnswer(id, alloc, r, from) {
+  const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [], moved = deltas.length > 0;
   closeQuestion();
   justPlayed = id; renderBoard();
-  renderTeams({ delay: deltas.length ? 820 : 0 });
-  if (deltas.length) flyPoints(from, deltas, joker);
-  if (prev) Sound.play('soft');
-  else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(() => prev ? tg('pointsCorrected') : snackText(alloc));
-  // One message after the other: new leader, extra turn, new power-up.
-  const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
-  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gifts) announcePowerUps(gifts); return 0; }];
-  const runStep = i => { if (i < steps.length) { const d = steps[i](); followUps.push(setTimeout(() => runStep(i + 1), d)); } };
-  followUps.push(setTimeout(() => runStep(0), deltas.length ? 1300 : 200));
-  if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
-  else if (decided) followUps.push(setTimeout(() => showDecided(decided), deltas.length ? 2600 : 900));
+  renderTeams({ delay: moved ? 820 : 0 });
+  if (moved) flyPoints(from, deltas, !!(pts && pts.double));
+  if (r.prev) Sound.play('soft');
+  else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
+  showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
+  const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
+  Flow.chain('answer', moved ? 1300 : 200, [
+    () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
+    () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
+    () => { if (pu) announcePowerUps(pu.gifts); return 0; }
+  ]);
+  if (answerEvent(r, 'finished')) Flow.after('answer', moved ? 2000 : 600, showResults);
+  else if (decided) Flow.after('answer', moved ? 2600 : 900, () => showDecided(decided.tm));
 }
-function clearFollowUps() { followUps.forEach(clearTimeout); followUps = []; }
 function snackText(alloc) {
   const won = game.teams.filter(tm => (alloc[tm.id] || 0) !== 0);
   if (!won.length) return tg('snackNone');
@@ -243,10 +250,10 @@ function dropUndo() { if (undoState) hideSnack(); }
 function undo() {
   const u = undoState; hideSnack();
   if (!u || u.snap.game !== game || (u.id && !itemIndex.has(u.id))) return;
-  clearFollowUps(); stopRoll();
+  stopShows();
   if (modalClose) modalCancel();
-  hideResults(); hideBanner();
-  restoreGame(u.snap); puFitMode(game); puHidden = []; cancelPuReveal();
+  hideResults();
+  restoreGame(u.snap); puFitMode(game); puHidden = [];
   markGame(); flush();
   Sound.play('undo');
   if (u.kind === 'reset') { closeQuestion(); shownScores.clear(); renderAll(); return; }
@@ -257,7 +264,7 @@ function undo() {
 }
 async function showDecided(tm) {
   // Never interrupt an open question: the check simply runs again after the next award.
-  if (!game.teams.includes(tm) || activeItem || modalClose || game.decidedShown || $('jokerReveal').classList.contains('visible') || $('resultsOverlay').classList.contains('visible') || decidedWinner() !== tm) return;
+  if (!game.teams.includes(tm) || activeItem || layerOpen('modal', 'joker', 'results') || game.decidedShown || decidedWinner() !== tm) return;
   game.decidedShown = true; markGame(); flush();
   Sound.play('lead');
   const body = h('div', { class: 'decided', style: teamVars(tm) }, h('div', { class: 'decided-badge' }, icon('trophy')), h('h3', null, tg('decidedTitle')), h('p', { class: 'modal-text' }, tg('decidedText', { name: tm.name })));

@@ -7131,6 +7131,50 @@ function cardValue(id) { return cardValueAt(ruleState(), id); }
 function puCheck() { return givePowerUps(ruleState()); }
 function swapCandidates(from) { return swapPool(ruleState(), from); }
 function puFitMode(g) { return fitPowerUps(g, settings); }
+// @ts-check
+// ------------------------------------------------------------ rules: settling an answer (D8)
+// Everything that follows from giving points for a question, as one pure step (Etappe 4, Dec 2026): book the answer, then
+// ask the rules what happened, in the order the screen shows it. record() in 08-question.js calls this and then only shows
+// the events (animations, sounds, messages); tests/rules/_game.js plays whole games with the very same step.
+// Events, in order: points (who got how much, doubled by joker/turbo?), lead (a new team alone in the lead), extra (the team
+// stays on turn), powerUps (catch-up power-ups given, already stored), then finished (last question) or decided (no one can
+// catch up any more; shown once, by the screen, which sets decidedShown when it really shows it).
+
+/**
+ * @param {RuleState} st
+ * @param {string} id the question
+ * @param {Record<string, number>} alloc points per team id (a correction replaces the earlier points)
+ * @param {{ at: number, timing?: { open: number, flip?: number } | null, leader?: string | null }} o
+ *   at: time of the answer, timing: of this question, leader: id of the team last announced as leader (null: none)
+ * @returns {AnswerResult}
+ */
+function settleAnswer(st, id, alloc, o) {
+  const g = st.game;
+  const { prev, keepTurn } = bookAnswer(st, id, alloc, o);
+  const completed = completeIn(st) && !g.finishedShown;
+  if (completed) g.finishedShown = true;
+  const decided = !completed && !g.decidedShown && !g.ended ? decidedIn(st) : null;
+  // Catch-up power-ups: checked after new answers only, not while the game is over or decided.
+  const gifts = !prev && !completed && !decided && !g.ended ? givePowerUps(st) : null;
+  const deltas = g.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
+  const e = g.played[id];
+  const double = !prev && (jokerAt(st, id) || !!(e.tb && e.tb.length)) && deltas.some(x => x.d > 0);
+  // New leader: one team alone in front that was not announced before. On a tie nobody is the leader any more, so the
+  // next team alone in front is announced again; while nobody has points the last leader stays.
+  const lead = leadersIn(g), last = o.leader == null ? null : o.leader;
+  const leader = lead.length ? (lead.length === 1 ? lead[0].id : null) : last;
+  /** @type {AnswerEvent[]} */ const events = [{ type: 'points', deltas, double }];
+  if (lead.length === 1 && lead[0].id !== last) events.push({ type: 'lead', tm: lead[0] });
+  const keeper = keepTurn ? g.teams.find(tm => tm.id === g.turn) : null;
+  if (keeper) events.push({ type: 'extra', tm: keeper });
+  if (gifts) events.push({ type: 'powerUps', gifts });
+  if (completed) events.push({ type: 'finished' });
+  else if (decided) events.push({ type: 'decided', tm: decided });
+  return { prev, keepTurn, leader, events };
+}
+/** The first event of a type, or null. @template {AnswerEvent['type']} T @param {AnswerResult} r @param {T} type
+ *  @returns {Extract<AnswerEvent, { type: T }> | null} */
+function answerEvent(r, type) { return /** @type {any} */ (r.events.find(ev => ev.type === type) || null); }
 // ---------------------------------------------------------------- sound
 // Synthesised in the browser (no audio files): punchy "neon level-up" style.
 const Sound = (() => {
@@ -7353,6 +7397,80 @@ function copyWithFeedback(text, okMsg) {
   });
 }
 
+// @ts-check
+// ------------------------------------------------------------ flow: timed sequences and the layers over the board (D11)
+// Ablaufplan (Etappe 4, Dec 2026): everything that happens later in a game (the messages after an award, drawing who starts,
+// the podium, the joker and power-up moments) is scheduled here in named groups instead of loose timers, so one call stops
+// a group (or all of them) and the tests can ask whether the screen is calm (`__cq.idle()`). Short display times of
+// toast, banner and undo bar are not part of it: they only hide something.
+/** @typedef {'answer' | 'roll' | 'podium' | 'joker' | 'pu' | 'open'} FlowGroup */
+const Flow = {
+  /** @type {Map<number, FlowGroup>} */ timers: new Map(),
+  /** Runs fn after ms, in a group. @param {FlowGroup} group @param {number} ms @param {() => void} fn @returns {number} */
+  after(group, ms, fn) {
+    const id = window.setTimeout(() => { this.timers.delete(id); fn(); }, ms);
+    this.timers.set(id, group); return id;
+  },
+  /** Steps one after the other, starting after ms: each step returns how long its message stays before the next one
+   *  (0: straight on). @param {FlowGroup} group @param {number} ms @param {(() => number)[]} steps */
+  chain(group, ms, steps) {
+    /** @param {number} i */
+    const run = i => { if (i < steps.length) { const d = steps[i](); this.after(group, d, () => run(i + 1)); } };
+    this.after(group, ms, () => run(0));
+  },
+  /** Stops one timer. @param {number | null | undefined} id */
+  clear(id) { if (id != null && this.timers.has(id)) { clearTimeout(id); this.timers.delete(id); } },
+  /** Stops every timer of these groups (none given: all). @param {...FlowGroup} groups */
+  cancel(...groups) {
+    this.timers.forEach((g, id) => { if (!groups.length || groups.includes(g)) { clearTimeout(id); this.timers.delete(id); } });
+  },
+  /** Timers waiting, in these groups or in all. @param {...FlowGroup} groups */
+  pending(...groups) { let n = 0; this.timers.forEach(g => { if (!groups.length || groups.includes(g)) n++; }); return n; }
+};
+
+// The layers over the board, topmost first: one table for "is it open?", Escape (closes the top one) and "do not
+// interrupt" (a message waits while one of them is open), instead of asking CSS classes all over the code.
+/** @typedef {'modal' | 'lightbox' | 'joker' | 'pu' | 'results' | 'question' | 'teacher' | 'drawer'} LayerId */
+/** @param {string} id */
+const elOf = id => /** @type {HTMLElement} */ ($(id));
+/** @param {string} id @param {string} cls */
+const byClass = (id, cls) => () => elOf(id).classList.contains(cls);
+/** @type {{ id: LayerId, open: () => boolean, close: () => void }[]} */
+const LAYERS = [
+  { id: 'modal', open: () => !!modalClose, close: () => modalCancel() },
+  { id: 'lightbox', open: byClass('lightbox', 'active'), close: () => hide(elOf('lightbox')) },
+  { id: 'joker', open: byClass('jokerReveal', 'visible'), close: () => finishJokerReveal() },
+  { id: 'pu', open: byClass('puReveal', 'visible'), close: () => finishPuReveal() },
+  { id: 'results', open: byClass('resultsOverlay', 'visible'), close: () => hideResults() },
+  { id: 'question', open: byClass('quizOverlay', 'active'), close: () => closeQuestion() },
+  { id: 'teacher', open: byClass('teacherOverlay', 'active'), close: () => hide(elOf('teacherOverlay')) },
+  { id: 'drawer', open: () => drawer.isOpen(), close: () => { if (drawer.stack.length > 1) drawer.back(); else drawer.close(); } }
+];
+/** Is any of these layers open? @param {...LayerId} ids */
+function layerOpen(...ids) { return LAYERS.some(l => ids.includes(l.id) && l.open()); }
+/** The topmost open layer, or null. */
+function topLayer() { return LAYERS.find(l => l.open()) || null; }
+/** Escape: closes the topmost layer (the drawer goes back one page first). Returns false when nothing was open. */
+function closeTopLayer() { const l = topLayer(); if (l) l.close(); return !!l; }
+
+// One stop for everything that is still to come in a game: messages after an award, drawing who starts, the podium, the
+// power-up moment and the banner. Undo and "reset game" call it before they change the game.
+function stopShows() {
+  Flow.cancel('answer', 'roll', 'podium', 'open');
+  stopRoll(); hideBanner(); puHidden = []; cancelPuReveal();   // the caller draws the team cards again
+}
+// Calm screen (for tests): nothing scheduled, no big moment, no roulette, no flying points, no finite animation running
+// (endless ones such as a pulsing badge do not count, nor the undo bar's countdown line). The animations themselves always
+// run in full.
+function screenIdle() {
+  if (Flow.pending() || pur || rolling || layerOpen('joker', 'pu')) return false;
+  if (elOf('fxLayer').childElementCount || document.querySelector('.pur-flyer, .pur-trail, .pur-land')) return false;
+  return !document.getAnimations || document.getAnimations().every(a => {
+    const fx = /** @type {KeyframeEffect | null} */ (a.effect), t = fx && fx.getComputedTiming(), el = fx && fx.target;
+    // the undo bar's 5-second line and the toast only show how long they stay, like the banner's timer
+    return a.playState !== 'running' || !t || t.iterations === Infinity || !!(el && el.closest('#snack, #toast'));
+  });
+}
 // ------------------------------------------------------------ rendering
 function renderAll() { applyStaticI18n(); renderHeader(); renderTeams(); renderBoard(); }
 function renderHeader() {
@@ -7439,9 +7557,9 @@ function bump(el) {
   el.animate([{ transform: b + 'translateY(0)' }, { transform: b + 'translateY(-3px) scale(1.06)' }, { transform: b + 'translateY(0)' }], { duration: 600, easing: 'cubic-bezier(.2,1.4,.3,1)' });
 }
 // Who starts? A short "roulette" glow runs across the teams and stops on the (already chosen) starting team.
-let rolling = false, rollTimers = [];
+let rolling = false;
 function rollStart() {
-  rollTimers.forEach(clearTimeout); rollTimers = [];
+  Flow.cancel('roll');
   const sb = $('scorebar'), cards = game.teams.map(tm => sb.querySelector('[data-team="' + tm.id + '"]'));
   const target = game.teams.findIndex(tm => tm.id === game.turn), starter = game.teams[target];
   const announce = () => {
@@ -7457,10 +7575,10 @@ function rollStart() {
   let tAcc = 450;
   for (let i = 0; i <= steps; i++) {
     const k = i / steps, idx = i % n;
-    rollTimers.push(setTimeout(() => { cards.forEach((c, j) => c && c.classList.toggle('pick', j === idx)); Sound.play('roll', k); }, tAcc));
+    Flow.after('roll', tAcc, () => { cards.forEach((c, j) => c && c.classList.toggle('pick', j === idx)); Sound.play('roll', k); });
     tAcc += 95 + Math.pow(k, 2.4) * 420;
   }
-  rollTimers.push(setTimeout(announce, tAcc + 450));
+  Flow.after('roll', tAcc + 450, announce);
 }
 
 // Played tile: light field with a frame in the colours of the teams that scored (Tim, Dec 2026: full-colour fields were
@@ -7590,7 +7708,7 @@ function teamActions(tm) {
 }
 function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; if (!game.started) game.turnSet = true; markGame(); renderTeams(); Sound.play('turn'); }
 function stopRoll() {
-  rollTimers.forEach(clearTimeout); rollTimers = []; if (!rolling) return;
+  Flow.cancel('roll'); if (!rolling) return;
   rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); hideBanner();
 }
 
@@ -7613,7 +7731,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   hideSnack();
   if (isJoker(id) && !game.played[id] && !skipReveal) {
     if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
-    setTimeout(() => showJokerReveal(() => openQuestion(id, null, true)), 420);
+    Flow.after('open', 420, () => showJokerReveal(() => openQuestion(id, null, true)));
     return;
   }
   activeItem = id; if (!backSide) qTiming = { id, open: Date.now(), flip: 0 };
@@ -7656,9 +7774,9 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 function fitCardFx() {
   const card = $('qcard'); if (!card.querySelector('.fx-m')) return;
   fitFx(card);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('quizOverlay').classList.contains('active')) fitFx(card); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (layerOpen('question')) fitFx(card); });
 }
-window.addEventListener('resize', debounce(() => { if ($('quizOverlay').classList.contains('active')) fitCardFx(); }, 150));
+window.addEventListener('resize', debounce(() => { if (layerOpen('question')) fitCardFx(); }, 150));
 // Question and answer share the same three text sizes.
 function sizeClass(el, len) { el.classList.toggle('long', len > 140 && len <= 240); el.classList.toggle('xlong', len > 240); }
 function setImg(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
@@ -7771,41 +7889,48 @@ function toggleCustomAward() {
   panel.append(row); panel.classList.remove('hidden');
   setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 30);
 }
-let lastLeaderId = null, undoState = null, followUps = [];
+let lastLeaderId = null, undoState = null;
+// Points given (D8, Etappe 4): first the rule step settles the answer (settleAnswer in 04e: points, turn, power-ups and the
+// events that follow), then showAnswer only shows it: board, flying points, sounds, undo bar and the messages in order.
 function record(alloc) {
   if (!activeItem) return;
   for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(tg('wholeNumbers')); return; }
-  const id = activeItem, timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
-  const from = $('qcard').getBoundingClientRect();
-  clearFollowUps();
+  const id = activeItem, from = $('qcard').getBoundingClientRect();
+  showAnswer(id, alloc, commitAnswer(id, alloc), from);
+}
+// Books the answer and keeps a copy of the game before it for undo. A correction keeps everything recorded with the first
+// answer (joker, power-ups, whose turn it was).
+function commitAnswer(id, alloc) {
+  const timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+  Flow.cancel('answer');
   undoState = { kind: 'award', snap: gameSnapshot(), id, timing };
-  // The rule (bookAnswer): a correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
-  const { prev, keepTurn } = bookAnswer(ruleState(), id, alloc, { at: Date.now(), timing });
-  const justCompleted = isComplete() && !game.finishedShown;
-  if (justCompleted) game.finishedShown = true;
-  const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
-  // Catch-up power-up: checked after new answers only, not while the game is over or decided.
-  const gifts = !prev && !justCompleted && !decided && !game.ended ? puCheck() : null;
-  puHidden = gifts ? gifts.map(x => x.tm.id) : [];
+  const r = settleAnswer(ruleState(), id, alloc, { at: Date.now(), timing, leader: lastLeaderId });
+  const pu = answerEvent(r, 'powerUps');
+  puHidden = pu ? pu.gifts.map(x => x.tm.id) : [];   // new badges wait for their big moment
   markGame(); flush();
-  const deltas = game.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
-  const cur = game.played[id], joker = !prev && (isJoker(id) || !!(cur.tb && cur.tb.length)) && deltas.some(x => x.d > 0);
+  return r;
+}
+// The events on screen. Timing as before Etappe 4: points fly at once, the messages start after 1.3 s (0.2 s without points)
+// one after the other (new leader 2.6 s, extra turn 2.6 s, then the power-ups); the award ceremony after 2 s or the
+// "decided" message after 2.6 s run beside them.
+function showAnswer(id, alloc, r, from) {
+  const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [], moved = deltas.length > 0;
   closeQuestion();
   justPlayed = id; renderBoard();
-  renderTeams({ delay: deltas.length ? 820 : 0 });
-  if (deltas.length) flyPoints(from, deltas, joker);
-  if (prev) Sound.play('soft');
-  else Sound.play(joker ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(() => prev ? tg('pointsCorrected') : snackText(alloc));
-  // One message after the other: new leader, extra turn, new power-up.
-  const keeper = keepTurn ? game.teams.find(tm => tm.id === game.turn) : null;
-  const steps = [() => checkLead() ? 2600 : 0, () => keeper ? (puBanner(keeper, tg('puExtraNow', { name: keeper.name }), 'extra', 2600), Sound.play('turn'), 2600) : 0, () => { if (gifts) announcePowerUps(gifts); return 0; }];
-  const runStep = i => { if (i < steps.length) { const d = steps[i](); followUps.push(setTimeout(() => runStep(i + 1), d)); } };
-  followUps.push(setTimeout(() => runStep(0), deltas.length ? 1300 : 200));
-  if (justCompleted) followUps.push(setTimeout(showResults, deltas.length ? 2000 : 600));
-  else if (decided) followUps.push(setTimeout(() => showDecided(decided), deltas.length ? 2600 : 900));
+  renderTeams({ delay: moved ? 820 : 0 });
+  if (moved) flyPoints(from, deltas, !!(pts && pts.double));
+  if (r.prev) Sound.play('soft');
+  else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
+  showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
+  const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
+  Flow.chain('answer', moved ? 1300 : 200, [
+    () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
+    () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
+    () => { if (pu) announcePowerUps(pu.gifts); return 0; }
+  ]);
+  if (answerEvent(r, 'finished')) Flow.after('answer', moved ? 2000 : 600, showResults);
+  else if (decided) Flow.after('answer', moved ? 2600 : 900, () => showDecided(decided.tm));
 }
-function clearFollowUps() { followUps.forEach(clearTimeout); followUps = []; }
 function snackText(alloc) {
   const won = game.teams.filter(tm => (alloc[tm.id] || 0) !== 0);
   if (!won.length) return tg('snackNone');
@@ -7839,10 +7964,10 @@ function dropUndo() { if (undoState) hideSnack(); }
 function undo() {
   const u = undoState; hideSnack();
   if (!u || u.snap.game !== game || (u.id && !itemIndex.has(u.id))) return;
-  clearFollowUps(); stopRoll();
+  stopShows();
   if (modalClose) modalCancel();
-  hideResults(); hideBanner();
-  restoreGame(u.snap); puFitMode(game); puHidden = []; cancelPuReveal();
+  hideResults();
+  restoreGame(u.snap); puFitMode(game); puHidden = [];
   markGame(); flush();
   Sound.play('undo');
   if (u.kind === 'reset') { closeQuestion(); shownScores.clear(); renderAll(); return; }
@@ -7853,7 +7978,7 @@ function undo() {
 }
 async function showDecided(tm) {
   // Never interrupt an open question: the check simply runs again after the next award.
-  if (!game.teams.includes(tm) || activeItem || modalClose || game.decidedShown || $('jokerReveal').classList.contains('visible') || $('resultsOverlay').classList.contains('visible') || decidedWinner() !== tm) return;
+  if (!game.teams.includes(tm) || activeItem || layerOpen('modal', 'joker', 'results') || game.decidedShown || decidedWinner() !== tm) return;
   game.decidedShown = true; markGame(); flush();
   Sound.play('lead');
   const body = h('div', { class: 'decided', style: teamVars(tm) }, h('div', { class: 'decided-badge' }, icon('trophy')), h('h3', null, tg('decidedTitle')), h('p', { class: 'modal-text' }, tg('decidedText', { name: tm.name })));
@@ -7864,8 +7989,8 @@ async function showDecided(tm) {
 function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideResults(); showResults(); }
 
 // ------------------------------------------------------ catch-up power-ups: on screen
-// The rules (when a team gets one, what it does to the points) are in 04c-rules-powerups.js. Here: emblem, big moment,
-// badge on the team card, the window behind it and the buttons on the question card.
+// The rules (when a team gets one, what it does to the points) are in 04c-rules-powerups.js, the big moment in
+// 08c-pu-reveal.js. Here: emblem, badge on the team card, the window behind it and the buttons on the question card.
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
 // Filled emblem glyphs (24 grid, white on the coloured coin), split into the parts that move on their own in the big moment.
 const PU_PARTS = {
@@ -7884,118 +8009,12 @@ function puEmblem(kind, cls) {
 function puName(kind) { return tg(PU[kind].name); }
 // Messages about power-ups: the usual banner, with the power-up's emblem.
 function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
-// The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
-// The symbol itself does the show (each kind its own way) and settles at PUR_FORM with a flash, then name and effect follow.
-// After the reading time the symbol flies to where it acts: the team's badge or the swapped-in question.
-// Tap: straight to the flight; tap again (or Escape): done. Always fully animated, also when the device asks for reduced
-// motion (Tim, Dec 2026: school PCs often have that on, and the class should see the show).
-// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next() }
-const PUR_FORM = 1400, PUR_TEXT = 1450, PUR_FLY = 1200;
-let pur = null;
-function showPuReveal(kind, kicker, sub, o) {
-  o = o || {};
-  if (pur) cancelPuReveal();
-  const ov = $('puReveal');
-  ov.className = 'pu-reveal pk-' + kind;
-  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
-  $('puRevealStage').replaceChildren(...puStage(kind)); $('puRevealStage').style.visibility = '';
-  puRevealFx(kind);
-  pur = { kind, o, flying: false, timer: setTimeout(puRevealFly, PUR_TEXT + (o.read || 3000)), stop: [] };
-  void ov.offsetWidth; ov.classList.add('visible');
-  Sound.play('pu_' + kind);
-}
-// The symbol in parts, with rays and glow behind it and sparks when it settles, plus what the kind needs
-// (swooshes of the circling arrows, ripples of the extra turn, the heart line of the second chance).
-function puStage(kind) {
-  const el = (cls, html) => { const e = h('span', { class: cls }); if (html) e.innerHTML = html; return e; };
-  const out = [el('pur-rays'), el('pur-glow'), el('pur-burst')];
-  if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
-  if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
-  if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
-  const parts = el('pur-parts');
-  PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
-  out.push(parts);
-  for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
-  return out;
-}
-// Across the whole screen: speed streaks (turbo) and hearts floating up (second chance).
-function puRevealFx(kind) {
-  const box = $('puRevealFx'); box.replaceChildren();
-  const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
-  if (kind === 'turbo') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
-  else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
-}
-// The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
-function puRevealFly(quick) {
-  if (!pur || pur.flying) return;
-  const r = pur, ov = $('puReveal'), st = $('puRevealStage');
-  clearTimeout(r.timer); r.flying = true;
-  const tgt = r.o.fly ? r.o.fly() : null;
-  ov.classList.add('leaving');
-  const parts = st.querySelector('.pur-parts');
-  if (!st.animate || !parts) { r.timer = setTimeout(() => endPuReveal(true), 300); return; }
-  const a = parts.getBoundingClientRect();
-  if (!tgt) {
-    r.stop.push(parts.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' }));
-    r.timer = setTimeout(() => endPuReveal(true), 550); return;
-  }
-  // the symbol itself flies (no coin) and shrinks to the symbol size of the badge (64 % of its coin) or of a question tile
-  const t = tgt.getBoundingClientRect(), z = tgt.classList.contains('pu-emb') ? t.width * 0.64 : Math.min(t.width, t.height) * 0.5;
-  const b = { left: t.left + (t.width - z) / 2, top: t.top + (t.height - z) / 2, width: z, height: z };
-  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>';
-  Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-  document.body.append(fly); st.style.visibility = 'hidden'; r.flyer = fly;
-  // quadratic curve, bulging downwards, so the way to the team is easy to follow
-  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), len = Math.hypot(dx, dy) || 1;
-  let nx = -dy / len, ny = dx / len; if (ny < 0) { nx = -nx; ny = -ny; }
-  const cx = dx / 2 + nx * len * 0.35, cy = dy / 2 + ny * len * 0.35, end = Math.max(0.08, b.width / a.width), frames = [];
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14, x = 2 * (1 - t) * t * cx + t * t * dx, y = 2 * (1 - t) * t * cy + t * t * dy;
-    frames.push({ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (Math.sin(t * Math.PI) * -18).toFixed(1) + 'deg) scale(' + (1 + (end - 1) * t).toFixed(3) + ')' });
-  }
-  const dur = quick ? 900 : PUR_FLY, anim = fly.animate(frames, { duration: dur, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
-  r.stop.push(anim);
-  const trail = setInterval(() => {
-    const q = fly.getBoundingClientRect(), d = h('span', { class: 'pur-trail pk-' + r.kind }), s = Math.max(10, q.width * 0.45);
-    Object.assign(d.style, { left: (q.left + q.width / 2 - s / 2) + 'px', top: (q.top + q.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px' });
-    document.body.append(d);
-    d.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.2)' }], { duration: 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => d.remove();
-  }, 45);
-  r.stop.push({ cancel: () => clearInterval(trail) });
-  anim.onfinish = () => { if (pur !== r) return; clearInterval(trail); puLand(tgt, r.kind); endPuReveal(true, true); };
-}
-// Where the symbol lands: a ring bursts and the team card (or the question) lights up in the power-up's colour.
-function puLand(tgt, kind) {
-  if (!tgt) return;
-  const b = tgt.getBoundingClientRect(), s = Math.max(60, b.width * 1.6), ring = h('span', { class: 'pur-land pk-' + kind });
-  Object.assign(ring.style, { left: (b.left + b.width / 2 - s / 2) + 'px', top: (b.top + b.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px' });
-  document.body.append(ring);
-  ring.animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(2.2)' }], { duration: 650, easing: 'ease-out', fill: 'forwards' }).onfinish = () => ring.remove();
-  const host = tgt.closest('.team, .tile');
-  if (host) { host.classList.add('pu-hit', 'pk-' + kind); setTimeout(() => host.classList.remove('pu-hit', 'pk-' + kind), 1000); }
-}
-// Done: the scene goes away, arrive() puts things in place (animated after a flight), then next().
-function endPuReveal(run, landed) {
-  const r = pur; if (!r) return;
-  pur = null; clearTimeout(r.timer); r.stop.forEach(x => { try { x.cancel(); } catch (e) {} });
-  if (r.flyer) r.flyer.remove();
-  const ov = $('puReveal'); ov.classList.remove('visible', 'leaving'); $('puRevealFx').replaceChildren(); $('puRevealStage').replaceChildren();
-  if (!run) return;
-  if (r.o.arrive) r.o.arrive(!!landed);
-  if (r.o.next) r.o.next();
-}
-function tapPuReveal() { if (!pur) return; if (pur.flying) finishPuReveal(); else puRevealFly(true); }
-function finishPuReveal() { if (pur && !pur.flying && pur.o.fly) pur.o.fly(); endPuReveal(true); }
-function cancelPuReveal() {
-  endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming'));
-  if (puHidden.length) { puHidden = []; renderTeams(); }   // announcements cut short: the badges show right away
-}
-function questionOpen() { return !!activeItem && $('quizOverlay').classList.contains('active'); }
+function questionOpen() { return !!activeItem && layerOpen('question'); }
 // Can this team use its power-up right now? { ok } or { ok: false, why } (the reason as text). The rule is puUsableAt; here
 // only what the screen shows: busy (drawing who starts, before the start, award ceremony), the open question as long as its
 // answer was not seen.
 function puUsable(tm, kind) {
-  const busy = rolling || !game.started || $('resultsOverlay').classList.contains('visible');
+  const busy = rolling || !game.started || layerOpen('results');
   const question = questionOpen() && !(qTiming && qTiming.id === activeItem && qTiming.flip) && !$('qcard').classList.contains('flipped') ? activeItem : null;
   const u = puUsableAt(ruleState(), tm, kind, { busy, board: !activeItem, question });
   return u.ok ? u : { ok: false, why: tg(u.why, { name: tm.name }) };
@@ -8115,6 +8134,115 @@ function setPowerUps(on) {
   markGame(); flush(); renderTeams(); drawer.refresh();
   toast(on ? t('puOnToast') : t('puOffToast'));
 }
+// ------------------------------------------------------ catch-up power-ups: the big moment
+// Split from 08b-powerups.js (D8, Etappe 4): the full-screen scene when a team gets or uses a power-up and the flight of its
+// symbol. Emblems, badge, window and buttons: 08b-powerups.js; rules: 04c-rules-powerups.js. Timers run in the flow ('pu').
+// The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
+// The symbol itself does the show (each kind its own way) and settles at PUR_FORM with a flash, then name and effect follow.
+// After the reading time the symbol flies to where it acts: the team's badge or the swapped-in question.
+// Tap: straight to the flight; tap again (or Escape): done. Always fully animated, also when the device asks for reduced
+// motion (Tim, Dec 2026: school PCs often have that on, and the class should see the show).
+// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next() }
+const PUR_FORM = 1400, PUR_TEXT = 1450, PUR_FLY = 1200;
+let pur = null;
+function showPuReveal(kind, kicker, sub, o) {
+  o = o || {};
+  if (pur) cancelPuReveal();
+  const ov = $('puReveal');
+  ov.className = 'pu-reveal pk-' + kind;
+  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
+  $('puRevealStage').replaceChildren(...puStage(kind)); $('puRevealStage').style.visibility = '';
+  puRevealFx(kind);
+  pur = { kind, o, flying: false, timer: Flow.after('pu', PUR_TEXT + (o.read || 3000), () => puRevealFly()), stop: [] };
+  void ov.offsetWidth; ov.classList.add('visible');
+  Sound.play('pu_' + kind);
+}
+// The symbol in parts, with rays and glow behind it and sparks when it settles, plus what the kind needs
+// (swooshes of the circling arrows, ripples of the extra turn, the heart line of the second chance).
+function puStage(kind) {
+  const el = (cls, html) => { const e = h('span', { class: cls }); if (html) e.innerHTML = html; return e; };
+  const out = [el('pur-rays'), el('pur-glow'), el('pur-burst')];
+  if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
+  if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
+  if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
+  const parts = el('pur-parts');
+  PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
+  out.push(parts);
+  for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
+  return out;
+}
+// Across the whole screen: speed streaks (turbo) and hearts floating up (second chance).
+function puRevealFx(kind) {
+  const box = $('puRevealFx'); box.replaceChildren();
+  const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
+  if (kind === 'turbo') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
+  else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
+}
+// The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
+function puRevealFly(quick) {
+  if (!pur || pur.flying) return;
+  const r = pur, ov = $('puReveal'), st = $('puRevealStage');
+  Flow.clear(r.timer); r.flying = true;
+  const tgt = r.o.fly ? r.o.fly() : null;
+  ov.classList.add('leaving');
+  const parts = st.querySelector('.pur-parts');
+  if (!st.animate || !parts) { r.timer = Flow.after('pu', 300, () => endPuReveal(true)); return; }
+  const a = parts.getBoundingClientRect();
+  if (!tgt) {
+    r.stop.push(parts.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.6)', opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' }));
+    r.timer = Flow.after('pu', 550, () => endPuReveal(true)); return;
+  }
+  // the symbol itself flies (no coin) and shrinks to the symbol size of the badge (64 % of its coin) or of a question tile
+  const t = tgt.getBoundingClientRect(), z = tgt.classList.contains('pu-emb') ? t.width * 0.64 : Math.min(t.width, t.height) * 0.5;
+  const b = { left: t.left + (t.width - z) / 2, top: t.top + (t.height - z) / 2, width: z, height: z };
+  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>';
+  Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.append(fly); st.style.visibility = 'hidden'; r.flyer = fly;
+  // quadratic curve, bulging downwards, so the way to the team is easy to follow
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len, ny = dx / len; if (ny < 0) { nx = -nx; ny = -ny; }
+  const cx = dx / 2 + nx * len * 0.35, cy = dy / 2 + ny * len * 0.35, end = Math.max(0.08, b.width / a.width), frames = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14, x = 2 * (1 - t) * t * cx + t * t * dx, y = 2 * (1 - t) * t * cy + t * t * dy;
+    frames.push({ transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (Math.sin(t * Math.PI) * -18).toFixed(1) + 'deg) scale(' + (1 + (end - 1) * t).toFixed(3) + ')' });
+  }
+  const dur = quick ? 900 : PUR_FLY, anim = fly.animate(frames, { duration: dur, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards' });
+  r.stop.push(anim);
+  const trail = setInterval(() => {
+    const q = fly.getBoundingClientRect(), d = h('span', { class: 'pur-trail pk-' + r.kind }), s = Math.max(10, q.width * 0.45);
+    Object.assign(d.style, { left: (q.left + q.width / 2 - s / 2) + 'px', top: (q.top + q.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px' });
+    document.body.append(d);
+    d.animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.2)' }], { duration: 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => d.remove();
+  }, 45);
+  r.stop.push({ cancel: () => clearInterval(trail) });
+  anim.onfinish = () => { if (pur !== r) return; clearInterval(trail); puLand(tgt, r.kind); endPuReveal(true, true); };
+}
+// Where the symbol lands: a ring bursts and the team card (or the question) lights up in the power-up's colour.
+function puLand(tgt, kind) {
+  if (!tgt) return;
+  const b = tgt.getBoundingClientRect(), s = Math.max(60, b.width * 1.6), ring = h('span', { class: 'pur-land pk-' + kind });
+  Object.assign(ring.style, { left: (b.left + b.width / 2 - s / 2) + 'px', top: (b.top + b.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px' });
+  document.body.append(ring);
+  ring.animate([{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(2.2)' }], { duration: 650, easing: 'ease-out', fill: 'forwards' }).onfinish = () => ring.remove();
+  const host = tgt.closest('.team, .tile');
+  if (host) { host.classList.add('pu-hit', 'pk-' + kind); setTimeout(() => host.classList.remove('pu-hit', 'pk-' + kind), 1000); }
+}
+// Done: the scene goes away, arrive() puts things in place (animated after a flight), then next().
+function endPuReveal(run, landed) {
+  const r = pur; if (!r) return;
+  pur = null; Flow.clear(r.timer); r.stop.forEach(x => { try { x.cancel(); } catch (e) {} });
+  if (r.flyer) r.flyer.remove();
+  const ov = $('puReveal'); ov.classList.remove('visible', 'leaving'); $('puRevealFx').replaceChildren(); $('puRevealStage').replaceChildren();
+  if (!run) return;
+  if (r.o.arrive) r.o.arrive(!!landed);
+  if (r.o.next) r.o.next();
+}
+function tapPuReveal() { if (!pur) return; if (pur.flying) finishPuReveal(); else puRevealFly(true); }
+function finishPuReveal() { if (pur && !pur.flying && pur.o.fly) pur.o.fly(); endPuReveal(true); }
+function cancelPuReveal() {
+  endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming'));
+  if (puHidden.length) { puHidden = []; renderTeams(); }   // announcements cut short: the badges show right away
+}
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
@@ -8172,13 +8300,6 @@ function banner(tm, text, ic, ms) {
   clearTimeout(banner.tm); banner.tm = setTimeout(hideBanner, ms || 2600);
 }
 function hideBanner() { clearTimeout(banner.tm); $('leadBanner').classList.remove('show'); document.body.classList.remove('banner-on'); }
-// Returns true when it showed the "new leader" banner.
-function checkLead() {
-  const lead = leaders(), id = lead.length === 1 ? lead[0].id : null, shown = !!id && id !== lastLeaderId;
-  if (shown) { banner(lead[0], tg('newLead', { name: lead[0].name }), 'crown'); Sound.play('lead'); }
-  if (lead.length) lastLeaderId = id;
-  return shown;
-}
 function resetLead() { const lead = leaders(); lastLeaderId = lead.length === 1 ? lead[0].id : null; }
 
 let revealTimer = null, revealNext = null;
@@ -8189,16 +8310,15 @@ function showJokerReveal(next) {
   revealNext = next; ov.classList.add('visible');
   spawnConfetti($('jokerRevealConfetti'), 26);
   Sound.play('tease');
-  clearTimeout(revealTimer); revealTimer = setTimeout(finishJokerReveal, 1700);
+  Flow.clear(revealTimer); revealTimer = Flow.after('joker', 1700, finishJokerReveal);
 }
 function finishJokerReveal() {
-  clearTimeout(revealTimer); const ov = $('jokerReveal'); if (!ov.classList.contains('visible')) return;
+  Flow.clear(revealTimer); revealTimer = null; if (!layerOpen('joker')) return; const ov = $('jokerReveal');
   ov.classList.remove('visible'); $('jokerRevealConfetti').replaceChildren();
   const n = revealNext; revealNext = null; if (n) n();
 }
-let podiumTimers = [];
 function showResults() {
-  podiumTimers.forEach(clearTimeout); podiumTimers = [];
+  Flow.cancel('podium');
   const complete = isComplete() || game.ended;
   const entries = game.teams.map(tm => ({ team: tm, score: teamScore(tm) })).sort((a, b) => b.score - a.score);
   entries.forEach(e => { e.rank = 1 + entries.filter(x => x.score > e.score).length; });
@@ -8229,15 +8349,15 @@ function showResults() {
   $('resultsStats').replaceChildren(...statEls);
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
-  const showStats = delay => statEls.forEach((el, i) => podiumTimers.push(setTimeout(() => el.classList.add('in'), delay + i * 260)));
+  const showStats = delay => statEls.forEach((el, i) => Flow.after('podium', delay + i * 260, () => el.classList.add('in')));
   if (complete) {
     // Build the podium from third place up, with a drum roll before the winner.
     const order = pods.slice().sort((a, b) => b.e.rank - a.e.rank), lastDelay = 400 + (order.length - 1) * 750;
     Sound.play('drumroll', lastDelay / 1000);
-    order.forEach((p, i) => podiumTimers.push(setTimeout(() => {
+    order.forEach((p, i) => Flow.after('podium', 400 + i * 750, () => {
       p.el.classList.add('in'); countUp(p.se, 0, p.e.score, 900);
       if (i === order.length - 1) { spawnConfetti($('resultsConfetti'), 48); Sound.play('fanfare'); }
-    }, 400 + i * 750)));
+    }));
     showStats(lastDelay + 1400);
   } else { pods.forEach(p => { p.el.classList.add('in'); p.se.textContent = String(p.e.score); }); statEls.forEach(el => el.classList.add('in')); }
 }
@@ -8302,13 +8422,13 @@ function highlights(entries) {
   if (pick.length < 3 && times.length >= 3) { const min = Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60000)); pick.push({ ic: 'clock', tm: null, title: tg('statTimeT'), text: tg('statTimeX', { n: plays.length, m: min }) }); }
   return pick;
 }
-function hideResults() { podiumTimers.forEach(clearTimeout); podiumTimers = []; $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+function hideResults() { Flow.cancel('podium'); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 
 // ------------------------------------------------------------ game flow
 // "Spiel zurücksetzen": back to the start screen.
 async function newGameFlow() {
   if (!(await uiConfirm(t('newGameConfirm'), { title: t('startNewGame'), ok: t('newGameOk') }))) return;
-  hideSnack(); clearFollowUps(); stopRoll();
+  hideSnack(); stopShows();
   const snap = game.started || Object.keys(game.played).length || game.teams.some(tm => tm.adjust) ? gameSnapshot() : null;
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll();
@@ -8322,7 +8442,7 @@ function startGame() {
   if (!game.turnSet) game.turn = randomTeam(game);
   game.turnSet = false; markGame(); flush();
   Sound.play('open');
-  const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) rollTimers.push(setTimeout(rollStart, 450)); else toast(tg('newGameStarted')); };
+  const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) Flow.after('roll', 450, rollStart); else toast(tg('newGameStarted')); };
   const panel = $('board').querySelector('.startcard');
   if (panel && panel.animate) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
   else go();
@@ -8664,7 +8784,7 @@ function prepareKeyPdf() {
 }
 function openTeacherKey() {
   buildKeys(); show($('teacherOverlay')); fitFx($('keylist'));
-  if (printBlocked()) setTimeout(() => { if ($('teacherOverlay').classList.contains('active')) prepareKeyPdf(); }, 450);
+  if (printBlocked()) setTimeout(() => { if (layerOpen('teacher')) prepareKeyPdf(); }, 450);
 }
 function sharePdf(file, late) {
   if (!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }))) { shareFile(file, file.name, 'application/pdf', t('keySaved', { name: file.name })); return; }
@@ -8684,7 +8804,7 @@ function activate(id) {
   store.activeId = id; quiz = quizzes[id];
   if (!games[id]) games[id] = newGame(quiz);
   game = games[id]; ensureTurn(game); reindex(); ensureJokers(quiz, game); puFitMode(game);
-  hideSnack(); clearFollowUps(); stopRoll();
+  hideSnack(); stopShows();
   markMeta(); markGame(); closeQuestion(); hideResults(); shownScores.clear(); renderAll(); resetLead();
 }
 function addQuiz(q, atIndex) {
@@ -8931,6 +9051,7 @@ function imageToDataURL(file) {
 }
 
 // ============================================================== DRAWER
+// Pages of the drawer in PAGES; the two big ones in their own files: "Quiz bearbeiten" 13d-page-edit.js, "Neues Quiz mit KI" 13e-page-ai.js.
 const drawer = {
   stack: [],
   open(page, arg) {
@@ -9009,185 +9130,6 @@ const PAGES = {
     return { title: t('menu'), body };
   },
 
-  // Everything about the current quiz on one page: topic, language, categories with their questions, point values.
-  edit(arg) {
-    const wrap = h('div');
-    const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
-    if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
-    wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), h('div', { class: 'msec-note' }, counter(topic, LIMITS.topic))));
-    wrap.append(h('label', { class: 'field' }, topic, h('small', { class: 'field-hint' }, t('topicHint'))));
-    wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('gameLanguage'))));
-    wrap.append(h('div', { class: 'field' },
-      h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
-        h('button', { class: 'langbtn' + (l === quiz.lang ? ' active' : ''), 'aria-pressed': l === quiz.lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setGameLang(l) },
-          flagImg(l), h('span', null, I18N[l].langSelf)))),
-      h('small', { class: 'field-hint' }, t('gameLanguageHint'))));
-
-    wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
-    wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
-    const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
-    const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
-    const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
-    function summary(it, r) {
-      const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
-      const flags = h('span', { class: 'qflags' }, it.img || it.aimg ? icon('image') : null, isFilled(it) && !answerReady(it) ? h('span', { class: 'warnflag', title: t('answerMissing') }, icon('alert')) : null);
-      return h('button', { class: 'qsum', onclick: () => toggle(it.id), 'aria-expanded': openId === it.id ? 'true' : 'false' },
-        h('span', { class: 'qbadge' }, String(quiz.points[r])), it.type !== 'open' ? h('span', { class: 'qtype' }, it.type === 'mc' ? 'MC' : t('tfShort')) : null, h('span', { class: 'qprev' + (it.q.trim() ? '' : ' empty') }, txt), flags);
-    }
-    // Keep the collapsed summary line (type badge, warning flag) in step while editing.
-    const sumTimers = new Map();
-    function refreshSum(it) {
-      clearTimeout(sumTimers.get(it.id));
-      sumTimers.set(it.id, setTimeout(() => { const host = els.get(it.id), pos = itemIndex.get(it.id); if (host && pos && host.firstChild && host.firstChild.classList.contains('qsum')) host.firstChild.replaceWith(summary(it, pos.r)); }, 200));
-    }
-    function editor(it, c) {
-      // Question and answer show formulas, structures and code finished in the field (fxRich, 13b-fxedit.js); the value stays text.
-      // Pictures (Tim, 14.12.2026: "direkt einfügen anstatt durch den extra Upload darunter"): the question picture (img) belongs
-      // to the question field, the answer picture (aimg) to the answer/explanation field. Bar button "Bild", pasting a picture
-      // or dragging it onto the field; shown inside the field, with change/remove. Same data fields as before.
-      const pics = {};
-      function picture(key, field) {
-        const view = h('div', { class: 'fx-img hidden' });
-        const file = h('input', { type: 'file', accept: 'image/*', class: 'vh', tabindex: '-1', onchange: e => { const f = e.target.files && e.target.files[0]; if (f) put(f); } });
-        const pick = () => { file.value = ''; file.click(); };
-        const set = v => { it[key] = v || ''; markQuiz(); flush(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); };
-        async function put(f) {
-          let url; try { url = await imageToDataURL(f); } catch (err) { uiAlert(t('imageError')); return; }
-          field().fxRecord(); set(url);
-        }
-        function draw() {
-          view.classList.toggle('hidden', !it[key]);
-          view.replaceChildren(file, ...(it[key] ? [h('img', { class: 'fx-img-pic', src: it[key], alt: '' }),
-            h('span', { class: 'fx-img-acts' },
-              h('button', { type: 'button', class: 'fx-img-btn', 'aria-label': t('replaceImage'), title: t('replaceImage'), onclick: pick }, icon('image')),
-              h('button', { type: 'button', class: 'fx-img-btn bad', 'aria-label': t('removeImage'), title: t('removeImage'), onclick: () => { field().fxRecord(); set(''); } }, icon('trash')))] : []));
-        }
-        draw();
-        return pics[key] = { view, pick, put, set: v => { it[key] = v || ''; markQuiz(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); } };
-      }
-      // Layout C (Tim, 14.12.2026: "überladen und uneinheitlich" -> "alles in einer Karte"): the question type as a small choice,
-      // then one card with one tool bar on top and the fields as sections (Frage, Antworten, Lösung/Erklärung). The bar works in
-      // the field with the cursor. No short help (Tim: not needed); counters only show near the limit.
-      let active = null;
-      const own = el => { fxTrack(el); el.addEventListener('focus', () => { active = el; }); return el; };
-      const q = own(fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
-        onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) }));
-      const a = own(fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
-        onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) }));
-      picture('img', () => q); picture('aimg', () => a);
-      const cur = () => active && active.isConnected ? active : q;
-      const bar = fxBar(cur, { imageFor: f => f === q ? pics.img : f === a ? pics.aimg : null });
-      // Only a note when something cannot be read (the field itself marks it red).
-      const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
-      const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
-      function drawPrev() {
-        const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
-        const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : e.notes ? t('fxErrNotes', { err: e.err }) : t('fxErrFormula', { src: e.src, err: e.err })))];
-        prev.classList.toggle('hidden', !errs.length);
-        prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
-      }
-      const sec = (label, extra, ...body) => h('div', { class: 'qsec' }, h('div', { class: 'qsec-head' }, h('span', { class: 'qsec-lbl' }, label), ...extra), ...body);
-      const typeSel = h('select', { class: 'qe-type-sel', 'aria-label': t('typeLabel'), onchange: e => {
-        const k = e.target.value; if (it.type === k) return; it.type = k;
-        if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
-        markQuiz(); rebuild(it.id); renderBoardSoon();
-      } }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) => h('option', { value: k }, t(key))));
-      typeSel.value = it.type;
-      // Answer part depends on the question type.
-      const ansSecs = [];
-      if (it.type === 'mc') {
-        const list = h('div', { class: 'mclist' });
-        const draw = () => {
-          list.replaceChildren();
-          it.opts.forEach((o, i) => {
-            const inp = own(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
-            const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('check'), t('correctShort'));
-            list.append(h('div', { class: 'mcopt' }, h('span', { class: 'mckey', style: '--ac:' + ANSWER_COLORS[i] }, 'ABCD'[i]), inp, ok,
-              it.opts.length > 2 ? h('button', { class: 'sbtn sm danger', 'aria-label': t('delete'), title: t('delete'), onclick: () => { it.opts.splice(i, 1); markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('x')) : null));
-          });
-          if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
-        };
-        draw();
-        ansSecs.push(sec(t('whichCorrect'), [], list), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
-      } else if (it.type === 'tf') {
-        const seg = h('div', { class: 'seg seg-sm' });
-        const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
-        drawTf();
-        ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
-      } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
-      // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
-      let ans = ansSecs;
-      if (veilId === it.id) {
-        const inner = h('div', { class: 'qe-veil-in', inert: '', 'aria-hidden': 'true' }, ...ansSecs);
-        const box = h('div', { class: 'qe-veil' }, inner);
-        box.append(h('button', { type: 'button', class: 'k-reveal', onclick: () => { veilId = null; box.classList.remove('qe-veil'); inner.removeAttribute('inert'); inner.removeAttribute('aria-hidden'); box.lastChild.remove(); } }, icon('eye'), t('keyReveal')));
-        ans = [box];
-      }
-      const card = h('div', { class: 'qe-card' }, bar,
-        sec(t('questionLabel'), [rest(q, LIMITS.q)], q, pics.img.view),
-        ...ans, prev);
-      // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
-      card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
-      card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
-      const idx = order.indexOf(it.id);
-      const box = h('div', { class: 'qedit' }, h('label', { class: 'qe-type' }, h('span', null, t('typeLabel')), typeSel), card,
-        h('div', { class: 'qedit-actions' },
-          h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
-          idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));
-      drawPrev();
-      return { box, focus: () => { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } } };
-    }
-    function rebuild(id, focus) {
-      const pos = itemIndex.get(id); if (!pos) return; const { item, c, r } = pos;
-      const host = els.get(id); host.replaceChildren(summary(item, r)); host.classList.toggle('open', openId === id);
-      if (openId === id) { const ed = editor(item, quiz.categories[c]); host.append(ed.box); if (focus) setTimeout(ed.focus, 60); }
-    }
-    function toggle(id, focus) {
-      const prevId = openId; openId = openId === id ? null : id;
-      if (prevId) rebuild(prevId);
-      if (openId) { rebuild(openId, focus !== false); setTimeout(() => { const el = els.get(openId); if (el) try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 80); }
-    }
-    const warns = new Map();
-    onFit = () => warns.forEach((el, id) => el.classList.toggle('hidden', !catOverflow.has(id)));
-    quiz.categories.forEach((c, ci) => {
-      const cnt = h('span', { class: 'qcat-count' }); counters.set(c.id, cnt);
-      const name = h('input', { class: 'inp catname', value: c.name, maxlength: String(Math.max(LIMITS.cat, c.name.length)), placeholder: t('categoryN', { n: ci + 1 }), 'aria-label': t('categoryName'), oninput: e => { c.name = e.target.value; markQuiz(); renderBoardSoon(); } });
-      const warn = h('div', { class: 'catwarn hidden' }, icon('alert'), t('catTooLong')); warns.set(c.id, warn);
-      const box = h('div', { class: 'qbox' }, h('div', { class: 'qcat-head2', style: sliceVars(ci, quiz.categories.length) }, h('span', { class: 'catwrap' }, name, counter(name, LIMITS.cat)), cnt,
-        h('button', { class: 'sbtn sm', disabled: ci === 0, 'aria-label': t('moveUp'), title: t('moveUp'), onclick: () => moveCat(ci, -1) }, icon('up')),
-        h('button', { class: 'sbtn sm', disabled: ci === quiz.categories.length - 1, 'aria-label': t('moveDown'), title: t('moveDown'), onclick: () => moveCat(ci, 1) }, icon('down')),
-        h('button', { class: 'sbtn sm danger', disabled: quiz.categories.length <= 1, 'aria-label': t('deleteCategory'), title: t('deleteCategory'), onclick: () => deleteCat(ci) }, icon('trash'))));
-      box.append(warn);
-      c.items.forEach(it => { const host = h('div', { class: 'qitem' }); els.set(it.id, host); box.append(host); });
-      wrap.append(h('section', { class: 'qcat' }, box));
-      updateCounter(c);
-    });
-    if (arg.focus && itemIndex.has(arg.focus)) openId = arg.focus;
-    els.forEach((_, id) => rebuild(id));
-    wrap.append(addButton(t('addCategory'), quiz.categories.length >= MAX_CATS, addCat));
-
-    // Point values as compact chips
-    wrap.append(h('div', { class: 'gap' }), h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels')), h('div', { class: 'msec-note' }, quiz.points.length + ' / ' + MAX_ROWS)));
-    const chips = h('div', { class: 'chips' });
-    quiz.points.forEach((p, r) => {
-      const inp = h('input', { class: 'chip-inp', type: 'number', min: '1', max: String(MAX_POINTS), step: '1', inputmode: 'numeric', value: String(p), 'aria-label': t('pointValue') + ' ' + (r + 1),
-        oninput: e => { const v = Number(e.target.value); if (Number.isSafeInteger(v) && v >= 1 && v <= MAX_POINTS) { quiz.points[r] = v; markQuiz(); renderBoardSoon(); } },
-        onchange: e => { const v = Number(e.target.value); if (!(Number.isSafeInteger(v) && v >= 1 && v <= MAX_POINTS)) { e.target.value = String(quiz.points[r]); toast(t('pointsInvalid')); } else drawer.refresh(); } });
-      chips.append(h('div', { class: 'chip' }, inp, quiz.points.length > 1 ? h('button', { class: 'chip-x', 'aria-label': t('deletePointLevel'), title: t('deletePointLevel'), onclick: () => deleteRow(r) }, icon('x')) : null));
-    });
-    if (quiz.points.length < MAX_ROWS) chips.append(h('button', { class: 'chip chip-add', 'aria-label': t('addPointLevel'), title: t('addPointLevel'), onclick: addRow }, icon('plus')));
-    wrap.append(chips, h('p', { class: 'hint', style: 'margin-top:8px' }, t('pointsHint')));
-
-    return {
-      title: t('editQuiz'), body: wrap, wide: true,
-      after() {
-        if (onFit) onFit();
-        if (arg.fresh) setTimeout(() => { try { topic.focus({ preventScroll: true }); } catch (e) { topic.focus(); } }, 320);
-        else if (openId) setTimeout(() => { const el = els.get(openId); if (el) el.scrollIntoView({ block: 'center' }); }, 300);
-      }
-    };
-  },
-
   teams() {
     const list = h('div', { class: 'card' });
     game.teams.forEach((tm, i) => {
@@ -9233,99 +9175,6 @@ const PAGES = {
         h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile')))),
       h('p', { class: 'hint', style: 'margin-top:14px' }, t('quizzesHint')));
     return { title: t('myQuizzes'), body };
-  },
-
-  ai() {
-    const d = loadAiDraft();
-    const save = () => saveAiDraft(d);
-    const step = (n, label) => h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, h('span', { class: 'stepno' }, String(n)), label));
-    const topic = h('input', { class: 'inp', value: d.topic, maxlength: String(LIMITS.topic), placeholder: t('aiTopicPh'), enterkeyhint: 'next' });
-    const audience = h('input', { class: 'inp', value: d.audience, maxlength: '80', placeholder: t('aiAudiencePh'), enterkeyhint: 'next' });
-    const points = h('input', { class: 'inp', value: d.points, maxlength: '80', inputmode: 'numeric', placeholder: AI_POINTS });
-    const notes = h('textarea', { class: 'inp', rows: 2, maxlength: '400', placeholder: t('aiNotesPh') }); notes.value = d.notes;
-    const langrow = h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') });
-    const drawLangs = () => langrow.replaceChildren(...LANGS.map(l => h('button', { class: 'langbtn' + (l === d.lang ? ' active' : ''), 'aria-pressed': l === d.lang ? 'true' : 'false', title: I18N[l].langSelf,
-      onclick: () => { d.lang = l; save(); drawLangs(); } }, flagImg(l), h('span', null, I18N[l].langSelf))));
-    drawLangs();
-    const catVal = h('div', { class: 'stepper-val', 'aria-live': 'polite' }, String(d.cats));
-    const catMinus = h('button', { class: 'sbtn big', 'aria-label': t('fewer'), onclick: () => setCats(d.cats - 1) }, icon('minus'));
-    const catPlus = h('button', { class: 'sbtn big', 'aria-label': t('more'), onclick: () => setCats(d.cats + 1) }, icon('plus'));
-    function setCats(n) { d.cats = clamp(n, 1, MAX_CATS); catVal.textContent = String(d.cats); catMinus.disabled = d.cats <= 1; catPlus.disabled = d.cats >= MAX_CATS; save(); }
-    setCats(d.cats);
-    const bMixed = h('button', { class: 'segbtn', onclick: () => setMixed(true) }, t('aiTypesMixed'));
-    const bOpen = h('button', { class: 'segbtn', onclick: () => setMixed(false) }, t('aiTypesOpen'));
-    function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
-    setMixed(d.mixed);
-
-    const copyBtn = h('button', { class: 'btn primary wide', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopy'));
-    const copyHint = h('p', { class: 'field-hint ai-hint' });
-    const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
-    function check() {
-      const ok = ready(); copyBtn.disabled = !ok;
-      copyHint.textContent = ok ? t('aiCopyHint') : !aiPointList(d.points).length && d.topic.trim() && d.audience.trim() ? t('aiNeedPoints') : t('aiNeedData');
-    }
-    topic.addEventListener('input', () => { d.topic = topic.value; save(); check(); });
-    audience.addEventListener('input', () => { d.audience = audience.value; save(); check(); });
-    points.addEventListener('input', () => { d.points = points.value; save(); check(); });
-    points.addEventListener('change', () => { const l = aiPointList(points.value); if (l.length) { points.value = d.points = l.join(', '); save(); } });
-    notes.addEventListener('input', () => { d.notes = notes.value; save(); });
-    topic.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); audience.focus(); } });
-    audience.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); audience.blur(); } });
-    check();
-
-    let parsed = null;
-    const ta = h('textarea', { class: 'inp mono ai-paste', rows: 7, placeholder: t('aiPastePh'), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', 'aria-label': t('aiStep3') });
-    ta.value = d.answer;
-    const status = h('div', { class: 'parse-status', 'aria-live': 'polite' });
-    const create = h('button', { class: 'btn primary wide', disabled: true, onclick: () => {
-      if (!parsed || !parsed.count) return;
-      createFromTable(parsed, { topic: d.topic, lang: d.lang });
-      // Class, language and format stay for next time; topic, notes and answer are done.
-      d.topic = ''; d.notes = ''; d.answer = ''; save();
-    } }, icon('check'), t('aiCreate'));
-    function update() {
-      d.answer = ta.value; save();
-      parsed = parseTable(ta.value); status.replaceChildren();
-      if (!ta.value.trim()) { create.disabled = true; return; }
-      if (!parsed || !parsed.count) { status.append(h('span', { class: 'bad' }, t('parseNothing'))); create.disabled = true; return; }
-      status.append(h('span', { class: 'ok' }, '✓ ' + t('parseOk', { cats: parsed.cats.length, rows: parsed.points.length, n: parsed.count })));
-      const notesList = [];
-      if (parsed.empty) notesList.push(t('parseEmpty', { n: parsed.empty }));
-      if (parsed.skipped) notesList.push(t('parseSkipped', { n: parsed.skipped }));
-      if (parsed.dupes) notesList.push(t('parseDupes', { n: parsed.dupes }));
-      if (parsed.truncCats) notesList.push(t('parseTruncCats', { max: MAX_CATS }));
-      if (parsed.truncRows) notesList.push(t('parseTruncRows', { max: MAX_ROWS }));
-      if (notesList.length) status.append(h('ul', null, notesList.map(n => h('li', null, n))));
-      create.disabled = false;
-    }
-    ta.addEventListener('input', update);
-    ta.addEventListener('paste', e => {
-      const html = e.clipboardData && e.clipboardData.getData('text/html');
-      if (html && /<table/i.test(html)) {
-        const tsv = htmlTableToTsv(html);
-        if (tsv) { e.preventDefault(); const s0 = ta.selectionStart, s1 = ta.selectionEnd; ta.value = ta.value.slice(0, s0) + tsv + ta.value.slice(s1); update(); }
-      }
-    });
-    if (d.answer.trim()) update();
-
-    const body = h('div', null,
-      h('p', { class: 'hint' }, t('aiIntro')),
-      step(1, t('aiStep1')),
-      field(t('aiTopic'), topic),
-      field(t('aiAudience'), audience),
-      h('div', { class: 'field' }, h('span', null, t('gameLanguage')), langrow),
-      h('div', { class: 'two-col' },
-        h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
-        field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
-      h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg' }, bMixed, bOpen)),
-      field(t('aiNotes'), notes),
-      h('div', { class: 'gap' }),
-      step(2, t('aiStep2')),
-      copyBtn, copyHint,
-      h('div', { class: 'gap' }),
-      step(3, t('aiStep3')),
-      ta, status, create);
-    return { title: t('aiNewQuiz'), body, wide: true };
   },
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
@@ -10269,6 +10118,280 @@ function fxMolPane(code, onPick) {
   draw();
   return h('div', { class: 'mol-pane' }, known ? null : h('small', { class: 'field-hint mol-note' }, t('molNotInList')), search, list);
 }
+// ------------------------------------------------------ menu page "Quiz bearbeiten" (split from 13-menu.js, D8)
+// The drawer and the other pages are in 13-menu.js; the editor windows for formulas and structures in 13b/13c.
+// Everything about the current quiz on one page: topic, language, categories with their questions, point values.
+PAGES.edit = function (arg) {
+  const wrap = h('div');
+  const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
+  if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), h('div', { class: 'msec-note' }, counter(topic, LIMITS.topic))));
+  wrap.append(h('label', { class: 'field' }, topic, h('small', { class: 'field-hint' }, t('topicHint'))));
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('gameLanguage'))));
+  wrap.append(h('div', { class: 'field' },
+    h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
+      h('button', { class: 'langbtn' + (l === quiz.lang ? ' active' : ''), 'aria-pressed': l === quiz.lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setGameLang(l) },
+        flagImg(l), h('span', null, I18N[l].langSelf)))),
+    h('small', { class: 'field-hint' }, t('gameLanguageHint'))));
+
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
+  wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
+  const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
+  const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
+  const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
+  function summary(it, r) {
+    const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
+    const flags = h('span', { class: 'qflags' }, it.img || it.aimg ? icon('image') : null, isFilled(it) && !answerReady(it) ? h('span', { class: 'warnflag', title: t('answerMissing') }, icon('alert')) : null);
+    return h('button', { class: 'qsum', onclick: () => toggle(it.id), 'aria-expanded': openId === it.id ? 'true' : 'false' },
+      h('span', { class: 'qbadge' }, String(quiz.points[r])), it.type !== 'open' ? h('span', { class: 'qtype' }, it.type === 'mc' ? 'MC' : t('tfShort')) : null, h('span', { class: 'qprev' + (it.q.trim() ? '' : ' empty') }, txt), flags);
+  }
+  // Keep the collapsed summary line (type badge, warning flag) in step while editing.
+  const sumTimers = new Map();
+  function refreshSum(it) {
+    clearTimeout(sumTimers.get(it.id));
+    sumTimers.set(it.id, setTimeout(() => { const host = els.get(it.id), pos = itemIndex.get(it.id); if (host && pos && host.firstChild && host.firstChild.classList.contains('qsum')) host.firstChild.replaceWith(summary(it, pos.r)); }, 200));
+  }
+  function editor(it, c) {
+    // Question and answer show formulas, structures and code finished in the field (fxRich, 13b-fxedit.js); the value stays text.
+    // Pictures (Tim, 14.12.2026: "direkt einfügen anstatt durch den extra Upload darunter"): the question picture (img) belongs
+    // to the question field, the answer picture (aimg) to the answer/explanation field. Bar button "Bild", pasting a picture
+    // or dragging it onto the field; shown inside the field, with change/remove. Same data fields as before.
+    const pics = {};
+    function picture(key, field) {
+      const view = h('div', { class: 'fx-img hidden' });
+      const file = h('input', { type: 'file', accept: 'image/*', class: 'vh', tabindex: '-1', onchange: e => { const f = e.target.files && e.target.files[0]; if (f) put(f); } });
+      const pick = () => { file.value = ''; file.click(); };
+      const set = v => { it[key] = v || ''; markQuiz(); flush(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); };
+      async function put(f) {
+        let url; try { url = await imageToDataURL(f); } catch (err) { uiAlert(t('imageError')); return; }
+        field().fxRecord(); set(url);
+      }
+      function draw() {
+        view.classList.toggle('hidden', !it[key]);
+        view.replaceChildren(file, ...(it[key] ? [h('img', { class: 'fx-img-pic', src: it[key], alt: '' }),
+          h('span', { class: 'fx-img-acts' },
+            h('button', { type: 'button', class: 'fx-img-btn', 'aria-label': t('replaceImage'), title: t('replaceImage'), onclick: pick }, icon('image')),
+            h('button', { type: 'button', class: 'fx-img-btn bad', 'aria-label': t('removeImage'), title: t('removeImage'), onclick: () => { field().fxRecord(); set(''); } }, icon('trash')))] : []));
+      }
+      draw();
+      return pics[key] = { view, pick, put, set: v => { it[key] = v || ''; markQuiz(); draw(); updateCounter(c); renderBoardSoon(); refreshSum(it); } };
+    }
+    // Layout C (Tim, 14.12.2026: "überladen und uneinheitlich" -> "alles in einer Karte"): the question type as a small choice,
+    // then one card with one tool bar on top and the fields as sections (Frage, Antworten, Lösung/Erklärung). The bar works in
+    // the field with the cursor. No short help (Tim: not needed); counters only show near the limit.
+    let active = null;
+    const own = el => { fxTrack(el); el.addEventListener('focus', () => { active = el; }); return el; };
+    const q = own(fxRich({ value: it.q, placeholder: t('questionPh'), oninput: v => { it.q = v; markQuiz(); updateCounter(c); renderBoardSoon(); refreshSum(it); prevSoon(); },
+      onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) }));
+    const a = own(fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
+      onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) }));
+    picture('img', () => q); picture('aimg', () => a);
+    const cur = () => active && active.isConnected ? active : q;
+    const bar = fxBar(cur, { imageFor: f => f === q ? pics.img : f === a ? pics.aimg : null });
+    // Only a note when something cannot be read (the field itself marks it red).
+    const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
+    const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
+    function drawPrev() {
+      const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
+      const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : e.notes ? t('fxErrNotes', { err: e.err }) : t('fxErrFormula', { src: e.src, err: e.err })))];
+      prev.classList.toggle('hidden', !errs.length);
+      prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
+    }
+    const sec = (label, extra, ...body) => h('div', { class: 'qsec' }, h('div', { class: 'qsec-head' }, h('span', { class: 'qsec-lbl' }, label), ...extra), ...body);
+    const typeSel = h('select', { class: 'qe-type-sel', 'aria-label': t('typeLabel'), onchange: e => {
+      const k = e.target.value; if (it.type === k) return; it.type = k;
+      if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
+      markQuiz(); rebuild(it.id); renderBoardSoon();
+    } }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) => h('option', { value: k }, t(key))));
+    typeSel.value = it.type;
+    // Answer part depends on the question type.
+    const ansSecs = [];
+    if (it.type === 'mc') {
+      const list = h('div', { class: 'mclist' });
+      const draw = () => {
+        list.replaceChildren();
+        it.opts.forEach((o, i) => {
+          const inp = own(fxRich({ value: o.t, single: true, placeholder: t('optionPh', { l: 'ABCD'[i] }), oninput: v => { o.t = v; markQuiz(); refreshSum(it); prevSoon(); } }));
+          const ok = h('button', { class: 'okbtn' + (o.ok ? ' on' : ''), 'aria-pressed': o.ok ? 'true' : 'false', title: t('markCorrect'), onclick: () => { o.ok = !o.ok; markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('check'), t('correctShort'));
+          list.append(h('div', { class: 'mcopt' }, h('span', { class: 'mckey', style: '--ac:' + ANSWER_COLORS[i] }, 'ABCD'[i]), inp, ok,
+            it.opts.length > 2 ? h('button', { class: 'sbtn sm danger', 'aria-label': t('delete'), title: t('delete'), onclick: () => { it.opts.splice(i, 1); markQuiz(); draw(); refreshSum(it); prevSoon(); } }, icon('x')) : null));
+        });
+        if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
+      };
+      draw();
+      ansSecs.push(sec(t('whichCorrect'), [], list), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+    } else if (it.type === 'tf') {
+      const seg = h('div', { class: 'seg seg-sm' });
+      const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
+      drawTf();
+      ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+    } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+    // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
+    let ans = ansSecs;
+    if (veilId === it.id) {
+      const inner = h('div', { class: 'qe-veil-in', inert: '', 'aria-hidden': 'true' }, ...ansSecs);
+      const box = h('div', { class: 'qe-veil' }, inner);
+      box.append(h('button', { type: 'button', class: 'k-reveal', onclick: () => { veilId = null; box.classList.remove('qe-veil'); inner.removeAttribute('inert'); inner.removeAttribute('aria-hidden'); box.lastChild.remove(); } }, icon('eye'), t('keyReveal')));
+      ans = [box];
+    }
+    const card = h('div', { class: 'qe-card' }, bar,
+      sec(t('questionLabel'), [rest(q, LIMITS.q)], q, pics.img.view),
+      ...ans, prev);
+    // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
+    card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
+    card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
+    const idx = order.indexOf(it.id);
+    const box = h('div', { class: 'qedit' }, h('label', { class: 'qe-type' }, h('span', null, t('typeLabel')), typeSel), card,
+      h('div', { class: 'qedit-actions' },
+        h('button', { class: 'btn', onclick: () => toggle(it.id) }, icon('check'), t('done')),
+        idx < order.length - 1 ? h('button', { class: 'btn primary', onclick: () => toggle(order[idx + 1], true) }, t('nextQuestion'), icon('right')) : null));
+    drawPrev();
+    return { box, focus: () => { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } } };
+  }
+  function rebuild(id, focus) {
+    const pos = itemIndex.get(id); if (!pos) return; const { item, c, r } = pos;
+    const host = els.get(id); host.replaceChildren(summary(item, r)); host.classList.toggle('open', openId === id);
+    if (openId === id) { const ed = editor(item, quiz.categories[c]); host.append(ed.box); if (focus) setTimeout(ed.focus, 60); }
+  }
+  function toggle(id, focus) {
+    const prevId = openId; openId = openId === id ? null : id;
+    if (prevId) rebuild(prevId);
+    if (openId) { rebuild(openId, focus !== false); setTimeout(() => { const el = els.get(openId); if (el) try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 80); }
+  }
+  const warns = new Map();
+  onFit = () => warns.forEach((el, id) => el.classList.toggle('hidden', !catOverflow.has(id)));
+  quiz.categories.forEach((c, ci) => {
+    const cnt = h('span', { class: 'qcat-count' }); counters.set(c.id, cnt);
+    const name = h('input', { class: 'inp catname', value: c.name, maxlength: String(Math.max(LIMITS.cat, c.name.length)), placeholder: t('categoryN', { n: ci + 1 }), 'aria-label': t('categoryName'), oninput: e => { c.name = e.target.value; markQuiz(); renderBoardSoon(); } });
+    const warn = h('div', { class: 'catwarn hidden' }, icon('alert'), t('catTooLong')); warns.set(c.id, warn);
+    const box = h('div', { class: 'qbox' }, h('div', { class: 'qcat-head2', style: sliceVars(ci, quiz.categories.length) }, h('span', { class: 'catwrap' }, name, counter(name, LIMITS.cat)), cnt,
+      h('button', { class: 'sbtn sm', disabled: ci === 0, 'aria-label': t('moveUp'), title: t('moveUp'), onclick: () => moveCat(ci, -1) }, icon('up')),
+      h('button', { class: 'sbtn sm', disabled: ci === quiz.categories.length - 1, 'aria-label': t('moveDown'), title: t('moveDown'), onclick: () => moveCat(ci, 1) }, icon('down')),
+      h('button', { class: 'sbtn sm danger', disabled: quiz.categories.length <= 1, 'aria-label': t('deleteCategory'), title: t('deleteCategory'), onclick: () => deleteCat(ci) }, icon('trash'))));
+    box.append(warn);
+    c.items.forEach(it => { const host = h('div', { class: 'qitem' }); els.set(it.id, host); box.append(host); });
+    wrap.append(h('section', { class: 'qcat' }, box));
+    updateCounter(c);
+  });
+  if (arg.focus && itemIndex.has(arg.focus)) openId = arg.focus;
+  els.forEach((_, id) => rebuild(id));
+  wrap.append(addButton(t('addCategory'), quiz.categories.length >= MAX_CATS, addCat));
+
+  // Point values as compact chips
+  wrap.append(h('div', { class: 'gap' }), h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels')), h('div', { class: 'msec-note' }, quiz.points.length + ' / ' + MAX_ROWS)));
+  const chips = h('div', { class: 'chips' });
+  quiz.points.forEach((p, r) => {
+    const inp = h('input', { class: 'chip-inp', type: 'number', min: '1', max: String(MAX_POINTS), step: '1', inputmode: 'numeric', value: String(p), 'aria-label': t('pointValue') + ' ' + (r + 1),
+      oninput: e => { const v = Number(e.target.value); if (Number.isSafeInteger(v) && v >= 1 && v <= MAX_POINTS) { quiz.points[r] = v; markQuiz(); renderBoardSoon(); } },
+      onchange: e => { const v = Number(e.target.value); if (!(Number.isSafeInteger(v) && v >= 1 && v <= MAX_POINTS)) { e.target.value = String(quiz.points[r]); toast(t('pointsInvalid')); } else drawer.refresh(); } });
+    chips.append(h('div', { class: 'chip' }, inp, quiz.points.length > 1 ? h('button', { class: 'chip-x', 'aria-label': t('deletePointLevel'), title: t('deletePointLevel'), onclick: () => deleteRow(r) }, icon('x')) : null));
+  });
+  if (quiz.points.length < MAX_ROWS) chips.append(h('button', { class: 'chip chip-add', 'aria-label': t('addPointLevel'), title: t('addPointLevel'), onclick: addRow }, icon('plus')));
+  wrap.append(chips, h('p', { class: 'hint', style: 'margin-top:8px' }, t('pointsHint')));
+
+  return {
+    title: t('editQuiz'), body: wrap, wide: true,
+    after() {
+      if (onFit) onFit();
+      if (arg.fresh) setTimeout(() => { try { topic.focus({ preventScroll: true }); } catch (e) { topic.focus(); } }, 320);
+      else if (openId) setTimeout(() => { const el = els.get(openId); if (el) el.scrollIntoView({ block: 'center' }); }, 300);
+    }
+  };
+};
+// ------------------------------------------------------ menu page "Neues Quiz mit KI" (split from 13-menu.js, D8)
+// The drawer and the other pages are in 13-menu.js; the prompt text and reading the answer table in 12-library.js.
+PAGES.ai = function () {
+  const d = loadAiDraft();
+  const save = () => saveAiDraft(d);
+  const step = (n, label) => h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, h('span', { class: 'stepno' }, String(n)), label));
+  const topic = h('input', { class: 'inp', value: d.topic, maxlength: String(LIMITS.topic), placeholder: t('aiTopicPh'), enterkeyhint: 'next' });
+  const audience = h('input', { class: 'inp', value: d.audience, maxlength: '80', placeholder: t('aiAudiencePh'), enterkeyhint: 'next' });
+  const points = h('input', { class: 'inp', value: d.points, maxlength: '80', inputmode: 'numeric', placeholder: AI_POINTS });
+  const notes = h('textarea', { class: 'inp', rows: 2, maxlength: '400', placeholder: t('aiNotesPh') }); notes.value = d.notes;
+  const langrow = h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') });
+  const drawLangs = () => langrow.replaceChildren(...LANGS.map(l => h('button', { class: 'langbtn' + (l === d.lang ? ' active' : ''), 'aria-pressed': l === d.lang ? 'true' : 'false', title: I18N[l].langSelf,
+    onclick: () => { d.lang = l; save(); drawLangs(); } }, flagImg(l), h('span', null, I18N[l].langSelf))));
+  drawLangs();
+  const catVal = h('div', { class: 'stepper-val', 'aria-live': 'polite' }, String(d.cats));
+  const catMinus = h('button', { class: 'sbtn big', 'aria-label': t('fewer'), onclick: () => setCats(d.cats - 1) }, icon('minus'));
+  const catPlus = h('button', { class: 'sbtn big', 'aria-label': t('more'), onclick: () => setCats(d.cats + 1) }, icon('plus'));
+  function setCats(n) { d.cats = clamp(n, 1, MAX_CATS); catVal.textContent = String(d.cats); catMinus.disabled = d.cats <= 1; catPlus.disabled = d.cats >= MAX_CATS; save(); }
+  setCats(d.cats);
+  const bMixed = h('button', { class: 'segbtn', onclick: () => setMixed(true) }, t('aiTypesMixed'));
+  const bOpen = h('button', { class: 'segbtn', onclick: () => setMixed(false) }, t('aiTypesOpen'));
+  function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
+  setMixed(d.mixed);
+
+  const copyBtn = h('button', { class: 'btn primary wide', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopy'));
+  const copyHint = h('p', { class: 'field-hint ai-hint' });
+  const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
+  function check() {
+    const ok = ready(); copyBtn.disabled = !ok;
+    copyHint.textContent = ok ? t('aiCopyHint') : !aiPointList(d.points).length && d.topic.trim() && d.audience.trim() ? t('aiNeedPoints') : t('aiNeedData');
+  }
+  topic.addEventListener('input', () => { d.topic = topic.value; save(); check(); });
+  audience.addEventListener('input', () => { d.audience = audience.value; save(); check(); });
+  points.addEventListener('input', () => { d.points = points.value; save(); check(); });
+  points.addEventListener('change', () => { const l = aiPointList(points.value); if (l.length) { points.value = d.points = l.join(', '); save(); } });
+  notes.addEventListener('input', () => { d.notes = notes.value; save(); });
+  topic.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); audience.focus(); } });
+  audience.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); audience.blur(); } });
+  check();
+
+  let parsed = null;
+  const ta = h('textarea', { class: 'inp mono ai-paste', rows: 7, placeholder: t('aiPastePh'), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', 'aria-label': t('aiStep3') });
+  ta.value = d.answer;
+  const status = h('div', { class: 'parse-status', 'aria-live': 'polite' });
+  const create = h('button', { class: 'btn primary wide', disabled: true, onclick: () => {
+    if (!parsed || !parsed.count) return;
+    createFromTable(parsed, { topic: d.topic, lang: d.lang });
+    // Class, language and format stay for next time; topic, notes and answer are done.
+    d.topic = ''; d.notes = ''; d.answer = ''; save();
+  } }, icon('check'), t('aiCreate'));
+  function update() {
+    d.answer = ta.value; save();
+    parsed = parseTable(ta.value); status.replaceChildren();
+    if (!ta.value.trim()) { create.disabled = true; return; }
+    if (!parsed || !parsed.count) { status.append(h('span', { class: 'bad' }, t('parseNothing'))); create.disabled = true; return; }
+    status.append(h('span', { class: 'ok' }, '✓ ' + t('parseOk', { cats: parsed.cats.length, rows: parsed.points.length, n: parsed.count })));
+    const notesList = [];
+    if (parsed.empty) notesList.push(t('parseEmpty', { n: parsed.empty }));
+    if (parsed.skipped) notesList.push(t('parseSkipped', { n: parsed.skipped }));
+    if (parsed.dupes) notesList.push(t('parseDupes', { n: parsed.dupes }));
+    if (parsed.truncCats) notesList.push(t('parseTruncCats', { max: MAX_CATS }));
+    if (parsed.truncRows) notesList.push(t('parseTruncRows', { max: MAX_ROWS }));
+    if (notesList.length) status.append(h('ul', null, notesList.map(n => h('li', null, n))));
+    create.disabled = false;
+  }
+  ta.addEventListener('input', update);
+  ta.addEventListener('paste', e => {
+    const html = e.clipboardData && e.clipboardData.getData('text/html');
+    if (html && /<table/i.test(html)) {
+      const tsv = htmlTableToTsv(html);
+      if (tsv) { e.preventDefault(); const s0 = ta.selectionStart, s1 = ta.selectionEnd; ta.value = ta.value.slice(0, s0) + tsv + ta.value.slice(s1); update(); }
+    }
+  });
+  if (d.answer.trim()) update();
+
+  const body = h('div', null,
+    h('p', { class: 'hint' }, t('aiIntro')),
+    step(1, t('aiStep1')),
+    field(t('aiTopic'), topic),
+    field(t('aiAudience'), audience),
+    h('div', { class: 'field' }, h('span', null, t('gameLanguage')), langrow),
+    h('div', { class: 'two-col' },
+      h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
+      field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
+    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg' }, bMixed, bOpen)),
+    field(t('aiNotes'), notes),
+    h('div', { class: 'gap' }),
+    step(2, t('aiStep2')),
+    copyBtn, copyHint,
+    h('div', { class: 'gap' }),
+    step(3, t('aiStep3')),
+    ta, status, create);
+  return { title: t('aiNewQuiz'), body, wide: true };
+};
 // ============================================================== BOOT
 function bindStatic() {
   $('menuBtn').onclick = () => drawer.open();
@@ -10300,14 +10423,7 @@ function bindStatic() {
   $('resultsOverlay').addEventListener('click', e => { if (e.target === $('resultsOverlay')) hideResults(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (modalClose) { modalCancel(); return; }
-      if ($('lightbox').classList.contains('active')) { hide($('lightbox')); return; }
-      if ($('jokerReveal').classList.contains('visible')) { finishJokerReveal(); return; }
-      if ($('puReveal').classList.contains('visible')) { finishPuReveal(); return; }
-      if ($('resultsOverlay').classList.contains('visible')) { hideResults(); return; }
-      if ($('quizOverlay').classList.contains('active')) { closeQuestion(); return; }
-      if ($('teacherOverlay').classList.contains('active')) { hide($('teacherOverlay')); return; }
-      if (drawer.isOpen()) { if (drawer.stack.length > 1) drawer.back(); else drawer.close(); }
+      closeTopLayer();   // the table of layers in 06b-flow.js, topmost first
       return;
     }
     if ((e.key === ' ' || e.key === 'Enter') && activeItem && !modalClose && !drawer.isOpen() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !(e.key === 'Enter' && $('quizOverlay').contains(e.target))) { e.preventDefault(); flipCard(); }
@@ -10363,7 +10479,8 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); } };
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();
 })();

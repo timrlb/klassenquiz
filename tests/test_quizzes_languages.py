@@ -1,12 +1,9 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'quizzes_languages_'
 errors = []
-async def _started(pg):
-    await pg.wait_for_function('document.body.classList.contains("ready")')
-    if await pg.evaluate("window.__cq && !__cq.game.started && (__cq.startGame(), true)"):
-        await pg.wait_for_timeout(4300)
+async def _started(pg): await start_game(pg)
 
 async def ready(pg): await _started(pg); await pg.wait_for_timeout(900)
 async def main():
@@ -45,11 +42,11 @@ async def main():
             if k:
                 await pg.click('#menuBtn'); await pg.wait_for_timeout(400); await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(300)
                 await pg.locator('#drawerBody .qz-main').nth(k).click(); await pg.wait_for_timeout(300); await pg.click('#drawerClose'); await pg.wait_for_timeout(700)
-                if await pg.evaluate('!__cq.game.started && (__cq.startGame(), true)'): await pg.wait_for_timeout(4300)
+                await start_game(pg)
             await pg.screenshot(path=SH+f'03_board_{k}.png')
             # open an MC tile: find first mc item index on board
             idx = await pg.evaluate('(()=>{const q=__cq.quiz,cols=q.categories.length;for(let r=0;r<5;r++)for(let c=0;c<cols;c++){const it=q.categories[c].items[r];if(it.type==="mc"&&!__cq.game.jokers.includes(it.id)&&r>0)return r*cols+c}return 0})()')
-            await pg.locator('.tile').nth(idx).click(); await pg.wait_for_timeout(1300)
+            await open_tile(pg, pg.locator('.tile').nth(idx))
             await pg.screenshot(path=SH+f'04_mc_{k}.png')
             await pg.click('#revealBtn'); await pg.wait_for_timeout(1000); await pg.screenshot(path=SH+f'05_mc_back_{k}.png')
             await pg.locator('.achip.neutral').first.click(); await pg.wait_for_timeout(900)

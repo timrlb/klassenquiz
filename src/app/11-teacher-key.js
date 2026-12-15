@@ -311,7 +311,7 @@ function prepareKeyPdf() {
 }
 function openTeacherKey() {
   buildKeys(); show($('teacherOverlay')); fitFx($('keylist'));
-  if (printBlocked()) setTimeout(() => { if ($('teacherOverlay').classList.contains('active')) prepareKeyPdf(); }, 450);
+  if (printBlocked()) setTimeout(() => { if (layerOpen('teacher')) prepareKeyPdf(); }, 450);
 }
 function sharePdf(file, late) {
   if (!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }))) { shareFile(file, file.name, 'application/pdf', t('keySaved', { name: file.name })); return; }

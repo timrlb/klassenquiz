@@ -2,7 +2,7 @@
 // "Spiel zurücksetzen": back to the start screen.
 async function newGameFlow() {
   if (!(await uiConfirm(t('newGameConfirm'), { title: t('startNewGame'), ok: t('newGameOk') }))) return;
-  hideSnack(); clearFollowUps(); stopRoll();
+  hideSnack(); stopShows();
   const snap = game.started || Object.keys(game.played).length || game.teams.some(tm => tm.adjust) ? gameSnapshot() : null;
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll();
@@ -16,7 +16,7 @@ function startGame() {
   if (!game.turnSet) game.turn = randomTeam(game);
   game.turnSet = false; markGame(); flush();
   Sound.play('open');
-  const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) rollTimers.push(setTimeout(rollStart, 450)); else toast(tg('newGameStarted')); };
+  const go = () => { renderBoard(true); renderTeams(); if (turnsActive()) Flow.after('roll', 450, rollStart); else toast(tg('newGameStarted')); };
   const panel = $('board').querySelector('.startcard');
   if (panel && panel.animate) panel.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.92)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
   else go();

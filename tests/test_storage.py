@@ -2,7 +2,7 @@
 scores survive reloads, and the localStorage fallback works when IndexedDB is missing."""
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check
+from _common import URL, SHOTS, CHROME, check, idle, open_tile
 SH = SHOTS + 'storage_'
 errors = []
 SAME_ORIGIN = URL.rsplit('/', 1)[0] + '/manifest.webmanifest'   # a page of the same origin without the app
@@ -49,9 +49,9 @@ async def ready(pg):
 async def play_first_open(pg, row, col):
     """Opens the tile in (row, col), shows the answer and gives the points to the active team."""
     cols = await pg.evaluate('__cq.quiz.categories.length')
-    await pg.locator('.tile').nth(row * cols + col).click(); await pg.wait_for_timeout(900)
+    await open_tile(pg, pg.locator('.tile').nth(row * cols + col))
     await pg.click('#revealBtn'); await pg.wait_for_timeout(700)
-    await pg.locator('.award-btn').first.click(); await pg.wait_for_timeout(1800)
+    await pg.locator('.award-btn').first.click(); await idle(pg)
     await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(300)
 
 async def main():
@@ -162,8 +162,12 @@ async def main():
         check(errors, 'failed write: the teacher is told', 'Speichern fehlgeschlagen' in await pg.inner_text('#toast'))
         raw = await pg.evaluate(READ_IDB)
         check(errors, 'failed write: not in the database yet', 'i3' not in raw['data']['game:qOld']['played'])
-        await pg.evaluate('() => { window.__failing = false; }'); await pg.wait_for_timeout(4500)
-        raw = await pg.evaluate(READ_IDB)
+        await pg.evaluate('() => { window.__failing = false; }')
+        # the next try comes after 2, 4, 8 … s: look until it is there (a fixed 4.5 s was too short on a busy machine)
+        for _ in range(40):
+            raw = await pg.evaluate(READ_IDB)
+            if 'i3' in raw['data']['game:qOld']['played']: break
+            await pg.wait_for_timeout(500)
         check(errors, 'failed write is tried again by itself and arrives', raw['data']['game:qOld']['played'].get('i3', {}).get('alloc') == {'tA': 300, 'tB': 0}, raw['data']['game:qOld']['played'].keys())
         await ctx.close()
 
