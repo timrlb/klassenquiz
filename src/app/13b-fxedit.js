@@ -324,7 +324,7 @@ function fxChemEditor(part, ctx) {
     h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('fxStates'))),
     fxKeys([['(s)', '(s)'], ['(l)', '(l)'], ['(g)', '(g)'], ['(aq)', '(aq)'], ['·', '*', t('fxAdduct')], ['[ ]', ['[]', 1]]], put, 'small'));
   const pMol = fxMolPane(mol, s => { mol = s; ctx.changed(); });
-  const seg = fxSeg([['eq', t('fxChemEq')], ['mol', t('fxChemMol')]], tab, k => { tab = k; show(); ctx.changed(); if (k === 'eq') fxFocus(inp); });
+  const seg = fxSeg([['eq', t('fxChemEq')], ['mol', t('fxChemMol')]], tab, k => { tab = k; if (k === 'mol') pMol.setFormula(inp.value); show(); ctx.changed(); if (k === 'eq') fxFocus(inp); });
   function show() { pEq.classList.toggle('hidden', tab !== 'eq'); pMol.classList.toggle('hidden', tab !== 'mol'); }
   show();
   return {

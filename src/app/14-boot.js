@@ -112,7 +112,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, smilesFormula, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();

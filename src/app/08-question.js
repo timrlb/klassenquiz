@@ -325,7 +325,6 @@ function undo() {
   restoreGame(u.snap); puFitMode(game); puHidden = [];
   markGame(); flush();
   Sound.play('undo');
-  if (u.kind === 'reset') { closeQuestion(); shownScores.clear(); renderAll(); return; }
   renderBoard(); renderTeams();
   // Back to the answer side, so the points can be given again straight away.
   qTiming = u.timing;

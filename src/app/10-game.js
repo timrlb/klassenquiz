@@ -1,13 +1,10 @@
 // ------------------------------------------------------------ game flow
-// "Spiel zurücksetzen": back to the start screen.
+// "Spiel zurücksetzen": back to the start screen, after the question. No undo bar afterwards (Tim, 15.12.2026: not needed).
 async function newGameFlow() {
   if (!(await uiConfirm(t('newGameConfirm'), { title: t('startNewGame'), ok: t('newGameOk') }))) return;
   hideSnack(); stopShows();
-  const snap = game.started || Object.keys(game.played).length || game.teams.some(tm => tm.adjust) ? gameSnapshot() : null;
   resetGame(game); ensureJokers(quiz, game); markGame(); flush();
   hideResults(); closeQuestion(); drawer.close(); shownScores.clear(); lastLeaderId = null; renderAll();
-  // B6: a reset can be taken back for 5 seconds, like points.
-  if (snap) { undoState = { kind: 'reset', snap }; showSnack(() => tg('snackReset')); }
 }
 // "Spiel starten": the board comes to life and the starting team is drawn.
 function startGame() {

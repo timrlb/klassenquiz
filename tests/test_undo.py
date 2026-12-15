@@ -1,4 +1,4 @@
-"""Undo as a copy of the whole game (D2), a reset that can be taken back (B6), and the solution cover while a game runs
+"""Undo as a copy of the whole game (D2), the reset button (B6), and the solution cover while a game runs
 (B2: teacher key on screen, pencil on the question card)."""
 import asyncio
 from playwright.async_api import async_playwright
@@ -71,28 +71,14 @@ async def main():
         check(errors, 'pencil: tapping shows it and the field can be edited', await pg.locator('#drawerBody .qe-veil').count() == 0 and await pg.locator('#drawerBody .qe-veil-in[inert]').count() == 0)
         await pg.click('#drawerClose'); await wait(pg, 500)
 
-        # ---------------------------------------------------------------- B6: quiet reset button, reset can be taken back
-        s_before = await scores(pg); g_before = await pg.evaluate(GAME)
+        # ---------------------------------------------------------------- B6: reset button clearly visible; no undo bar after a reset
         await pg.click('#menuBtn'); await wait(pg, 400)
         check(errors, 'reset is a clearly visible button (outlined, at least 52 px high, as wide as the menu rows)', await pg.evaluate('(() => { const b = document.querySelector("#drawerBody .reset-btn"), cs = getComputedStyle(b); return parseFloat(cs.borderTopWidth) >= 2 && b.offsetHeight >= 52 && b.offsetWidth >= 340; })()'))
         await pg.screenshot(path=SH + '03_menu.png')
         await pg.locator('.reset-btn').click(); await wait(pg, 300)
         await pg.locator('#modalBox .btn.primary').click(); await wait(pg, 700)
         check(errors, 'reset: points gone, start screen', await pg.evaluate('__cq.game.started') is False and sum(await scores(pg)) == 0)
-        check(errors, 'reset: undo bar says so', await pg.locator('#snack.show').count() == 1 and await pg.inner_text('#snackText') == 'Spiel zurückgesetzt', await pg.inner_text('#snackText'))
-        await pg.screenshot(path=SH + '04_reset_snack.png')
-        await pg.click('#snackUndo'); await wait(pg, 900)
-        check(errors, 'undo of a reset brings the game back', await pg.evaluate(GAME) == g_before and await scores(pg) == s_before, await scores(pg), s_before)
-        check(errors, 'undo of a reset: board, no question open', await pg.locator('.startcard').count() == 0 and await pg.locator('#quizOverlay.active').count() == 0)
-        await pg.evaluate('__cq.flush()'); await wait(pg, 300)
-        await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(pg, 400)
-        check(errors, 'restored game is saved', await scores(pg) == s_before)
-
-        # a fresh, unplayed game is reset without an undo bar (nothing to take back)
-        for _ in range(2):
-            await pg.click('#menuBtn'); await wait(pg, 400); await pg.locator('.reset-btn').click(); await wait(pg, 300)
-            await pg.locator('#modalBox .btn.primary').click(); await wait(pg, 600)
-        check(errors, 'reset of an unplayed game: no undo bar', await pg.locator('#snack.show').count() == 0)
+        check(errors, 'reset: no undo bar (Tim, 15.12.2026)', await pg.locator('#snack.show').count() == 0)
         print('errors', errors)
         await b.close()
 asyncio.run(main())
