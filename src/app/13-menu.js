@@ -72,8 +72,8 @@ const PAGES = {
       mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
-    body.append(h('p', { class: 'foot-note' }, t('autosave')));
     body.append(h('button', { class: 'reset-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
+    body.append(h('p', { class: 'foot-note' }, t('autosave')));
     return { title: t('menu'), body };
   },
 

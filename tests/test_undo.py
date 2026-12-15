@@ -75,7 +75,7 @@ async def main():
         # ---------------------------------------------------------------- B6: quiet reset button, reset can be taken back
         s_before = await scores(pg); g_before = await pg.evaluate(GAME)
         await pg.click('#menuBtn'); await wait(pg, 400)
-        check(errors, 'reset is a quiet text button at the end of the menu', await pg.evaluate('(() => { const b = document.querySelector("#drawerBody .reset-btn"); return !!b && !b.nextElementSibling && getComputedStyle(b).backgroundColor === "rgba(0, 0, 0, 0)"; })()'))
+        check(errors, 'reset is a clearly visible button (outlined, at least 52 px high, as wide as the menu rows)', await pg.evaluate('(() => { const b = document.querySelector("#drawerBody .reset-btn"), cs = getComputedStyle(b); return parseFloat(cs.borderTopWidth) >= 2 && b.offsetHeight >= 52 && b.offsetWidth >= 340; })()'))
         await pg.screenshot(path=SH + '03_menu.png')
         await pg.locator('.reset-btn').click(); await wait(pg, 300)
         await pg.locator('#modalBox .btn.primary').click(); await wait(pg, 700)
