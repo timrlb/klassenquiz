@@ -1,0 +1,13 @@
+{
+  "name": "klassenquiz",
+  "private": true,
+  "description": "Klassenquiz: Werkzeuge für Prüfungen (die App selbst braucht keine Pakete)",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test:rules": "node --test tests/rules/*.test.js"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

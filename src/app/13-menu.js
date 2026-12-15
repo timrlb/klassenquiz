@@ -65,7 +65,7 @@ const PAGES = {
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
       mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), () => drawer.push('countdown')),
-      mitem('star', t('jokersMenu'), [settings.allAnswer ? t('modeAllShort') : t('modeOneShort'), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
+      mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -408,10 +408,10 @@ const PAGES = {
       h('p', { class: 'hint' }, t('countdownHint'))) };
   },
   jokers() {
-    const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
-      icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
-    const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') },
-      modeCard(false, 'next', t('modeOne'), t('modeOneDesc')), modeCard(true, 'checks', t('allAnswer'), t('modeAllDesc')));
+    // One card per entry of the mode table (MODES), the standard one tagged.
+    const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
+      icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label), m.standard ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
+    const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') }, MODE_IDS.map(id => modeCard(MODES[id])));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
@@ -422,7 +422,7 @@ const PAGES = {
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
-      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.filter(k => !settings.allAnswer || PU[k].all).map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
+      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, gameMode().puKinds.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
@@ -448,10 +448,11 @@ function setJokers(on) {
 
 function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
-// "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
-function setAllAnswer(on) {
-  if (settings.allAnswer === !!on) return;
-  settings.allAnswer = !!on; markMeta();
+// Game mode (MODES), one setting for all quizzes. "All answer": every team writes its answer down, the teacher taps all teams
+// that got it right.
+function setMode(id) {
+  if (gameMode().id === id) return;
+  setModeIn(settings, id); markMeta();
   // Held second chance / extra turn become swap / turbo there; the menu then lists only the kinds of the mode.
   const changed = puFitMode(game);
   if (changed.length) markGame();

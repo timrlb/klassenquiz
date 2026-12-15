@@ -130,12 +130,14 @@ function highlights(entries) {
   const plays = []; itemIndex.forEach((pos, id) => { const e = game.played[id]; if (e) plays.push({ id, pos, e }); });
   plays.sort((a, b) => (a.e.at || 0) - (b.e.at || 0));
   const soleWinner = e => { const w = game.teams.filter(tm => allocOf(e, tm.id) > 0); return w.length === 1 ? w[0] : null; };
-  // With "all answer" every team with points answered correctly; otherwise only a sole winner counts as having won the question.
-  const winnersOf = e => e.all ? game.teams.filter(tm => allocOf(e, tm.id) > 0) : soleWinner(e) ? [soleWinner(e)] : [];
-  const allGame = plays.some(p => p.e.all);
+  // Per mode of the answer (MODES): with "all answer" every team with points answered correctly; otherwise only a sole winner
+  // counts as having won the question. Answers without turns do not count for "fast answer" and "steal".
+  const modeAt = e => entryMode(e, settings);
+  const winnersOf = e => modeAt(e).winners === 'all' ? game.teams.filter(tm => allocOf(e, tm.id) > 0) : soleWinner(e) ? [soleWinner(e)] : [];
+  const strictStreak = plays.some(p => !modeAt(p.e).sharedStreak);
   const winnerTeam = entries.length > 1 && entries[0].score > entries[1].score ? entries[0].team : null;
   // Fastest answer (question opened -> answer shown)
-  const fast = plays.filter(p => !p.e.all && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
+  const fast = plays.filter(p => modeAt(p.e).countsTurns && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
   if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: tg('statFastT'), text: tg('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
   // Biggest single catch
   const big = plays.filter(p => soleWinner(p.e)).map(p => ({ p, v: allocOf(p.e, soleWinner(p.e).id) })).sort((a, b) => b.v - a.v)[0];
@@ -147,7 +149,7 @@ function highlights(entries) {
   // Winning streak (with "all answer": correct answers in a row, only if no other team was as good)
   const runs = new Map(), longest = new Map(); let best = { n: 0, tm: null };
   plays.forEach(p => { const ws = winnersOf(p.e); game.teams.forEach(tm => { const n = ws.includes(tm) ? (runs.get(tm.id) || 0) + 1 : 0; runs.set(tm.id, n); longest.set(tm.id, Math.max(n, longest.get(tm.id) || 0)); if (n > best.n) best = { n, tm }; }); });
-  const streakShared = allGame && [...longest.values()].filter(n => n === best.n).length > 1;
+  const streakShared = strictStreak && [...longest.values()].filter(n => n === best.n).length > 1;
   if (best.n >= 3 && !streakShared) out.push({ ic: 'fire', tm: best.tm, title: tg('statStreakT'), text: tg('statStreakX', { name: best.tm.name, n: best.n }) });
   // Category expert
   let cat = null;
@@ -161,7 +163,7 @@ function highlights(entries) {
   });
   if (cat) out.push({ ic: 'target', tm: cat.tm, title: tg('statCatT'), text: tg(cat.n === cat.total ? 'statCatAllX' : 'statCatX', { name: cat.tm.name, n: cat.n, total: cat.total, cat: catLabel(cat.ci) }) });
   // Points "stolen" on another team's turn
-  const steal = new Map(); plays.forEach(p => { if (!p.e.turn || p.e.all) return; game.teams.forEach(tm => { if (tm.id !== p.e.turn && allocOf(p.e, tm.id) > 0) steal.set(tm.id, (steal.get(tm.id) || 0) + 1); }); });
+  const steal = new Map(); plays.forEach(p => { if (!p.e.turn || !modeAt(p.e).countsTurns) return; game.teams.forEach(tm => { if (tm.id !== p.e.turn && allocOf(p.e, tm.id) > 0) steal.set(tm.id, (steal.get(tm.id) || 0) + 1); }); });
   const sBest = [...steal.entries()].sort((a, b) => b[1] - a[1])[0];
   if (sBest && sBest[1] >= 2) out.push({ ic: 'swap', tm: byId.get(sBest[0]), title: tg('statStealT'), text: tng('statStealX', sBest[1], { name: byId.get(sBest[0]).name }) });
   // Comeback and lead changes (replaying the awarded points in order)

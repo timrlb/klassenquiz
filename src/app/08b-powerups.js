@@ -1,22 +1,7 @@
-// ------------------------------------------------------ catch-up power-ups
-// A team that falls clearly behind gets a power-up now and then (Tim, Dec 2026). Checked at the end of a round (every team was
-// on turn once), at the earliest 2 rounds after the start or the last power-up (4–6 teams: every round); when the teams are
-// too close, the next round end is checked, and so on. Only while at least one more round of questions is open; never with
-// one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
-// least one average question gets one, a strong one from 2.5 questions behind. With 4–6 teams and one team on turn, the next
-// team up gets one as well if it trails by at least 2 questions. Turns a team has had less than the leader are taken off its
-// deficit; within a strength the other kind comes before one that already came up. At most one per team (held or switched on).
-// Simulated typical games (Dec 2026): about 3.5–5.5 per 30-question game, 4–9 answers apart. One switch for all quizzes, on by default.
-// Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
-// turbo [teamIds] and extra teamId (switched on, not used yet),
-// seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
+// ------------------------------------------------------ catch-up power-ups: on screen
+// The rules (when a team gets one, what it does to the points) are in 04c-rules-powerups.js. Here: emblem, big moment,
+// badge on the team card, the window behind it and the buttons on the question card.
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
-const PU = {
-  swap: { strong: false, all: true, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
-  second: { strong: false, all: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
-  turbo: { strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', descAll: 'puTurboDescAll', when: 'puWhenBoard' },
-  extra: { strong: true, all: false, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
-};
 // Filled emblem glyphs (24 grid, white on the coloured coin), split into the parts that move on their own in the big moment.
 const PU_PARTS = {
   swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
@@ -31,38 +16,7 @@ function puEmblem(kind, cls) {
   s.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[kind] + '</svg>';
   return s;
 }
-const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
-const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
-// Saved games without power-ups (older versions) simply start without any.
-function readPowerUps(raw, g) {
-  clearPowerUps(g);
-  if (!raw) return;
-  if (raw.pu && typeof raw.pu === 'object') for (const k of Object.keys(raw.pu)) if (PU[raw.pu[k]]) g.pu[k] = raw.pu[k];
-  if (Number.isSafeInteger(raw.puDone) && raw.puDone > 0) g.puDone = raw.puDone;
-  if (Number.isSafeInteger(raw.puLast) && raw.puLast > 0) g.puLast = raw.puLast;
-  if (Array.isArray(raw.turbo)) g.turbo = raw.turbo.filter(x => typeof x === 'string');
-  if (typeof raw.extra === 'string') g.extra = raw.extra;
-  if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
-  const sw = raw.swap;
-  if (sw && typeof sw.from === 'string' && typeof sw.to === 'string' && Number.isSafeInteger(sw.base) && sw.base > 0) g.swap = { from: sw.from, to: sw.to, base: sw.base, team: typeof sw.team === 'string' ? sw.team : null };
-  // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
-  const sc = raw.second;
-  if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
-  cleanPowerUps(g);
-}
-// Power-ups of teams that no longer exist are dropped.
-function cleanPowerUps(g) {
-  const ids = new Set(g.teams.map(tm => tm.id));
-  for (const k of Object.keys(g.pu)) if (!ids.has(k)) delete g.pu[k];
-  g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
-  if (g.extra && !ids.has(g.extra)) g.extra = null;
-  if (g.second && !ids.has(g.second.team)) g.second = null;
-}
 function puName(kind) { return tg(PU[kind].name); }
-// What a power-up does, in the current mode: with one team on turn the turbo doubles the question for every team that answers
-// it (like a joker, so stealing counts double too); when all teams answer, only for the team that used it.
-function puDescKey(kind) { return settings.allAnswer && PU[kind].descAll || PU[kind].desc; }
 // Messages about power-ups: the usual banner, with the power-up's emblem.
 function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
 // The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
@@ -171,125 +125,15 @@ function cancelPuReveal() {
   endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming'));
   if (puHidden.length) { puHidden = []; renderTeams(); }   // announcements cut short: the badges show right away
 }
-// The power-up a team has: held (ready to use) or already switched on (turbo, extra turn).
-function puOf(tm) {
-  if (!settings.powerUps || !tm) return null;
-  if (game.pu[tm.id]) return { kind: game.pu[tm.id], armed: false };
-  if (game.turbo.includes(tm.id)) return { kind: 'turbo', armed: true };
-  if (game.extra === tm.id) return { kind: 'extra', armed: true };
-  return null;
-}
-// Teams whose turbo is used on this question (recorded as tb). A turbo never doubles a joker: it stays for later.
-function turboTeams(id) {
-  const e = game.played[id];
-  if (e) return e.tb || [];
-  if (!settings.powerUps || isJoker(id)) return [];
-  return settings.allAnswer ? game.turbo.slice() : game.turbo.filter(x => x === game.turn);
-}
-// Does a turbo double this question for the team? One team on turn: for every team that answers it, the stealing ones too, like a
-// joker (Tim, Dec 2026: "it is a risk to use it on a question that is too hard"). All teams answer: only for the turbo's team.
-function turboDoubles(id, tid) {
-  const tb = turboTeams(id); if (!tb.length) return false;
-  const e = game.played[id], all = e ? !!e.all : settings.allAnswer;
-  return all ? tb.includes(tid) : true;
-}
-function valueFor(id, tid) { return valueOf(id) * (turboDoubles(id, tid) ? TURBO_FACTOR : 1); }
-// The value on the question card: doubled when the turbo counts for everyone.
-function cardValue(id) { const e = game.played[id], all = e ? !!e.all : settings.allAnswer; return valueOf(id) * (!all && turboTeams(id).length ? TURBO_FACTOR : 1); }
-
-// The check after an answer. Returns the power-ups given ([{ tm, kind }], already stored in the game) or null.
-function puCheck() {
-  if (!settings.powerUps || game.teams.length < 2) return null;
-  const at = {}, rounds = roundsDone(at);
-  if (!at.ended || rounds <= game.puDone) return null;   // only right at the end of a round (not later, e.g. after a skipped one)
-  game.puDone = rounds;
-  // at least one more round of questions left, so the team can still use it
-  if (rounds < game.puLast + puGap() || itemIndex.size - playedCount() < game.teams.length) return null;
-  const avg = quiz.points.reduce((s, p) => s + p, 0) / quiz.points.length;
-  // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
-  // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
-  const turns = settings.allAnswer ? null : turnsTaken();
-  // Many teams, one on turn: rounds are long and several teams may trail far, so a second one for the next team up if it is far
-  // behind too. Not when all teams answer: the gaps grow much faster there (simulated: about 8 per game instead of 5).
-  const max = !settings.allAnswer && game.teams.length > 3 ? 2 : 1, out = [];
-  const ranked = shuffle(game.teams.map(tm => ({ tm, s: teamScore(tm) }))).sort((a, b) => a.s - b.s), top = ranked[ranked.length - 1];
-  for (const x of ranked) {
-    if (x === top || out.length >= max) break;
-    const missed = turns ? Math.max(0, turns[top.tm.id] - turns[x.tm.id]) : 0, behind = (top.s - x.s) / avg - missed;
-    if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puOf(x.tm)) continue;
-    const strong = behind >= PU_STRONG;
-    const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
-    const kind = puPick(pool, x.tm);   // sees the first one of this round end too, so the second one differs
-    game.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
-  }
-  if (!out.length) return null;
-  game.puLast = rounds;
-  return out;
-}
-// Rounds since the game started: a round ends when every team has been on turn once since the last round ended
-// (in answer order), so extra turns, a turn set by hand and a team added later do not throw the count off.
-// o.ended: the latest answer closed a round.
-function roundsDone(o) {
-  const ids = new Set(game.teams.map(tm => tm.id)), seen = new Set(), list = [];
-  itemIndex.forEach((p, id) => { const e = game.played[id]; if (e && ids.has(e.turn)) list.push(e); });
-  let n = 0;
-  list.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(e => { seen.add(e.turn); if (seen.size === ids.size) { n++; seen.clear(); } });
-  if (o) o.ended = list.length > 0 && seen.size === 0;
-  return n;
-}
-// Rounds between two power-ups at least: 2 with two or three teams (4 or 6 turns), every round with four to six teams.
-function puGap() { return game.teams.length > 3 ? 1 : 2; }
-// How often each team was on turn (questions where all teams answered do not count).
-function turnsTaken() {
-  const n = {}; game.teams.forEach(tm => { n[tm.id] = 0; });
-  Object.keys(game.played).forEach(id => { const e = game.played[id]; if (e && !e.all && e.turn in n) n[e.turn]++; });
-  return n;
-}
-// Variety (Tim, Dec 2026: "a team got the same one twice"; at first 5 times less likely, now never while the other is there):
-// within the strength, the kind this team has had less often in this game, then the kind the game has had less often (held,
-// switched on or used); a coin toss only when both are equal. "All answer" has one kind per strength, so no choice there.
-function puPick(pool, tm) {
-  const all = {}, own = {}; PU_KINDS.forEach(k => { all[k] = 0; own[k] = 0; });
-  const add = (k, t) => { if (k in all) { all[k]++; if (tm && t === tm.id) own[k]++; } };
-  Object.keys(game.pu).forEach(t => add(game.pu[t], t));
-  game.turbo.forEach(t => add('turbo', t)); if (game.extra) add('extra', game.extra);
-  if (game.swap) add('swap', game.swap.team);
-  if (game.second) add('second', game.second.team);
-  Object.keys(game.played).forEach(id => {
-    const e = game.played[id]; if (!e) return;
-    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
-  });
-  const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
-  return c[Math.floor(Math.random() * c.length)];
-}
-
-// Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
-// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
-function swapCandidates(from) {
-  const pos = itemIndex.get(from); if (!pos) return [];
-  const open = []; itemIndex.forEach((p, id) => { if (id !== from && !game.played[id] && !isJoker(id)) open.push({ id, r: p.r, item: p.item }); });
-  const rows = [pos.r]; for (let r = pos.r - 1; r >= 0; r--) rows.push(r); for (let r = pos.r + 1; r < quiz.points.length; r++) rows.push(r);
-  const tiers = [x => !game.seen.includes(x.id) && (x.item.q.trim() || x.item.img), x => x.item.q.trim() || x.item.img, () => true];
-  for (const ok of tiers) for (const r of rows) { const c = open.filter(x => x.r === r && ok(x)); if (c.length) return c.map(x => x.id); }
-  return [];
-}
 function questionOpen() { return !!activeItem && $('quizOverlay').classList.contains('active'); }
-// Can this team use its power-up right now? { ok } or { ok: false, why }.
+// Can this team use its power-up right now? { ok } or { ok: false, why } (the reason as text). The rule is puUsableAt; here
+// only what the screen shows: busy (drawing who starts, before the start, award ceremony), the open question as long as its
+// answer was not seen.
 function puUsable(tm, kind) {
-  const onTurn = game.turn === tm.id, busy = rolling || !game.started || $('resultsOverlay').classList.contains('visible');
-  if ((kind === 'second' || kind === 'extra') && settings.allAnswer) return { ok: false, why: tg('puWhyMode') };
-  if (kind === 'turbo' || kind === 'extra') {
-    const ok = !busy && !activeItem && (onTurn || (kind === 'turbo' && settings.allAnswer));
-    return ok ? { ok } : { ok: false, why: kind === 'turbo' && settings.allAnswer ? tg('puWhyBoard') : tg('puWhyTurn', { name: tm.name }) };
-  }
-  // Swap and second chance: on the question card, while the question shows and before the solution was seen.
-  const q = questionOpen() && !game.played[activeItem] && !(qTiming && qTiming.id === activeItem && qTiming.flip) && !$('qcard').classList.contains('flipped');
-  if (!q || !onTurn || busy) return { ok: false, why: tg('puWhyQuestion', { name: tm.name }) };
-  const it = itemIndex.get(activeItem).item;
-  if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && mcOptions(it).length < 3))) return { ok: false, why: tg('puWhyTf') };
-  // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
-  if (kind === 'swap' && !swapCandidates(activeItem).length) return { ok: false, why: tg('puWhyNone') };
-  return { ok: true };
+  const busy = rolling || !game.started || $('resultsOverlay').classList.contains('visible');
+  const question = questionOpen() && !(qTiming && qTiming.id === activeItem && qTiming.flip) && !$('qcard').classList.contains('flipped') ? activeItem : null;
+  const u = puUsableAt(ruleState(), tm, kind, { busy, board: !activeItem, question });
+  return u.ok ? u : { ok: false, why: tg(u.why, { name: tm.name }) };
 }
 
 // Tapping a badge (team card or question card): what it does, and "Use now" when the moment fits.
@@ -338,31 +182,13 @@ function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
 function doSwap(tm) {
   const from = activeItem, cands = swapCandidates(from); if (!cands.length) return;
-  const to = cands[Math.floor(Math.random() * cands.length)], base = baseValue(from);
-  if (!game.seen.includes(from)) game.seen.push(from);
-  game.swap = { from, to, base, team: tm.id };
+  const to = cands[Math.floor(Math.random() * cands.length)], base = swapIn(ruleState(), tm, from, to);
   markGame(); flush();
   closeQuestion(); renderBoard(); renderTeams();
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
   // the coin flies to the new question, which then opens from there
   showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
 }
-// Fields of a power-up recorded with the answer (called before the turn moves on).
-function puRecord(id, e) {
-  const tb = turboTeams(id);
-  if (tb.length) { e.tb = tb; game.turbo = game.turbo.filter(x => !tb.includes(x)); }
-  if (game.swap && game.swap.to === id) { e.base = game.swap.base; e.sw = game.swap.from; }
-  game.swap = null; // a swap ends with the next answer, whichever question it was
-  game.seen = game.seen.filter(x => x !== id);
-  if (game.second && game.second.id === id) e.sc = game.second.team;
-  game.second = null;
-}
-// Extra turn: the team that switched it on stays on turn once.
-function puKeepsTurn(e) {
-  if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
-  game.extra = null; e.xt = true; return true;
-}
-
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
 function renderPuBadge(card, tm) {
@@ -409,24 +235,12 @@ function renderPuCard() {
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
   if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
-    const kept = settings.allAnswer ? game.turbo : game.turbo.filter(x => x === game.turn);
+    const kept = gameMode().turboAnyTurn ? game.turbo : game.turbo.filter(x => x === game.turn);
     if (kept.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
   }
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
     act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
-}
-// "All teams answer" has no second chance and no extra turn (Tim, Dec 2026): a team still holding one (from the other mode, or
-// from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
-// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
-// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
-const PU_ALL_SWAP = { second: 'swap', extra: 'turbo' };
-function puFitMode(g) {
-  const out = []; if (!settings.allAnswer || !g || !g.pu) return out;
-  const team = id => g.teams.find(tm => tm.id === id);
-  Object.keys(g.pu).forEach(id => { const k = g.pu[id], to = PU_ALL_SWAP[k]; if (to) { g.pu[id] = to; out.push({ tm: team(id), from: k, to }); } });
-  if (g.extra) { const id = g.extra; g.extra = null; if (!g.pu[id] && !g.turbo.includes(id)) g.pu[id] = 'turbo'; out.push({ tm: team(id), from: 'extra', to: 'turbo' }); }
-  return out.filter(x => x.tm);
 }
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {

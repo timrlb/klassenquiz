@@ -26,11 +26,6 @@ function countUp(el, from, to, ms) {
   };
   el.textContent = String(from); requestAnimationFrame(step);
 }
-function turnsActive() { return game.teams.length > 1; }
-function leaders() {
-  const scores = game.teams.map(teamScore), max = Math.max(...scores);
-  return max > 0 && scores.some(v => v !== max) ? game.teams.filter((tm, i) => scores[i] === max) : [];
-}
 function renderTeams(opts) {
   opts = opts || {};
   const sb = $('scorebar'), ids = game.teams.map(tm => tm.id).join(',');
@@ -193,7 +188,7 @@ function renderBoard(intro) {
     b.append(h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
       h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
       h('div', { class: 'startfoot' },
-        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz)) + ' · ' + (settings.allAnswer ? tg('allAnswer') : tg('modeOne'))),
+        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz)) + ' · ' + tg(gameMode().label)),
         h('div', { class: 'startlinks' },
           h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')),
           h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode')))))));
@@ -243,5 +238,4 @@ function stopRoll() {
   rollTimers.forEach(clearTimeout); rollTimers = []; if (!rolling) return;
   rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); hideBanner();
 }
-function advanceTurn() { const i = game.teams.findIndex(tm => tm.id === game.turn); game.turn = game.teams[(i + 1) % game.teams.length].id; }
 

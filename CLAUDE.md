@@ -11,7 +11,7 @@ Diese Datei ist der **Kern**: Arbeitsweise, Aufbau, Befehle, Daten, Sprachen und
 | `docs/power-ups.md` | Aufhol-Power-Ups: Vergabe, Wirkung je Art und Modus, Aussehen und Animation |
 | `docs/formeln-editor.md` | Formeln, Chemie, Strukturformeln, Code, Noten; Editor für Laien |
 | `docs/design.md` | Farben, Schriften, Kontrast, CSS-Ordnung, Symbole, Menü, Spielbrett, hell/Animationen/Hover |
-| `docs/entwicklung.md` | Tests (`__cq`), Offline-Start, Prüflauf auf GitHub, CSS-Dateien |
+| `docs/entwicklung.md` | Tests (`__cq`), Regel-Kern und Regel-Tests, Typprüfung, Offline-Start, Prüflauf auf GitHub, CSS-Dateien |
 
 ## Zusammenarbeit
 
@@ -30,7 +30,9 @@ Diese Datei ist der **Kern**: Arbeitsweise, Aufbau, Befehle, Daten, Sprachen und
 | `src/fonts.css` | eingebettete Schriften (generiert von `tools/fonts.py`, nicht von Hand ändern) |
 | `src/vendor/` | gebündelte Bibliotheken für Formeln, Strukturformeln und Code (KaTeX + mhchem mit Schriften, SmilesDrawer, highlight.js, MathLive für den Formel-Editor, abcjs für Noten, Codeschrift JetBrains Mono); generiert von `tools/vendor.py` (feste npm-Versionen, Liste in `src/vendor/README.md`), nicht von Hand ändern |
 | `src/i18n.js` | alle Texte, Schlüssel alphabetisch: Spieltexte in de/en/fr/es, Menütexte nur de |
-| `src/app/*.js` | gesamte Logik, nach Themen aufgeteilt (`01-core` … `14-boot`). `build.py` hängt die Dateien in Namensreihenfolge aneinander und legt **eine** Funktion darum: alle Teile teilen sich einen Gültigkeitsbereich, Reihenfolge zählt (z. B. `boot()` zuletzt). Neue Datei = neue Nummer oder Buchstaben-Zusatz (`08b-powerups.js`), damit nichts umnummeriert wird. |
+| `src/app/*.js` | gesamte Logik, nach Themen aufgeteilt (`01-core` … `14-boot`). `build.py` hängt die Dateien in Namensreihenfolge aneinander und legt **eine** Funktion darum: alle Teile teilen sich einen Gültigkeitsbereich, Reihenfolge zählt (z. B. `boot()` zuletzt). Neue Datei = neue Nummer oder Buchstaben-Zusatz (`08b-powerups.js`), damit nichts umnummeriert wird. **Regel-Kern** (Etappe 3): `04a-modes.js` (Modus-Tabelle `MODES`), `04b-rules.js` (Punkte, Joker, Züge, Runden, uneinholbar, Antwort verbuchen), `04c-rules-powerups.js` (Power-Ups) sind reine Funktionen ohne Bildschirm; `04d-rules-bind.js` verbindet sie mit dem offenen Quiz (siehe `docs/entwicklung.md`). |
+| `src/types.d.ts`, `tsconfig.json` | Datenmodell als Typen für die Typprüfung (`npm run typecheck`, kein Build-Schritt, landet nicht in `index.html`) |
+| `package.json`, `package-lock.json` | nur Werkzeuge (TypeScript in fester Version), die App selbst braucht keine Pakete; `node_modules/` nicht im Repo |
 | `src/quizzes/*.json` | Beispielquizze für neue Geräte (Reihenfolge in `tools/build.py`, `DEFAULTS`) |
 | `index.html` | **gebaute** App, wird von Pages ausgeliefert. Nie direkt bearbeiten. |
 | `src/sw.js` → `sw.js` | Service Worker für den Offline-Start, ebenfalls von `build.py` gebaut (Version = Hash der index.html, Dateiliste aus Template und Manifest). |
@@ -39,7 +41,7 @@ Diese Datei ist der **Kern**: Arbeitsweise, Aufbau, Befehle, Daten, Sprachen und
 | `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `fonts.py`, `icons.py` + `icon.svg`, `vendor.py` |
 | `docs/` | Einzelheiten der Arbeitsanleitung nach Thema (siehe oben) |
 | `.github/workflows/pages.yml` | Prüflauf: bauen, Texte, Tests; nur bei Grün auf GitHub Pages (siehe `docs/entwicklung.md`) |
-| `tests/` | Browser-Tests (Playwright) mit echten Prüfungen (`check()` aus `_common.py`), Start mit `tests/run.py`; dazu Hilfsskripte ohne Prüfungen: `style_snapshot.py` (CSS-Vergleich), `pu_sim.py` (Power-Ups pro Spiel) |
+| `tests/` | Browser-Tests (Playwright) mit echten Prüfungen (`check()` aus `_common.py`), Start mit `tests/run.py`; `tests/rules/*.test.js` schnelle Regel-Tests mit Node ohne Browser (auch Power-Up-Simulation und Tausende Zufallsspiele); Hilfsskript `style_snapshot.py` (CSS-Vergleich) |
 
 ## Befehle
 
@@ -52,11 +54,14 @@ node tools/i18n.js set key "de"              # Menütext setzen (nur Deutsch, en
 node tools/i18n.js del key1 key2            # Texte löschen
 python3 tests/run.py                        # alle Tests parallel, eigener Server auf Port 8765
 python3 tests/run.py ai_quiz joker_scoring  # nur einzelne Tests
+npm ci                                      # einmal: TypeScript für die Typprüfung (feste Version)
+npm run typecheck                           # Typprüfung der Dateien mit // @ts-check
+npm run test:rules                          # Regel-Tests ohne Browser (ca. 5 s), PU_SIM=1 davor druckt die Power-Up-Tabelle
 git push origin main                        # GitHub prüft und veröffentlicht nur bei grünem Lauf
 gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0] | [.head_sha[0:7], .status, .conclusion]'
 ```
 
-- Tests brauchen Playwright (Python) und Chrome/Chromium; Einzelheiten, `window.__cq`, Offline-Start und Prüflauf in `docs/entwicklung.md`. Neue Funktionen bekommen neue Prüfungen, besonders alles rund um Punkte und gespeicherte Daten. Screenshots (`shots/`, nicht im Repo) bei UI-Änderungen ansehen, Viewport 1366×1024 = iPad quer.
+- Tests brauchen Playwright (Python) und Chrome/Chromium; Einzelheiten, `window.__cq`, Offline-Start und Prüflauf in `docs/entwicklung.md`. Neue Funktionen bekommen neue Prüfungen, besonders alles rund um Punkte und gespeicherte Daten. **Neue Spielregeln gehören in den Regel-Kern (`04a`–`04c`) und bekommen dort einen Node-Test**; Unterschiede zwischen den Spielmodi nur als Eigenschaft in `MODES`, nie als neue Abfrage von `settings.allAnswer`. Screenshots (`shots/`, nicht im Repo) bei UI-Änderungen ansehen, Viewport 1366×1024 = iPad quer.
 - Pages und Safari cachen bis ca. 10 Minuten. Bei geänderten Icons oder Manifest `?v=N` in `src/template.html` und `manifest.webmanifest` hochzählen.
 - Commit-Nachrichten auf Englisch.
 
@@ -65,7 +70,8 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - IndexedDB `classroom-quiz`, Store `kv`, Schlüssel `meta`, `quiz:<id>`, `game:<id>`; Ausweichlösung localStorage bzw. nur Arbeitsspeicher. **Namen nie ändern.**
 - Änderungen über `markMeta()`, `markQuiz()`, `markGame()` vormerken, `flush()` schreibt; fehlgeschlagene Schreibvorgänge bleiben vorgemerkt und werden wiederholt. Hängt IndexedDB beim Start, wird es erneut versucht, sonst läuft die Sitzung sichtbar gewarnt auf localStorage und übergibt ihre Änderungen beim nächsten Start (Einzelheiten `docs/entwicklung.md`, „Speichern“).
 - `sanitizeQuiz`/`sanitizeGame` müssen **alte Formate weiter lesen** (z. B. `title`/`subtitle`, alte `jokers`-Felder je Quiz). Nichts darf verloren gehen. `tests/test_storage.py` spielt alte Formate, Speichernamen und die localStorage-Ausweichlösung durch, `tests/test_fixtures.py` liest je Format-Generation eine feste Datei aus `tests/fixtures/` und vergleicht Feld für Feld; bei jeder Änderung am Datenmodell eine neue Fixture-Datei (Format davor) anlegen.
-- meta: `{order, activeId, sound, timer, jokers, allAnswer, powerUps, seed}`
+- Felder und Typen stehen zusätzlich in `src/types.d.ts` (für die Typprüfung); bei Änderungen am Datenmodell beides anpassen.
+- meta: `{order, activeId, sound, timer, jokers, allAnswer, powerUps, seed}` (`allAnswer` = Spielmodus „Alle Teams antworten“, siehe `MODES`)
 - Quiz: `{id, topic, lang, points[], categories[{id, name, items[{id, q, a, img, aimg, type: 'open'|'mc'|'tf', opts[{t, ok}], tf}]}], updated}`
 - Spiel: `{teams[{id, name, adjust}], played{itemId: {alloc{teamId: punkte}, at, rt, jk, turn, all, tb[teamIds], base, sw, sc, xt}}, jokers[itemIds], pu{teamId: art}, puDone, puLast, turbo[teamIds], extra, seen[itemIds], swap{from, to, base, team}, second{id, team}, started, turnSet, turn, finishedShown, decidedShown, ended}`. Teamstand = `adjust` + Summe der `alloc` (Turbo steckt schon in `alloc`).
 - Power-Up-Felder: `pu` gehaltene, `turbo`/`extra` eingesetzte, noch nicht verbrauchte; `puDone` Runde der letzten Prüfung, `puLast` Runde des letzten vergebenen Power-Ups (bis Dez. 2026 war `puDone` die Zahl der Prüfungen nach je Fragen/5; ein alter Wert schadet nicht, `puLast` fehlt dann = 0); `seen` weggetauschte, offene Fragen; `swap` die eingetauschte Frage bis zur nächsten Antwort; `second` eingesetzte Zweite Chance bis zur nächsten Antwort (seit Etappe 2, Dez. 2026, im Spielstand statt nur im Arbeitsspeicher). Im gespielten Eintrag: `tb` Teams mit Turbo, `base` gezählter Wert einer eingetauschten Frage, `sw` die weggetauschte Frage, `sc` Team mit Zweiter Chance, `xt` Extrazug.

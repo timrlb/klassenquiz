@@ -109,7 +109,7 @@ function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map
 function renderAwards() {
   if (!activeItem) return;
   const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
-  if (settings.allAnswer) { renderAllAwards(bar, val); return; }
+  if (gameMode().pick) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
   (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboDoubles(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
@@ -179,24 +179,12 @@ let lastLeaderId = null, undoState = null, followUps = [];
 function record(alloc) {
   if (!activeItem) return;
   for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(tg('wholeNumbers')); return; }
-  const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
+  const id = activeItem, timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
-  undoState = { kind: 'award', snap: gameSnapshot(), id, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
-  let keepTurn = false;
-  // A correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
-  if (prev) game.played[id] = Object.assign({}, prev, { alloc });
-  else {
-    const e = { alloc, at: Date.now() };
-    if (qTiming && qTiming.id === id) e.rt = Math.max(0, (qTiming.flip || e.at) - qTiming.open);
-    if (isJoker(id)) e.jk = true;
-    if (turnsActive() && game.turn) e.turn = game.turn;
-    if (settings.allAnswer) e.all = true;
-    puRecord(id, e);
-    keepTurn = turnsActive() && puKeepsTurn(e);
-    game.played[id] = e; game.ended = false;
-  }
-  if (!prev && turnsActive() && !keepTurn) advanceTurn();
+  undoState = { kind: 'award', snap: gameSnapshot(), id, timing };
+  // The rule (bookAnswer): a correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
+  const { prev, keepTurn } = bookAnswer(ruleState(), id, alloc, { at: Date.now(), timing });
   const justCompleted = isComplete() && !game.finishedShown;
   if (justCompleted) game.finishedShown = true;
   const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
@@ -266,20 +254,6 @@ function undo() {
   // Back to the answer side, so the points can be given again straight away.
   qTiming = u.timing;
   openQuestion(u.id, null, true, true);
-}
-// The winner is certain once no other team can catch up with the points still on the board.
-function remainingPoints() { let s = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) s += valueOf(id); }); return s; }
-function decidedWinner() {
-  if (game.teams.length < 2) return null;
-  const rest = remainingPoints(); if (rest <= 0) return null;
-  const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
-  // A turbo (held or switched on) could double the dearest open question once more: for its own team, and with one team on
-  // turn for any team that answers it (stealing counts double too). Never a joker: there the turbo stays for later.
-  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id] && !isJoker(id)) maxOpen = Math.max(maxOpen, valueOf(id)); });
-  const turboOf = tm => { const p = puOf(tm); return !!p && p.kind === 'turbo'; };
-  const anyTurbo = !settings.allAnswer && game.teams.some(turboOf);
-  const bonus = tm => anyTurbo || turboOf(tm) ? maxOpen * (TURBO_FACTOR - 1) : 0;
-  return ranked.slice(1).every(x => ranked[0].s - x.s > rest + bonus(x.tm)) ? ranked[0].tm : null;
 }
 async function showDecided(tm) {
   // Never interrupt an open question: the check simply runs again after the next award.

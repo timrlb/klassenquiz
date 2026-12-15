@@ -1,0 +1,16 @@
+{
+  // Type check without a build step (D7): tsc reads all app files like build.py joins them (one shared scope) and checks
+  // every file that starts with // @ts-check against src/types.d.ts. Nothing is emitted. Run: npm run typecheck
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "strict": true,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src/types.d.ts", "src/app/*.js"]
+}

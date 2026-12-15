@@ -1,0 +1,73 @@
+// Data model of the app for the type check (D7, Etappe 3, Dec 2026): `npm run typecheck` (tsc, no build step, nothing of this
+// ends up in index.html). Files with `// @ts-check` in the first line are checked against these types. The saved format is
+// described here once; CLAUDE.md ("Daten") names the same fields. Saved names never change, old formats stay readable
+// (sanitizeQuiz/sanitizeGame), so a field may only be added here as optional or with a default set when reading.
+
+type Lang = 'de' | 'en' | 'fr' | 'es';
+type ItemType = 'open' | 'mc' | 'tf';
+type PuKind = 'swap' | 'second' | 'turbo' | 'extra';
+type ModeId = 'one' | 'all';
+
+interface McOption { t: string; ok: boolean }
+interface Item {
+  id: string; q: string; a: string;
+  img: string; aimg: string;            // data:image/… or ''
+  type: ItemType; opts: McOption[]; tf: boolean | null;
+}
+interface Category { id: string; name: string; items: Item[] }
+/** Saved as quiz:<id>. One item per point row in every category. */
+interface Quiz { id: string; topic: string; lang: Lang; points: number[]; categories: Category[]; updated: number }
+
+interface Team { id: string; name: string; adjust: number }
+/** A played question (game.played[itemId]). */
+interface Played {
+  alloc: Record<string, number>;        // points per team id, whole numbers, may be negative
+  at?: number;                          // time of the first answer (ms)
+  rt?: number;                          // time to answer: question opened → answer shown (ms)
+  jk?: true;                            // there was a joker on it
+  turn?: string;                        // team on turn
+  all?: true;                           // played in the mode "all teams answer"
+  tb?: string[];                        // teams whose turbo was used on it
+  base?: number;                        // swapped-in question: value of the question chosen first
+  sw?: string;                          // swapped-in question: the question swapped away
+  sc?: string;                          // team that used a second chance on it
+  xt?: true;                            // an extra turn was used after it
+}
+interface Swap { from: string; to: string; base: number; team: string | null }
+/** Saved as game:<quizId>. Team total = adjust + sum of alloc (the turbo is already inside alloc). */
+interface Game {
+  teams: Team[]; played: Record<string, Played>; jokers: string[];
+  pu: Record<string, PuKind>;           // held power-ups per team
+  puDone: number; puLast: number;       // round of the last check / of the last power-up given
+  turbo: string[]; extra: string | null;// switched on, not used yet
+  seen: string[];                       // swapped away, open and known
+  swap: Swap | null;                    // swapped-in question until the next answer
+  second: { id: string; team: string } | null;   // second chance until the next answer
+  started: boolean; turnSet?: boolean; turn: string | null;
+  finishedShown: boolean; decidedShown: boolean; ended: boolean;
+}
+interface Settings { sound: boolean; timer: number; jokers: boolean; allAnswer: boolean; powerUps: boolean }
+/** Saved as meta. */
+interface Meta extends Settings { order: string[]; activeId: string | null; seed: number }
+
+/** Where a question sits on the board. */
+interface Cell { item: Item; c: number; r: number }
+/** What the rules get: the open quiz, its game, the settings and the board index (04b-rules.js). */
+interface RuleState { quiz: Quiz; game: Game; settings: Settings; index: Map<string, Cell> }
+
+/** One entry of the mode table (04a-modes.js). */
+interface Mode {
+  id: ModeId; label: string; short: string; desc: string; icon: string; standard: boolean;
+  pick: boolean; flagAll: boolean; countsTurns: boolean;
+  turboAnyTurn: boolean; turboForAll: boolean;
+  puKinds: PuKind[]; puSecond: boolean;
+  puDesc: Partial<Record<PuKind, string>>; puReplace: Partial<Record<PuKind, PuKind>>;
+  winners: 'sole' | 'all'; sharedStreak: boolean;
+}
+/** One entry of the power-up table (04c-rules-powerups.js): strength and text keys. */
+interface PuInfo { strong: boolean; name: string; short: string; desc: string; when: string }
+
+// Joined in by tools/build.py, not part of src/app.
+declare const DEFAULT_QUIZZES: unknown[];
+declare const VENDOR: Record<string, () => void>;
+declare const I18N: Record<string, Record<string, string>>;

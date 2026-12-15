@@ -1,3 +1,4 @@
+// @ts-check
 // ----------------------------------------------------------------- i18n
 // The app's name is the same in every language.
 const APP_NAME = 'Klassenquiz';
@@ -24,11 +25,14 @@ function tng(key, n, vars) { return trn(gameLang(), key, n, vars); }
 function applyStaticI18n() {
   const gl = gameLang();
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-game]').forEach(el => { el.lang = gl; });
+  /** @param {string} sel */
+  const all = sel => /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(sel));
+  all('[data-game]').forEach(el => { el.lang = gl; });
+  /** @param {HTMLElement} el */
   const pick = el => (el.closest('[data-game]') ? tg : t);
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = pick(el)(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = pick(el)(el.dataset.i18nTitle); });
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', pick(el)(el.dataset.i18nAria)); });
+  all('[data-i18n]').forEach(el => { el.textContent = pick(el)(el.dataset.i18n); });
+  all('[data-i18n-title]').forEach(el => { el.title = pick(el)(el.dataset.i18nTitle); });
+  all('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', pick(el)(el.dataset.i18nAria)); });
 }
 // Language of a quiz without a stored language (older files): a quick look at its most common little words.
 const LANG_HINTS = {

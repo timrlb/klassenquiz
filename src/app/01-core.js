@@ -1,3 +1,4 @@
+// @ts-check
 // ======================================================================
 // Classroom Quiz – a configurable team quiz board for live lessons.
 // Everything is stored locally in the browser (IndexedDB, falling back to

@@ -1,5 +1,6 @@
 # Prüflauf vor jeder Veröffentlichung (Etappe 1, Dez. 2026): Bei jedem Push auf main wird geprüft, ob
-# index.html/sw.js zu src/ passen, ob alle Spieltexte übersetzt sind und ob alle Browser-Tests grün sind.
+# index.html/sw.js zu src/ passen, ob alle Spieltexte übersetzt sind, ob die Typprüfung und die schnellen
+# Regel-Tests ohne Browser (Etappe 3) durchlaufen und ob alle Browser-Tests grün sind.
 # Nur dann geht die Seite auf GitHub Pages online. Voraussetzung: Settings → Pages → Source „GitHub Actions“.
 # Solange dort noch „Deploy from a branch“ steht, veröffentlicht GitHub wie bisher direkt vom Branch;
 # der Prüflauf läuft trotzdem und der Veröffentlichungsschritt sagt nur Bescheid.
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   check:
-    name: Prüfen (Build, Texte, Tests)
+    name: Prüfen (Build, Texte, Typen, Tests)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,6 +32,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Werkzeuge installieren (TypeScript für die Typprüfung, feste Version aus package-lock.json)
+        run: npm ci
       - name: Playwright (Python) installieren
         # Die Tests nehmen das Google Chrome des Runners (/usr/bin/google-chrome), kein Browser-Download nötig.
         run: pip install playwright
@@ -40,6 +43,10 @@ jobs:
           git diff --exit-code --stat -- index.html sw.js || { echo "::error::index.html/sw.js sind nicht neu gebaut: python3 tools/build.py ausführen und mit committen"; exit 1; }
       - name: Texte in allen Sprachen
         run: node tools/check_i18n.js
+      - name: Typprüfung (Dateien mit // @ts-check gegen src/types.d.ts)
+        run: npm run typecheck
+      - name: Regel-Tests ohne Browser (Punkte, Joker, Power-Ups, Zufallsspiele)
+        run: npm run test:rules
       - name: Browser-Tests
         run: python3 tests/run.py --retry
 

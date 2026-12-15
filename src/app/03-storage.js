@@ -1,3 +1,4 @@
+// @ts-check
 // -------------------------------------------------------------- storage
 // Saved data must never get lost (D1, Dec 2026). IndexedDB first; Safari sometimes leaves the very first open hanging, so a hang
 // is retried with a fresh request before the app falls back. If IndexedDB still does not answer, the session runs on localStorage
@@ -5,7 +6,8 @@
 // IndexedDB at the next start that reaches it. A lost connection during the lesson (iPad back from sleep) is opened again.
 const Store = (() => {
   const PREFIX = 'classroom-quiz:', FALLBACK = PREFIX + '__fallback';
-  let mode = 'memory', db = null, fellBack = false, merged = 0; const mem = {};
+  let mode = 'memory', fellBack = false, merged = 0; const mem = {};
+  /** @type {IDBDatabase | null} */ let db = null;
   function openIDB() {
     return new Promise((res, rej) => {
       try {
@@ -36,6 +38,7 @@ const Store = (() => {
   }
   function tx(type, fn) {
     return new Promise((res, rej) => {
+      if (!db) { rej(new Error('closed')); return; }
       const t = db.transaction('kv', type); const s = t.objectStore('kv'); let out;
       const r = fn(s); if (r) r.onsuccess = () => { out = r.result; };
       t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
@@ -62,12 +65,12 @@ const Store = (() => {
       if (!k || k.indexOf(PREFIX) !== 0 || k === PREFIX + 'settings' || k.indexOf(PREFIX + '__') === 0) continue;
       const key = k.slice(PREFIX.length);
       if (onlyKeys && !onlyKeys.includes(key)) continue;
-      try { out[key] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      try { out[key] = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
     }
     return out;
   }
   // Fallback session: which keys were written (and which quizzes were only seeded), so the next start can hand them over.
-  function marker() { try { const m = JSON.parse(localStorage.getItem(FALLBACK)); if (m && typeof m === 'object' && m.keys && typeof m.keys === 'object') return m; } catch (e) {} return null; }
+  function marker() { try { const m = JSON.parse(localStorage.getItem(FALLBACK) || 'null'); if (m && typeof m === 'object' && m.keys && typeof m.keys === 'object') return m; } catch (e) {} return null; }
   function note(key, seeded) {
     try {
       const m = marker() || { since: Date.now(), keys: {}, seeded: {} };
@@ -129,16 +132,23 @@ const Store = (() => {
 })();
 
 // ---------------------------------------------------------------- state
+/** @type {{ order: string[], activeId: string | null }} */
 const store = { order: [], activeId: null };
-const quizzes = {}, games = {};
+/** @type {Record<string, Quiz>} */ const quizzes = {};
+/** @type {Record<string, Game>} */ const games = {};
+/** @type {Settings} */
 const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true };
-// Jokers are a global setting: always double points, count follows the board size.
-const JOKER_FACTOR = 2;
 // The joker star as it appears in the game (reveal card); also used on the joker settings page.
 const STAR_PATH = 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
-let quiz = null, game = null, itemIndex = new Map();
+// The open quiz and its game: set by boot() before anything else runs, so the rest of the app treats them as always there.
+/** @type {Quiz} */ let quiz = /** @type {any} */ (null);
+/** @type {Game} */ let game = /** @type {any} */ (null);
+/** @type {Map<string, Cell>} */ let itemIndex = new Map();
 
-const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false, retryTimer = null, retryDelay = 0;
+/** @type {Set<string>} */ const dirty = new Set();
+/** @type {any} */ let saveTimer = null;
+/** @type {any} */ let retryTimer = null;
+let saving = Promise.resolve(), storageWarned = false, retryDelay = 0;
 function markQuiz(id) { const q = quizzes[id || quiz.id]; if (!q) return; q.updated = Date.now(); dirty.add('quiz:' + q.id); schedule(); }
 function markGame(id) { dirty.add('game:' + (id || quiz.id)); schedule(); }
 function markMeta() { dirty.add('meta'); schedule(); }

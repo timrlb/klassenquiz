@@ -5898,6 +5898,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
 };
 'use strict';
 (function () {
+// @ts-check
 // ======================================================================
 // Classroom Quiz – a configurable team quiz board for live lessons.
 // Everything is stored locally in the browser (IndexedDB, falling back to
@@ -6303,6 +6304,7 @@ function fitFx(root) {
     if (avail > 0 && wide > avail + 0.5) el.style.fontSize = Math.max(0.3, Math.floor(avail / wide * 100) / 100) + 'em';
   }
 }
+// @ts-check
 // ----------------------------------------------------------------- i18n
 // The app's name is the same in every language.
 const APP_NAME = 'Klassenquiz';
@@ -6329,11 +6331,14 @@ function tng(key, n, vars) { return trn(gameLang(), key, n, vars); }
 function applyStaticI18n() {
   const gl = gameLang();
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-game]').forEach(el => { el.lang = gl; });
+  /** @param {string} sel */
+  const all = sel => /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(sel));
+  all('[data-game]').forEach(el => { el.lang = gl; });
+  /** @param {HTMLElement} el */
   const pick = el => (el.closest('[data-game]') ? tg : t);
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = pick(el)(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = pick(el)(el.dataset.i18nTitle); });
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', pick(el)(el.dataset.i18nAria)); });
+  all('[data-i18n]').forEach(el => { el.textContent = pick(el)(el.dataset.i18n); });
+  all('[data-i18n-title]').forEach(el => { el.title = pick(el)(el.dataset.i18nTitle); });
+  all('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', pick(el)(el.dataset.i18nAria)); });
 }
 // Language of a quiz without a stored language (older files): a quick look at its most common little words.
 const LANG_HINTS = {
@@ -6351,6 +6356,7 @@ function guessLang(q) {
   return score[best] > 0 ? best : 'de';
 }
 
+// @ts-check
 // -------------------------------------------------------------- storage
 // Saved data must never get lost (D1, Dec 2026). IndexedDB first; Safari sometimes leaves the very first open hanging, so a hang
 // is retried with a fresh request before the app falls back. If IndexedDB still does not answer, the session runs on localStorage
@@ -6358,7 +6364,8 @@ function guessLang(q) {
 // IndexedDB at the next start that reaches it. A lost connection during the lesson (iPad back from sleep) is opened again.
 const Store = (() => {
   const PREFIX = 'classroom-quiz:', FALLBACK = PREFIX + '__fallback';
-  let mode = 'memory', db = null, fellBack = false, merged = 0; const mem = {};
+  let mode = 'memory', fellBack = false, merged = 0; const mem = {};
+  /** @type {IDBDatabase | null} */ let db = null;
   function openIDB() {
     return new Promise((res, rej) => {
       try {
@@ -6389,6 +6396,7 @@ const Store = (() => {
   }
   function tx(type, fn) {
     return new Promise((res, rej) => {
+      if (!db) { rej(new Error('closed')); return; }
       const t = db.transaction('kv', type); const s = t.objectStore('kv'); let out;
       const r = fn(s); if (r) r.onsuccess = () => { out = r.result; };
       t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
@@ -6415,12 +6423,12 @@ const Store = (() => {
       if (!k || k.indexOf(PREFIX) !== 0 || k === PREFIX + 'settings' || k.indexOf(PREFIX + '__') === 0) continue;
       const key = k.slice(PREFIX.length);
       if (onlyKeys && !onlyKeys.includes(key)) continue;
-      try { out[key] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      try { out[key] = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {}
     }
     return out;
   }
   // Fallback session: which keys were written (and which quizzes were only seeded), so the next start can hand them over.
-  function marker() { try { const m = JSON.parse(localStorage.getItem(FALLBACK)); if (m && typeof m === 'object' && m.keys && typeof m.keys === 'object') return m; } catch (e) {} return null; }
+  function marker() { try { const m = JSON.parse(localStorage.getItem(FALLBACK) || 'null'); if (m && typeof m === 'object' && m.keys && typeof m.keys === 'object') return m; } catch (e) {} return null; }
   function note(key, seeded) {
     try {
       const m = marker() || { since: Date.now(), keys: {}, seeded: {} };
@@ -6482,16 +6490,23 @@ const Store = (() => {
 })();
 
 // ---------------------------------------------------------------- state
+/** @type {{ order: string[], activeId: string | null }} */
 const store = { order: [], activeId: null };
-const quizzes = {}, games = {};
+/** @type {Record<string, Quiz>} */ const quizzes = {};
+/** @type {Record<string, Game>} */ const games = {};
+/** @type {Settings} */
 const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true };
-// Jokers are a global setting: always double points, count follows the board size.
-const JOKER_FACTOR = 2;
 // The joker star as it appears in the game (reveal card); also used on the joker settings page.
 const STAR_PATH = 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
-let quiz = null, game = null, itemIndex = new Map();
+// The open quiz and its game: set by boot() before anything else runs, so the rest of the app treats them as always there.
+/** @type {Quiz} */ let quiz = /** @type {any} */ (null);
+/** @type {Game} */ let game = /** @type {any} */ (null);
+/** @type {Map<string, Cell>} */ let itemIndex = new Map();
 
-const dirty = new Set(); let saveTimer = null, saving = Promise.resolve(), storageWarned = false, retryTimer = null, retryDelay = 0;
+/** @type {Set<string>} */ const dirty = new Set();
+/** @type {any} */ let saveTimer = null;
+/** @type {any} */ let retryTimer = null;
+let saving = Promise.resolve(), storageWarned = false, retryDelay = 0;
 function markQuiz(id) { const q = quizzes[id || quiz.id]; if (!q) return; q.updated = Date.now(); dirty.add('quiz:' + q.id); schedule(); }
 function markGame(id) { dirty.add('game:' + (id || quiz.id)); schedule(); }
 function markMeta() { dirty.add('meta'); schedule(); }
@@ -6522,7 +6537,9 @@ function flush() {
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 
+// @ts-check
 // ---------------------------------------------------------------- model
+/** @returns {Item} */
 function blankItem() { return { id: uid('i'), q: '', a: '', img: '', aimg: '', type: 'open', opts: [], tf: null }; }
 const isImgData = x => (typeof x === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(x) ? x : '');
 function sanitizeItem(it, fresh) {
@@ -6564,8 +6581,9 @@ function sanitizeQuiz(raw, opts) {
   q.lang = LANGS.includes(raw.lang) ? raw.lang : guessLang(q);
   return q;
 }
+/** Reads a saved game of quiz q, also old formats; unknown or broken fields are dropped. @param {any} raw @param {Quiz} q @returns {Game} */
 function sanitizeGame(raw, q) {
-  const g = { teams: [], played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false };
+  const g = blankGame([]);
   if (raw && Array.isArray(raw.teams)) {
     const ids = new Set();
     raw.teams.forEach(tm => {
@@ -6578,7 +6596,7 @@ function sanitizeGame(raw, q) {
     for (const k of Object.keys(raw.played)) {
       const v = raw.played[k]; if (!v || typeof v.alloc !== 'object' || !v.alloc) continue;
       const alloc = {}; for (const tid of Object.keys(v.alloc)) if (Number.isSafeInteger(v.alloc[tid])) alloc[tid] = v.alloc[tid];
-      const e = { alloc };
+      /** @type {Played} */ const e = { alloc };
       if (Number.isSafeInteger(v.at) && v.at > 0) e.at = v.at;
       if (Number.isSafeInteger(v.rt) && v.rt >= 0) e.rt = v.rt;
       if (v.jk === true) e.jk = true;
@@ -6606,11 +6624,11 @@ function sanitizeGame(raw, q) {
   return g;
 }
 const DEFAULT_TITLES = ['', 'neues quiz', 'new quiz', 'nouveau quiz', 'nuevo quiz', 'classroom quiz', 'klassenquiz', 'quiz de classe', 'quiz de clase', 'the grand prize'];
-// About every sixth field hides a joker: 25 fields → 4, 30 → 5, 64 → 10.
-function jokerCount(cells) { return clamp(Math.round(cells / 6), 0, 10); }
+/** @param {string} [topic] @param {string} [lang] @returns {Quiz} */
 function makeQuiz(topic, lang) {
   const points = [100, 200, 300, 400, 500];
-  const q = { id: uid('q'), topic: topic || '', lang: LANGS.includes(lang) ? lang : 'de', points, categories: [], updated: Date.now() };
+  /** @type {Quiz} */
+  const q = { id: uid('q'), topic: topic || '', lang: /** @type {Lang} */ (lang && LANGS.includes(lang) ? lang : 'de'), points, categories: [], updated: Date.now() };
   for (let i = 0; i < 5; i++) q.categories.push({ id: uid('c'), name: t('categoryN', { n: i + 1 }), items: points.map(blankItem) });
   return q;
 }
@@ -6629,12 +6647,87 @@ function shade(hex, k) { const [r, g, b] = hexRgb(hex).map(v => Math.round(v * (
 function teamVars(tm) { const c = teamColor(tm); return '--tc:' + c + ';--tcd:' + shade(c, 0.28) + ';--tc12:' + rgba(c, 0.12) + ';--tc30:' + rgba(c, 0.3) + ';--tc50:' + rgba(c, 0.5); }
 function ensureTurn(g) { if (!g.teams.some(tm => tm.id === g.turn)) g.turn = g.teams[0] ? g.teams[0].id : null; }
 function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random() * g.teams.length)].id : null; }
-function newGame(q, teams) { const g = { teams: teams || defaultTeams(q && q.lang), played: {}, jokers: [], finishedShown: false, decidedShown: false, ended: false, started: false, turn: null }; clearPowerUps(g); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+/** @param {Quiz} q @param {Team[]} [teams] @returns {Game} */
+function newGame(q, teams) { const g = blankGame(teams || defaultTeams(q && q.lang)); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
+/** An empty game with these teams: nothing played, no jokers, no power-ups, not started. @param {Team[]} teams @returns {Game} */
+function blankGame(teams) {
+  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null,
+    started: false, turn: null, finishedShown: false, decidedShown: false, ended: false };
+}
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
-let parkedJokers = null;
+/** @type {{ game: Game, ids: string[] } | null} */ let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
-function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
+function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
+function mcOptions(it) { return it.opts.filter(o => o.t.trim()); }
+function answerReady(it) {
+  if (it.type === 'mc') { const o = mcOptions(it); return o.length >= 2 && o.some(x => x.ok); }
+  if (it.type === 'tf') return it.tf !== null;
+  return !!(it.a.trim() || it.aimg);
+}
+function isFilled(it) { return !!(it.q.trim() || it.img); }
+function filledCount(q) { let n = 0; q.categories.forEach(c => c.items.forEach(it => { if (isFilled(it)) n++; })); return n; }
+function quizName(q) { return (q.topic || '').trim() || t('untitledTopic'); }
+
+// @ts-check
+// ------------------------------------------------------------ game modes (D9)
+// Everything that differs between "one team on turn" and "all teams answer", in one table (Etappe 3, Dec 2026). Code asks the
+// mode for a property instead of checking the switch, so a further mode would mostly be one more entry here.
+// Saved as before: the setting `allAnswer` (meta) and `all: true` on an answer played in that mode. Names never change.
+/** @type {{ one: Mode, all: Mode }} */
+const MODES = {
+  one: {
+    id: 'one', label: 'modeOne', short: 'modeOneShort', desc: 'modeOneDesc', icon: 'next', standard: true,
+    pick: false,             // award: one team gets the points (or steals them); not "tick every team that was right"
+    flagAll: false,          // answers are recorded without `all`
+    countsTurns: true,       // answers count as turns: power-ups are fair by turns, highlights "fast answer" and "steal" count
+    turboAnyTurn: false,     // a turbo is switched on in the team's own turn only
+    turboForAll: true,       // ... and doubles the question for every team that answers it, stealing ones too (like a joker)
+    puKinds: ['swap', 'second', 'turbo', 'extra'],
+    puSecond: true,          // 4–6 teams: a second power-up at the same round end for the next team up, if it trails far
+    puDesc: {},              // texts of the power-ups as in the PU table
+    puReplace: {},           // nothing to convert when switching to this mode
+    winners: 'sole',         // highlights: a question counts as won by the only team that got points on it
+    sharedStreak: true       // highlights: a streak counts even when another team had one just as long
+  },
+  all: {
+    id: 'all', label: 'allAnswer', short: 'modeAllShort', desc: 'modeAllDesc', icon: 'checks', standard: false,
+    pick: true, flagAll: true, countsTurns: false,
+    turboAnyTurn: true,      // on the board at any time, also while another team picks (everyone answers every question)
+    turboForAll: false,      // doubles only for its own team (no stealing here; doubling for all would not help catching up)
+    puKinds: ['swap', 'turbo'],
+    puSecond: false,         // the gaps grow much faster when everybody answers: one per round end is enough
+    puDesc: { turbo: 'puTurboDescAll' },
+    puReplace: { second: 'swap', extra: 'turbo' },   // held kinds this mode does not have become the kind of the same strength
+    winners: 'all',          // every team with points answered correctly
+    sharedStreak: false      // a streak only counts for a clear front-runner
+  }
+};
+const MODE_IDS = /** @type {ModeId[]} */ (Object.keys(MODES));
+/** The mode chosen in the settings. @param {Settings} s */
+function modeOf(s) { return s.allAnswer ? MODES.all : MODES.one; }
+/** The mode a question was played in (its saved `all`), or the current one while it is open. @param {Played | null | undefined} e @param {Settings} s */
+function entryMode(e, s) { return e ? (e.all ? MODES.all : MODES.one) : modeOf(s); }
+/** Settings value for a mode (the setting keeps its old name). @param {Settings} s @param {ModeId} id */
+function setModeIn(s, id) { s.allAnswer = id === 'all'; }
+// @ts-check
+// ------------------------------------------------------------ rules (D5)
+// The game rules as plain functions: they get the quiz, the game and the settings as a RuleState
+// { quiz, game, settings, index } and never touch the screen (Etappe 3, Dec 2026). 04d-rules-bind.js binds them to the
+// open quiz for the rest of the app; tests/rules/*.test.js load these files in Node and play thousands of games in a second.
+// Here: board, jokers, values, scores, turns, rounds, "decided" and booking an answer. Power-ups: 04c-rules-powerups.js.
+
+// Jokers are a global setting: always double points, count follows the board size.
+const JOKER_FACTOR = 2;
+/** Position of every question: id → { item, c (category), r (row) }. @param {Quiz} q @returns {Map<string, Cell>} */
+function indexQuiz(q) {
+  const m = new Map(); q.categories.forEach((c, ci) => c.items.forEach((it, ri) => m.set(it.id, { item: it, c: ci, r: ri }))); return m;
+}
+/** @param {Quiz} q @returns {{ id: string, c: number, r: number }[]} */
+function cellsOf(q) { /** @type {{ id: string, c: number, r: number }[]} */ const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
+// About every sixth field hides a joker: 25 fields → 4, 30 → 5, 64 → 10.
+/** @param {number} cells */
+function jokerCount(cells) { return clamp(Math.round(cells / 6), 0, 10); }
 
 // Hidden jokers: spread evenly over all point values. Every row gets the same number (5 jokers on 5 rows: one each; 4 on
 // 5 rows: one row without, chosen at random), the rows with the fewest jokers are filled first, ties at random. At most one
@@ -6643,13 +6736,14 @@ function cellsOf(q) { const out = []; q.categories.forEach((c, ci) => c.items.fo
 // values (weights rows + 2 − index): no joker on 400 and 500 in about 13 % of the games, none on 500 in half of them.
 // Played jokers stay as they were and count for their row.
 // Before the first answer the full number is dealt. Once questions have been played, jokers are only added on
-// request (switching them on, changing the board) and only in proportion to the open fields: switching on with
+// request (switching them on, changing the board: deal) and only in proportion to the open fields: switching on with
 // 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
-function ensureJokers(q, g, deal) {
+/** @param {Quiz} q @param {Game} g @param {boolean} on jokers switched on @param {boolean} [deal] */
+function dealJokers(q, g, on, deal) {
   const cells = cellsOf(q); const byId = new Map(cells.map(x => [x.id, x]));
   let keep = g.jokers.filter((id, i, arr) => byId.has(id) && arr.indexOf(id) === i);
   // Switched off: open jokers disappear, played ones stay on record (their points are already booked).
-  if (!settings.jokers) { g.jokers = keep.filter(id => g.played[id]); return; }
+  if (!on) { g.jokers = keep.filter(id => g.played[id]); return; }
   const want = Math.min(jokerCount(cells.length), cells.length);
   if (keep.length > want) keep = keep.filter(id => g.played[id]).concat(shuffle(keep.filter(id => !g.played[id]))).slice(0, want);
   let need = want - keep.length;
@@ -6664,10 +6758,12 @@ function ensureJokers(q, g, deal) {
     const rows = q.points.length, cols = q.categories.length;
     const capC = Math.ceil(want / cols);
     // One pass: always a random open field in a row with the fewest jokers, skipping full categories.
+    /** @param {number} relax */
     const deal1 = relax => {
       const rc = new Array(rows).fill(0), cc = new Array(cols).fill(0);
-      keep.forEach(id => { const p = byId.get(id); rc[p.r]++; cc[p.c]++; });
-      const pool = shuffle(cand.slice()), picks = [];
+      keep.forEach(id => { const p = /** @type {{ c: number, r: number }} */ (byId.get(id)); rc[p.r]++; cc[p.c]++; });
+      /** @type {string[]} */ const picks = [];
+      const pool = shuffle(cand.slice());
       while (picks.length < need && pool.length) {
         let best = -1;
         pool.forEach((x, i) => { if (cc[x.c] < capC + relax && (best < 0 || rc[x.r] < rc[pool[best].r])) best = i; });
@@ -6677,7 +6773,7 @@ function ensureJokers(q, g, deal) {
       }
       return picks;
     };
-    let chosen = null;
+    /** @type {string[] | null} */ let chosen = null;
     for (let relax = 0; relax < 12 && !chosen; relax++) {
       for (let attempt = 0; attempt < 20 && !chosen; attempt++) {
         const picks = deal1(relax);
@@ -6689,31 +6785,352 @@ function ensureJokers(q, g, deal) {
   g.jokers = keep;
 }
 
-function reindex() { itemIndex = new Map(); quiz.categories.forEach((c, ci) => c.items.forEach((it, ri) => itemIndex.set(it.id, { item: it, c: ci, r: ri }))); }
-function isJoker(id) { const e = game.played[id]; return e ? !!e.jk || game.jokers.includes(id) : settings.jokers && game.jokers.includes(id); }
-// A swapped-in question counts the value of the question that was chosen first.
-function baseValue(id) {
-  const e = game.played[id]; if (e && e.base) return e.base;
-  if (!e && game.swap && game.swap.to === id) return game.swap.base;
-  const p = itemIndex.get(id); return p ? quiz.points[p.r] : 0;
+/** Is there a joker on this question? Played: as recorded. Open: only while jokers are switched on. @param {RuleState} st @param {string} id */
+function jokerAt(st, id) { const g = st.game, e = g.played[id]; return e ? !!e.jk || g.jokers.includes(id) : st.settings.jokers && g.jokers.includes(id); }
+/** A swapped-in question counts the value of the question that was chosen first. @param {RuleState} st @param {string} id */
+function baseValueAt(st, id) {
+  const g = st.game, e = g.played[id]; if (e && e.base) return e.base;
+  if (!e && g.swap && g.swap.to === id) return g.swap.base;
+  const p = st.index.get(id); return p ? st.quiz.points[p.r] : 0;
 }
-function valueOf(id) { return baseValue(id) * (isJoker(id) ? JOKER_FACTOR : 1); }
+/** Value of the question with its joker (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
+function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1); }
+/** @param {Played | null | undefined} entry @param {string} tid */
 function allocOf(entry, tid) { return entry && entry.alloc && Number.isSafeInteger(entry.alloc[tid]) ? entry.alloc[tid] : 0; }
-function awardedTo(tid) { let s = 0; for (const k in game.played) s += allocOf(game.played[k], tid); return s; }
-function teamScore(team) { return (team.adjust || 0) + awardedTo(team.id); }
-function playedCount() { let n = 0; itemIndex.forEach((v, id) => { if (game.played[id]) n++; }); return n; }
-function isComplete() { return itemIndex.size > 0 && playedCount() === itemIndex.size; }
-function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
-function mcOptions(it) { return it.opts.filter(o => o.t.trim()); }
-function answerReady(it) {
-  if (it.type === 'mc') { const o = mcOptions(it); return o.length >= 2 && o.some(x => x.ok); }
-  if (it.type === 'tf') return it.tf !== null;
-  return !!(it.a.trim() || it.aimg);
+/** Points a team got from questions (all recorded answers). @param {Game} g @param {string} tid */
+function awardedIn(g, tid) { let s = 0; for (const k in g.played) s += allocOf(g.played[k], tid); return s; }
+/** A team's total: its correction (`adjust`) plus all points it got. The turbo is already inside the points. @param {Game} g @param {Team} tm */
+function scoreOf(g, tm) { return (tm.adjust || 0) + awardedIn(g, tm.id); }
+/** Teams in the lead (several on a tie), none while nobody has points or all are level. @param {Game} g */
+function leadersIn(g) {
+  const scores = g.teams.map(tm => scoreOf(g, tm)), max = Math.max(...scores);
+  return max > 0 && scores.some(v => v !== max) ? g.teams.filter((tm, i) => scores[i] === max) : [];
 }
-function isFilled(it) { return !!(it.q.trim() || it.img); }
-function filledCount(q) { let n = 0; q.categories.forEach(c => c.items.forEach(it => { if (isFilled(it)) n++; })); return n; }
-function quizName(q) { return (q.topic || '').trim() || t('untitledTopic'); }
+/** Played questions of the board (answers on removed questions do not count). @param {RuleState} st */
+function playedIn(st) { let n = 0; st.index.forEach((v, id) => { if (st.game.played[id]) n++; }); return n; }
+/** @param {RuleState} st */
+function completeIn(st) { return st.index.size > 0 && playedIn(st) === st.index.size; }
 
+/** "Whose turn is it?" is always on as soon as there are two teams. @param {Game} g */
+function turnsOn(g) { return g.teams.length > 1; }
+/** The next team in the list is on turn. @param {Game} g */
+function passTurn(g) { const i = g.teams.findIndex(tm => tm.id === g.turn); g.turn = g.teams[(i + 1) % g.teams.length].id; }
+// Rounds since the game started: a round ends when every team has been on turn once since the last round ended
+// (in answer order), so extra turns, a turn set by hand and a team added later do not throw the count off.
+// o.ended: the latest answer closed a round.
+/** @param {RuleState} st @param {{ ended?: boolean }} [o] */
+function roundsIn(st, o) {
+  const g = st.game, ids = new Set(g.teams.map(tm => tm.id)), seen = new Set();
+  /** @type {Played[]} */ const list = [];
+  st.index.forEach((p, id) => { const e = g.played[id]; if (e && e.turn && ids.has(e.turn)) list.push(e); });
+  let n = 0;
+  list.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(e => { seen.add(e.turn); if (seen.size === ids.size) { n++; seen.clear(); } });
+  if (o) o.ended = list.length > 0 && seen.size === 0;
+  return n;
+}
+/** How often each team was on turn (questions of a mode without turns, "all answer", do not count). @param {RuleState} st @returns {Record<string, number>} */
+function turnsIn(st) {
+  const g = st.game; /** @type {Record<string, number>} */ const n = {}; g.teams.forEach(tm => { n[tm.id] = 0; });
+  Object.keys(g.played).forEach(id => { const e = g.played[id]; if (e && entryMode(e, st.settings).countsTurns && e.turn && e.turn in n) n[e.turn]++; });
+  return n;
+}
+
+/** Points still open on the board, jokers included. @param {RuleState} st */
+function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id]) s += valueAt(st, id); }); return s; }
+// The winner is certain once no other team can catch up with the points still on the board.
+// A turbo (held or switched on) could double the dearest open question once more: for its own team, and in a mode where it
+// counts for every team that answers (one team on turn: stealing counts double too) for any team. Never a joker: there the
+// turbo stays for later.
+/** @param {RuleState} st @returns {Team | null} */
+function decidedIn(st) {
+  const g = st.game; if (g.teams.length < 2) return null;
+  const rest = remainingAt(st); if (rest <= 0) return null;
+  const ranked = g.teams.map(tm => ({ tm, s: scoreOf(g, tm) })).sort((a, b) => b.s - a.s);
+  let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
+  /** @param {Team} tm */
+  const turboOf = tm => { const p = puHeld(st, tm); return !!p && p.kind === 'turbo'; };
+  const anyTurbo = modeOf(st.settings).turboForAll && g.teams.some(turboOf);
+  /** @param {Team} tm */
+  const bonus = tm => anyTurbo || turboOf(tm) ? maxOpen * (TURBO_FACTOR - 1) : 0;
+  return ranked.slice(1).every(x => ranked[0].s - x.s > rest + bonus(x.tm)) ? ranked[0].tm : null;
+}
+
+// Booking an answer: the points of every team on the question (alloc), plus with a first answer everything that belongs to it:
+// time to answer, joker, whose turn it was, the mode, the power-ups used on it; then the next team is on turn (not after an
+// extra turn). A correction keeps everything recorded with the first answer and only replaces the points.
+// o.at: time of the answer, o.timing: { open, flip } of this question (time to answer = until the answer was shown).
+/** @param {RuleState} st @param {string} id @param {Record<string, number>} alloc
+ *  @param {{ at: number, timing?: { open: number, flip?: number } | null }} o
+ *  @returns {{ prev: Played | null, keepTurn: boolean }} */
+function bookAnswer(st, id, alloc, o) {
+  const g = st.game, prev = g.played[id] ? clone(g.played[id]) : null;
+  let keepTurn = false;
+  if (prev) g.played[id] = Object.assign({}, prev, { alloc });
+  else {
+    /** @type {Played} */ const e = { alloc, at: o.at };
+    if (o.timing) e.rt = Math.max(0, (o.timing.flip || e.at || 0) - o.timing.open);
+    if (jokerAt(st, id)) e.jk = true;
+    const turns = turnsOn(g);
+    if (turns && g.turn) e.turn = g.turn;
+    if (modeOf(st.settings).flagAll) e.all = true;
+    recordPowerUps(st, id, e);
+    keepTurn = turns && keepsTurn(st, e);
+    g.played[id] = e; g.ended = false;
+    if (turns && !keepTurn) passTurn(g);
+  }
+  return { prev, keepTurn };
+}
+// @ts-check
+// ------------------------------------------------------ rules: catch-up power-ups (D5)
+// A team that falls clearly behind gets a power-up now and then (Tim, Dec 2026). Checked at the end of a round (every team was
+// on turn once), at the earliest 2 rounds after the start or the last power-up (4–6 teams: every round); when the teams are
+// too close, the next round end is checked, and so on. Only while at least one more round of questions is open; never with
+// one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
+// least one average question gets one, a strong one from 2.5 questions behind. With 4–6 teams and one team on turn, the next
+// team up gets one as well if it trails by at least 2 questions. Turns a team has had less than the leader are taken off its
+// deficit; within a strength the other kind comes before one that already came up. At most one per team (held or switched on).
+// Simulated typical games (tests/rules/pu_sim.test.js): about 3.5–5.5 per 30-question game, 4–9 answers apart.
+// Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
+// turbo [teamIds] and extra teamId (switched on, not used yet), seen [itemIds] (swapped away, open and known),
+// swap {from, to, base, team} (the swapped-in question, until it is played), second {id, team} (until the next answer).
+// Pure rules only; the big moment, badges and buttons are in 08b-powerups.js.
+/** @type {Record<PuKind, PuInfo>} */
+const PU = {
+  swap: { strong: false, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
+  second: { strong: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
+  turbo: { strong: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
+  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
+};
+const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
+const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
+
+/** @param {Game} g */
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
+// Saved games without power-ups (older versions) simply start without any.
+/** @param {any} raw saved game @param {Game} g */
+function readPowerUps(raw, g) {
+  clearPowerUps(g);
+  if (!raw) return;
+  if (raw.pu && typeof raw.pu === 'object') for (const k of Object.keys(raw.pu)) if (PU_KINDS.includes(raw.pu[k])) g.pu[k] = raw.pu[k];
+  if (Number.isSafeInteger(raw.puDone) && raw.puDone > 0) g.puDone = raw.puDone;
+  if (Number.isSafeInteger(raw.puLast) && raw.puLast > 0) g.puLast = raw.puLast;
+  if (Array.isArray(raw.turbo)) g.turbo = raw.turbo.filter(/** @param {any} x */ x => typeof x === 'string');
+  if (typeof raw.extra === 'string') g.extra = raw.extra;
+  if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(/** @param {any} x */ x => typeof x === 'string');
+  const sw = raw.swap;
+  if (sw && typeof sw.from === 'string' && typeof sw.to === 'string' && Number.isSafeInteger(sw.base) && sw.base > 0) g.swap = { from: sw.from, to: sw.to, base: sw.base, team: typeof sw.team === 'string' ? sw.team : null };
+  // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
+  const sc = raw.second;
+  if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
+  cleanPowerUps(g);
+}
+// Power-ups of teams that no longer exist are dropped.
+/** @param {Game} g */
+function cleanPowerUps(g) {
+  const ids = new Set(g.teams.map(tm => tm.id));
+  for (const k of Object.keys(g.pu)) if (!ids.has(k)) delete g.pu[k];
+  g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
+  if (g.extra && !ids.has(g.extra)) g.extra = null;
+  if (g.second && !ids.has(g.second.team)) g.second = null;
+}
+/** Text key of what a power-up does in the current mode (the turbo with all teams answering counts for its team only). @param {Settings} s @param {PuKind} kind */
+function puDescFor(s, kind) { return modeOf(s).puDesc[kind] || PU[kind].desc; }
+
+/** The power-up a team has: held (ready to use) or already switched on (turbo, extra turn). None while power-ups are off.
+ *  @param {RuleState} st @param {Team | null | undefined} tm @returns {{ kind: PuKind, armed: boolean } | null} */
+function puHeld(st, tm) {
+  const g = st.game;
+  if (!st.settings.powerUps || !tm) return null;
+  if (g.pu[tm.id]) return { kind: g.pu[tm.id], armed: false };
+  if (g.turbo.includes(tm.id)) return { kind: 'turbo', armed: true };
+  if (g.extra === tm.id) return { kind: 'extra', armed: true };
+  return null;
+}
+/** Teams whose turbo is used on this question (recorded as tb). A turbo never doubles a joker: it stays for later.
+ *  @param {RuleState} st @param {string} id @returns {string[]} */
+function turboTeamsAt(st, id) {
+  const g = st.game, e = g.played[id];
+  if (e) return e.tb || [];
+  if (!st.settings.powerUps || jokerAt(st, id)) return [];
+  return modeOf(st.settings).turboAnyTurn ? g.turbo.slice() : g.turbo.filter(x => x === g.turn);
+}
+// Does a turbo double this question for the team? One team on turn: for every team that answers it, the stealing ones too, like a
+// joker (Tim, Dec 2026: "it is a risk to use it on a question that is too hard"). All teams answer: only for the turbo's team.
+/** @param {RuleState} st @param {string} id @param {string} tid */
+function turboDoublesFor(st, id, tid) {
+  const tb = turboTeamsAt(st, id); if (!tb.length) return false;
+  return entryMode(st.game.played[id], st.settings).turboForAll ? true : tb.includes(tid);
+}
+/** Points a team gets for answering this question: value with joker, doubled by a turbo that counts for it. @param {RuleState} st @param {string} id @param {string} tid */
+function valueForTeam(st, id, tid) { return valueAt(st, id) * (turboDoublesFor(st, id, tid) ? TURBO_FACTOR : 1); }
+/** The value on the question card: doubled when the turbo counts for everyone. @param {RuleState} st @param {string} id */
+function cardValueAt(st, id) { return valueAt(st, id) * (entryMode(st.game.played[id], st.settings).turboForAll && turboTeamsAt(st, id).length ? TURBO_FACTOR : 1); }
+
+/** Rounds between two power-ups at least: 2 with two or three teams (4 or 6 turns), every round with four to six teams. @param {Game} g */
+function puGapFor(g) { return g.teams.length > 3 ? 1 : 2; }
+// The check after an answer. Returns the power-ups given ([{ tm, kind }], already stored in the game) or null.
+/** @param {RuleState} st @returns {{ tm: Team, kind: PuKind }[] | null} */
+function givePowerUps(st) {
+  const g = st.game, mode = modeOf(st.settings);
+  if (!st.settings.powerUps || g.teams.length < 2) return null;
+  /** @type {{ ended?: boolean }} */ const at = {};
+  const rounds = roundsIn(st, at);
+  if (!at.ended || rounds <= g.puDone) return null;   // only right at the end of a round (not later, e.g. after a skipped one)
+  g.puDone = rounds;
+  // at least one more round of questions left, so the team can still use it
+  if (rounds < g.puLast + puGapFor(g) || st.index.size - playedIn(st) < g.teams.length) return null;
+  const avg = st.quiz.points.reduce((s, p) => s + p, 0) / st.quiz.points.length;
+  // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
+  // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
+  const turns = mode.countsTurns ? turnsIn(st) : null;
+  // Many teams, one on turn: rounds are long and several teams may trail far, so a second one for the next team up if it is far
+  // behind too. Not when all teams answer: the gaps grow much faster there (simulated: about 8 per game instead of 5).
+  const max = mode.puSecond && g.teams.length > 3 ? 2 : 1;
+  /** @type {{ tm: Team, kind: PuKind }[]} */ const out = [];
+  const ranked = shuffle(g.teams.map(tm => ({ tm, s: scoreOf(g, tm) }))).sort((a, b) => a.s - b.s), top = ranked[ranked.length - 1];
+  for (const x of ranked) {
+    if (x === top || out.length >= max) break;
+    const missed = turns ? Math.max(0, turns[top.tm.id] - turns[x.tm.id]) : 0, behind = (top.s - x.s) / avg - missed;
+    if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puHeld(st, x.tm)) continue;
+    const strong = behind >= PU_STRONG;
+    const pool = mode.puKinds.filter(k => PU[k].strong === strong);
+    const kind = pickKind(st, pool, x.tm);   // sees the first one of this round end too, so the second one differs
+    g.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
+  }
+  if (!out.length) return null;
+  g.puLast = rounds;
+  return out;
+}
+// Variety (Tim, Dec 2026: "a team got the same one twice"; at first 5 times less likely, now never while the other is there):
+// within the strength, the kind this team has had less often in this game, then the kind the game has had less often (held,
+// switched on or used); a coin toss only when both are equal. "All answer" has one kind per strength, so no choice there.
+/** @param {RuleState} st @param {PuKind[]} pool @param {Team | null} tm @returns {PuKind} */
+function pickKind(st, pool, tm) {
+  const g = st.game;
+  /** @type {Record<string, number>} */ const all = {}, own = {};
+  PU_KINDS.forEach(k => { all[k] = 0; own[k] = 0; });
+  /** @param {string} k @param {string | null | undefined} t */
+  const add = (k, t) => { if (k in all) { all[k]++; if (tm && t === tm.id) own[k]++; } };
+  Object.keys(g.pu).forEach(t => add(g.pu[t], t));
+  g.turbo.forEach(t => add('turbo', t)); if (g.extra) add('extra', g.extra);
+  if (g.swap) add('swap', g.swap.team);
+  if (g.second) add('second', g.second.team);
+  Object.keys(g.played).forEach(id => {
+    const e = g.played[id]; if (!e) return;
+    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
+  });
+  /** @param {PuKind} k */
+  const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
+  return c[Math.floor(Math.random() * c.length)];
+}
+// Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
+// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
+/** @param {RuleState} st @param {string} from @returns {string[]} */
+function swapPool(st, from) {
+  const g = st.game, pos = st.index.get(from); if (!pos) return [];
+  /** @type {{ id: string, r: number, item: Item }[]} */ const open = [];
+  st.index.forEach((p, id) => { if (id !== from && !g.played[id] && !jokerAt(st, id)) open.push({ id, r: p.r, item: p.item }); });
+  const rows = [pos.r]; for (let r = pos.r - 1; r >= 0; r--) rows.push(r); for (let r = pos.r + 1; r < st.quiz.points.length; r++) rows.push(r);
+  /** @type {((x: { id: string, item: Item }) => boolean)[]} */
+  const tiers = [x => !g.seen.includes(x.id) && !!(x.item.q.trim() || x.item.img), x => !!(x.item.q.trim() || x.item.img), () => true];
+  for (const ok of tiers) for (const r of rows) { const c = open.filter(x => x.r === r && ok(x)); if (c.length) return c.map(x => x.id); }
+  return [];
+}
+// Can this team use its power-up right now? ui: what the screen shows — busy (drawing who starts, game not started, award
+// ceremony), question: the open question while it shows and its answer was not seen yet (null otherwise), board: no question open.
+// Returns { ok } or { ok: false, why } with the key of the reason (its text takes { name }).
+/** @param {RuleState} st @param {Team} tm @param {PuKind} kind @param {{ busy: boolean, board: boolean, question: string | null }} ui
+ *  @returns {{ ok: true } | { ok: false, why: string }} */
+function puUsableAt(st, tm, kind, ui) {
+  const g = st.game, mode = modeOf(st.settings), onTurn = g.turn === tm.id;
+  if (!mode.puKinds.includes(kind)) return { ok: false, why: 'puWhyMode' };
+  if (kind === 'turbo' || kind === 'extra') {
+    if (!ui.busy && ui.board && (onTurn || (kind === 'turbo' && mode.turboAnyTurn))) return { ok: true };
+    return kind === 'turbo' && mode.turboAnyTurn ? { ok: false, why: 'puWhyBoard' } : { ok: false, why: 'puWhyTurn' };
+  }
+  // Swap and second chance: on the question card, while the question shows and before the solution was seen.
+  const id = ui.question;
+  if (!id || g.played[id] || !onTurn || ui.busy) return { ok: false, why: 'puWhyQuestion' };
+  const p = st.index.get(id); if (!p) return { ok: false, why: 'puWhyQuestion' };
+  const it = p.item;
+  if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && it.opts.filter(o => o.t.trim()).length < 3))) return { ok: false, why: 'puWhyTf' };
+  // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
+  if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
+  return { ok: true };
+}
+/** Swap: the first question stays open and is marked as seen; the drawn one counts the first one's value.
+ *  @param {RuleState} st @param {Team} tm @param {string} from @param {string} to */
+function swapIn(st, tm, from, to) {
+  const g = st.game, base = baseValueAt(st, from);
+  if (!g.seen.includes(from)) g.seen.push(from);
+  g.swap = { from, to, base, team: tm.id };
+  return base;
+}
+// Fields of a power-up recorded with the answer (called before the turn moves on).
+/** @param {RuleState} st @param {string} id @param {Played} e */
+function recordPowerUps(st, id, e) {
+  const g = st.game, tb = turboTeamsAt(st, id);
+  if (tb.length) { e.tb = tb; g.turbo = g.turbo.filter(x => !tb.includes(x)); }
+  if (g.swap && g.swap.to === id) { e.base = g.swap.base; e.sw = g.swap.from; }
+  g.swap = null; // a swap ends with the next answer, whichever question it was
+  g.seen = g.seen.filter(x => x !== id);
+  if (g.second && g.second.id === id) e.sc = g.second.team;
+  g.second = null;
+}
+// Extra turn: the team that switched it on stays on turn once.
+/** @param {RuleState} st @param {Played} e */
+function keepsTurn(st, e) {
+  const g = st.game;
+  if (!st.settings.powerUps || !g.extra || g.extra !== g.turn) return false;
+  g.extra = null; e.xt = true; return true;
+}
+// A mode without second chance and extra turn ("all teams answer", Tim, Dec 2026): a team still holding one (from the other mode,
+// or from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
+// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
+// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
+/** @param {Game | null | undefined} g @param {Settings} s @returns {{ tm: Team, from: PuKind, to: PuKind }[]} */
+function fitPowerUps(g, s) {
+  const rep = modeOf(s).puReplace;
+  /** @type {{ tm: Team | undefined, from: PuKind, to: PuKind }[]} */ const out = [];
+  if (!g || !g.pu || !Object.keys(rep).length) return [];
+  /** @param {string} id */
+  const team = id => g.teams.find(tm => tm.id === id);
+  Object.keys(g.pu).forEach(id => { const k = g.pu[id], to = rep[k]; if (to) { g.pu[id] = to; out.push({ tm: team(id), from: k, to }); } });
+  const toX = rep.extra;
+  if (g.extra && toX) { const id = g.extra; g.extra = null; if (!g.pu[id] && !g.turbo.includes(id)) g.pu[id] = toX; out.push({ tm: team(id), from: 'extra', to: toX }); }
+  return /** @type {{ tm: Team, from: PuKind, to: PuKind }[]} */ (out.filter(x => x.tm));
+}
+// @ts-check
+// ------------------------------------------------------------ rules bound to the open quiz
+// The rest of the app asks the rules about the quiz and game that are open right now (`quiz`, `game`, `settings`, `itemIndex`).
+// These short functions only pass that state on to the pure rules in 04a–04c, so the screen code reads as before.
+/** @returns {RuleState} */
+function ruleState() { return { quiz, game, settings, index: itemIndex }; }
+function gameMode() { return modeOf(settings); }
+function reindex() { itemIndex = indexQuiz(quiz); }
+function ensureJokers(q, g, deal) { dealJokers(q, g, settings.jokers, deal); }
+function isJoker(id) { return jokerAt(ruleState(), id); }
+function baseValue(id) { return baseValueAt(ruleState(), id); }
+function valueOf(id) { return valueAt(ruleState(), id); }
+function awardedTo(tid) { return awardedIn(game, tid); }
+function teamScore(team) { return scoreOf(game, team); }
+function leaders() { return leadersIn(game); }
+function playedCount() { return playedIn(ruleState()); }
+function isComplete() { return completeIn(ruleState()); }
+function turnsActive() { return turnsOn(game); }
+function advanceTurn() { passTurn(game); }
+function roundsDone(o) { return roundsIn(ruleState(), o); }
+function remainingPoints() { return remainingAt(ruleState()); }
+function decidedWinner() { return decidedIn(ruleState()); }
+function puOf(tm) { return puHeld(ruleState(), tm); }
+function puDescKey(kind) { return puDescFor(settings, kind); }
+function turboTeams(id) { return turboTeamsAt(ruleState(), id); }
+function turboDoubles(id, tid) { return turboDoublesFor(ruleState(), id, tid); }
+function valueFor(id, tid) { return valueForTeam(ruleState(), id, tid); }
+function cardValue(id) { return cardValueAt(ruleState(), id); }
+function puCheck() { return givePowerUps(ruleState()); }
+function swapCandidates(from) { return swapPool(ruleState(), from); }
+function puFitMode(g) { return fitPowerUps(g, settings); }
 // ---------------------------------------------------------------- sound
 // Synthesised in the browser (no audio files): punchy "neon level-up" style.
 const Sound = (() => {
@@ -6964,11 +7381,6 @@ function countUp(el, from, to, ms) {
   };
   el.textContent = String(from); requestAnimationFrame(step);
 }
-function turnsActive() { return game.teams.length > 1; }
-function leaders() {
-  const scores = game.teams.map(teamScore), max = Math.max(...scores);
-  return max > 0 && scores.some(v => v !== max) ? game.teams.filter((tm, i) => scores[i] === max) : [];
-}
 function renderTeams(opts) {
   opts = opts || {};
   const sb = $('scorebar'), ids = game.teams.map(tm => tm.id).join(',');
@@ -7131,7 +7543,7 @@ function renderBoard(intro) {
     b.append(h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
       h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
       h('div', { class: 'startfoot' },
-        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz)) + ' · ' + (settings.allAnswer ? tg('allAnswer') : tg('modeOne'))),
+        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz)) + ' · ' + tg(gameMode().label)),
         h('div', { class: 'startlinks' },
           h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')),
           h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode')))))));
@@ -7181,7 +7593,6 @@ function stopRoll() {
   rollTimers.forEach(clearTimeout); rollTimers = []; if (!rolling) return;
   rolling = false; $('scorebar').classList.remove('rolling'); $('scorebar').querySelectorAll('.pick').forEach(c => c.classList.remove('pick')); hideBanner();
 }
-function advanceTurn() { const i = game.teams.findIndex(tm => tm.id === game.turn); game.turn = game.teams[(i + 1) % game.teams.length].id; }
 
 // ------------------------------------------------------ question card
 let activeItem = null;
@@ -7294,7 +7705,7 @@ function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map
 function renderAwards() {
   if (!activeItem) return;
   const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
-  if (settings.allAnswer) { renderAllAwards(bar, val); return; }
+  if (gameMode().pick) { renderAllAwards(bar, val); return; }
   const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
   const main = h('div', { class: 'award-main' });
   (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboDoubles(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
@@ -7364,24 +7775,12 @@ let lastLeaderId = null, undoState = null, followUps = [];
 function record(alloc) {
   if (!activeItem) return;
   for (const k in alloc) if (!Number.isSafeInteger(alloc[k])) { uiAlert(tg('wholeNumbers')); return; }
-  const id = activeItem, prev = game.played[id] ? clone(game.played[id]) : null;
+  const id = activeItem, timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
   const from = $('qcard').getBoundingClientRect();
   clearFollowUps();
-  undoState = { kind: 'award', snap: gameSnapshot(), id, timing: qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null };
-  let keepTurn = false;
-  // A correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
-  if (prev) game.played[id] = Object.assign({}, prev, { alloc });
-  else {
-    const e = { alloc, at: Date.now() };
-    if (qTiming && qTiming.id === id) e.rt = Math.max(0, (qTiming.flip || e.at) - qTiming.open);
-    if (isJoker(id)) e.jk = true;
-    if (turnsActive() && game.turn) e.turn = game.turn;
-    if (settings.allAnswer) e.all = true;
-    puRecord(id, e);
-    keepTurn = turnsActive() && puKeepsTurn(e);
-    game.played[id] = e; game.ended = false;
-  }
-  if (!prev && turnsActive() && !keepTurn) advanceTurn();
+  undoState = { kind: 'award', snap: gameSnapshot(), id, timing };
+  // The rule (bookAnswer): a correction keeps everything recorded with the first answer (joker, power-ups, whose turn it was).
+  const { prev, keepTurn } = bookAnswer(ruleState(), id, alloc, { at: Date.now(), timing });
   const justCompleted = isComplete() && !game.finishedShown;
   if (justCompleted) game.finishedShown = true;
   const decided = !justCompleted && !game.decidedShown && !game.ended ? decidedWinner() : null;
@@ -7452,20 +7851,6 @@ function undo() {
   qTiming = u.timing;
   openQuestion(u.id, null, true, true);
 }
-// The winner is certain once no other team can catch up with the points still on the board.
-function remainingPoints() { let s = 0; itemIndex.forEach((v, id) => { if (!game.played[id]) s += valueOf(id); }); return s; }
-function decidedWinner() {
-  if (game.teams.length < 2) return null;
-  const rest = remainingPoints(); if (rest <= 0) return null;
-  const ranked = game.teams.map(tm => ({ tm, s: teamScore(tm) })).sort((a, b) => b.s - a.s);
-  // A turbo (held or switched on) could double the dearest open question once more: for its own team, and with one team on
-  // turn for any team that answers it (stealing counts double too). Never a joker: there the turbo stays for later.
-  let maxOpen = 0; itemIndex.forEach((v, id) => { if (!game.played[id] && !isJoker(id)) maxOpen = Math.max(maxOpen, valueOf(id)); });
-  const turboOf = tm => { const p = puOf(tm); return !!p && p.kind === 'turbo'; };
-  const anyTurbo = !settings.allAnswer && game.teams.some(turboOf);
-  const bonus = tm => anyTurbo || turboOf(tm) ? maxOpen * (TURBO_FACTOR - 1) : 0;
-  return ranked.slice(1).every(x => ranked[0].s - x.s > rest + bonus(x.tm)) ? ranked[0].tm : null;
-}
 async function showDecided(tm) {
   // Never interrupt an open question: the check simply runs again after the next award.
   if (!game.teams.includes(tm) || activeItem || modalClose || game.decidedShown || $('jokerReveal').classList.contains('visible') || $('resultsOverlay').classList.contains('visible') || decidedWinner() !== tm) return;
@@ -7478,25 +7863,10 @@ async function showDecided(tm) {
 }
 function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideResults(); showResults(); }
 
-// ------------------------------------------------------ catch-up power-ups
-// A team that falls clearly behind gets a power-up now and then (Tim, Dec 2026). Checked at the end of a round (every team was
-// on turn once), at the earliest 2 rounds after the start or the last power-up (4–6 teams: every round); when the teams are
-// too close, the next round end is checked, and so on. Only while at least one more round of questions is open; never with
-// one team. The teams are checked from the last one upwards: the first team without a power-up that trails the leader by at
-// least one average question gets one, a strong one from 2.5 questions behind. With 4–6 teams and one team on turn, the next
-// team up gets one as well if it trails by at least 2 questions. Turns a team has had less than the leader are taken off its
-// deficit; within a strength the other kind comes before one that already came up. At most one per team (held or switched on).
-// Simulated typical games (Dec 2026): about 3.5–5.5 per 30-question game, 4–9 answers apart. One switch for all quizzes, on by default.
-// Game state: pu {teamId: kind} (held), puDone (round of the last check), puLast (round of the last power-up given),
-// turbo [teamIds] and extra teamId (switched on, not used yet),
-// seen [itemIds] (swapped away, open and known), swap {from, to, base, team} (the swapped-in question, until it is played).
+// ------------------------------------------------------ catch-up power-ups: on screen
+// The rules (when a team gets one, what it does to the points) are in 04c-rules-powerups.js. Here: emblem, big moment,
+// badge on the team card, the window behind it and the buttons on the question card.
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
-const PU = {
-  swap: { strong: false, all: true, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
-  second: { strong: false, all: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
-  turbo: { strong: true, all: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', descAll: 'puTurboDescAll', when: 'puWhenBoard' },
-  extra: { strong: true, all: false, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
-};
 // Filled emblem glyphs (24 grid, white on the coloured coin), split into the parts that move on their own in the big moment.
 const PU_PARTS = {
   swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
@@ -7511,38 +7881,7 @@ function puEmblem(kind, cls) {
   s.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[kind] + '</svg>';
   return s;
 }
-const PU_KINDS = Object.keys(PU), TURBO_FACTOR = 2;
-const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
-// Saved games without power-ups (older versions) simply start without any.
-function readPowerUps(raw, g) {
-  clearPowerUps(g);
-  if (!raw) return;
-  if (raw.pu && typeof raw.pu === 'object') for (const k of Object.keys(raw.pu)) if (PU[raw.pu[k]]) g.pu[k] = raw.pu[k];
-  if (Number.isSafeInteger(raw.puDone) && raw.puDone > 0) g.puDone = raw.puDone;
-  if (Number.isSafeInteger(raw.puLast) && raw.puLast > 0) g.puLast = raw.puLast;
-  if (Array.isArray(raw.turbo)) g.turbo = raw.turbo.filter(x => typeof x === 'string');
-  if (typeof raw.extra === 'string') g.extra = raw.extra;
-  if (Array.isArray(raw.seen)) g.seen = raw.seen.filter(x => typeof x === 'string');
-  const sw = raw.swap;
-  if (sw && typeof sw.from === 'string' && typeof sw.to === 'string' && Number.isSafeInteger(sw.base) && sw.base > 0) g.swap = { from: sw.from, to: sw.to, base: sw.base, team: typeof sw.team === 'string' ? sw.team : null };
-  // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
-  const sc = raw.second;
-  if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
-  cleanPowerUps(g);
-}
-// Power-ups of teams that no longer exist are dropped.
-function cleanPowerUps(g) {
-  const ids = new Set(g.teams.map(tm => tm.id));
-  for (const k of Object.keys(g.pu)) if (!ids.has(k)) delete g.pu[k];
-  g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
-  if (g.extra && !ids.has(g.extra)) g.extra = null;
-  if (g.second && !ids.has(g.second.team)) g.second = null;
-}
 function puName(kind) { return tg(PU[kind].name); }
-// What a power-up does, in the current mode: with one team on turn the turbo doubles the question for every team that answers
-// it (like a joker, so stealing counts double too); when all teams answer, only for the team that used it.
-function puDescKey(kind) { return settings.allAnswer && PU[kind].descAll || PU[kind].desc; }
 // Messages about power-ups: the usual banner, with the power-up's emblem.
 function puBanner(tm, text, kind, ms) { banner(tm, text, 'refresh', ms); const ic = $('leadBanner').querySelector('.lb-icon'); if (ic) ic.replaceWith(puEmblem(kind, 'lb')); }
 // The big moment when a team gets a power-up or uses one: a full-screen scene in the power-up's colours, no card and no coin.
@@ -7651,125 +7990,15 @@ function cancelPuReveal() {
   endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming'));
   if (puHidden.length) { puHidden = []; renderTeams(); }   // announcements cut short: the badges show right away
 }
-// The power-up a team has: held (ready to use) or already switched on (turbo, extra turn).
-function puOf(tm) {
-  if (!settings.powerUps || !tm) return null;
-  if (game.pu[tm.id]) return { kind: game.pu[tm.id], armed: false };
-  if (game.turbo.includes(tm.id)) return { kind: 'turbo', armed: true };
-  if (game.extra === tm.id) return { kind: 'extra', armed: true };
-  return null;
-}
-// Teams whose turbo is used on this question (recorded as tb). A turbo never doubles a joker: it stays for later.
-function turboTeams(id) {
-  const e = game.played[id];
-  if (e) return e.tb || [];
-  if (!settings.powerUps || isJoker(id)) return [];
-  return settings.allAnswer ? game.turbo.slice() : game.turbo.filter(x => x === game.turn);
-}
-// Does a turbo double this question for the team? One team on turn: for every team that answers it, the stealing ones too, like a
-// joker (Tim, Dec 2026: "it is a risk to use it on a question that is too hard"). All teams answer: only for the turbo's team.
-function turboDoubles(id, tid) {
-  const tb = turboTeams(id); if (!tb.length) return false;
-  const e = game.played[id], all = e ? !!e.all : settings.allAnswer;
-  return all ? tb.includes(tid) : true;
-}
-function valueFor(id, tid) { return valueOf(id) * (turboDoubles(id, tid) ? TURBO_FACTOR : 1); }
-// The value on the question card: doubled when the turbo counts for everyone.
-function cardValue(id) { const e = game.played[id], all = e ? !!e.all : settings.allAnswer; return valueOf(id) * (!all && turboTeams(id).length ? TURBO_FACTOR : 1); }
-
-// The check after an answer. Returns the power-ups given ([{ tm, kind }], already stored in the game) or null.
-function puCheck() {
-  if (!settings.powerUps || game.teams.length < 2) return null;
-  const at = {}, rounds = roundsDone(at);
-  if (!at.ended || rounds <= game.puDone) return null;   // only right at the end of a round (not later, e.g. after a skipped one)
-  game.puDone = rounds;
-  // at least one more round of questions left, so the team can still use it
-  if (rounds < game.puLast + puGap() || itemIndex.size - playedCount() < game.teams.length) return null;
-  const avg = quiz.points.reduce((s, p) => s + p, 0) / quiz.points.length;
-  // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
-  // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
-  const turns = settings.allAnswer ? null : turnsTaken();
-  // Many teams, one on turn: rounds are long and several teams may trail far, so a second one for the next team up if it is far
-  // behind too. Not when all teams answer: the gaps grow much faster there (simulated: about 8 per game instead of 5).
-  const max = !settings.allAnswer && game.teams.length > 3 ? 2 : 1, out = [];
-  const ranked = shuffle(game.teams.map(tm => ({ tm, s: teamScore(tm) }))).sort((a, b) => a.s - b.s), top = ranked[ranked.length - 1];
-  for (const x of ranked) {
-    if (x === top || out.length >= max) break;
-    const missed = turns ? Math.max(0, turns[top.tm.id] - turns[x.tm.id]) : 0, behind = (top.s - x.s) / avg - missed;
-    if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puOf(x.tm)) continue;
-    const strong = behind >= PU_STRONG;
-    const pool = PU_KINDS.filter(k => PU[k].strong === strong && (!settings.allAnswer || PU[k].all));
-    const kind = puPick(pool, x.tm);   // sees the first one of this round end too, so the second one differs
-    game.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
-  }
-  if (!out.length) return null;
-  game.puLast = rounds;
-  return out;
-}
-// Rounds since the game started: a round ends when every team has been on turn once since the last round ended
-// (in answer order), so extra turns, a turn set by hand and a team added later do not throw the count off.
-// o.ended: the latest answer closed a round.
-function roundsDone(o) {
-  const ids = new Set(game.teams.map(tm => tm.id)), seen = new Set(), list = [];
-  itemIndex.forEach((p, id) => { const e = game.played[id]; if (e && ids.has(e.turn)) list.push(e); });
-  let n = 0;
-  list.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(e => { seen.add(e.turn); if (seen.size === ids.size) { n++; seen.clear(); } });
-  if (o) o.ended = list.length > 0 && seen.size === 0;
-  return n;
-}
-// Rounds between two power-ups at least: 2 with two or three teams (4 or 6 turns), every round with four to six teams.
-function puGap() { return game.teams.length > 3 ? 1 : 2; }
-// How often each team was on turn (questions where all teams answered do not count).
-function turnsTaken() {
-  const n = {}; game.teams.forEach(tm => { n[tm.id] = 0; });
-  Object.keys(game.played).forEach(id => { const e = game.played[id]; if (e && !e.all && e.turn in n) n[e.turn]++; });
-  return n;
-}
-// Variety (Tim, Dec 2026: "a team got the same one twice"; at first 5 times less likely, now never while the other is there):
-// within the strength, the kind this team has had less often in this game, then the kind the game has had less often (held,
-// switched on or used); a coin toss only when both are equal. "All answer" has one kind per strength, so no choice there.
-function puPick(pool, tm) {
-  const all = {}, own = {}; PU_KINDS.forEach(k => { all[k] = 0; own[k] = 0; });
-  const add = (k, t) => { if (k in all) { all[k]++; if (tm && t === tm.id) own[k]++; } };
-  Object.keys(game.pu).forEach(t => add(game.pu[t], t));
-  game.turbo.forEach(t => add('turbo', t)); if (game.extra) add('extra', game.extra);
-  if (game.swap) add('swap', game.swap.team);
-  if (game.second) add('second', game.second.team);
-  Object.keys(game.played).forEach(id => {
-    const e = game.played[id]; if (!e) return;
-    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
-  });
-  const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
-  return c[Math.floor(Math.random() * c.length)];
-}
-
-// Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
-// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
-function swapCandidates(from) {
-  const pos = itemIndex.get(from); if (!pos) return [];
-  const open = []; itemIndex.forEach((p, id) => { if (id !== from && !game.played[id] && !isJoker(id)) open.push({ id, r: p.r, item: p.item }); });
-  const rows = [pos.r]; for (let r = pos.r - 1; r >= 0; r--) rows.push(r); for (let r = pos.r + 1; r < quiz.points.length; r++) rows.push(r);
-  const tiers = [x => !game.seen.includes(x.id) && (x.item.q.trim() || x.item.img), x => x.item.q.trim() || x.item.img, () => true];
-  for (const ok of tiers) for (const r of rows) { const c = open.filter(x => x.r === r && ok(x)); if (c.length) return c.map(x => x.id); }
-  return [];
-}
 function questionOpen() { return !!activeItem && $('quizOverlay').classList.contains('active'); }
-// Can this team use its power-up right now? { ok } or { ok: false, why }.
+// Can this team use its power-up right now? { ok } or { ok: false, why } (the reason as text). The rule is puUsableAt; here
+// only what the screen shows: busy (drawing who starts, before the start, award ceremony), the open question as long as its
+// answer was not seen.
 function puUsable(tm, kind) {
-  const onTurn = game.turn === tm.id, busy = rolling || !game.started || $('resultsOverlay').classList.contains('visible');
-  if ((kind === 'second' || kind === 'extra') && settings.allAnswer) return { ok: false, why: tg('puWhyMode') };
-  if (kind === 'turbo' || kind === 'extra') {
-    const ok = !busy && !activeItem && (onTurn || (kind === 'turbo' && settings.allAnswer));
-    return ok ? { ok } : { ok: false, why: kind === 'turbo' && settings.allAnswer ? tg('puWhyBoard') : tg('puWhyTurn', { name: tm.name }) };
-  }
-  // Swap and second chance: on the question card, while the question shows and before the solution was seen.
-  const q = questionOpen() && !game.played[activeItem] && !(qTiming && qTiming.id === activeItem && qTiming.flip) && !$('qcard').classList.contains('flipped');
-  if (!q || !onTurn || busy) return { ok: false, why: tg('puWhyQuestion', { name: tm.name }) };
-  const it = itemIndex.get(activeItem).item;
-  if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && mcOptions(it).length < 3))) return { ok: false, why: tg('puWhyTf') };
-  // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
-  if (kind === 'swap' && !swapCandidates(activeItem).length) return { ok: false, why: tg('puWhyNone') };
-  return { ok: true };
+  const busy = rolling || !game.started || $('resultsOverlay').classList.contains('visible');
+  const question = questionOpen() && !(qTiming && qTiming.id === activeItem && qTiming.flip) && !$('qcard').classList.contains('flipped') ? activeItem : null;
+  const u = puUsableAt(ruleState(), tm, kind, { busy, board: !activeItem, question });
+  return u.ok ? u : { ok: false, why: tg(u.why, { name: tm.name }) };
 }
 
 // Tapping a badge (team card or question card): what it does, and "Use now" when the moment fits.
@@ -7818,31 +8047,13 @@ function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
 function doSwap(tm) {
   const from = activeItem, cands = swapCandidates(from); if (!cands.length) return;
-  const to = cands[Math.floor(Math.random() * cands.length)], base = baseValue(from);
-  if (!game.seen.includes(from)) game.seen.push(from);
-  game.swap = { from, to, base, team: tm.id };
+  const to = cands[Math.floor(Math.random() * cands.length)], base = swapIn(ruleState(), tm, from, to);
   markGame(); flush();
   closeQuestion(); renderBoard(); renderTeams();
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
   // the coin flies to the new question, which then opens from there
   showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
 }
-// Fields of a power-up recorded with the answer (called before the turn moves on).
-function puRecord(id, e) {
-  const tb = turboTeams(id);
-  if (tb.length) { e.tb = tb; game.turbo = game.turbo.filter(x => !tb.includes(x)); }
-  if (game.swap && game.swap.to === id) { e.base = game.swap.base; e.sw = game.swap.from; }
-  game.swap = null; // a swap ends with the next answer, whichever question it was
-  game.seen = game.seen.filter(x => x !== id);
-  if (game.second && game.second.id === id) e.sc = game.second.team;
-  game.second = null;
-}
-// Extra turn: the team that switched it on stays on turn once.
-function puKeepsTurn(e) {
-  if (!settings.powerUps || !game.extra || game.extra !== game.turn) return false;
-  game.extra = null; e.xt = true; return true;
-}
-
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
 function renderPuBadge(card, tm) {
@@ -7889,24 +8100,12 @@ function renderPuCard() {
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
   if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
-    const kept = settings.allAnswer ? game.turbo : game.turbo.filter(x => x === game.turn);
+    const kept = gameMode().turboAnyTurn ? game.turbo : game.turbo.filter(x => x === game.turn);
     if (kept.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
   }
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
     act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
-}
-// "All teams answer" has no second chance and no extra turn (Tim, Dec 2026): a team still holding one (from the other mode, or
-// from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
-// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
-// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
-const PU_ALL_SWAP = { second: 'swap', extra: 'turbo' };
-function puFitMode(g) {
-  const out = []; if (!settings.allAnswer || !g || !g.pu) return out;
-  const team = id => g.teams.find(tm => tm.id === id);
-  Object.keys(g.pu).forEach(id => { const k = g.pu[id], to = PU_ALL_SWAP[k]; if (to) { g.pu[id] = to; out.push({ tm: team(id), from: k, to }); } });
-  if (g.extra) { const id = g.extra; g.extra = null; if (!g.pu[id] && !g.turbo.includes(id)) g.pu[id] = 'turbo'; out.push({ tm: team(id), from: 'extra', to: 'turbo' }); }
-  return out.filter(x => x.tm);
 }
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
@@ -8048,12 +8247,14 @@ function highlights(entries) {
   const plays = []; itemIndex.forEach((pos, id) => { const e = game.played[id]; if (e) plays.push({ id, pos, e }); });
   plays.sort((a, b) => (a.e.at || 0) - (b.e.at || 0));
   const soleWinner = e => { const w = game.teams.filter(tm => allocOf(e, tm.id) > 0); return w.length === 1 ? w[0] : null; };
-  // With "all answer" every team with points answered correctly; otherwise only a sole winner counts as having won the question.
-  const winnersOf = e => e.all ? game.teams.filter(tm => allocOf(e, tm.id) > 0) : soleWinner(e) ? [soleWinner(e)] : [];
-  const allGame = plays.some(p => p.e.all);
+  // Per mode of the answer (MODES): with "all answer" every team with points answered correctly; otherwise only a sole winner
+  // counts as having won the question. Answers without turns do not count for "fast answer" and "steal".
+  const modeAt = e => entryMode(e, settings);
+  const winnersOf = e => modeAt(e).winners === 'all' ? game.teams.filter(tm => allocOf(e, tm.id) > 0) : soleWinner(e) ? [soleWinner(e)] : [];
+  const strictStreak = plays.some(p => !modeAt(p.e).sharedStreak);
   const winnerTeam = entries.length > 1 && entries[0].score > entries[1].score ? entries[0].team : null;
   // Fastest answer (question opened -> answer shown)
-  const fast = plays.filter(p => !p.e.all && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
+  const fast = plays.filter(p => modeAt(p.e).countsTurns && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
   if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: tg('statFastT'), text: tg('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
   // Biggest single catch
   const big = plays.filter(p => soleWinner(p.e)).map(p => ({ p, v: allocOf(p.e, soleWinner(p.e).id) })).sort((a, b) => b.v - a.v)[0];
@@ -8065,7 +8266,7 @@ function highlights(entries) {
   // Winning streak (with "all answer": correct answers in a row, only if no other team was as good)
   const runs = new Map(), longest = new Map(); let best = { n: 0, tm: null };
   plays.forEach(p => { const ws = winnersOf(p.e); game.teams.forEach(tm => { const n = ws.includes(tm) ? (runs.get(tm.id) || 0) + 1 : 0; runs.set(tm.id, n); longest.set(tm.id, Math.max(n, longest.get(tm.id) || 0)); if (n > best.n) best = { n, tm }; }); });
-  const streakShared = allGame && [...longest.values()].filter(n => n === best.n).length > 1;
+  const streakShared = strictStreak && [...longest.values()].filter(n => n === best.n).length > 1;
   if (best.n >= 3 && !streakShared) out.push({ ic: 'fire', tm: best.tm, title: tg('statStreakT'), text: tg('statStreakX', { name: best.tm.name, n: best.n }) });
   // Category expert
   let cat = null;
@@ -8079,7 +8280,7 @@ function highlights(entries) {
   });
   if (cat) out.push({ ic: 'target', tm: cat.tm, title: tg('statCatT'), text: tg(cat.n === cat.total ? 'statCatAllX' : 'statCatX', { name: cat.tm.name, n: cat.n, total: cat.total, cat: catLabel(cat.ci) }) });
   // Points "stolen" on another team's turn
-  const steal = new Map(); plays.forEach(p => { if (!p.e.turn || p.e.all) return; game.teams.forEach(tm => { if (tm.id !== p.e.turn && allocOf(p.e, tm.id) > 0) steal.set(tm.id, (steal.get(tm.id) || 0) + 1); }); });
+  const steal = new Map(); plays.forEach(p => { if (!p.e.turn || !modeAt(p.e).countsTurns) return; game.teams.forEach(tm => { if (tm.id !== p.e.turn && allocOf(p.e, tm.id) > 0) steal.set(tm.id, (steal.get(tm.id) || 0) + 1); }); });
   const sBest = [...steal.entries()].sort((a, b) => b[1] - a[1])[0];
   if (sBest && sBest[1] >= 2) out.push({ ic: 'swap', tm: byId.get(sBest[0]), title: tg('statStealT'), text: tng('statStealX', sBest[1], { name: byId.get(sBest[0]).name }) });
   // Comeback and lead changes (replaying the awarded points in order)
@@ -8796,7 +8997,7 @@ const PAGES = {
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
       mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), () => drawer.push('countdown')),
-      mitem('star', t('jokersMenu'), [settings.allAnswer ? t('modeAllShort') : t('modeOneShort'), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
+      mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -9139,10 +9340,10 @@ const PAGES = {
       h('p', { class: 'hint' }, t('countdownHint'))) };
   },
   jokers() {
-    const modeCard = (all, ic, title, desc) => h('button', { class: 'mitem mode' + (settings.allAnswer === all ? ' on' : ''), role: 'radio', 'aria-checked': settings.allAnswer === all ? 'true' : 'false', onclick: () => setAllAnswer(all) },
-      icon(ic), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, title, all ? null : h('span', { class: 'mode-tag' }, t('modeDefault'))), h('span', { class: 'pu-desc' }, desc)), h('span', { class: 'radio', 'aria-hidden': 'true' }));
-    const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') },
-      modeCard(false, 'next', t('modeOne'), t('modeOneDesc')), modeCard(true, 'checks', t('allAnswer'), t('modeAllDesc')));
+    // One card per entry of the mode table (MODES), the standard one tagged.
+    const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
+      icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label), m.standard ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
+    const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') }, MODE_IDS.map(id => modeCard(MODES[id])));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
@@ -9153,7 +9354,7 @@ const PAGES = {
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
-      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, PU_KINDS.filter(k => !settings.allAnswer || PU[k].all).map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
+      h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, gameMode().puKinds.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
@@ -9179,10 +9380,11 @@ function setJokers(on) {
 
 function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
-// "All answer": every team writes its answer down, the teacher taps all teams that got it right. One switch for all quizzes.
-function setAllAnswer(on) {
-  if (settings.allAnswer === !!on) return;
-  settings.allAnswer = !!on; markMeta();
+// Game mode (MODES), one setting for all quizzes. "All answer": every team writes its answer down, the teacher taps all teams
+// that got it right.
+function setMode(id) {
+  if (gameMode().id === id) return;
+  setModeIn(settings, id); markMeta();
   // Held second chance / extra turn become swap / turbo there; the menu then lists only the kinds of the mode.
   const changed = puFitMode(game);
   if (changed.length) markGame();
