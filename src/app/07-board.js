@@ -33,18 +33,27 @@ function renderTeams(opts) {
     sb.replaceChildren(); sb.dataset.ids = ids;
     game.teams.forEach(tm => {
       const id = tm.id;
-      sb.append(h('button', { class: 'team', 'data-team': id, onclick: () => { const x = game.teams.find(z => z.id === id); if (x) teamActions(x); } },
+      // A div acting as a button: the name can turn into a text field in place (B13), which a <button> cannot hold.
+      const tap = e => {
+        const x = game.teams.find(z => z.id === id); if (!x || (e.target instanceof Element && e.target.closest('.team-name-inp'))) return;
+        // Before the game the name is edited right on the card; otherwise the team actions.
+        if (!game.started && e.target instanceof Element && e.target.closest('.team-name')) editTeamName(x); else teamActions(x);
+      };
+      sb.append(h('div', { class: 'team', role: 'button', tabindex: '0', 'data-team': id, onclick: tap,
+        onkeydown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); const x = game.teams.find(z => z.id === id); if (x) teamActions(x); } } },
         h('span', { class: 'team-turn' }, tg('turnLabel')),
-        h('span', { class: 'team-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'team-name-text' })),
+        h('span', { class: 'team-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'team-name-text' }), icon('edit', 'team-name-pen')),
         h('span', { class: 'team-score' }, String(teamScore(tm)))));
     });
   }
   sb.classList.toggle('many', game.teams.length > 4);
+  sb.classList.toggle('naming', !game.started);   // before the game: names editable on the card, with a pencil
   const turnOn = turnsActive(); sb.classList.toggle('turns', turnOn);
   game.teams.forEach(tm => {
     const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (!card) return;
     card.setAttribute('style', teamVars(tm));
     card.querySelector('.team-name-text').textContent = tm.name;
+    card.querySelector('.team-name').title = game.started ? '' : tg('renameHint');
     card.querySelector('.team-turn').textContent = tg('turnLabel');
     card.classList.toggle('active', turnOn && game.started && game.turn === tm.id && !rolling);
     renderPuBadge(card, tm);
@@ -58,8 +67,7 @@ function renderTeams(opts) {
   });
   sb.classList.toggle('has-pu', !!sb.querySelector('.pu-badge')); // room above the cards for the badges
   requestAnimationFrame(fitTeamNames);
-  const sm = $('board').querySelector('.startmeta');
-  if (sm) sm.textContent = tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz));
+  updateStartCard();
   // The crown moves only once the numbers have finished counting.
   const crown = () => { const lead = leaders(); game.teams.forEach(tm => { const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (card) card.classList.toggle('lead', lead.includes(tm)); }); };
   clearTimeout(renderTeams.crownTm);
@@ -184,20 +192,90 @@ function renderBoard(intro) {
   justPlayed = null;
   // Before the game starts: categories readable, tiles faded, one big start button in the middle.
   b.classList.toggle('prestart', !game.started);
-  if (!game.started) {
-    b.append(h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
-      h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
-      h('div', { class: 'startfoot' },
-        h('div', { class: 'startmeta' }, tng('teamsN', game.teams.length) + ' · ' + tng('questionsN', filledCount(quiz)) + ' · ' + tg(gameMode().label)),
-        h('div', { class: 'startlinks' },
-          h('button', { class: 'startlink', onclick: () => drawer.open('teams') }, icon('users'), tg('editTeams')),
-          h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode')))))));
-  }
+  if (!game.started) { b.append(startCard()); updateStartCard(); }
   if (flipEl && flipEl.animate) flipEl.animate([{ transform: 'perspective(700px) rotateY(-180deg) scale(1.05)' }, { transform: 'perspective(700px) rotateY(0) scale(1)' }], { duration: 850, easing: 'cubic-bezier(.3,1.25,.4,1)' });
   updateProgress();
   requestAnimationFrame(fitBoard);
 }
 const renderBoardSoon = debounce(() => renderBoard(), 180);
+
+// Start card as the start centre (B1, B7, Etappe 5): start, number of teams, mode, change quiz, and a line when the quiz still
+// has gaps. Team names are typed right on the team cards (B13). At most three lines under the button plus the check line.
+function startCard() {
+  const count = h('div', { class: 'teamcount', role: 'radiogroup', 'aria-label': tg('teamsLabel') }, h('span', { class: 'teamcount-label' }, tg('teamsLabel')),
+    [2, 3, 4, 5, 6].map(n => h('button', { class: 'tc-btn', role: 'radio', 'data-n': n, onclick: () => setTeamCount(n) }, String(n))));
+  const issues = quizIssues(quiz);
+  return h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
+    h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
+    h('div', { class: 'startfoot' },
+      count,
+      h('div', { class: 'startmeta' }),
+      h('div', { class: 'startlinks' },
+        h('button', { class: 'startlink', onclick: openQuizSwitch }, icon('folder'), tg('switchQuiz')),
+        h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode'))),
+      issues.list.length ? h('div', { class: 'startcheck', role: 'note' }, icon('alert'), h('span', { class: 'startcheck-text' }, issues.list.join(' · ')),
+        h('button', { class: 'startcheck-go', onclick: () => drawer.open('edit', issues.focus ? { focus: issues.focus } : {}) }, tg('checkShow'))) : null)));
+}
+function updateStartCard() {
+  const card = $('board').querySelector('.startcard'); if (!card) return;
+  card.querySelectorAll('.tc-btn').forEach(b => { const on = Number(/** @type {HTMLElement} */ (b).dataset.n) === game.teams.length; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  const sm = card.querySelector('.startmeta'); if (sm) sm.textContent = tng('questionsN', filledCount(quiz)) + ' · ' + tg(gameMode().label);
+}
+// Quiz check before the start (B7): questions without an answer, empty fields, categories without a name. "Ansehen" opens the
+// editor at the first question with a gap (in the order of the editor: category by category).
+function quizIssues(q) {
+  let noAns = 0, empty = 0, noCat = 0, focus = null, firstEmpty = null;
+  q.categories.forEach(c => {
+    if (!c.name.trim()) noCat++;
+    c.items.forEach(it => {
+      if (!isFilled(it)) { empty++; if (!firstEmpty) firstEmpty = it.id; }
+      else if (!answerReady(it)) { noAns++; if (!focus) focus = it.id; }
+    });
+  });
+  const list = [];
+  if (noAns) list.push(tng('checkNoAnswer', noAns));
+  if (empty) list.push(tng('checkEmpty', empty));
+  if (noCat) list.push(tng('checkNoCat', noCat));
+  return { list, focus: focus || firstEmpty };
+}
+// Number of teams on the start card. Teams taken away are kept for this session, so 4 → 2 → 4 brings the same names back.
+let parkedTeams = null;
+async function setTeamCount(n) {
+  n = clamp(n, 1, MAX_TEAMS); const cur = game.teams.length; if (n === cur || game.started) return;
+  if (n < cur) {
+    const gone = game.teams.slice(n), scored = gone.filter(tm => teamScore(tm) !== 0);
+    if (scored.length && !(await uiConfirm(t('teamsRemoveConfirm', { list: scored.map(tm => tm.name + ' (' + teamScore(tm) + ')').join(', ') }), { title: t('deleteTeam'), ok: t('delete'), danger: true }))) return;
+    const kept = parkedTeams && parkedTeams.game === game ? parkedTeams.list : [];
+    parkedTeams = { game, list: gone.map(tm => ({ id: tm.id, name: tm.name })).concat(kept) };
+    game.teams = game.teams.slice(0, n);
+  } else {
+    while (game.teams.length < n) {
+      const back = parkedTeams && parkedTeams.game === game ? parkedTeams.list.shift() : null;
+      game.teams.push(back && !game.teams.some(tm => tm.id === back.id) ? { id: back.id, name: back.name, adjust: 0 } : { id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 });
+    }
+  }
+  dropUndo(); ensureTurn(game); cleanPowerUps(game); markGame(); flush();
+  Sound.play('soft'); renderTeams(); drawer.refresh();
+}
+// "Quiz wechseln" on the start card: the quizzes as a list, the open one first, then the most recently played.
+function lastPlayed(id) { const g = games[id]; let m = 0; if (g) for (const k in g.played) m = Math.max(m, g.played[k].at || 0); return m; }
+async function openQuizSwitch() {
+  const base = sortedQuizIds(), rank = id => (id === quiz.id ? 1 : 0);
+  const ids = base.slice().sort((a, b) => rank(b) - rank(a) || lastPlayed(b) - lastPlayed(a) || base.indexOf(a) - base.indexOf(b));
+  const list = h('div', { class: 'qzlist qswitch' });
+  ids.forEach(id => {
+    const q = quizzes[id], g = games[id], active = id === quiz.id, ql = LANGS.includes(q.lang) ? q.lang : 'de';
+    const total = filledCount(q), done = g ? Object.keys(g.played).length : 0;
+    const meta = (active ? '● ' + t('active') + ' · ' : '') + (g && g.started && !g.ended && done ? t('quizRunning', { n: done, total }) : t('questionsN', { n: total }));
+    list.append(h('div', { class: 'qz' + (active ? ' active' : '') },
+      h('span', { class: 'qz-lang', role: 'img', 'aria-label': t('gameLanguage') + ': ' + LANG_NAMES_DE[ql], style: 'background-image:url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CORNER_FLAGS[ql]) + '")' }),
+      h('button', { class: 'qz-main', onclick: () => { modalCancel(); if (!active) { activate(id); toast(t('quizOpened', { title: quizName(q) })); } } },
+        h('div', { class: 'qz-title' + (q.topic.trim() ? '' : ' untitled') }, quizName(q)), h('div', { class: 'qz-meta' }, meta))));
+  });
+  const v = await modal({ title: t('switchQuiz'), text: t('quizSwitchHint'), body: list, cls: 'qswitch-box', dismiss: null,
+    actions: [{ label: t('myQuizzes'), value: 'lib' }, { label: t('close'), kind: 'primary', value: null }] });
+  if (v === 'lib') drawer.open('quizzes');
+}
 
 // Category labels: balanced lines, no hyphenation; shrink the font until the label fits its tile.
 const catOverflow = new Set(); let onFit = null;
@@ -221,15 +299,34 @@ function fitBoard() {
 }
 window.addEventListener('resize', debounce(fitBoard, 150));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (quiz) fitBoard(); });
-async function renameTeam(team) {
-  const n = await uiPrompt(t('teamName'), team.name, { maxlength: LIMITS.team });
-  if (n == null || !n.trim()) return;
-  team.name = n.trim().slice(0, LIMITS.team); markGame(); renderTeams(); if (activeItem) renderAwards();
+// Team names right on the card (B13): the name becomes a text field; Enter or tapping elsewhere keeps it, Escape keeps the
+// old one, Tab goes on to the next team. Before the game a tap on the name is enough, in the game "Umbenennen".
+function editTeamName(tm) {
+  const card = $('scorebar').querySelector('[data-team="' + tm.id + '"]'); if (!card || card.querySelector('.team-name-inp')) return;
+  const inp = /** @type {HTMLInputElement} */ (h('input', { class: 'team-name-inp', value: tm.name, maxlength: String(Math.max(LIMITS.team, tm.name.length)), enterkeyhint: 'done', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', 'aria-label': t('teamName') }));
+  let done = false;
+  const finish = save => {
+    if (done) return; done = true;
+    const n = inp.value.trim().slice(0, LIMITS.team);
+    if (save && n && n !== tm.name) { tm.name = n; markGame(); flush(); }
+    card.classList.remove('editing'); inp.remove(); renderTeams(); if (activeItem) renderAwards();
+  };
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    else if (e.key === 'Tab') { e.preventDefault(); finish(true); const next = game.teams[(game.teams.indexOf(tm) + (e.shiftKey ? game.teams.length - 1 : 1)) % game.teams.length]; if (next && next !== tm) editTeamName(next); }
+  });
+  inp.addEventListener('blur', () => finish(true));
+  inp.addEventListener('click', e => e.stopPropagation());
+  card.classList.add('editing'); card.querySelector('.team-name').append(inp);
+  try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+  inp.select();
 }
 function teamActions(tm) {
   const list = h('div', { class: 'action-list' });
   if (turnsActive()) list.append(h('button', { class: 'btn', onclick: () => { setTurn(tm.id); modalCancel(); } }, icon('next'), t('makeActive')));
-  list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); renameTeam(tm); } }, icon('edit'), t('renameTeam2')));
+  list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); editTeamName(tm); } }, icon('edit'), t('renameTeam2')));
   list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); openScoreEditor(); } }, icon('trophy'), t('editScores')));
   modal({ title: tm.name, body: list, actions: [{ label: t('close'), value: null }], dismiss: null });
 }

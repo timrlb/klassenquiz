@@ -88,8 +88,7 @@ function shareKey() {
 // Printing from the Home Screen app: iOS ignores window.print() there (also inside frames). Instead "Drucken" makes an A4 PDF
 // of the paper layout and opens the share sheet, which offers "Drucken" and "In Dateien sichern". Safari and computers print as before.
 function printBlocked() {
-  if (!isIOS()) return false;
-  try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
+  return isIOS() && isAppMode();
 }
 // A4 and the @page margins (1.4 cm / 1.5 cm) in CSS px.
 const PAPER = { w: 793.7, h: 1122.52, mx: 56.69, my: 52.91 };

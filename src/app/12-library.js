@@ -58,6 +58,8 @@ function safeFileName(s) {
   try { out = s.replace(new RegExp('[^\\p{L}\\p{N} ._-]+', 'gu'), ' '); } catch (e) { out = s.replace(/[^A-Za-z0-9À-ɏ ._-]+/g, ' '); }
   return out.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Quiz';
 }
+// Started as a Home Screen app (or installed app): already full screen, no browser bar.
+function isAppMode() { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
 function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function exportQuiz(q) {
   const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };

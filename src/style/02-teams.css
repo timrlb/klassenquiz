@@ -4,6 +4,16 @@
 .team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
   background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
 @media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}}
+.team{cursor:pointer;-webkit-user-select:none;user-select:none}
+.team:focus-visible{outline:3px solid var(--tc);outline-offset:3px}
+/* B13: before the game the names are typed right on the card (pencil after the name); in the game via "Umbenennen" */
+.team-name-pen{display:none;flex:none;color:var(--muted)}
+.team-name-pen.ico{width:15px;height:15px}
+.scorebar.naming .team-name-pen{display:inline-flex}
+.scorebar.naming .team-name{cursor:text}
+.team.editing .team-name{width:100%}
+.team.editing .team-name-text,.team.editing .crown,.team.editing .team-name-pen{display:none}
+.team-name-inp{flex:1;width:100%;min-width:0;margin:-2px 0;padding:2px 8px;border:0;border-radius:10px;background:#fff;font:inherit;font-weight:800;color:var(--ink);text-align:center;box-shadow:inset 0 0 0 2px var(--tc);outline:none;-webkit-user-select:text;user-select:text}
 .team.active{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--tc),0 0 0 10px var(--tc30),0 0 44px 0 var(--tc50),0 16px 32px -12px var(--tc50)}
 .scorebar.rolling .team:not(.pick){opacity:.5}
 .team-turn{display:none;position:absolute;top:-12px;left:50%;transform:translate(-50%,6px) scale(.8);opacity:0;background:var(--tc);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px -6px var(--tc);transition:opacity .35s,transform .45s var(--spring)}

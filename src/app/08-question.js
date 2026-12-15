@@ -28,6 +28,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const valText = tng('pointsN', val);
   $('questionValue').textContent = valText; $('answerValue').textContent = valText;
   $('jokerNotice').textContent = '★ ' + tg('jokerX2'); $('jokerNotice').classList.toggle('hidden', !joker);
+  renderTurnNotice();
   const qt = $('questionText'), hasQ = !!item.q.trim();
   if (hasQ) setFx(qt, item.q); else qt.textContent = item.img ? '' : tg('emptyQuestion');
   qt.classList.toggle('placeholder', !hasQ); qt.classList.toggle('hidden', !hasQ && !!item.img);
@@ -55,6 +56,12 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
   zoomIn(card, fromEl); Sound.play('open');
   startTimer();
+}
+// "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
+function renderTurnNotice() {
+  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick ? game.teams.find(x => x.id === game.turn) : null;
+  el.classList.toggle('hidden', !tm); if (!tm) return;
+  el.textContent = tg('turnOf', { name: tm.name }); el.setAttribute('style', teamVars(tm));
 }
 // Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
 function fitCardFx() {
@@ -87,23 +94,73 @@ function flipCard(toBack) {
   renderPuCard();
   Sound.play('flip');
 }
-// Countdown (optional): a thin line along the card header, very quiet until the last 5 s.
-let timerRAF = null;
-function startTimer() {
-  stopTimer(); const bar = $('qtimer'), secs = settings.timer;
-  bar.classList.toggle('hidden', !secs); bar.classList.remove('t-warn', 't-over'); $('qtimerBar').style.transform = 'scaleX(1)';
-  if (!secs) return;
-  const total = secs * 1000, t0 = performance.now() + 500; let lastSec = null;
+// Countdown (optional): a thin line along the card header, very quiet until the last 5 s. B9 (Etappe 5): it can be paused
+// (tap the time or the line) and given 15 more seconds, also after it ran out; the last 5 seconds show as a big number above
+// the card. Turning the card stops it; back on the question it waits, paused, with the time that was left.
+let timerRAF = null, clock = null;
+function startTimer(ms) {
+  stopTimer(); const secs = settings.timer;
+  $('qtimer').classList.toggle('hidden', !secs); $('qclock').classList.toggle('hidden', !secs);
+  if (!secs) { clock = null; return; }
+  const total = ms || secs * 1000;
+  clock = { total: Math.max(total, secs * 1000), left: total, paused: false, over: false };
+  runClock(500);
+}
+// Runs from clock.left; the first call waits half a second, so the time starts once the card has zoomed in.
+function runClock(delay) {
+  const c = clock; if (!c) return;
+  const t0 = performance.now() + (delay || 0), from = c.left; let lastSec = null;
+  c.paused = false; c.over = false; drawClock();
   const step = now => {
-    const left = Math.max(0, total - Math.max(0, now - t0)), s = Math.ceil(left / 1000);
-    $('qtimerBar').style.transform = 'scaleX(' + (left / total) + ')';
-    if (left <= 5000 && left > 0) { bar.classList.add('t-warn'); if (s !== lastSec) { lastSec = s; Sound.play('tick'); } }
-    if (left <= 0) { bar.classList.remove('t-warn'); bar.classList.add('t-over'); Sound.play('timeup'); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; return; }
+    if (clock !== c || c.paused) return;
+    c.left = Math.max(0, from - Math.max(0, now - t0));
+    const s = Math.ceil(c.left / 1000);
+    drawClock();
+    if (c.left <= 5000 && c.left > 0 && s !== lastSec) { lastSec = s; Sound.play('tick'); }
+    if (c.left <= 0) { c.over = true; drawClock(); Sound.play('timeup'); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; return; }
     timerRAF = requestAnimationFrame(step);
   };
   timerRAF = requestAnimationFrame(step);
 }
-function stopTimer(keepVisible) { if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null; if (!keepVisible) $('qtimer').classList.remove('t-warn'); }
+function drawClock() {
+  const c = clock, bar = $('qtimer'), big = $('qcount'); if (!c) return;
+  const s = Math.ceil(c.left / 1000), warn = !c.over && c.left <= 5000;
+  $('qtimerBar').style.transform = 'scaleX(' + (c.left / c.total) + ')';
+  bar.classList.toggle('t-warn', warn && !c.paused); bar.classList.toggle('t-over', c.over); bar.classList.toggle('t-paused', c.paused);
+  $('qclock').classList.toggle('c-paused', c.paused); $('qclock').classList.toggle('c-over', c.over); $('qclock').classList.toggle('c-warn', warn);
+  const btn = $('timerBtn'), state = c.paused || c.over ? 'play' : 'pause', label = (state === 'play' ? tg('timerResume') : tg('timerPause')) + ' (' + s + ' s)';
+  if (btn.dataset.state !== state) { btn.dataset.state = state; btn.replaceChildren(icon(state), h('span', { class: 'qclock-num' })); }
+  /** @type {HTMLElement} */ (btn.lastChild).textContent = String(s);
+  if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+  // The big number: last 5 seconds, also while paused there; a fresh pop each second.
+  const show = warn && $('quizOverlay').classList.contains('active') && !$('qcard').classList.contains('flipped');
+  big.classList.toggle('show', show); big.classList.toggle('paused', c.paused);
+  if (show && big.textContent !== String(s)) { big.textContent = String(s); big.classList.remove('tick'); void big.offsetWidth; big.classList.add('tick'); }
+  if (!show) big.textContent = '';
+}
+function toggleTimer() {
+  const c = clock; if (!c) return;
+  if (c.over) { addTime(); return; }
+  if (c.paused) runClock(0);
+  else { if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null; c.paused = true; drawClock(); }
+  Sound.play('soft');
+}
+// +15 s: on top of the time left; after time ran out it runs again with 15 s. A paused countdown stays paused.
+function addTime() {
+  const c = clock; if (!c) return;
+  const wasPaused = c.paused && !c.over;
+  if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null;
+  c.left = (c.over ? 0 : c.left) + 15000; c.total = Math.max(c.total, c.left);
+  if (wasPaused) drawClock(); else runClock(0);
+  Sound.play('soft');
+}
+// keepVisible: the card is turned (the line stays as it was); the countdown then waits paused.
+function stopTimer(keepVisible) {
+  if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null;
+  if (keepVisible && clock && !clock.over) { clock.paused = true; drawClock(); }
+  if (!keepVisible) { clock = null; $('qtimer').classList.remove('t-warn', 't-paused'); $('qcount').classList.remove('show'); }
+  $('qcount').classList.remove('show');
+}
 
 function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map[tm.id] || 0; }); return a; }
 function renderAwards() {
@@ -227,13 +284,25 @@ function snackText(alloc) {
 }
 // Undo bar: visible for 5 seconds after points were given. Its text is a function, so a language switch can redraw it.
 let snackTimer = null, snackLabel = null;
+// B16 (Etappe 5): on wide screens it sits in the header next to the menu button instead of over the bottom row of fields;
+// where it would touch the title, the title steps back for these 5 seconds (like for the banner). Phones: at the bottom.
 function showSnack(label) {
   const el = $('snack'); snackLabel = label; $('snackText').textContent = label();
   clearTimeout(toastTimer); $('toast').classList.remove('show');
-  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  el.classList.remove('show'); placeSnack(); void el.offsetWidth; el.classList.add('show');
   clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 5000);
 }
-function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); undoState = null; snackLabel = null; }
+function placeSnack() {
+  const el = $('snack'), top = matchMedia('(min-width: 931px)').matches;
+  el.classList.toggle('in-head', top); document.body.classList.remove('snack-on');
+  if (!top) return;
+  const m = $('menuBtn').getBoundingClientRect();
+  el.style.setProperty('--snx', Math.round(m.right + 14) + 'px'); el.style.setProperty('--sny', Math.round(m.top + m.height / 2) + 'px');
+  const r = el.getBoundingClientRect(), right = m.right + 14 + r.width + 12;
+  const near = [$('quizTitle'), $('quizSubtitle')].some(x => !x.classList.contains('hidden') && x.textContent && x.getBoundingClientRect().left < right);
+  document.body.classList.toggle('snack-on', near);
+}
+function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); document.body.classList.remove('snack-on'); undoState = null; snackLabel = null; }
 function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
 // Undo (D2, Dec 2026): a copy of the whole game before the change, written back in place (other code keeps its reference to
 // `game`). New fields of the game are covered automatically. Team names typed in the meantime stay.

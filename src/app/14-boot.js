@@ -6,7 +6,10 @@ function bindStatic() {
   $('scrim').onclick = () => drawer.close();
   $('resultsBtn').onclick = () => showResults();
   $('fullBtn').onclick = toggleFullscreen;
+  // B16: in the Home Screen app the page is full screen already, the button would do nothing.
+  $('fullBtn').classList.toggle('hidden', isAppMode());
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
+  $('timerBtn').onclick = toggleTimer; $('qtimer').onclick = toggleTimer; $('timerPlus').onclick = addTime;
   $('revealBtn').onclick = () => flipCard(true);
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;
@@ -32,8 +35,32 @@ function bindStatic() {
       closeTopLayer();   // the table of layers in 06b-flow.js, topmost first
       return;
     }
-    if ((e.key === ' ' || e.key === 'Enter') && activeItem && !modalClose && !drawer.isOpen() && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !(e.key === 'Enter' && $('quizOverlay').contains(e.target))) { e.preventDefault(); flipCard(); }
+    gameKey(e);
   });
+}
+// Keyboard (B10, Etappe 5; iPad with keyboard, school PC): Space/Enter turns the card, on the answer side 1–6 give the points
+// to team 1–6 (with "all answer": tick the team, Enter confirms), 0 = nobody, Z = undo while the undo bar shows. Nothing on
+// screen for it; never while typing or while something lies over the card.
+function gameKey(e) {
+  const el = /** @type {HTMLElement} */ (e.target);
+  if (e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || drawer.isOpen()) return;
+  if ((e.key === 'z' || e.key === 'Z') && undoState && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if (e.metaKey || e.ctrlKey || !activeItem) return;
+  const top = topLayer(); if (!top || top.id !== 'question') return;
+  const back = $('qcard').classList.contains('flipped');
+  if (e.key === 'Enter' && $('quizOverlay').contains(el) && el !== document.body) return;   // a focused button does its own thing
+  if (e.key === 'Enter' && back && gameMode().pick) {
+    const ok = /** @type {HTMLButtonElement | null} */ ($('awardBar').querySelector('.achip.primary'));
+    e.preventDefault(); if (ok && !ok.disabled) ok.click(); return;
+  }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); return; }
+  if (!back || !/^[0-9]$/.test(e.key)) return;
+  e.preventDefault();
+  const n = Number(e.key);
+  if (n === 0) { record(allocFor({})); return; }
+  const tm = game.teams[n - 1]; if (!tm) return;
+  if (gameMode().pick) { const b = /** @type {HTMLElement | null} */ ($('awardBar').querySelector('.award-btn[data-team="' + tm.id + '"]')); if (b) b.click(); return; }
+  record(allocFor({ [tm.id]: valueFor(activeItem, tm.id) }));
 }
 // Always light (Tim, Dec. 2026): color-scheme "only light" keeps browsers from darkening the page and
 // darkreader-lock stops Dark Reader. If some other viewer still inverts the page with a filter, switch it off.

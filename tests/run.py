@@ -14,7 +14,7 @@ retry = '--retry' in sys.argv
 names = args or sorted(p.stem[5:] for p in (root / 'tests').glob('test_*.py'))
 # The slowest first, so the run ends when the slowest is done (seconds measured Dec 2026, others count as short).
 SLOW = {'powerups': 60, 'powerups_show': 45, 'joker_scoring': 40, 'game_flow': 40, 'quizzes_languages': 35, 'storage': 35, 'print': 30, 'ai_quiz': 30,
-        'offline': 30, 'fx_editor': 30, 'undo': 25, 'formulas': 25, 'all_answer': 20, 'sound': 20}
+        'offline': 30, 'fx_editor': 30, 'lesson_start': 40, 'undo': 25, 'formulas': 25, 'all_answer': 20, 'sound': 20}
 jobs = int(os.environ.get('KQ_JOBS') or max(4, min(24, 4 * (os.cpu_count() or 2))))
 server = subprocess.Popen([sys.executable, '-m', 'http.server', '8765'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)

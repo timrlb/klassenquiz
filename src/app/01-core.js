@@ -99,7 +99,8 @@ const ICONS = {
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
   swap: '<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>'
 };
 // Flag corners for the quiz list: colour bands drawn for a triangle (corner at the top left).
 const CORNER_FLAGS = (() => {

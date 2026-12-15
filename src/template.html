@@ -42,6 +42,7 @@
     <button class="glassbtn dark" id="closeQuestion" data-i18n-aria="backToBoard" data-i18n-title="backToBoard"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
   </div>
   <div class="qcard" id="qcard">
+    <div class="qcount" id="qcount" aria-hidden="true"></div>
     <div class="qcard-inner">
       <article class="qface qfront">
         <header class="qhead">
@@ -49,6 +50,8 @@
           <span class="qpts" id="questionValue"></span>
           <span class="qjoker hidden" id="jokerNotice"></span>
           <span class="qpu pk-turbo hidden" id="puNotice"></span>
+          <span class="qturn hidden" id="turnNotice"></span>
+          <span class="qclock hidden" id="qclock"><button class="qclock-btn" id="timerBtn"></button><button class="qclock-plus" id="timerPlus" data-i18n-aria="timerPlus" data-i18n-title="timerPlus">+15 s</button></span>
           <div class="qtimer hidden" id="qtimer"><i id="qtimerBar"></i></div>
         </header>
         <div class="qbody" id="qbodyFront">
