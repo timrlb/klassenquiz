@@ -8,9 +8,9 @@ const FILES = ['01-core.js', '04a-modes.js', '04b-rules.js', '04c-rules-powerups
 const NAMES = ['clone', 'shuffle', 'uid', 'MAX_TEAMS', 'JOKER_FACTOR', 'TURBO_FACTOR', 'PU', 'PU_KINDS', 'PU_LIGHT', 'PU_STRONG', 'PU_SECOND',
   'MODES', 'MODE_IDS', 'modeOf', 'entryMode', 'setModeIn',
   'indexQuiz', 'cellsOf', 'jokerCount', 'dealJokers', 'jokerAt', 'baseValueAt', 'valueAt', 'allocOf', 'awardedIn', 'scoreOf', 'leadersIn',
-  'timerSecondsAt', 'playedIn', 'completeIn', 'turnsOn', 'passTurn', 'roundsIn', 'turnsIn', 'remainingAt', 'decidedIn', 'bookAnswer',
+  'timerSecondsAt', 'playedIn', 'completeIn', 'FINALE_FACTOR', 'finaleSize', 'inFinale', 'finaleAt', 'finaleAhead', 'reachableAt', 'turnsOn', 'passTurn', 'roundsIn', 'turnsIn', 'remainingAt', 'decidedIn', 'bookAnswer',
   'clearPowerUps', 'readPowerUps', 'cleanPowerUps', 'puDescFor', 'puHeld', 'turboTeamsAt', 'turboDoublesFor', 'valueForTeam', 'cardValueAt',
-  'puGapFor', 'givePowerUps', 'pickKind', 'swapPool', 'puUsableAt', 'swapIn', 'recordPowerUps', 'keepsTurn', 'fitPowerUps',
+  'puGapFor', 'givePowerUps', 'pickKind', 'swapPool', 'radarPool', 'radarToTurbo', 'radarFind', 'puUsableAt', 'swapIn', 'recordPowerUps', 'keepsTurn', 'fitPowerUps',
   'settleAnswer', 'answerEvent'];
 // Small, fast random numbers with a seed (mulberry32).
 function seeded(seed) {

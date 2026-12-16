@@ -30,12 +30,16 @@
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
 .pk-turbo{--k1:#fb923c;--k2:#dc2626;--kp1:#c2410c;--kp2:#b91c1c;--kg:rgba(234,88,12,.62);--kgl:rgba(234,88,12,.2)}
 .pk-extra{--k1:#22d3ee;--k2:#1d4ed8;--kp1:#0e7490;--kp2:#1e40af;--kg:rgba(37,99,235,.62);--kgl:rgba(37,99,235,.2)}
+.pk-radar{--k1:#34d399;--k2:#047857;--kp1:#047857;--kp2:#065f46;--kg:rgba(5,150,105,.62);--kgl:rgba(5,150,105,.2)}
+.pk-finale{--k1:#818cf8;--k2:var(--g2);--kp1:var(--g3);--kp2:var(--g1);--kg:rgba(57,77,231,.62);--kgl:rgba(57,77,231,.2)}
 /* Emblem: a glossy coin in the power-up's colours with a filled white glyph */
 .pu-emb{position:relative;display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
   box-shadow:0 0 0 2.5px #fff,0 6px 14px -4px var(--kg),inset 0 -3px 7px rgba(0,0,0,.2)}
 .pu-emb svg{width:64%;height:64%;fill:#fff;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
 .pu-emb .g-a1,.pu-emb .g-a2,.pu-emb .g-flame{transform-box:fill-box;transform-origin:center}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
+.g-sweep{fill-opacity:.5}
+.pu-emb .g-scan{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
 .pu-badge{position:absolute;top:-24px;right:-12px;z-index:3;display:inline-flex;align-items:center;height:32px;padding:0 14px 0 0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;

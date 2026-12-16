@@ -123,12 +123,16 @@ body.ready .app{opacity:1}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
 .pk-turbo{--k1:#fb923c;--k2:#dc2626;--kp1:#c2410c;--kp2:#b91c1c;--kg:rgba(234,88,12,.62);--kgl:rgba(234,88,12,.2)}
 .pk-extra{--k1:#22d3ee;--k2:#1d4ed8;--kp1:#0e7490;--kp2:#1e40af;--kg:rgba(37,99,235,.62);--kgl:rgba(37,99,235,.2)}
+.pk-radar{--k1:#34d399;--k2:#047857;--kp1:#047857;--kp2:#065f46;--kg:rgba(5,150,105,.62);--kgl:rgba(5,150,105,.2)}
+.pk-finale{--k1:#818cf8;--k2:var(--g2);--kp1:var(--g3);--kp2:var(--g1);--kg:rgba(57,77,231,.62);--kgl:rgba(57,77,231,.2)}
 /* Emblem: a glossy coin in the power-up's colours with a filled white glyph */
 .pu-emb{position:relative;display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
   box-shadow:0 0 0 2.5px #fff,0 6px 14px -4px var(--kg),inset 0 -3px 7px rgba(0,0,0,.2)}
 .pu-emb svg{width:64%;height:64%;fill:#fff;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
 .pu-emb .g-a1,.pu-emb .g-a2,.pu-emb .g-flame{transform-box:fill-box;transform-origin:center}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
+.g-sweep{fill-opacity:.5}
+.pu-emb .g-scan{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
 .pu-badge{position:absolute;top:-24px;right:-12px;z-index:3;display:inline-flex;align-items:center;height:32px;padding:0 14px 0 0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
@@ -161,6 +165,8 @@ body.ready .app{opacity:1}
 .tile-num{display:inline-block;font-family:var(--fnum);font-weight:900;letter-spacing:-.02em;font-variant-numeric:normal;line-height:1;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tile.used{background:#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
+/* Endspurt: the open fields (doubled values) get an indigo ring */
+.board.finale .tile:not(.used){box-shadow:var(--sh1),inset 0 0 0 3px var(--g3)}
 @media(hover:hover){.tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}}
 .tile.used .tile-num{background:none;color:rgba(28,27,63,.14)}
 .tile.won{border:clamp(4px,.5vw,7px) solid transparent;background:linear-gradient(#f1f3f9,#f1f3f9) padding-box,var(--back,linear-gradient(transparent,transparent));box-shadow:0 6px 16px -10px rgba(20,33,61,.25)}
@@ -392,6 +398,28 @@ body.ready .app{opacity:1}
 .pu-emb.idle .g-a2{animation:g-a2 1.6s ease-in-out infinite}
 @keyframes g-a1{0%,100%{transform:none}50%{transform:translateX(2.5px)}}
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
+/* Joker radar: the scope grows, its beam sweeps fast and slows down while sonar pings go out and blips light up, then the
+   joker star pops up in the middle */
+.pk-radar .p1{animation:rd-in .5s var(--spring) .05s both}
+.pur-part .g-scan,.pur-flyer .g-scan{transform-box:view-box;transform-origin:12px 12px}
+.pk-radar .p1 .g-scan{animation:rd-sweep 1.35s cubic-bezier(.2,.6,.35,1) .1s both,rd-idle 2.2s linear 1.45s infinite}
+@keyframes rd-in{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes rd-sweep{from{transform:rotate(-1080deg)}to{transform:rotate(0)}}
+@keyframes rd-idle{to{transform:rotate(360deg)}}
+.pk-radar .p2{animation:pur-pop .55s var(--spring) 1.2s both,pu-float 2.4s ease-in-out 2s infinite}
+.pur-ping{inset:4%;border-radius:50%;border:4px solid rgba(255,255,255,.7);opacity:0;animation:fx-ring 1.2s ease-out var(--d) both}
+.fx-blip{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px var(--k1);opacity:0;animation:fx-blip 1.1s ease-out var(--d) both}
+@keyframes fx-blip{0%{opacity:0;transform:scale(.2)}15%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
+.pu-emb.idle .g-scan{animation:rd-idle 2.2s linear infinite}
+/* Endspurt: the pole shoots up, the chequered flag unfurls from it and keeps waving; speed streaks run across */
+.pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
+@keyframes fn-pole{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
+.pur-part .g-flag,.pu-emb .g-flag,.pur-flyer .g-flag{transform-box:view-box;transform-origin:6px 8px}
+.pk-finale .p2 .g-flag{animation:fn-unfurl .7s var(--spring) .55s both,fn-wave .9s ease-in-out 1.4s infinite}
+@keyframes fn-unfurl{0%{opacity:0;transform:scaleX(0) skewY(20deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fn-wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.94)}}
+.pu-emb.idle .g-flag{animation:fn-wave .9s ease-in-out infinite}
+.pk-finale .pur-fx{transform:scaleX(-1)}
 /* the flight to the team */
 .pur-flyer{position:fixed;z-index:var(--z-fx);pointer-events:none}
 .pur-flyer svg{display:block;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 3px var(--k2)) drop-shadow(0 0 12px var(--k1)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
@@ -725,6 +753,9 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
 .pu-x{display:inline-block;padding:1px 7px;border-radius:99px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);font-weight:900;font-size:12px}
+.pu-x.fin{background:linear-gradient(120deg,var(--g3),var(--g2));color:#fff}
+.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px}
+.mitem.pu>.pu-emb.pu-ico svg{width:70%;height:70%}
 .pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .pu-grad .ico{width:100%;height:100%}
 /* The four power-ups under their switch: explained, for reading only */
@@ -1053,6 +1084,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
           <span class="qcatlabel" id="questionCategory"></span>
           <span class="qpts" id="questionValue"></span>
           <span class="qpu pk-turbo hidden" id="puNotice"></span>
+          <span class="qpu pk-finale hidden" id="finNotice"></span>
           <span class="qturn hidden" id="turnNotice"></span>
           <span class="qclock hidden" id="qclock" role="timer"></span>
           <div class="qtimer hidden" id="qtimer"><i id="qtimerBar"></i></div>
@@ -1261,6 +1293,13 @@ de: {
   falseWord: "Falsch",
   fewer: "Weniger",
   finalScore: "Endstand",
+  finale: "Endspurt",
+  finaleDesc: "Die letzten {n} Fragen (ein Drittel) zählen für alle doppelt.",
+  finaleKicker: "Noch {n} Fragen",
+  finaleNone: "Endspurt ab 6 Fragen auf dem Brett.",
+  finaleShort: "Endspurt ×2",
+  finaleSub: "Jede Frage zählt jetzt doppelt!",
+  finaleTitle: "Endspurt!",
   freshHint: "Neues Quiz angelegt. Gib ihm ein Thema und trage dann die Fragen ein.",
   fullscreen: "Vollbild",
   fullscreenUnavailable: "Vollbild wird hier nicht unterstützt. Tipp: Öffne das Quiz in Safari und wähle „Teilen → Zum Home-Bildschirm“. Dann startet es wie eine App ohne Browserleiste.",
@@ -1337,15 +1376,13 @@ de: {
   jokerDesc: "Punkte für diese Frage · {n} Stück zufällig verteilt",
   jokerKeyInfo: "{n} versteckte Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
   jokerKeyInfo_1: "1 versteckter Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
-  jokerOffShort: "Joker aus",
-  jokerOnShort: "Joker an",
   jokerRevealTitle: "Joker!",
   jokerTag: "JOKER (×{factor})",
   jokerX2: "Doppelte Punkte",
   jokers: "Joker",
   jokersAdded: "{n} Joker versteckt",
   jokersAdded_1: "1 Joker versteckt",
-  jokersMenu: "Spielmodus & Joker",
+  jokersMenu: "Spielregeln",
   jokersNoneLeft: "Joker an. In diesem Spiel sind zu wenige Fragen offen, ab dem nächsten Spiel sind sie dabei.",
   jokersRemoved: "Joker entfernt",
   keepPlaying: "Weiterspielen",
@@ -1393,6 +1430,8 @@ de: {
   ok: "OK",
   openFile: "Datei öffnen",
   optionPh: "Antwort {l}",
+  optionsOn: "{n} Optionen an",
+  optionsOn_1: "1 Option an",
   parseDupes: "{n} doppelte Einträge (gleiche Kategorie und Punktzahl): Der letzte zählt.",
   parseEmpty: "{n} Felder bleiben leer und können später ergänzt werden.",
   parseNothing: "Noch keine Fragen erkannt. Benötigt werden mindestens die Spalten Kategorie und Punkte.",
@@ -1429,12 +1468,16 @@ de: {
   puGotKicker: "{name} holt auf!",
   puLater: "Später",
   puMenuDesc: "Wer am Ende einer Runde deutlich zurückliegt, bekommt eins, bei großem Rückstand ein stärkeres. Frühestens alle 2 Runden (ab 4 Teams jede Runde), nur ab 2 Teams.",
-  puOffShort: "Power-Ups aus",
   puOffToast: "Aufhol-Power-Ups aus",
-  puOnShort: "Power-Ups an",
   puOnToast: "Aufhol-Power-Ups an",
+  puRadar: "Joker-Radar",
+  puRadarDesc: "Findet einen versteckten Joker. Ihr nehmt diese Frage sofort.",
+  puRadarOn: "Joker gefunden!",
+  puRadarShort: "Radar",
+  puRadarToTurbo: "Kein Joker mehr offen: {name} bekommt einen Turbo statt des Radars.",
   puSecond: "Zweite Chance",
   puSecondDesc: "Falsch geantwortet? Noch ein Versuch!",
+  puSecondDescAll: "Ihr dürft zwei Antworten aufschreiben, eine richtige reicht. Der Countdown startet neu.",
   puSecondShort: "2. Chance",
   puSeen: "schon gesehen",
   puStrongTag: "großer Rückstand",
@@ -1453,6 +1496,7 @@ de: {
   puWhenCard: "Auf der Fragekarte einsetzen, vor der Lösung.",
   puWhyBoard: "Erst wieder auf dem Spielbrett, vor der Fragenwahl.",
   puWhyMode: "Nicht bei „Alle Teams antworten“.",
+  puWhyNoJoker: "Gerade ist kein Joker mehr offen.",
   puWhyNone: "Keine andere Frage mehr offen.",
   puWhyQuestion: "Erst auf der Fragekarte, wenn {name} dran ist.",
   puWhyTf: "Nicht bei Wahr/Falsch-Fragen.",
@@ -1473,7 +1517,7 @@ de: {
   replaceImage: "Ändern",
   results: "Ergebnis",
   reveal: "Antwort zeigen",
-  rewardsTitle: "Joker & Power-Ups",
+  rewardsTitle: "Joker, Endspurt & Power-Ups",
   save: "Speichern",
   scoreHelp: "Trage den gewünschten Gesamtstand je Team ein. Für Teilpunkte bei einer einzelnen Frage nutze dort „Andere Verteilung“.",
   scoresSaved: "Punktestand gespeichert",
@@ -1578,6 +1622,10 @@ en: {
   endGame: "End game",
   falseWord: "False",
   finalScore: "Final score",
+  finaleKicker: "{n} questions left",
+  finaleShort: "Final sprint ×2",
+  finaleSub: "Every question now counts double!",
+  finaleTitle: "Final sprint!",
   gameBoard: "Game board",
   gameMode: "Game mode",
   giveTo: "to {name}",
@@ -1609,8 +1657,14 @@ en: {
   puExtraShort: "Extra turn",
   puGotKicker: "{name} is catching up!",
   puLater: "Later",
+  puRadar: "Joker radar",
+  puRadarDesc: "Finds a hidden joker. You take that question right away.",
+  puRadarOn: "Joker found!",
+  puRadarShort: "Radar",
+  puRadarToTurbo: "No joker left: {name} gets a turbo instead of the radar.",
   puSecond: "Second chance",
   puSecondDesc: "Wrong answer? Try again!",
+  puSecondDescAll: "You may write down two answers, one right one is enough. The countdown starts again.",
   puSecondShort: "2nd chance",
   puSeen: "already seen",
   puSwap: "Swap question",
@@ -1628,6 +1682,7 @@ en: {
   puWhenCard: "Use on the question card, before the answer.",
   puWhyBoard: "Back on the board first, before choosing.",
   puWhyMode: "Not in “All teams answer”.",
+  puWhyNoJoker: "No joker is left on the board right now.",
   puWhyNone: "No other question left.",
   puWhyQuestion: "Only on the question card, on {name}'s turn.",
   puWhyTf: "Not for true/false questions.",
@@ -1707,6 +1762,10 @@ fr: {
   endGame: "Terminer la partie",
   falseWord: "Faux",
   finalScore: "Score final",
+  finaleKicker: "Plus que {n} questions",
+  finaleShort: "Sprint final ×2",
+  finaleSub: "Chaque question compte maintenant double !",
+  finaleTitle: "Sprint final !",
   gameBoard: "Plateau de jeu",
   gameMode: "Mode de jeu",
   giveTo: "pour {name}",
@@ -1738,8 +1797,14 @@ fr: {
   puExtraShort: "Tour bonus",
   puGotKicker: "{name} remonte !",
   puLater: "Plus tard",
+  puRadar: "Radar à joker",
+  puRadarDesc: "Trouve un joker caché. Vous prenez cette question tout de suite.",
+  puRadarOn: "Joker trouvé !",
+  puRadarShort: "Radar",
+  puRadarToTurbo: "Plus de joker : {name} reçoit un turbo à la place du radar.",
   puSecond: "Seconde chance",
   puSecondDesc: "Mauvaise réponse ? Encore un essai !",
+  puSecondDescAll: "Vous pouvez écrire deux réponses, une bonne suffit. Le compte à rebours recommence.",
   puSecondShort: "2e chance",
   puSeen: "déjà vue",
   puSwap: "Changer de question",
@@ -1757,6 +1822,7 @@ fr: {
   puWhenCard: "À utiliser sur la carte, avant la réponse.",
   puWhyBoard: "D’abord sur le plateau, avant le choix.",
   puWhyMode: "Pas en mode « Toutes les équipes répondent ».",
+  puWhyNoJoker: "Il ne reste plus de joker sur le plateau.",
   puWhyNone: "Plus aucune autre question.",
   puWhyQuestion: "Seulement sur la carte, au tour de {name}.",
   puWhyTf: "Pas pour les questions vrai/faux.",
@@ -1836,6 +1902,10 @@ es: {
   endGame: "Terminar partida",
   falseWord: "Falso",
   finalScore: "Resultado final",
+  finaleKicker: "Quedan {n} preguntas",
+  finaleShort: "Sprint final ×2",
+  finaleSub: "¡Ahora cada pregunta vale el doble!",
+  finaleTitle: "¡Sprint final!",
   gameBoard: "Tablero",
   gameMode: "Modo de juego",
   giveTo: "para {name}",
@@ -1867,8 +1937,14 @@ es: {
   puExtraShort: "Turno extra",
   puGotKicker: "¡{name} remonta!",
   puLater: "Más tarde",
+  puRadar: "Radar de comodín",
+  puRadarDesc: "Encuentra un comodín escondido. Os quedáis esa pregunta al momento.",
+  puRadarOn: "¡Comodín encontrado!",
+  puRadarShort: "Radar",
+  puRadarToTurbo: "No quedan comodines: {name} recibe un turbo en lugar del radar.",
   puSecond: "Segunda oportunidad",
   puSecondDesc: "¿Respuesta incorrecta? ¡Otro intento!",
+  puSecondDescAll: "Podéis escribir dos respuestas, basta con una correcta. La cuenta atrás vuelve a empezar.",
   puSecondShort: "Otro intento",
   puSeen: "ya vista",
   puSwap: "Cambiar pregunta",
@@ -1886,6 +1962,7 @@ es: {
   puWhenCard: "Úsalo en la tarjeta, antes de la respuesta.",
   puWhyBoard: "Primero en el tablero, antes de elegir.",
   puWhyMode: "No en «Todos los equipos responden».",
+  puWhyNoJoker: "Ahora no queda ningún comodín en el tablero.",
   puWhyNone: "No queda otra pregunta.",
   puWhyQuestion: "Solo en la tarjeta, en el turno de {name}.",
   puWhyTf: "No en preguntas de verdadero/falso.",
@@ -6914,7 +6991,7 @@ const store = { order: [], activeId: null };
 /** @type {Record<string, Quiz>} */ const quizzes = {};
 /** @type {Record<string, Game>} */ const games = {};
 /** @type {Settings} */
-const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true };
+const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true, finale: true };
 // The joker star as it appears in the game (reveal card); also used on the joker settings page.
 const STAR_PATH = 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
 // The open quiz and its game: set by boot() before anything else runs, so the rest of the app treats them as always there.
@@ -6938,7 +7015,7 @@ function flush() {
     const failed = [];
     for (const k of keys) {
       let v;
-      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, powerUps: settings.powerUps, seed: SEED_VERSION };
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, powerUps: settings.powerUps, finale: settings.finale, seed: SEED_VERSION };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
       catch (e) { failed.push(k); }
@@ -7027,6 +7104,8 @@ function sanitizeGame(raw, q) {
       if (typeof v.sw === 'string') e.sw = v.sw;
       if (typeof v.sc === 'string') e.sc = v.sc;
       if (v.xt === true) e.xt = true;
+      if (typeof v.rd === 'string') e.rd = v.rd;   // joker radar (Dec 2026)
+      if (v.fn === true) e.fn = true;              // played in the Endspurt: counts double (Dec 2026)
       g.played[k] = e;
     }
   }
@@ -7070,7 +7149,7 @@ function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random(
 function newGame(q, teams) { const g = blankGame(teams || defaultTeams(q && q.lang)); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 /** An empty game with these teams: nothing played, no jokers, no power-ups, not started. @param {Team[]} teams @returns {Game} */
 function blankGame(teams) {
-  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null,
+  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null, radar: null,
     started: false, turn: null, finishedShown: false, decidedShown: false, ended: false };
 }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
@@ -7106,7 +7185,7 @@ const MODES = {
     countsTurns: true,       // answers count as turns: power-ups are fair by turns, highlights "fast answer" and "steal" count
     turboAnyTurn: false,     // a turbo is switched on in the team's own turn only
     turboForAll: true,       // ... and doubles the question for every team that answers it, stealing ones too (like a joker)
-    puKinds: ['swap', 'second', 'turbo', 'extra'],
+    puKinds: ['swap', 'second', 'turbo', 'extra', 'radar'],
     puSecond: true,          // 4–6 teams: a second power-up at the same round end for the next team up, if it trails far
     puDesc: {},              // texts of the power-ups as in the PU table
     puReplace: {},           // nothing to convert when switching to this mode
@@ -7118,10 +7197,12 @@ const MODES = {
     pick: true, flagAll: true, countsTurns: false,
     turboAnyTurn: false,     // own turn only, as in "one team" (Tim, 16.12.2026: at any time, the picking team dodged a turbo with a 100 question)
     turboForAll: false,      // doubles only for its own team (no stealing here; doubling for all would not help catching up)
-    puKinds: ['swap', 'turbo'],
+    // Second chance = two answers on the slate (Tim, 16.12.2026). No swap: everybody answers the new question too, so it did
+    // not help the team; no extra turn and no joker radar: everybody answers every question, the double would go to all.
+    puKinds: ['second', 'turbo'],
     puSecond: false,         // the gaps grow much faster when everybody answers: one per round end is enough
-    puDesc: { turbo: 'puTurboDescAll' },
-    puReplace: { second: 'swap', extra: 'turbo' },   // held kinds this mode does not have become the kind of the same strength
+    puDesc: { turbo: 'puTurboDescAll', second: 'puSecondDescAll' },
+    puReplace: { swap: 'second', extra: 'turbo', radar: 'turbo' },   // held kinds this mode does not have become the kind of the same strength
     winners: 'all',          // every team with points answered correctly
     sharedStreak: false      // a streak only counts for a clear front-runner
   }
@@ -7216,8 +7297,23 @@ function baseValueAt(st, id) {
   if (!e && g.swap && g.swap.to === id) return g.swap.base;
   const p = st.index.get(id); return p ? st.quiz.points[p.r] : 0;
 }
-/** Value of the question with its joker (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
-function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1); }
+// Endspurt (Tim, 16.12.2026: once the 400s and 500s were gone, a lead could hardly be caught up): when only the last third of
+// the questions is open (30 → the last 10), every question counts double, for every team and in both modes. A switch on the game
+// mode page, on by default; boards with fewer than 6 questions have none. Played questions keep it as recorded (fn), so a later
+// correction, an undo or switching it off keep the points right. With a joker or a turbo at most ×4 (a turbo never doubles a joker).
+const FINALE_FACTOR = 2;
+/** How many questions the Endspurt has: a third of the board, none below 6 questions. @param {RuleState} st */
+function finaleSize(st) { const n = st.index.size; return n >= 6 ? Math.round(n / 3) : 0; }
+/** Is the game in its Endspurt now (the open questions count double)? @param {RuleState} st */
+function inFinale(st) {
+  if (!st.settings.finale) return false;
+  const k = finaleSize(st), open = st.index.size - playedIn(st);
+  return k > 0 && open > 0 && open <= k;
+}
+/** Does this question count double for the Endspurt? Played: as recorded; open: while the game is in its Endspurt. @param {RuleState} st @param {string} id */
+function finaleAt(st, id) { const e = st.game.played[id]; return e ? !!e.fn : inFinale(st); }
+/** Value of the question with its joker and the Endspurt (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
+function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1) * (finaleAt(st, id) ? FINALE_FACTOR : 1); }
 // Countdown per question (Tim, 16.12.2026: one switch instead of a choice of seconds, the time follows the question):
 // true/false 15 s, multiple choice 20 s, open 30 s; the two highest point values (only the highest with fewer than four
 // values) get half as much again, rounded to 5 s: 25, 30, 45 s. A swapped-in question goes by the value it counts.
@@ -7270,18 +7366,31 @@ function turnsIn(st) {
   return n;
 }
 
-/** Points still open on the board, jokers included. @param {RuleState} st */
+/** Points still open on the board, jokers and an Endspurt under way included. @param {RuleState} st */
 function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id]) s += valueAt(st, id); }); return s; }
+/** Is an Endspurt still to come (switched on, not started yet)? @param {RuleState} st */
+function finaleAhead(st) { return !!st.settings.finale && finaleSize(st) > 0 && !inFinale(st) && playedIn(st) < st.index.size; }
+/** Most points the open questions can still bring: an Endspurt still to come doubles at best the dearest ones. @param {RuleState} st */
+function reachableAt(st) {
+  let rest = remainingAt(st);
+  if (finaleAhead(st)) {
+    /** @type {number[]} */ const open = [];
+    st.index.forEach((v, id) => { if (!st.game.played[id]) open.push(valueAt(st, id)); });
+    open.sort((a, b) => b - a).slice(0, finaleSize(st)).forEach(v => { rest += v * (FINALE_FACTOR - 1); });
+  }
+  return rest;
+}
 // The winner is certain once no other team can catch up with the points still on the board.
 // A turbo (held or switched on) could double the dearest open question once more: for its own team, and in a mode where it
 // counts for every team that answers (one team on turn: stealing counts double too) for any team. Never a joker: there the
-// turbo stays for later.
+// turbo stays for later. An Endspurt still to come doubles the dearest open questions once more (reachableAt).
 /** @param {RuleState} st @returns {Team | null} */
 function decidedIn(st) {
   const g = st.game; if (g.teams.length < 2) return null;
-  const rest = remainingAt(st); if (rest <= 0) return null;
+  const rest = reachableAt(st); if (rest <= 0) return null;
   const ranked = g.teams.map(tm => ({ tm, s: scoreOf(g, tm) })).sort((a, b) => b.s - a.s);
   let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
+  if (finaleAhead(st)) maxOpen *= FINALE_FACTOR;
   /** @param {Team} tm */
   const turboOf = tm => { const p = puHeld(st, tm); return !!p && p.kind === 'turbo'; };
   const anyTurbo = modeOf(st.settings).turboForAll && g.teams.some(turboOf);
@@ -7303,6 +7412,7 @@ function bookAnswer(st, id, alloc, o) {
   if (prev) g.played[id] = Object.assign({}, prev, { alloc });
   else {
     /** @type {Played} */ const e = { alloc, at: o.at };
+    if (inFinale(st)) e.fn = true;
     if (o.timing) e.rt = Math.max(0, (o.timing.flip || e.at || 0) - o.timing.open);
     if (jokerAt(st, id)) e.jk = true;
     const turns = turnsOn(g);
@@ -7334,13 +7444,16 @@ const PU = {
   swap: { strong: false, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
   second: { strong: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
   turbo: { strong: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
-  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
+  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' },
+  // Joker radar (Tim, 16.12.2026): on the board in the team's own turn, it finds one of the hidden jokers and the team takes
+  // that question at once. Only while a joker is open; one team on turn only (when all answer, everybody would get the double).
+  radar: { strong: true, name: 'puRadar', short: 'puRadarShort', desc: 'puRadarDesc', when: 'puWhenBoard' }
 };
 const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
 
 /** @param {Game} g */
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; g.radar = null; }
 // Saved games without power-ups (older versions) simply start without any.
 /** @param {any} raw saved game @param {Game} g */
 function readPowerUps(raw, g) {
@@ -7357,6 +7470,9 @@ function readPowerUps(raw, g) {
   // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
   const sc = raw.second;
   if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
+  // joker radar used, its question not answered yet (Dec 2026)
+  const rd = raw.radar;
+  if (rd && typeof rd.id === 'string' && typeof rd.team === 'string') g.radar = { id: rd.id, team: rd.team };
   cleanPowerUps(g);
 }
 // Power-ups of teams that no longer exist are dropped.
@@ -7367,6 +7483,7 @@ function cleanPowerUps(g) {
   g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
   if (g.extra && !ids.has(g.extra)) g.extra = null;
   if (g.second && !ids.has(g.second.team)) g.second = null;
+  if (g.radar && !ids.has(g.radar.team)) g.radar = null;
 }
 /** Text key of what a power-up does in the current mode (the turbo with all teams answering counts for its team only). @param {Settings} s @param {PuKind} kind */
 function puDescFor(s, kind) { return modeOf(s).puDesc[kind] || PU[kind].desc; }
@@ -7428,7 +7545,7 @@ function givePowerUps(st) {
     const missed = turns ? Math.max(0, turns[top.tm.id] - turns[x.tm.id]) : 0, behind = (top.s - x.s) / avg - missed;
     if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puHeld(st, x.tm)) continue;
     const strong = behind >= PU_STRONG;
-    const pool = mode.puKinds.filter(k => PU[k].strong === strong);
+    const pool = mode.puKinds.filter(k => PU[k].strong === strong && (k !== 'radar' || radarPool(st).length > 0));
     const kind = pickKind(st, pool, x.tm);   // sees the first one of this round end too, so the second one differs
     g.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
   }
@@ -7450,13 +7567,30 @@ function pickKind(st, pool, tm) {
   g.turbo.forEach(t => add('turbo', t)); if (g.extra) add('extra', g.extra);
   if (g.swap) add('swap', g.swap.team);
   if (g.second) add('second', g.second.team);
+  if (g.radar) add('radar', g.radar.team);
   Object.keys(g.played).forEach(id => {
     const e = g.played[id]; if (!e) return;
-    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
+    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn); if (e.rd) add('radar', e.rd);
   });
   /** @param {PuKind} k */
   const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
   return c[Math.floor(Math.random() * c.length)];
+}
+// Open questions with a joker the radar may find (empty while jokers are off). Empty fields only when nothing else is left.
+/** @param {RuleState} st @returns {string[]} */
+function radarPool(st) {
+  /** @type {string[]} */ const all = [], filled = [];
+  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
+  return filled.length ? filled : all;
+}
+// No joker open any more while jokers are on: a held radar becomes a turbo. Returns the teams whose radar changed.
+/** @param {RuleState} st @returns {Team[]} */
+function radarToTurbo(st) {
+  const g = st.game;
+  if (!st.settings.jokers || radarPool(st).length) return [];
+  const out = g.teams.filter(tm => g.pu[tm.id] === 'radar');
+  out.forEach(tm => { g.pu[tm.id] = 'turbo'; });
+  return out;
 }
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
 // Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
@@ -7479,6 +7613,10 @@ function swapPool(st, from) {
 function puUsableAt(st, tm, kind, ui) {
   const g = st.game, mode = modeOf(st.settings), onTurn = g.turn === tm.id;
   if (!mode.puKinds.includes(kind)) return { ok: false, why: 'puWhyMode' };
+  if (kind === 'radar') {
+    if (ui.busy || !ui.board || !onTurn) return { ok: false, why: 'puWhyTurn' };
+    return radarPool(st).length ? { ok: true } : { ok: false, why: 'puWhyNoJoker' };
+  }
   if (kind === 'turbo' || kind === 'extra') {
     if (!ui.busy && ui.board && (onTurn || (kind === 'turbo' && mode.turboAnyTurn))) return { ok: true };
     return kind === 'turbo' && mode.turboAnyTurn ? { ok: false, why: 'puWhyBoard' } : { ok: false, why: 'puWhyTurn' };
@@ -7492,6 +7630,13 @@ function puUsableAt(st, tm, kind, ui) {
   // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
   if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
   return { ok: true };
+}
+/** Joker radar: one of the open jokers (at random), which the team takes at once. @param {RuleState} st @param {Team} tm @returns {string | null} */
+function radarFind(st, tm) {
+  const c = radarPool(st); if (!c.length) return null;
+  const id = c[Math.floor(Math.random() * c.length)];
+  st.game.radar = { id, team: tm.id };
+  return id;
 }
 /** Swap: the first question stays open and is marked as seen; the drawn one counts the first one's value.
  *  @param {RuleState} st @param {Team} tm @param {string} from @param {string} to */
@@ -7511,6 +7656,8 @@ function recordPowerUps(st, id, e) {
   g.seen = g.seen.filter(x => x !== id);
   if (g.second && g.second.id === id) e.sc = g.second.team;
   g.second = null;
+  if (g.radar && g.radar.id === id) e.rd = g.radar.team;
+  g.radar = null;
 }
 // Extra turn: the team that switched it on stays on turn once.
 /** @param {RuleState} st @param {Played} e */
@@ -7519,10 +7666,10 @@ function keepsTurn(st, e) {
   if (!st.settings.powerUps || !g.extra || g.extra !== g.turn) return false;
   g.extra = null; e.xt = true; return true;
 }
-// A mode without second chance and extra turn ("all teams answer", Tim, Dec 2026): a team still holding one (from the other mode,
-// or from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
-// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
-// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
+// A mode without some kinds ("all teams answer": no swap, extra turn or joker radar; Tim, Dec 2026): a team still holding one
+// (from the other mode, or from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one
+// it cannot use and that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in
+// "one team" nothing changes back: second chance and turbo work there too. Returns [{ tm, from, to }].
 /** @param {Game | null | undefined} g @param {Settings} s @returns {{ tm: Team, from: PuKind, to: PuKind }[]} */
 function fitPowerUps(g, s) {
   const rep = modeOf(s).puReplace;
@@ -7573,8 +7720,9 @@ function puFitMode(g) { return fitPowerUps(g, settings); }
 // ask the rules what happened, in the order the screen shows it. record() in 08-question.js calls this and then only shows
 // the events (animations, sounds, messages); tests/rules/_game.js plays whole games with the very same step.
 // Events, in order: points (who got how much, doubled by joker/turbo?), lead (a new team alone in the lead), extra (the team
-// stays on turn), powerUps (catch-up power-ups given, already stored), then finished (last question) or decided (no one can
-// catch up any more; shown once, by the screen, which sets decidedShown when it really shows it).
+// stays on turn), powerUps (catch-up power-ups given, already stored), finale (the Endspurt starts), radarGone (held joker radars
+// became turbos: no joker left), then finished (last question) or decided (no one can catch up any more; shown once, by the
+// screen, which sets decidedShown when it really shows it).
 
 /**
  * @param {RuleState} st
@@ -7604,6 +7752,11 @@ function settleAnswer(st, id, alloc, o) {
   const keeper = keepTurn ? g.teams.find(tm => tm.id === g.turn) : null;
   if (keeper) events.push({ type: 'extra', tm: keeper });
   if (gifts) events.push({ type: 'powerUps', gifts });
+  // The Endspurt starts with this answer: now only its questions are open (shown once, a correction does not repeat it).
+  if (!prev && !completed && !decided && !g.ended && inFinale(st) && st.index.size - playedIn(st) === finaleSize(st)) events.push({ type: 'finale', n: finaleSize(st) });
+  // A held joker radar without any open joker left becomes a turbo (same strength), so the team is not stuck with it.
+  const radar = !prev ? radarToTurbo(st) : [];
+  if (radar.length) events.push({ type: 'radarGone', teams: radar });
   if (completed) events.push({ type: 'finished' });
   else if (decided) events.push({ type: 'decided', tm: decided });
   return { prev, keepTurn, leader, events };
@@ -7667,7 +7820,7 @@ const Sound = (() => {
   // Kicks and deep bass stay low: those speakers can't play them, they would only eat up the headroom.
   // tests/test_sound.py measures every sound and keeps the peaks below the limiter (a new sound needs an entry here).
   const LEVEL = {
-    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, lead: 15,
+    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, pu_radar: 15.8, pu_finale: 15.4, lead: 15,
     flip: 17.5, timeup: 14, none: 14.5, soft: 16.5, undo: 20.5, turn: 20, open: 24.5, drumroll: 19.5, tick: 27, roll: 23
   };
   const buses = {};
@@ -7740,6 +7893,19 @@ const Sound = (() => {
     pu_second() {
       [[0.55, 1], [0.75, 0.7], [1.03, 1], [1.24, 0.7]].forEach(([t, g]) => { kick(t, 0.05 * g); tone(150, t, 0.16, { type: 'triangle', to: 80, g: 0.12 * g, a: 0.004, lp: 1200 }); noise(t, 0.08, 0.12 * g, 'lowpass', 700); });
       [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.42 + i * 0.06, 0.35, { g: 0.05, echo: 0.12 }));
+    },
+    // Joker radar: sonar pings while the beam sweeps, then a golden sparkle when the joker is found.
+    pu_radar() {
+      [0.15, 0.6, 1.0].forEach((t, i) => { tone(1318.5, t, 0.5, { g: 0.06 - i * 0.012, echo: 0.16 }); tone(1975.5, t, 0.25, { g: 0.02 }); });
+      noise(0.1, 1.2, 0.02, 'bandpass', 1500, 3000); kick(1.4, 0.08);
+      [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, 1.4 + i * 0.05, 0.32, { type: 'triangle', g: 0.055, echo: 0.12 }));
+    },
+    // Endspurt: a rising rush while the flag goes up, then a short bright call (no victory fanfare: the game goes on).
+    pu_finale() {
+      noise(0, 1.3, 0.03, 'bandpass', 300, 5000); tone(220, 0.1, 1.25, { type: 'sawtooth', to: 880, glide: 1.15, g: 0.035, a: 1, lp: 1500, lpTo: 6000 });
+      kick(1.4, 0.06);
+      [[523.25, 659.25, 783.99], [659.25, 783.99, 1046.5]].forEach((ch, j) => ch.forEach(f => tone(f, 1.4 + j * 0.16, j ? 0.6 : 0.14, { type: 'triangle', g: 0.05, echo: j ? 0.14 : 0 })));
+      [1567.98, 2093].forEach((f, i) => tone(f, 1.6 + i * 0.07, 0.45, { g: 0.03, echo: 0.12 }));
     },
     // Swap: a swish as the arrows fly in, a whoosh while they circle, a click and a bright ping.
     pu_swap() {
@@ -8084,8 +8250,12 @@ function renderBoard(intro) {
   b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p).length)));
   quiz.categories.forEach((c, ci) => b.append(h('div', { class: 'category', style: sliceVars(ci, cols) }, h('span', { class: 'cat-text' }, c.name.trim() || '—'))));
   let n = 0, flipEl = null;
-  quiz.points.forEach((p, r) => quiz.categories.forEach((c, ci) => {
-    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img;
+  // Endspurt: the open fields show their doubled value, the board gets a frame in the Endspurt's indigo
+  const fin = game.started && inFinale(ruleState());
+  b.classList.toggle('finale', fin);
+  if (fin) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * FINALE_FACTOR).length)));
+  quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
+    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
     const seen = !done && settings.powerUps && game.seen.includes(it.id);
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
@@ -8493,7 +8663,8 @@ function commitAnswer(id, alloc) {
   return r;
 }
 // The events on screen. Timing as before Etappe 4: points fly at once, the messages start after 1.3 s (0.2 s without points)
-// one after the other (new leader 2.6 s, extra turn 2.6 s, then the power-ups); the award ceremony after 2 s or the
+// one after the other (new leader 2.6 s, extra turn 2.6 s, a joker radar turned turbo 3.2 s, then the Endspurt and the power-ups);
+// the award ceremony after 2 s or the
 // "decided" message after 2.6 s run beside them.
 function showAnswer(id, alloc, r, from) {
   const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [], moved = deltas.length > 0;
@@ -8505,10 +8676,13 @@ function showAnswer(id, alloc, r, from) {
   else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
   showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
   const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
+  const fin = answerEvent(r, 'finale'), gone = answerEvent(r, 'radarGone');
   Flow.chain('answer', moved ? 1300 : 200, [
     () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
     () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
-    () => { if (pu) announcePowerUps(pu.gifts); return 0; }
+    () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('turn'); return 3200; },
+    // the Endspurt first, then the new power-ups (both use the full-screen scene, one after the other)
+    () => { const go = () => { if (pu) announcePowerUps(pu.gifts); }; if (fin) showFinale(fin.n, go); else go(); return 0; }
   ]);
   if (answerEvent(r, 'finished')) Flow.after('answer', moved ? 2000 : 600, showResults);
   else if (decided) Flow.after('answer', moved ? 2600 : 900, () => showDecided(decided.tm));
@@ -8590,7 +8764,11 @@ const PU_PARTS = {
   swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
   second: ['<path fill-rule="evenodd" d="M12 20.6c-.5 0-8.6-5-8.6-11 0-3 2.2-5.1 4.9-5.1 1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.7 0 4.9 2.1 4.9 5.1 0 6-8.1 11-8.6 11zM11 8.4h2v2.3h2.3v2H13V15h-2v-2.3H8.7v-2H11z"/>'],
   turbo: ['<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/><path class="g-flame" d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/></g>'],
-  extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>']
+  extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>'],
+  // joker radar: the scope with its sweeping beam, the joker star in the middle
+  radar: ['<g class="g-scan"><circle class="g-ring" cx="12" cy="12" r="8.8"/><path class="g-sweep" d="M12 12V3.2A8.8 8.8 0 0 1 19.62 7.6z"/></g>', '<path class="g-star" d="M12 7.4 13.18 10.38 16.37 10.58 13.9 12.62 14.7 15.72 12 14 9.3 15.72 10.1 12.62 7.63 10.58 10.82 10.38z"/>'],
+  // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
+  finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="M6.2 3.5h13.8v10H6.2zM7.1 4.4h12v8.2h-12z"/><path d="M7.1 4.4h4v4.1h-4zM15.1 4.4h4v4.1h-4zM11.1 8.5h4v4.1h-4z"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });
@@ -8642,6 +8820,7 @@ function usePowerUp(tm, kind) {
   if (game.pu[tm.id] !== kind || !puUsable(tm, kind).ok) return;
   delete game.pu[tm.id];
   if (kind === 'swap') { doSwap(tm); return; }
+  if (kind === 'radar') { doRadar(tm); return; }
   let next = null;
   if (kind === 'turbo') game.turbo.push(tm.id);
   else if (kind === 'extra') game.extra = tm.id;
@@ -8665,6 +8844,20 @@ function doSwap(tm) {
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
   // the coin flies to the new question, which then opens from there
   showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
+}
+// Joker radar: the beam finds one of the hidden jokers, the symbol flies to that field and the team takes the question at once
+// (it opens from there, with the usual joker moment).
+function doRadar(tm) {
+  const id = radarFind(ruleState(), tm); if (!id) return;
+  markGame(); flush(); renderTeams();
+  const tile = $('board').querySelector('.tile[data-id="' + id + '"]');
+  showPuReveal('radar', tm.name, tg('puRadarOn'), { read: 2400, fly: () => tile, next: () => { if (!activeItem && !game.played[id]) openQuestion(id, tile); } });
+}
+// Endspurt: the same kind of big moment as a power-up (flag in indigo), then the open fields show their doubled values.
+function showFinale(n, next) {
+  showPuReveal('finale', tg('finaleKicker', { n }), tg('finaleSub'), { title: tg('finaleTitle'), read: 2600,
+    arrive: () => { renderBoard(); $('board').querySelectorAll('.tile:not(.used)').forEach((x, i) => { if (x.animate) x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'none' }], { duration: 650, delay: i * 40, easing: 'ease-out' }); }); },
+    next });
 }
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
@@ -8703,13 +8896,15 @@ function announcePowerUp(gift, next) {
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
   });
 }
-// Question card: turbo notice in the header, swap / second chance as a button next to "Show answer".
+// Question card: turbo and Endspurt notices in the header, swap / second chance as a button next to "Show answer".
 function renderPuCard() {
   const note = $('puNotice'), act = $('puAction');
-  note.classList.add('hidden'); act.replaceChildren();
+  note.classList.add('hidden'); $('finNotice').classList.add('hidden'); act.replaceChildren();
   if (!activeItem) return;
   const id = activeItem, e = game.played[id], tb = turboTeams(id);
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
+  // Endspurt: a pill of its own next to the turbo notice (the value in the header is already doubled)
+  if (finaleAt(ruleState(), id)) { const fin = $('finNotice'); fin.replaceChildren(puEmblem('finale'), h('span', null, tg('finaleShort'))); fin.classList.remove('hidden'); }
   if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
     const kept = gameMode().turboAnyTurn ? game.turbo : game.turbo.filter(x => x === game.turn);
@@ -8735,7 +8930,8 @@ function setPowerUps(on) {
 // After the reading time the symbol flies to where it acts: the team's badge or the swapped-in question.
 // Tap: straight to the flight; tap again (or Escape): done. Always fully animated, also when the device asks for reduced
 // motion (Tim, Dec 2026: school PCs often have that on, and the class should see the show).
-// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next() }
+// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next(),
+//      title: instead of the power-up's name (the Endspurt uses the same scene) }
 const PUR_FORM = 1400, PUR_TEXT = 1450, PUR_FLY = 1200;
 let pur = null;
 function showPuReveal(kind, kicker, sub, o) {
@@ -8743,7 +8939,7 @@ function showPuReveal(kind, kicker, sub, o) {
   if (pur) cancelPuReveal();
   const ov = $('puReveal');
   ov.className = 'pu-reveal pk-' + kind;
-  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
+  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = o.title || puName(kind); $('puRevealSub').textContent = sub;
   $('puRevealStage').replaceChildren(...puStage(kind)); $('puRevealStage').style.visibility = '';
   puRevealFx(kind);
   pur = { kind, o, flying: false, timer: Flow.after('pu', PUR_TEXT + (o.read || 3000), () => puRevealFly()), stop: [] };
@@ -8757,6 +8953,7 @@ function puStage(kind) {
   const out = [el('pur-rays'), el('pur-glow'), el('pur-burst')];
   if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
   if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
+  if (kind === 'radar') for (let i = 0; i < 3; i++) { const w = el('pur-ping'); w.style.setProperty('--d', (0.15 + i * 0.43) + 's'); out.push(w); }
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
@@ -8764,11 +8961,12 @@ function puStage(kind) {
   for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
 }
-// Across the whole screen: speed streaks (turbo) and hearts floating up (second chance).
+// Across the whole screen: speed streaks (turbo, Endspurt), hearts floating up (second chance), radar blips (joker radar).
 function puRevealFx(kind) {
   const box = $('puRevealFx'); box.replaceChildren();
   const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
-  if (kind === 'turbo') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
+  if (kind === 'turbo' || kind === 'finale') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
+  else if (kind === 'radar') for (let i = 0; i < 16; i++) add('fx-blip', { '--x': rnd(5, 95) + '%', '--y': rnd(8, 92) + '%', '--d': rnd(0.1, 1.4).toFixed(2) + 's' });
   else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
 }
 // The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
@@ -9750,7 +9948,9 @@ const PAGES = {
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
+      // "Spielregeln" (Tim, 16.12.2026): mode, countdown, jokers, Endspurt and power-ups; listing every switch made the row too
+      // long, so the mode and how many of the four options are on.
+      mitem('star', t('jokersMenu'), t(gameMode().short) + ' · ' + tn('optionsOn', [settings.timer, settings.jokers, settings.finale, settings.powerUps].filter(Boolean).length), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -9810,7 +10010,8 @@ const PAGES = {
     return { title: t('newQuizMenu'), body: h('div', null, h('p', { class: 'hint' }, t('createIntro')), createTiles()) };
   },
 
-  // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
+  // Game mode (who answers) as two explained choices, then countdown, jokers, Endspurt and catch-up power-ups: one compact row each,
+  // in their game colour,
   // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
   jokers() {
     // One card per entry of the mode table (MODES), the standard one tagged.
@@ -9823,12 +10024,17 @@ const PAGES = {
     const timer = h('div', { class: 'mlist' }, mitem('timer', t('countdown'), null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
+    const fsw = h('span', { class: 'switch' + (settings.finale ? ' on' : ''), role: 'switch', 'aria-checked': settings.finale ? 'true' : 'false' });
+    const fn = finaleSize(ruleState());
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
     const list = h('div', { class: 'mlist' },
       h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
+      h('button', { class: 'mitem pu', onclick: () => setFinale(!settings.finale) }, puEmblem('finale', 'pu-ico'),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('finale')),
+          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x fin' }, '×' + FINALE_FACTOR), ' ' + (fn ? t('finaleDesc', { n: fn }) : t('finaleNone')))), fsw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
       h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, gameMode().puKinds.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
@@ -9856,6 +10062,8 @@ function setJokers(on) {
 }
 
 // Countdown on/off (the time per question comes from timerSecondsAt).
+// Endspurt switch (all quizzes): open fields follow at once, played ones keep what they counted.
+function setFinale(on) { settings.finale = !!on; markMeta(); flush(); renderBoard(); drawer.refresh(); if (activeItem) { renderAwards(); renderPuCard(); } }
 function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
 // Game mode (MODES), one setting for all quizzes. "All answer": every team writes its answer down, the teacher taps all teams
@@ -11165,6 +11373,7 @@ async function boot() {
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
   settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;
+  settings.finale = typeof meta.finale === 'boolean' ? meta.finale : true;   // Endspurt (Dec 2026): on unless switched off
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
     if (quizzes[id]) return;
     const q = sanitizeQuiz(all['quiz:' + id]);

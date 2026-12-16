@@ -16,7 +16,7 @@ function makeGame(R, n) {
   R.clearPowerUps(g);
   return g;
 }
-function settings(o) { return Object.assign({ sound: false, timer: 0, jokers: true, allAnswer: false, powerUps: true }, o || {}); }
+function settings(o) { return Object.assign({ sound: false, timer: 0, jokers: true, allAnswer: false, powerUps: true, finale: false }, o || {}); }
 function state(R, q, g, s) { return { quiz: q, game: g, settings: s, index: R.indexQuiz(q) }; }
 
 // Checks that must hold at any moment of any game.
@@ -29,12 +29,15 @@ function invariants(R, st, label) {
   const ids = new Set(g.teams.map(tm => tm.id)), holders = new Map();
   const hold = (t, what) => { assert.ok(ids.has(t), label + ': power-up of an unknown team'); assert.ok(!holders.has(t), label + ': two power-ups for ' + t + ' (' + holders.get(t) + ', ' + what + ')'); holders.set(t, what); };
   Object.keys(g.pu).forEach(t => hold(t, 'held ' + g.pu[t]));
+  Object.keys(g.pu).forEach(t => assert.ok(R.modeOf(st.settings).puKinds.includes(g.pu[t]), label + ': held kind not in this mode: ' + g.pu[t]));
   g.turbo.forEach(t => hold(t, 'turbo on'));
   if (g.extra) hold(g.extra, 'extra on');
   for (const id in g.played) {
     const e = g.played[id];
     assert.ok(!(e.jk && e.tb && e.tb.length), label + ': turbo on a joker question ' + id);
     if (e.base) assert.ok(e.sw, label + ': swapped value without the swapped question');
+    if (e.rd) assert.ok(e.jk, label + ': joker radar on a question without a joker');
+    if (e.fn) assert.ok(st.settings.finale, label + ': Endspurt while it is off');
   }
   assert.ok(g.jokers.every(id => st.index.has(id)), label + ': joker on a field that does not exist');
   assert.equal(new Set(g.jokers).size, g.jokers.length, label + ': joker twice on one field');
@@ -44,18 +47,18 @@ function invariants(R, st, label) {
  * Plays a whole game by the rules, the way the app does it: the team on turn uses a held power-up at the first chance
  * (turbo/extra on the board, swap/second on the card), picks a question (lower values a bit earlier), answers with its
  * strength (40–85 %), with o.steal another team steals now and then; with "all answer" every team answers. Every answer goes
- * through settleAnswer, like in the app. Returns { st, gifts: [[answer, kind, team index, behind]], answers }.
- * o: { teams, cats, all, jokers, powerUps, steal, check: run invariants after every step, rand }
+ * through settleAnswer, like in the app. Returns { st, gifts: [[answer, kind, team index, behind]], answers, decided (team or null) }.
+ * o: { teams, cats, all, jokers, powerUps, finale, steal, check: run invariants after every step, rand }
  */
 function playGame(R, o) {
   const rand = o.rand || Math.random;
-  const q = makeQuiz(o.cats || 6), g = makeGame(R, o.teams), s = settings({ allAnswer: !!o.all, jokers: o.jokers !== false, powerUps: o.powerUps !== false });
+  const q = makeQuiz(o.cats || 6), g = makeGame(R, o.teams), s = settings({ allAnswer: !!o.all, jokers: o.jokers !== false, powerUps: o.powerUps !== false, finale: !!o.finale });
   const st = state(R, q, g, s);
   R.dealJokers(q, g, s.jokers);
   const skill = g.teams.map(() => 0.4 + rand() * 0.45), gifts = [];
   const order = [...st.index.keys()].map(id => ({ id, k: st.index.get(id).r + (rand() - 0.5) * 3 })).sort((a, b) => a.k - b.k).map(x => x.id);
   const mode = R.modeOf(s), at = { t: 1000 };
-  let answers = 0;
+  let answers = 0, decided = null;
   while (!R.completeIn(st)) {
     const tm = g.teams.find(x => x.id === g.turn);
     const ti = g.teams.indexOf(tm);
@@ -63,6 +66,8 @@ function playGame(R, o) {
     g.teams.forEach(x => { const k = g.pu[x.id]; if (k && (k === 'turbo' || k === 'extra') && R.puUsableAt(st, x, k, { busy: false, board: true, question: null }).ok) { delete g.pu[x.id]; if (k === 'turbo') g.turbo.push(x.id); else g.extra = x.id; } });
     let id = order.find(x => !g.played[x]);
     let boost = null;
+    // the joker radar: on the board in the team's own turn, the team takes the joker it finds at once
+    if (g.pu[tm.id] === 'radar' && R.puUsableAt(st, tm, 'radar', { busy: false, board: true, question: null }).ok) { delete g.pu[tm.id]; id = R.radarFind(st, tm); boost = 'radar'; }
     const k = g.pu[tm.id];
     if (k === 'swap' || k === 'second') {
       if (R.puUsableAt(st, tm, k, { busy: false, board: false, question: id }).ok) {
@@ -83,7 +88,8 @@ function playGame(R, o) {
     answers++;
     if (o.check) invariants(R, st, 'after answer ' + answers);
     if (R.answerEvent(res, 'finished')) break;
-    if (R.answerEvent(res, 'decided')) { g.decidedShown = true; continue; }
+    const dec = R.answerEvent(res, 'decided');
+    if (dec) { g.decidedShown = true; decided = dec.tm; continue; }
     const top = Math.max(...g.teams.map(x => R.scoreOf(g, x)));
     const pu = R.answerEvent(res, 'powerUps');
     if (pu) pu.gifts.forEach(x => {
@@ -93,6 +99,6 @@ function playGame(R, o) {
     });
     if (o.check) invariants(R, st, 'after check ' + answers);
   }
-  return { st, gifts, answers };
+  return { st, gifts, answers, decided };
 }
 module.exports = { makeQuiz, makeGame, settings, state, invariants, playGame };

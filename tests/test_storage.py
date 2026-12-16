@@ -90,7 +90,7 @@ async def main():
         raw = await pg.evaluate(READ_IDB)
         check(errors, 'database name, version and store unchanged', raw['version'] == 1 and raw['stores'] == ['kv'])
         check(errors, 'storage keys unchanged', sorted(raw['data'].keys()) == ['__probe', 'game:qNew', 'game:qOld', 'meta', 'quiz:qNew', 'quiz:qOld'], sorted(raw['data'].keys()))
-        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'allAnswer', 'jokers', 'order', 'powerUps', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
+        check(errors, 'meta fields', sorted(raw['data']['meta'].keys()) == ['activeId', 'allAnswer', 'finale', 'jokers', 'order', 'powerUps', 'seed', 'sound', 'timer'], sorted(raw['data']['meta'].keys()))
 
         # one more answer on the old game, then reload: everything still there (also the round of the last power-up)
         await pg.evaluate('() => { __cq.game.puDone = 3; __cq.game.puLast = 2; }')

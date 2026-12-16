@@ -6,7 +6,8 @@
 // After the reading time the symbol flies to where it acts: the team's badge or the swapped-in question.
 // Tap: straight to the flight; tap again (or Escape): done. Always fully animated, also when the device asks for reduced
 // motion (Tim, Dec 2026: school PCs often have that on, and the class should see the show).
-// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next() }
+// o: { read: ms the text stays, fly: () => element the symbol flies to (none: it fades out), arrive(animated), next(),
+//      title: instead of the power-up's name (the Endspurt uses the same scene) }
 const PUR_FORM = 1400, PUR_TEXT = 1450, PUR_FLY = 1200;
 let pur = null;
 function showPuReveal(kind, kicker, sub, o) {
@@ -14,7 +15,7 @@ function showPuReveal(kind, kicker, sub, o) {
   if (pur) cancelPuReveal();
   const ov = $('puReveal');
   ov.className = 'pu-reveal pk-' + kind;
-  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = puName(kind); $('puRevealSub').textContent = sub;
+  $('puRevealKicker').textContent = kicker; $('puRevealTitle').textContent = o.title || puName(kind); $('puRevealSub').textContent = sub;
   $('puRevealStage').replaceChildren(...puStage(kind)); $('puRevealStage').style.visibility = '';
   puRevealFx(kind);
   pur = { kind, o, flying: false, timer: Flow.after('pu', PUR_TEXT + (o.read || 3000), () => puRevealFly()), stop: [] };
@@ -28,6 +29,7 @@ function puStage(kind) {
   const out = [el('pur-rays'), el('pur-glow'), el('pur-burst')];
   if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
   if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
+  if (kind === 'radar') for (let i = 0; i < 3; i++) { const w = el('pur-ping'); w.style.setProperty('--d', (0.15 + i * 0.43) + 's'); out.push(w); }
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
@@ -35,11 +37,12 @@ function puStage(kind) {
   for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
 }
-// Across the whole screen: speed streaks (turbo) and hearts floating up (second chance).
+// Across the whole screen: speed streaks (turbo, Endspurt), hearts floating up (second chance), radar blips (joker radar).
 function puRevealFx(kind) {
   const box = $('puRevealFx'); box.replaceChildren();
   const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
-  if (kind === 'turbo') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
+  if (kind === 'turbo' || kind === 'finale') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
+  else if (kind === 'radar') for (let i = 0; i < 16; i++) add('fx-blip', { '--x': rnd(5, 95) + '%', '--y': rnd(8, 92) + '%', '--d': rnd(0.1, 1.4).toFixed(2) + 's' });
   else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
 }
 // The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.

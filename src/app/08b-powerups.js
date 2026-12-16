@@ -7,7 +7,11 @@ const PU_PARTS = {
   swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
   second: ['<path fill-rule="evenodd" d="M12 20.6c-.5 0-8.6-5-8.6-11 0-3 2.2-5.1 4.9-5.1 1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.7 0 4.9 2.1 4.9 5.1 0 6-8.1 11-8.6 11zM11 8.4h2v2.3h2.3v2H13V15h-2v-2.3H8.7v-2H11z"/>'],
   turbo: ['<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/><path class="g-flame" d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/></g>'],
-  extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>']
+  extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>'],
+  // joker radar: the scope with its sweeping beam, the joker star in the middle
+  radar: ['<g class="g-scan"><circle class="g-ring" cx="12" cy="12" r="8.8"/><path class="g-sweep" d="M12 12V3.2A8.8 8.8 0 0 1 19.62 7.6z"/></g>', '<path class="g-star" d="M12 7.4 13.18 10.38 16.37 10.58 13.9 12.62 14.7 15.72 12 14 9.3 15.72 10.1 12.62 7.63 10.58 10.82 10.38z"/>'],
+  // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
+  finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="M6.2 3.5h13.8v10H6.2zM7.1 4.4h12v8.2h-12z"/><path d="M7.1 4.4h4v4.1h-4zM15.1 4.4h4v4.1h-4zM11.1 8.5h4v4.1h-4z"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });
@@ -59,6 +63,7 @@ function usePowerUp(tm, kind) {
   if (game.pu[tm.id] !== kind || !puUsable(tm, kind).ok) return;
   delete game.pu[tm.id];
   if (kind === 'swap') { doSwap(tm); return; }
+  if (kind === 'radar') { doRadar(tm); return; }
   let next = null;
   if (kind === 'turbo') game.turbo.push(tm.id);
   else if (kind === 'extra') game.extra = tm.id;
@@ -82,6 +87,20 @@ function doSwap(tm) {
   const tile = $('board').querySelector('.tile[data-id="' + to + '"]');
   // the coin flies to the new question, which then opens from there
   showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
+}
+// Joker radar: the beam finds one of the hidden jokers, the symbol flies to that field and the team takes the question at once
+// (it opens from there, with the usual joker moment).
+function doRadar(tm) {
+  const id = radarFind(ruleState(), tm); if (!id) return;
+  markGame(); flush(); renderTeams();
+  const tile = $('board').querySelector('.tile[data-id="' + id + '"]');
+  showPuReveal('radar', tm.name, tg('puRadarOn'), { read: 2400, fly: () => tile, next: () => { if (!activeItem && !game.played[id]) openQuestion(id, tile); } });
+}
+// Endspurt: the same kind of big moment as a power-up (flag in indigo), then the open fields show their doubled values.
+function showFinale(n, next) {
+  showPuReveal('finale', tg('finaleKicker', { n }), tg('finaleSub'), { title: tg('finaleTitle'), read: 2600,
+    arrive: () => { renderBoard(); $('board').querySelectorAll('.tile:not(.used)').forEach((x, i) => { if (x.animate) x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'none' }], { duration: 650, delay: i * 40, easing: 'ease-out' }); }); },
+    next });
 }
 // Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
@@ -120,13 +139,15 @@ function announcePowerUp(gift, next) {
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
   });
 }
-// Question card: turbo notice in the header, swap / second chance as a button next to "Show answer".
+// Question card: turbo and Endspurt notices in the header, swap / second chance as a button next to "Show answer".
 function renderPuCard() {
   const note = $('puNotice'), act = $('puAction');
-  note.classList.add('hidden'); act.replaceChildren();
+  note.classList.add('hidden'); $('finNotice').classList.add('hidden'); act.replaceChildren();
   if (!activeItem) return;
   const id = activeItem, e = game.played[id], tb = turboTeams(id);
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
+  // Endspurt: a pill of its own next to the turbo notice (the value in the header is already doubled)
+  if (finaleAt(ruleState(), id)) { const fin = $('finNotice'); fin.replaceChildren(puEmblem('finale'), h('span', null, tg('finaleShort'))); fin.classList.remove('hidden'); }
   if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
     const kept = gameMode().turboAnyTurn ? game.turbo : game.turbo.filter(x => x === game.turn);

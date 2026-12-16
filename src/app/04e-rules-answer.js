@@ -4,8 +4,9 @@
 // ask the rules what happened, in the order the screen shows it. record() in 08-question.js calls this and then only shows
 // the events (animations, sounds, messages); tests/rules/_game.js plays whole games with the very same step.
 // Events, in order: points (who got how much, doubled by joker/turbo?), lead (a new team alone in the lead), extra (the team
-// stays on turn), powerUps (catch-up power-ups given, already stored), then finished (last question) or decided (no one can
-// catch up any more; shown once, by the screen, which sets decidedShown when it really shows it).
+// stays on turn), powerUps (catch-up power-ups given, already stored), finale (the Endspurt starts), radarGone (held joker radars
+// became turbos: no joker left), then finished (last question) or decided (no one can catch up any more; shown once, by the
+// screen, which sets decidedShown when it really shows it).
 
 /**
  * @param {RuleState} st
@@ -35,6 +36,11 @@ function settleAnswer(st, id, alloc, o) {
   const keeper = keepTurn ? g.teams.find(tm => tm.id === g.turn) : null;
   if (keeper) events.push({ type: 'extra', tm: keeper });
   if (gifts) events.push({ type: 'powerUps', gifts });
+  // The Endspurt starts with this answer: now only its questions are open (shown once, a correction does not repeat it).
+  if (!prev && !completed && !decided && !g.ended && inFinale(st) && st.index.size - playedIn(st) === finaleSize(st)) events.push({ type: 'finale', n: finaleSize(st) });
+  // A held joker radar without any open joker left becomes a turbo (same strength), so the team is not stuck with it.
+  const radar = !prev ? radarToTurbo(st) : [];
+  if (radar.length) events.push({ type: 'radarGone', teams: radar });
   if (completed) events.push({ type: 'finished' });
   else if (decided) events.push({ type: 'decided', tm: decided });
   return { prev, keepTurn, leader, events };

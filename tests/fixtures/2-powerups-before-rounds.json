@@ -202,6 +202,7 @@
   "finishedShown": false,
   "decidedShown": false,
   "ended": false,
-  "turnSet": false
+  "turnSet": false,
+  "radar": null
  }
 }

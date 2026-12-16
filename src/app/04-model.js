@@ -69,6 +69,8 @@ function sanitizeGame(raw, q) {
       if (typeof v.sw === 'string') e.sw = v.sw;
       if (typeof v.sc === 'string') e.sc = v.sc;
       if (v.xt === true) e.xt = true;
+      if (typeof v.rd === 'string') e.rd = v.rd;   // joker radar (Dec 2026)
+      if (v.fn === true) e.fn = true;              // played in the Endspurt: counts double (Dec 2026)
       g.played[k] = e;
     }
   }
@@ -112,7 +114,7 @@ function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random(
 function newGame(q, teams) { const g = blankGame(teams || defaultTeams(q && q.lang)); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 /** An empty game with these teams: nothing played, no jokers, no power-ups, not started. @param {Team[]} teams @returns {Game} */
 function blankGame(teams) {
-  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null,
+  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null, radar: null,
     started: false, turn: null, finishedShown: false, decidedShown: false, ended: false };
 }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.

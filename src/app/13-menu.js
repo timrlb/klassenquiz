@@ -75,7 +75,9 @@ const PAGES = {
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
+      // "Spielregeln" (Tim, 16.12.2026): mode, countdown, jokers, Endspurt and power-ups; listing every switch made the row too
+      // long, so the mode and how many of the four options are on.
+      mitem('star', t('jokersMenu'), t(gameMode().short) + ' · ' + tn('optionsOn', [settings.timer, settings.jokers, settings.finale, settings.powerUps].filter(Boolean).length), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
@@ -135,7 +137,8 @@ const PAGES = {
     return { title: t('newQuizMenu'), body: h('div', null, h('p', { class: 'hint' }, t('createIntro')), createTiles()) };
   },
 
-  // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
+  // Game mode (who answers) as two explained choices, then countdown, jokers, Endspurt and catch-up power-ups: one compact row each,
+  // in their game colour,
   // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
   jokers() {
     // One card per entry of the mode table (MODES), the standard one tagged.
@@ -148,12 +151,17 @@ const PAGES = {
     const timer = h('div', { class: 'mlist' }, mitem('timer', t('countdown'), null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
+    const fsw = h('span', { class: 'switch' + (settings.finale ? ' on' : ''), role: 'switch', 'aria-checked': settings.finale ? 'true' : 'false' });
+    const fn = finaleSize(ruleState());
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
     const list = h('div', { class: 'mlist' },
       h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
           h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
+      h('button', { class: 'mitem pu', onclick: () => setFinale(!settings.finale) }, puEmblem('finale', 'pu-ico'),
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('finale')),
+          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x fin' }, '×' + FINALE_FACTOR), ' ' + (fn ? t('finaleDesc', { n: fn }) : t('finaleNone')))), fsw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
       h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, gameMode().puKinds.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
@@ -181,6 +189,8 @@ function setJokers(on) {
 }
 
 // Countdown on/off (the time per question comes from timerSecondsAt).
+// Endspurt switch (all quizzes): open fields follow at once, played ones keep what they counted.
+function setFinale(on) { settings.finale = !!on; markMeta(); flush(); renderBoard(); drawer.refresh(); if (activeItem) { renderAwards(); renderPuCard(); } }
 function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
 // Game mode (MODES), one setting for all quizzes. "All answer": every team writes its answer down, the teacher taps all teams

@@ -81,8 +81,23 @@ function baseValueAt(st, id) {
   if (!e && g.swap && g.swap.to === id) return g.swap.base;
   const p = st.index.get(id); return p ? st.quiz.points[p.r] : 0;
 }
-/** Value of the question with its joker (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
-function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1); }
+// Endspurt (Tim, 16.12.2026: once the 400s and 500s were gone, a lead could hardly be caught up): when only the last third of
+// the questions is open (30 → the last 10), every question counts double, for every team and in both modes. A switch on the game
+// mode page, on by default; boards with fewer than 6 questions have none. Played questions keep it as recorded (fn), so a later
+// correction, an undo or switching it off keep the points right. With a joker or a turbo at most ×4 (a turbo never doubles a joker).
+const FINALE_FACTOR = 2;
+/** How many questions the Endspurt has: a third of the board, none below 6 questions. @param {RuleState} st */
+function finaleSize(st) { const n = st.index.size; return n >= 6 ? Math.round(n / 3) : 0; }
+/** Is the game in its Endspurt now (the open questions count double)? @param {RuleState} st */
+function inFinale(st) {
+  if (!st.settings.finale) return false;
+  const k = finaleSize(st), open = st.index.size - playedIn(st);
+  return k > 0 && open > 0 && open <= k;
+}
+/** Does this question count double for the Endspurt? Played: as recorded; open: while the game is in its Endspurt. @param {RuleState} st @param {string} id */
+function finaleAt(st, id) { const e = st.game.played[id]; return e ? !!e.fn : inFinale(st); }
+/** Value of the question with its joker and the Endspurt (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
+function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1) * (finaleAt(st, id) ? FINALE_FACTOR : 1); }
 // Countdown per question (Tim, 16.12.2026: one switch instead of a choice of seconds, the time follows the question):
 // true/false 15 s, multiple choice 20 s, open 30 s; the two highest point values (only the highest with fewer than four
 // values) get half as much again, rounded to 5 s: 25, 30, 45 s. A swapped-in question goes by the value it counts.
@@ -135,18 +150,31 @@ function turnsIn(st) {
   return n;
 }
 
-/** Points still open on the board, jokers included. @param {RuleState} st */
+/** Points still open on the board, jokers and an Endspurt under way included. @param {RuleState} st */
 function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id]) s += valueAt(st, id); }); return s; }
+/** Is an Endspurt still to come (switched on, not started yet)? @param {RuleState} st */
+function finaleAhead(st) { return !!st.settings.finale && finaleSize(st) > 0 && !inFinale(st) && playedIn(st) < st.index.size; }
+/** Most points the open questions can still bring: an Endspurt still to come doubles at best the dearest ones. @param {RuleState} st */
+function reachableAt(st) {
+  let rest = remainingAt(st);
+  if (finaleAhead(st)) {
+    /** @type {number[]} */ const open = [];
+    st.index.forEach((v, id) => { if (!st.game.played[id]) open.push(valueAt(st, id)); });
+    open.sort((a, b) => b - a).slice(0, finaleSize(st)).forEach(v => { rest += v * (FINALE_FACTOR - 1); });
+  }
+  return rest;
+}
 // The winner is certain once no other team can catch up with the points still on the board.
 // A turbo (held or switched on) could double the dearest open question once more: for its own team, and in a mode where it
 // counts for every team that answers (one team on turn: stealing counts double too) for any team. Never a joker: there the
-// turbo stays for later.
+// turbo stays for later. An Endspurt still to come doubles the dearest open questions once more (reachableAt).
 /** @param {RuleState} st @returns {Team | null} */
 function decidedIn(st) {
   const g = st.game; if (g.teams.length < 2) return null;
-  const rest = remainingAt(st); if (rest <= 0) return null;
+  const rest = reachableAt(st); if (rest <= 0) return null;
   const ranked = g.teams.map(tm => ({ tm, s: scoreOf(g, tm) })).sort((a, b) => b.s - a.s);
   let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
+  if (finaleAhead(st)) maxOpen *= FINALE_FACTOR;
   /** @param {Team} tm */
   const turboOf = tm => { const p = puHeld(st, tm); return !!p && p.kind === 'turbo'; };
   const anyTurbo = modeOf(st.settings).turboForAll && g.teams.some(turboOf);
@@ -168,6 +196,7 @@ function bookAnswer(st, id, alloc, o) {
   if (prev) g.played[id] = Object.assign({}, prev, { alloc });
   else {
     /** @type {Played} */ const e = { alloc, at: o.at };
+    if (inFinale(st)) e.fn = true;
     if (o.timing) e.rt = Math.max(0, (o.timing.flip || e.at || 0) - o.timing.open);
     if (jokerAt(st, id)) e.jk = true;
     const turns = turnsOn(g);

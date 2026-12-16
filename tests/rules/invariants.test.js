@@ -9,10 +9,16 @@ for (const all of [false, true]) {
     const R = load(all ? 11 : 12), rand = seeded(all ? 21 : 22);
     for (let i = 0; i < 1500; i++) {
       const teams = 1 + (i % 6), cats = 2 + (i % 5);
-      const { st, answers } = playGame(R, { teams, cats, all, steal: i % 2 === 0, jokers: i % 7 !== 0, powerUps: i % 9 !== 0, check: true, rand });
+      const { st, answers, decided } = playGame(R, { teams, cats, all, steal: i % 2 === 0, jokers: i % 7 !== 0, powerUps: i % 9 !== 0, finale: i % 3 !== 0, check: true, rand });
+      const fn = Object.values(st.game.played).filter(e => e.fn).length;
+      assert.equal(fn, st.settings.finale ? R.finaleSize(st) : 0, 'Endspurt: exactly the last third counts double');
+      if (decided) {
+        const s = st.game.teams.map(tm => R.scoreOf(st.game, tm)), top = R.scoreOf(st.game, decided);
+        assert.ok(s.filter(v => v >= top).length === 1, '"decided" was right: that team wins alone');
+      }
       assert.equal(answers, cats * 5, 'every question answered once');
       assert.ok(R.completeIn(st));
-      assert.equal(st.game.swap, null); assert.equal(st.game.second, null);
+      assert.equal(st.game.swap, null); assert.equal(st.game.second, null); assert.equal(st.game.radar, null);
       if (!st.settings.powerUps) assert.deepEqual(st.game.pu, {}, 'power-ups off: none given');
     }
   });

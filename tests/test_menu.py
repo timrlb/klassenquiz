@@ -16,9 +16,9 @@ async def main():
         wait = pg.wait_for_timeout
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(400)
         await pg.click('#menuBtn'); await wait(400)
-        # Countdown: just on/off on the page "Spielmodus & Joker" (Tim, 16.12.2026), the time follows the question
+        # Countdown: just on/off on the page "Spielregeln" (Tim, 16.12.2026), the time follows the question
         check(errors, 'no countdown row in the main menu', await pg.locator('#drawerBody .mitem', has_text='Countdown').count() == 0)
-        await pg.locator('.mitem', has_text='Spielmodus').click(); await wait(450)
+        await pg.locator('.mitem', has_text='Spielregeln').click(); await wait(450)
         row = pg.locator('#drawerBody .mitem', has_text='Countdown')
         check(errors, 'countdown is a plain switch on the game mode page (on, no extra word, no arrow)', await row.locator('.switch.on').count() == 1
               and (await row.inner_text()).strip() == 'Countdown' and await row.locator('.chev').count() == 0)
@@ -26,10 +26,10 @@ async def main():
         await row.click(); await wait(300)
         row = pg.locator('#drawerBody .mitem', has_text='Countdown')
         check(errors, 'tap switches it off and the page stays', await pg.evaluate('__cq.settings.timer') == 0 and await row.locator('.switch.on').count() == 0
-              and await pg.inner_text('#drawerTitle') == 'Spielmodus & Joker')
+              and await pg.inner_text('#drawerTitle') == 'Spielregeln')
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(300)
         check(errors, 'off is saved', await pg.evaluate('__cq.settings.timer') == 0)
-        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Spielmodus').click(); await wait(450)
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Spielregeln').click(); await wait(450)
         await pg.locator('#drawerBody .mitem', has_text='Countdown').click(); await wait(300)
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(300)
         check(errors, 'on again is saved as 30 (an older app reads 30 s)', await pg.evaluate('__cq.settings.timer') == 30)
@@ -48,7 +48,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(400)
         check(errors, 'touch screen: no hover', not await pg.evaluate('matchMedia("(hover:hover)").matches'))
         await pg.tap('#menuBtn'); await wait(400)
-        await pg.locator('.mitem', has_text='Spielmodus & Joker').tap(); await wait(450)
+        await pg.locator('.mitem', has_text='Spielregeln').tap(); await wait(450)
         pu = pg.locator('#drawerBody .mitem.pu', has_text='Aufhol-Power-Ups')
         await pu.tap(); await wait(400); await pu.tap(); await wait(400)
         bg = await pg.evaluate('''() => [...document.querySelectorAll('#drawerBody .mitem.pu')].map(e => getComputedStyle(e).backgroundColor)''')

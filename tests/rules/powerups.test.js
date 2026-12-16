@@ -104,8 +104,11 @@ test('when a power-up can be used, and why not', () => {
   st.settings.allAnswer = true;
   assert.equal(R.puUsableAt(st, t1, 'turbo', ui).why, 'puWhyTurn', '"all answer": turbo in the own turn only (Tim, 16.12.2026)');
   assert.deepEqual(R.puUsableAt(st, t0, 'turbo', ui), { ok: true });
-  assert.equal(R.puUsableAt(st, t0, 'second', ui).why, 'puWhyMode');
+  assert.deepEqual(R.puUsableAt(st, t0, 'second', { busy: false, board: false, question: 'q0_1' }), { ok: true }, '"all answer": second chance = two answers (Tim, 16.12.2026)');
+  assert.equal(R.puUsableAt(st, t0, 'second', ui).why, 'puWhyQuestion');
+  assert.equal(R.puUsableAt(st, t0, 'swap', { busy: false, board: false, question: 'q0_1' }).why, 'puWhyMode', 'no swap when all answer');
   assert.equal(R.puUsableAt(st, t0, 'extra', ui).why, 'puWhyMode');
+  assert.equal(R.puUsableAt(st, t0, 'radar', ui).why, 'puWhyMode');
 });
 
 test('second chance and extra turn are recorded with the answer', () => {
@@ -118,13 +121,14 @@ test('second chance and extra turn are recorded with the answer', () => {
   assert.equal(g.turn, 'T0', 'power-ups off: no extra turn'); assert.equal(g.extra, 'T1', '... but it stays');
 });
 
-test('switching to "all answer" converts second chance and extra turn, back nothing changes', () => {
-  const g = makeGame(R, 3); g.pu = { T0: 'second', T1: 'turbo' }; g.extra = 'T2';
+test('switching to "all answer" converts swap, extra turn and joker radar, back nothing changes', () => {
+  const g = makeGame(R, 4); g.pu = { T0: 'swap', T1: 'turbo', T3: 'radar' }; g.extra = 'T2';
   assert.deepEqual(R.fitPowerUps(g, settings()), [], 'one team on turn: nothing to convert');
   const out = R.fitPowerUps(g, settings({ allAnswer: true }));
-  assert.deepEqual(out.map(x => [x.tm.id, x.from, x.to]), [['T0', 'second', 'swap'], ['T2', 'extra', 'turbo']]);
-  assert.deepEqual(g.pu, { T0: 'swap', T1: 'turbo', T2: 'turbo' }); assert.equal(g.extra, null);
+  assert.deepEqual(out.map(x => [x.tm.id, x.from, x.to]), [['T0', 'swap', 'second'], ['T3', 'radar', 'turbo'], ['T2', 'extra', 'turbo']]);
+  assert.deepEqual(g.pu, { T0: 'second', T1: 'turbo', T2: 'turbo', T3: 'turbo' }); assert.equal(g.extra, null);
   assert.equal(R.puDescFor(settings({ allAnswer: true }), 'turbo'), 'puTurboDescAll');
+  assert.equal(R.puDescFor(settings({ allAnswer: true }), 'second'), 'puSecondDescAll');
   assert.equal(R.puDescFor(settings(), 'turbo'), 'puTurboDesc');
 });
 
@@ -137,4 +141,38 @@ test('old and broken saved power-up fields are read safely', () => {
   assert.equal(g.puDone, 3); assert.equal(g.puLast, 0);
   assert.deepEqual(g.turbo, ['T1']); assert.equal(g.extra, null); assert.deepEqual(g.seen, ['a']);
   assert.equal(g.swap, null, 'a swap without a value is dropped'); assert.deepEqual(g.second, { id: 'x', team: 'T1' });
+});
+
+test('joker radar: given only while a joker is open, finds one, recorded, becomes a turbo when no joker is left', () => {
+  const st = state(R, makeQuiz(3), makeGame(R, 2), settings()), g = st.game, [t0, t1] = g.teams;
+  assert.deepEqual(R.radarPool(st), [], 'no joker on the board');
+  assert.equal(R.puUsableAt(st, t0, 'radar', ui).why, 'puWhyNoJoker');
+  g.jokers = ['q1_3', 'q2_4'];
+  assert.deepEqual(R.radarPool(st).sort(), ['q1_3', 'q2_4']);
+  assert.deepEqual(R.puUsableAt(st, t0, 'radar', ui), { ok: true });
+  assert.equal(R.puUsableAt(st, t1, 'radar', ui).why, 'puWhyTurn', 'own turn only');
+  assert.equal(R.puUsableAt(st, t0, 'radar', { busy: false, board: false, question: 'q0_0' }).why, 'puWhyTurn', 'on the board only');
+  const id = R.radarFind(st, t0); assert.ok(g.jokers.includes(id)); assert.deepEqual(g.radar, { id, team: 'T0' });
+  book(st, id, { T0: 2 * R.valueAt(st, id) / 2 });
+  assert.equal(g.played[id].rd, 'T0'); assert.equal(g.played[id].jk, true); assert.equal(g.radar, null);
+  g.pu.T1 = 'radar';
+  assert.deepEqual(R.radarToTurbo(st), [], 'one joker still open');
+  book(st, g.jokers.find(x => x !== id), {});
+  assert.deepEqual(R.radarToTurbo(st).map(tm => tm.id), ['T1']); assert.equal(g.pu.T1, 'turbo');
+  st.settings.jokers = false; g.pu.T1 = 'radar';
+  assert.deepEqual(R.radarToTurbo(st), [], 'jokers switched off: the radar only waits');
+});
+
+test('joker radar is only given while a joker is open', () => {
+  for (let i = 0; i < 40; i++) {
+    const st = behindGame(2, 4); st.game.jokers = [];
+    const r = R.givePowerUps(st); assert.ok(r);
+    r.forEach(x => assert.notEqual(x.kind, 'radar'));
+  }
+  let seen = false;
+  for (let i = 0; i < 60 && !seen; i++) {
+    const st = behindGame(2, 4); st.game.jokers = ['q5_4'];
+    const r = R.givePowerUps(st); seen = r.some(x => x.kind === 'radar');
+  }
+  assert.ok(seen, 'with an open joker the radar comes up among the strong ones');
 });

@@ -123,7 +123,10 @@ async def main():
             await pg.locator('.award-btn').first.dispatch_event('click'); await settle(pg, 80)
         await settle(pg, 2600); await pg.screenshot(path=SH+'23_podium_mid.png')
         await settle(pg, 2500); await pg.screenshot(path=SH+'24_podium.png')
-        s4 = await scores(); total = sum(val(i) for i in range(30))
+        # the last third was the Endspurt (on by default): those questions counted double
+        fin = await pg.evaluate("[...document.querySelectorAll('.tile')].map(t => !!(__cq.game.played[t.dataset.id] || {}).fn)")
+        s4 = await scores(); total = sum(val(i) * (2 if fin[i] else 1) for i in range(30))
+        check(errors, 'Endspurt: exactly the last 10 answers counted double', sum(fin) == 10, sum(fin))
         check(errors, 'board complete', await pg.evaluate('__cq.isComplete()'))
         check(errors, 'all points booked exactly once', sum(s4) == total, s4, 'total', total)
         # reload persistence

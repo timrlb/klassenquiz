@@ -12,7 +12,7 @@ const MODES = {
     countsTurns: true,       // answers count as turns: power-ups are fair by turns, highlights "fast answer" and "steal" count
     turboAnyTurn: false,     // a turbo is switched on in the team's own turn only
     turboForAll: true,       // ... and doubles the question for every team that answers it, stealing ones too (like a joker)
-    puKinds: ['swap', 'second', 'turbo', 'extra'],
+    puKinds: ['swap', 'second', 'turbo', 'extra', 'radar'],
     puSecond: true,          // 4–6 teams: a second power-up at the same round end for the next team up, if it trails far
     puDesc: {},              // texts of the power-ups as in the PU table
     puReplace: {},           // nothing to convert when switching to this mode
@@ -24,10 +24,12 @@ const MODES = {
     pick: true, flagAll: true, countsTurns: false,
     turboAnyTurn: false,     // own turn only, as in "one team" (Tim, 16.12.2026: at any time, the picking team dodged a turbo with a 100 question)
     turboForAll: false,      // doubles only for its own team (no stealing here; doubling for all would not help catching up)
-    puKinds: ['swap', 'turbo'],
+    // Second chance = two answers on the slate (Tim, 16.12.2026). No swap: everybody answers the new question too, so it did
+    // not help the team; no extra turn and no joker radar: everybody answers every question, the double would go to all.
+    puKinds: ['second', 'turbo'],
     puSecond: false,         // the gaps grow much faster when everybody answers: one per round end is enough
-    puDesc: { turbo: 'puTurboDescAll' },
-    puReplace: { second: 'swap', extra: 'turbo' },   // held kinds this mode does not have become the kind of the same strength
+    puDesc: { turbo: 'puTurboDescAll', second: 'puSecondDescAll' },
+    puReplace: { swap: 'second', extra: 'turbo', radar: 'turbo' },   // held kinds this mode does not have become the kind of the same strength
     winners: 'all',          // every team with points answered correctly
     sharedStreak: false      // a streak only counts for a clear front-runner
   }

@@ -175,8 +175,12 @@ function renderBoard(intro) {
   b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p).length)));
   quiz.categories.forEach((c, ci) => b.append(h('div', { class: 'category', style: sliceVars(ci, cols) }, h('span', { class: 'cat-text' }, c.name.trim() || '—'))));
   let n = 0, flipEl = null;
-  quiz.points.forEach((p, r) => quiz.categories.forEach((c, ci) => {
-    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img;
+  // Endspurt: the open fields show their doubled value, the board gets a frame in the Endspurt's indigo
+  const fin = game.started && inFinale(ruleState());
+  b.classList.toggle('finale', fin);
+  if (fin) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * FINALE_FACTOR).length)));
+  quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
+    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
     const seen = !done && settings.powerUps && game.seen.includes(it.id);
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];

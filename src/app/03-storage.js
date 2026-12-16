@@ -137,7 +137,7 @@ const store = { order: [], activeId: null };
 /** @type {Record<string, Quiz>} */ const quizzes = {};
 /** @type {Record<string, Game>} */ const games = {};
 /** @type {Settings} */
-const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true };
+const settings = { sound: true, timer: 0, jokers: true, allAnswer: false, powerUps: true, finale: true };
 // The joker star as it appears in the game (reveal card); also used on the joker settings page.
 const STAR_PATH = 'M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z';
 // The open quiz and its game: set by boot() before anything else runs, so the rest of the app treats them as always there.
@@ -161,7 +161,7 @@ function flush() {
     const failed = [];
     for (const k of keys) {
       let v;
-      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, powerUps: settings.powerUps, seed: SEED_VERSION };
+      if (k === 'meta') v = { order: store.order, activeId: store.activeId, sound: settings.sound, timer: settings.timer, jokers: settings.jokers, allAnswer: settings.allAnswer, powerUps: settings.powerUps, finale: settings.finale, seed: SEED_VERSION };
       else { const i = k.indexOf(':'); const type = k.slice(0, i), id = k.slice(i + 1); v = type === 'quiz' ? quizzes[id] : games[id]; }
       try { if (v === undefined) await Store.del(k); else await Store.put(k, v); }
       catch (e) { failed.push(k); }

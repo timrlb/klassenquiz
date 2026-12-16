@@ -17,13 +17,16 @@ const PU = {
   swap: { strong: false, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
   second: { strong: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
   turbo: { strong: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
-  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' }
+  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' },
+  // Joker radar (Tim, 16.12.2026): on the board in the team's own turn, it finds one of the hidden jokers and the team takes
+  // that question at once. Only while a joker is open; one team on turn only (when all answer, everybody would get the double).
+  radar: { strong: true, name: 'puRadar', short: 'puRadarShort', desc: 'puRadarDesc', when: 'puWhenBoard' }
 };
 const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
 
 /** @param {Game} g */
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; g.radar = null; }
 // Saved games without power-ups (older versions) simply start without any.
 /** @param {any} raw saved game @param {Game} g */
 function readPowerUps(raw, g) {
@@ -40,6 +43,9 @@ function readPowerUps(raw, g) {
   // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
   const sc = raw.second;
   if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
+  // joker radar used, its question not answered yet (Dec 2026)
+  const rd = raw.radar;
+  if (rd && typeof rd.id === 'string' && typeof rd.team === 'string') g.radar = { id: rd.id, team: rd.team };
   cleanPowerUps(g);
 }
 // Power-ups of teams that no longer exist are dropped.
@@ -50,6 +56,7 @@ function cleanPowerUps(g) {
   g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
   if (g.extra && !ids.has(g.extra)) g.extra = null;
   if (g.second && !ids.has(g.second.team)) g.second = null;
+  if (g.radar && !ids.has(g.radar.team)) g.radar = null;
 }
 /** Text key of what a power-up does in the current mode (the turbo with all teams answering counts for its team only). @param {Settings} s @param {PuKind} kind */
 function puDescFor(s, kind) { return modeOf(s).puDesc[kind] || PU[kind].desc; }
@@ -111,7 +118,7 @@ function givePowerUps(st) {
     const missed = turns ? Math.max(0, turns[top.tm.id] - turns[x.tm.id]) : 0, behind = (top.s - x.s) / avg - missed;
     if (behind < (out.length ? PU_SECOND : PU_LIGHT) || puHeld(st, x.tm)) continue;
     const strong = behind >= PU_STRONG;
-    const pool = mode.puKinds.filter(k => PU[k].strong === strong);
+    const pool = mode.puKinds.filter(k => PU[k].strong === strong && (k !== 'radar' || radarPool(st).length > 0));
     const kind = pickKind(st, pool, x.tm);   // sees the first one of this round end too, so the second one differs
     g.pu[x.tm.id] = kind; out.push({ tm: x.tm, kind });
   }
@@ -133,13 +140,30 @@ function pickKind(st, pool, tm) {
   g.turbo.forEach(t => add('turbo', t)); if (g.extra) add('extra', g.extra);
   if (g.swap) add('swap', g.swap.team);
   if (g.second) add('second', g.second.team);
+  if (g.radar) add('radar', g.radar.team);
   Object.keys(g.played).forEach(id => {
     const e = g.played[id]; if (!e) return;
-    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn);
+    (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn); if (e.rd) add('radar', e.rd);
   });
   /** @param {PuKind} k */
   const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
   return c[Math.floor(Math.random() * c.length)];
+}
+// Open questions with a joker the radar may find (empty while jokers are off). Empty fields only when nothing else is left.
+/** @param {RuleState} st @returns {string[]} */
+function radarPool(st) {
+  /** @type {string[]} */ const all = [], filled = [];
+  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
+  return filled.length ? filled : all;
+}
+// No joker open any more while jokers are on: a held radar becomes a turbo. Returns the teams whose radar changed.
+/** @param {RuleState} st @returns {Team[]} */
+function radarToTurbo(st) {
+  const g = st.game;
+  if (!st.settings.jokers || radarPool(st).length) return [];
+  const out = g.teams.filter(tm => g.pu[tm.id] === 'radar');
+  out.forEach(tm => { g.pu[tm.id] = 'turbo'; });
+  return out;
 }
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
 // Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
@@ -162,6 +186,10 @@ function swapPool(st, from) {
 function puUsableAt(st, tm, kind, ui) {
   const g = st.game, mode = modeOf(st.settings), onTurn = g.turn === tm.id;
   if (!mode.puKinds.includes(kind)) return { ok: false, why: 'puWhyMode' };
+  if (kind === 'radar') {
+    if (ui.busy || !ui.board || !onTurn) return { ok: false, why: 'puWhyTurn' };
+    return radarPool(st).length ? { ok: true } : { ok: false, why: 'puWhyNoJoker' };
+  }
   if (kind === 'turbo' || kind === 'extra') {
     if (!ui.busy && ui.board && (onTurn || (kind === 'turbo' && mode.turboAnyTurn))) return { ok: true };
     return kind === 'turbo' && mode.turboAnyTurn ? { ok: false, why: 'puWhyBoard' } : { ok: false, why: 'puWhyTurn' };
@@ -175,6 +203,13 @@ function puUsableAt(st, tm, kind, ui) {
   // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
   if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
   return { ok: true };
+}
+/** Joker radar: one of the open jokers (at random), which the team takes at once. @param {RuleState} st @param {Team} tm @returns {string | null} */
+function radarFind(st, tm) {
+  const c = radarPool(st); if (!c.length) return null;
+  const id = c[Math.floor(Math.random() * c.length)];
+  st.game.radar = { id, team: tm.id };
+  return id;
 }
 /** Swap: the first question stays open and is marked as seen; the drawn one counts the first one's value.
  *  @param {RuleState} st @param {Team} tm @param {string} from @param {string} to */
@@ -194,6 +229,8 @@ function recordPowerUps(st, id, e) {
   g.seen = g.seen.filter(x => x !== id);
   if (g.second && g.second.id === id) e.sc = g.second.team;
   g.second = null;
+  if (g.radar && g.radar.id === id) e.rd = g.radar.team;
+  g.radar = null;
 }
 // Extra turn: the team that switched it on stays on turn once.
 /** @param {RuleState} st @param {Played} e */
@@ -202,10 +239,10 @@ function keepsTurn(st, e) {
   if (!st.settings.powerUps || !g.extra || g.extra !== g.turn) return false;
   g.extra = null; e.xt = true; return true;
 }
-// A mode without second chance and extra turn ("all teams answer", Tim, Dec 2026): a team still holding one (from the other mode,
-// or from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one it cannot use and
-// that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in "one team" nothing
-// changes back: swap and turbo work there too. Returns [{ tm, from, to }].
+// A mode without some kinds ("all teams answer": no swap, extra turn or joker radar; Tim, Dec 2026): a team still holding one
+// (from the other mode, or from a game of another quiz) gets the kind of the same strength instead, so it is not stuck with one
+// it cannot use and that keeps it from getting a new one. An extra turn already switched on becomes a held turbo. Back in
+// "one team" nothing changes back: second chance and turbo work there too. Returns [{ tm, from, to }].
 /** @param {Game | null | undefined} g @param {Settings} s @returns {{ tm: Team, from: PuKind, to: PuKind }[]} */
 function fitPowerUps(g, s) {
   const rep = modeOf(s).puReplace;

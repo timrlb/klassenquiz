@@ -48,7 +48,7 @@ async def main():
             if i == 2: check(errors, 'after 3 answers (round 2 not over): none yet', await pg.evaluate('__cq.game.pu') == {})
         hidden = await pg.locator('.team[data-team="%s"] .pu-badge' % t1).count() == 0
         got = await pg.evaluate('(t) => __cq.game.pu[t]', t1)
-        check(errors, 'after the 4th answer: team 1 (3 questions behind) gets a strong one', got in ('turbo', 'extra'), got)
+        check(errors, 'after the 4th answer: team 1 (3 questions behind) gets a strong one', got in ('turbo', 'extra', 'radar'), got)
         check(errors, 'badge waits for the announcement', hidden)
         # untouched: the moment builds up, the text stays long enough to read, then the coin flies to the team card
         await pg.wait_for_function("document.getElementById('puReveal').classList.contains('visible')", timeout=6000)

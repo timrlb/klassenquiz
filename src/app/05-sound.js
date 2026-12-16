@@ -54,7 +54,7 @@ const Sound = (() => {
   // Kicks and deep bass stay low: those speakers can't play them, they would only eat up the headroom.
   // tests/test_sound.py measures every sound and keeps the peaks below the limiter (a new sound needs an entry here).
   const LEVEL = {
-    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, lead: 15,
+    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, pu_radar: 15.8, pu_finale: 15.4, lead: 15,
     flip: 17.5, timeup: 14, none: 14.5, soft: 16.5, undo: 20.5, turn: 20, open: 24.5, drumroll: 19.5, tick: 27, roll: 23
   };
   const buses = {};
@@ -127,6 +127,19 @@ const Sound = (() => {
     pu_second() {
       [[0.55, 1], [0.75, 0.7], [1.03, 1], [1.24, 0.7]].forEach(([t, g]) => { kick(t, 0.05 * g); tone(150, t, 0.16, { type: 'triangle', to: 80, g: 0.12 * g, a: 0.004, lp: 1200 }); noise(t, 0.08, 0.12 * g, 'lowpass', 700); });
       [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.42 + i * 0.06, 0.35, { g: 0.05, echo: 0.12 }));
+    },
+    // Joker radar: sonar pings while the beam sweeps, then a golden sparkle when the joker is found.
+    pu_radar() {
+      [0.15, 0.6, 1.0].forEach((t, i) => { tone(1318.5, t, 0.5, { g: 0.06 - i * 0.012, echo: 0.16 }); tone(1975.5, t, 0.25, { g: 0.02 }); });
+      noise(0.1, 1.2, 0.02, 'bandpass', 1500, 3000); kick(1.4, 0.08);
+      [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, 1.4 + i * 0.05, 0.32, { type: 'triangle', g: 0.055, echo: 0.12 }));
+    },
+    // Endspurt: a rising rush while the flag goes up, then a short bright call (no victory fanfare: the game goes on).
+    pu_finale() {
+      noise(0, 1.3, 0.03, 'bandpass', 300, 5000); tone(220, 0.1, 1.25, { type: 'sawtooth', to: 880, glide: 1.15, g: 0.035, a: 1, lp: 1500, lpTo: 6000 });
+      kick(1.4, 0.06);
+      [[523.25, 659.25, 783.99], [659.25, 783.99, 1046.5]].forEach((ch, j) => ch.forEach(f => tone(f, 1.4 + j * 0.16, j ? 0.6 : 0.14, { type: 'triangle', g: 0.05, echo: j ? 0.14 : 0 })));
+      [1567.98, 2093].forEach((f, i) => tone(f, 1.6 + i * 0.07, 0.45, { g: 0.03, echo: 0.12 }));
     },
     // Swap: a swish as the arrows fly in, a whoosh while they circle, a click and a bright ping.
     pu_swap() {

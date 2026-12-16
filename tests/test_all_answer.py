@@ -21,9 +21,9 @@ async def main():
         # three teams, then the switch in the menu
         await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await wait(400)
         await pg.locator('#drawerBody .addbtn').first.click(); await wait(300); await pg.click('#drawerBack'); await wait(400)
-        # main menu: one row "Spielmodus & Joker" that tells the current mode
-        row = pg.locator('.mitem', has_text='Spielmodus & Joker')
-        check(errors, 'menu row shows mode and jokers, opens a page', await row.count() == 1 and 'Ein Team · Joker an' in await row.inner_text() and await row.locator('.chev').count() == 1, await row.inner_text())
+        # main menu: one row "Spielregeln" that tells the current mode
+        row = pg.locator('.mitem', has_text='Spielregeln')
+        check(errors, 'menu row shows mode and jokers, opens a page', await row.count() == 1 and 'Ein Team · ' in await row.inner_text() and 'Optionen an' in await row.inner_text() and await row.locator('.chev').count() == 1, await row.inner_text())
         await row.click(); await wait(400)
         cards = pg.locator('#drawerBody .mitem.mode')
         check(errors, 'two explained choices, "Ein Team ist dran" is the default', await cards.count() == 2 and await cards.nth(0).get_attribute('aria-checked') == 'true'
@@ -34,7 +34,7 @@ async def main():
         await pg.click('#drawerClose'); await wait(500)
         check(errors, 'start card names the mode', 'Alle Teams antworten' in await pg.inner_text('.startmeta'), await pg.inner_text('.startmeta'))
         await pg.locator('.startlink', has_text='Spielmodus').click(); await wait(500)
-        check(errors, 'start card link opens the mode page', await pg.inner_text('#drawerTitle') == 'Spielmodus & Joker' and await pg.locator('#drawerBody .mitem.mode').count() == 2)
+        check(errors, 'start card link opens the mode page', await pg.inner_text('#drawerTitle') == 'Spielregeln' and await pg.locator('#drawerBody .mitem.mode').count() == 2)
         await pg.click('#drawerClose'); await wait(500)
         await start_game(pg)
 
@@ -125,7 +125,7 @@ async def main():
         await pg.keyboard.press('Escape'); await wait(500)
 
         # off: back to the usual award bar
-        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Spielmodus & Joker').click(); await wait(400)
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Spielregeln').click(); await wait(400)
         await pg.locator('#drawerBody .mitem.mode').nth(0).click(); await wait(300); await pg.click('#drawerClose'); await wait(500)
         await open_answer(normal[3])
         check(errors, 'switched off: one big button for the active team, no toggles', await pg.locator('.award-hint').count() == 0 and await pg.locator('#awardBar .award-main.all').count() == 0 and await pg.locator('#awardBar .award-btn').count() == 1)

@@ -246,7 +246,8 @@ function commitAnswer(id, alloc) {
   return r;
 }
 // The events on screen. Timing as before Etappe 4: points fly at once, the messages start after 1.3 s (0.2 s without points)
-// one after the other (new leader 2.6 s, extra turn 2.6 s, then the power-ups); the award ceremony after 2 s or the
+// one after the other (new leader 2.6 s, extra turn 2.6 s, a joker radar turned turbo 3.2 s, then the Endspurt and the power-ups);
+// the award ceremony after 2 s or the
 // "decided" message after 2.6 s run beside them.
 function showAnswer(id, alloc, r, from) {
   const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [], moved = deltas.length > 0;
@@ -258,10 +259,13 @@ function showAnswer(id, alloc, r, from) {
   else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
   showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
   const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
+  const fin = answerEvent(r, 'finale'), gone = answerEvent(r, 'radarGone');
   Flow.chain('answer', moved ? 1300 : 200, [
     () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
     () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
-    () => { if (pu) announcePowerUps(pu.gifts); return 0; }
+    () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('turn'); return 3200; },
+    // the Endspurt first, then the new power-ups (both use the full-screen scene, one after the other)
+    () => { const go = () => { if (pu) announcePowerUps(pu.gifts); }; if (fin) showFinale(fin.n, go); else go(); return 0; }
   ]);
   if (answerEvent(r, 'finished')) Flow.after('answer', moved ? 2000 : 600, showResults);
   else if (decided) Flow.after('answer', moved ? 2600 : 900, () => showDecided(decided.tm));

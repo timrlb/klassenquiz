@@ -92,6 +92,28 @@
 .pu-emb.idle .g-a2{animation:g-a2 1.6s ease-in-out infinite}
 @keyframes g-a1{0%,100%{transform:none}50%{transform:translateX(2.5px)}}
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
+/* Joker radar: the scope grows, its beam sweeps fast and slows down while sonar pings go out and blips light up, then the
+   joker star pops up in the middle */
+.pk-radar .p1{animation:rd-in .5s var(--spring) .05s both}
+.pur-part .g-scan,.pur-flyer .g-scan{transform-box:view-box;transform-origin:12px 12px}
+.pk-radar .p1 .g-scan{animation:rd-sweep 1.35s cubic-bezier(.2,.6,.35,1) .1s both,rd-idle 2.2s linear 1.45s infinite}
+@keyframes rd-in{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes rd-sweep{from{transform:rotate(-1080deg)}to{transform:rotate(0)}}
+@keyframes rd-idle{to{transform:rotate(360deg)}}
+.pk-radar .p2{animation:pur-pop .55s var(--spring) 1.2s both,pu-float 2.4s ease-in-out 2s infinite}
+.pur-ping{inset:4%;border-radius:50%;border:4px solid rgba(255,255,255,.7);opacity:0;animation:fx-ring 1.2s ease-out var(--d) both}
+.fx-blip{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px var(--k1);opacity:0;animation:fx-blip 1.1s ease-out var(--d) both}
+@keyframes fx-blip{0%{opacity:0;transform:scale(.2)}15%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}
+.pu-emb.idle .g-scan{animation:rd-idle 2.2s linear infinite}
+/* Endspurt: the pole shoots up, the chequered flag unfurls from it and keeps waving; speed streaks run across */
+.pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
+@keyframes fn-pole{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
+.pur-part .g-flag,.pu-emb .g-flag,.pur-flyer .g-flag{transform-box:view-box;transform-origin:6px 8px}
+.pk-finale .p2 .g-flag{animation:fn-unfurl .7s var(--spring) .55s both,fn-wave .9s ease-in-out 1.4s infinite}
+@keyframes fn-unfurl{0%{opacity:0;transform:scaleX(0) skewY(20deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes fn-wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.94)}}
+.pu-emb.idle .g-flag{animation:fn-wave .9s ease-in-out infinite}
+.pk-finale .pur-fx{transform:scaleX(-1)}
 /* the flight to the team */
 .pur-flyer{position:fixed;z-index:var(--z-fx);pointer-events:none}
 .pur-flyer svg{display:block;width:100%;height:100%;fill:#fff;overflow:visible;filter:drop-shadow(0 0 3px var(--k2)) drop-shadow(0 0 12px var(--k1)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}

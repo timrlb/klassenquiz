@@ -5,7 +5,7 @@
 
 type Lang = 'de' | 'en' | 'fr' | 'es';
 type ItemType = 'open' | 'mc' | 'tf';
-type PuKind = 'swap' | 'second' | 'turbo' | 'extra';
+type PuKind = 'swap' | 'second' | 'turbo' | 'extra' | 'radar';
 type ModeId = 'one' | 'all';
 
 interface McOption { t: string; ok: boolean }
@@ -34,6 +34,8 @@ interface Played {
   sw?: string;                          // swapped-in question: the question swapped away
   sc?: string;                          // team that used a second chance on it
   xt?: true;                            // an extra turn was used after it
+  rd?: string;                          // team that found it with the joker radar
+  fn?: true;                            // played in the Endspurt: counts double
 }
 interface Swap { from: string; to: string; base: number; team: string | null }
 /** Saved as game:<quizId>. Team total = adjust + sum of alloc (the turbo is already inside alloc). */
@@ -45,10 +47,11 @@ interface Game {
   seen: string[];                       // swapped away, open and known
   swap: Swap | null;                    // swapped-in question until the next answer
   second: { id: string; team: string } | null;   // second chance until the next answer
+  radar: { id: string; team: string } | null;    // question found by the joker radar until the next answer
   started: boolean; turnSet?: boolean; turn: string | null;
   finishedShown: boolean; decidedShown: boolean; ended: boolean;
 }
-interface Settings { sound: boolean; timer: number; jokers: boolean; allAnswer: boolean; powerUps: boolean }
+interface Settings { sound: boolean; timer: number; jokers: boolean; allAnswer: boolean; powerUps: boolean; finale: boolean }
 /** Saved as meta. */
 interface Meta extends Settings { order: string[]; activeId: string | null; seed: number }
 
@@ -72,6 +75,8 @@ type AnswerEvent =
   | { type: 'lead'; tm: Team }
   | { type: 'extra'; tm: Team }
   | { type: 'powerUps'; gifts: { tm: Team; kind: PuKind }[] }
+  | { type: 'finale'; n: number }
+  | { type: 'radarGone'; teams: Team[] }
   | { type: 'finished' }
   | { type: 'decided'; tm: Team };
 interface AnswerResult { prev: Played | null; keepTurn: boolean; leader: string | null; events: AnswerEvent[] }

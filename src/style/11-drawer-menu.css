@@ -100,6 +100,9 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
 .pu-x{display:inline-block;padding:1px 7px;border-radius:99px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);font-weight:900;font-size:12px}
+.pu-x.fin{background:linear-gradient(120deg,var(--g3),var(--g2));color:#fff}
+.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px}
+.mitem.pu>.pu-emb.pu-ico svg{width:70%;height:70%}
 .pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .pu-grad .ico{width:100%;height:100%}
 /* The four power-ups under their switch: explained, for reading only */

@@ -81,6 +81,7 @@ async function boot() {
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
   settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;
+  settings.finale = typeof meta.finale === 'boolean' ? meta.finale : true;   // Endspurt (Dec 2026): on unless switched off
   (Array.isArray(meta.order) ? meta.order : []).forEach(id => {
     if (quizzes[id]) return;
     const q = sanitizeQuiz(all['quiz:' + id]);
