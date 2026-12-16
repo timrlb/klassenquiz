@@ -145,7 +145,7 @@ function runClock(delay) {
     c.left = Math.max(0, from - Math.max(0, now - t0));
     drawClock();
     if (!heard && c.left <= 6000 && c.left > 0) { heard = true; Sound.countdown(c.left, t0 - now); }
-    if (c.left <= 0) { c.over = true; drawClock(); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; return; }
+    if (c.left <= 0) { c.over = true; drawClock(); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; renderCardState(); return; }
     timerRAF = requestAnimationFrame(step);
   };
   timerRAF = requestAnimationFrame(step);

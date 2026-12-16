@@ -74,12 +74,8 @@ function tapOptionAt(st, id, i) {
   const p = passState(st, id); p.struck.push(i); p.miss = true;
   return { right: false, end: !canPassAt(st, id) && !secondLeftAt(st, id), team };
 }
-/** Is "Keine Antwort" offered? Only with more than two options (Tim, 16.12.2026: with true/false every team guesses rather
- *  than give up). @param {RuleState} st @param {string} id */
-function canNoAnswerAt(st, id) {
-  const p = passOf(st, id);
-  return tapsOptionsAt(st, id) && !(p && p.miss) && optionsOk(/** @type {Cell} */ (st.index.get(id)).item).length > 2;
-}
+/** Can the team holding a question with options give up ("Keine Antwort")? The button shows once the time is up. @param {RuleState} st @param {string} id */
+function canNoAnswerAt(st, id) { const p = passOf(st, id); return tapsOptionsAt(st, id) && !(p && p.miss); }
 /** "Keine Antwort": the team holding a question with options gives no answer. Nothing is struck, but it may not tap any
  *  more; like a wrong tap it can be passed on (or a second chance used), otherwise it ends without points.
  *  @param {RuleState} st @param {string} id @returns {{ end: boolean, team: string | null } | null} */

@@ -42,7 +42,7 @@ async def main():
         await open_tile(pg, tile(mc))
         check(errors, 'options are buttons that can be tapped', await pg.locator('#questionOpts.taps button.qopt:not([disabled])').count() == 4)
         check(errors, 'no "Weitergeben" before an answer', await pg.locator('#passBtn.hidden').count() == 1)
-        check(errors, 'tapping first: no "Antwort zeigen" yet, a quiet "Keine Antwort" instead', await pg.locator('#revealBtn.hidden').count() == 1 and await pg.locator('#noAnsBtn:not(.hidden)').count() == 1)
+        check(errors, 'tapping first: no "Antwort zeigen" yet, "Keine Antwort" only after the time', await pg.locator('#revealBtn.hidden').count() == 1 and await pg.locator('#noAnsBtn.hidden').count() == 1)
         check(errors, 'card frame in the colour of the team on turn', await frame() == '#f25c54', await frame())
         await pg.keyboard.press('a')
         check(errors, 'key A taps option A: wrong, struck, team cannot tap again', await pg.evaluate('__cq.game.pass && __cq.game.pass.struck.join()') == '0'
@@ -90,7 +90,10 @@ async def main():
 
         # --- true/false: one wrong tap ends it with no points
         await open_tile(pg, tile(tf))
-        check(errors, 'true/false: no "Keine Antwort" (teams guess)', await pg.locator('#noAnsBtn.hidden').count() == 1)
+        check(errors, '"Keine Antwort" not before the time is up', await pg.locator('#noAnsBtn.hidden').count() == 1)
+        await pg.wait_for_selector('#qclock.c-over', timeout=40000); await idle(pg)
+        check(errors, 'time up: "Keine Antwort" appears, the options can still be tapped', await pg.locator('#noAnsBtn:not(.hidden)').count() == 1
+              and await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 2)
         await pg.keyboard.press('a')   # "wahr" is wrong
         await pg.wait_for_function('document.querySelector("#qcard").classList.contains("flipped")'); await idle(pg)
         check(errors, 'true/false: wrong tap turns the card with "Keine Punkte"', 'Keine Punkte' in await pg.inner_text('#awardBar'))
@@ -148,6 +151,7 @@ async def main():
         await pg.keyboard.press('Enter'); await idle(pg)
 
         # --- "Keine Antwort": nothing struck, the question can go on; undo takes it back
+        await pg.evaluate('__cq.settings.timer = 0')   # without a countdown "Keine Antwort" is there from the start
         na = await pg.evaluate('(() => { const it = __cq.quiz.categories[4].items[0]; it.type = "mc"; it.opts = [{t:"X",ok:true},{t:"Y",ok:false},{t:"Z",ok:false}]; __cq.render(); return it.id; })()')
         await open_tile(pg, tile(na))
         await pg.click('#noAnsBtn')
@@ -158,6 +162,7 @@ async def main():
         await pg.keyboard.press('z'); await idle(pg)
         check(errors, 'undo: options tappable again', await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 3 and await pg.locator('#noAnsBtn:not(.hidden)').count() == 1)
         await pg.keyboard.press('Escape'); await idle(pg)
+        await pg.evaluate('__cq.settings.timer = 30')
 
         # --- "all teams answer": options stay plain, no passing
         await pg.evaluate('__cq.settings.allAnswer = true')

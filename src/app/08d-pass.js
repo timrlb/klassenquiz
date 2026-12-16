@@ -22,7 +22,10 @@ function renderCardState() {
   // answer is tapped; "Weitergeben" and "Antwort zeigen" come after a wrong tap or no answer.
   const p = passOf(st, id), tapping = !seen && tapsOptionsAt(st, id) && !(p && p.miss);
   $('passBtn').classList.toggle('hidden', !can);
-  $('noAnsBtn').classList.toggle('hidden', !tapping || passRolling || !canNoAnswerAt(st, id));
+  // "Keine Antwort" only once the time is up (Tim, 16.12.2026: a team that answers too slowly; before that every team
+  // guesses rather than give up); without a countdown from the start.
+  const timeUp = !settings.timer || !!(clock && clock.over);
+  $('noAnsBtn').classList.toggle('hidden', !tapping || passRolling || !timeUp || !canNoAnswerAt(st, id));
   $('revealBtn').classList.toggle('hidden', tapping);
   $('revealBtn').disabled = passRolling;
   renderAwards();
