@@ -43,7 +43,8 @@
     },
     {
      "q": "What does Fatou do when the youngest child of the Derawal family starts choking?",
-     "a": "She saves the child from choking on a marble. Despite this, the family later dismisses her."
+     "a": "She saves the child from choking on a marble.",
+     "ex": "Despite this, the family later dismisses her."
     },
     {
      "q": "How does Akunna’s supposed uncle betray her expectations, and how does she respond? Name the incident and its immediate consequence.",
@@ -114,7 +115,8 @@
    "items": [
     {
      "q": "In Sefi Atta’s “Green”, what does the colour in the title refer to in the context of immigration?",
-     "a": "A green card: the U.S. permanent-residence document that the narrator’s Nigerian parents are seeking. The colour green also has other associations in the story."
+     "a": "A green card: the U.S. permanent-residence document that the narrator’s Nigerian parents are seeking.",
+     "ex": "The colour green also has other associations in the story."
     },
     {
      "q": "The badminton shuttlecock is repeatedly hit back and forth behind the embassy wall. What might this suggest about Fatou’s situation?",
@@ -147,7 +149,8 @@
     },
     {
      "q": "Which brief heptapod message is perceived as a possible threat, and why is that interpretation misleading?",
-     "a": "The message is interpreted as “Offer weapon” or “Use weapon”. The word translated as “weapon” is ambiguous and may mean “tool” or “gift”. The heptapods offer their language, which changes humans’ perception of time."
+     "a": "The message is interpreted as “Offer weapon” or “Use weapon”. The word translated as “weapon” is ambiguous and may mean “tool” or “gift”.",
+     "ex": "The heptapods offer their language, which changes humans’ perception of time."
     },
     {
      "q": "How do “Arrival” and “The Embassy of Cambodia” both conceal crucial information despite showing apparently ordinary events? Give one example from each.",

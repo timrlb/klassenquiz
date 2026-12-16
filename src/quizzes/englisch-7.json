@@ -66,11 +66,13 @@
     },
     {
      "q": "Find and correct the TWO mistakes:\n“The dishes is wash after dinner.”",
-     "a": "The dishes are washed after dinner.\n(dishes = plural → are; the passive needs the past participle → washed)"
+     "a": "The dishes are washed after dinner.",
+     "ex": "dishes = plural → are; the passive needs the past participle → washed"
     },
     {
      "q": "Make it passive:\n“They don't usually give homework on Fridays.”",
-     "a": "Homework isn't usually given on Fridays.\n(also: is not usually given)\nTraps: homework has no plural → is; give → given; “usually” comes after isn't; no “by them”."
+     "a": "Homework isn't usually given on Fridays.\n(also: is not usually given)",
+     "ex": "Traps: homework has no plural → is; give → given; “usually” comes after isn't; no “by them”."
     }
    ]
   },
@@ -79,7 +81,8 @@
    "items": [
     {
      "q": "Give the past participle:\nwrite → ?\nbuild → ?",
-     "a": "written\nbuilt\n(write – wrote – written, build – built – built)"
+     "a": "written\nbuilt",
+     "ex": "write – wrote – written, build – built – built"
     },
     {
      "q": "The Harry Potter books ___ by J. K. Rowling.",
@@ -129,11 +132,13 @@
     },
     {
      "q": "Ask a question in the simple past passive:\n(when / the Eiffel Tower / build)",
-     "a": "When was the Eiffel Tower built?\n(It was built from 1887 to 1889.)"
+     "a": "When was the Eiffel Tower built?",
+     "ex": "It was built from 1887 to 1889."
     },
     {
      "q": "Make it passive – but keep the meaning!\n“Nobody invited Tom to the party.”",
-     "a": "Tom wasn't invited to the party.\n(also: was not invited)\nnobody → not, and no by-agent. “Tom was invited by nobody” sounds very strange."
+     "a": "Tom wasn't invited to the party.\n(also: was not invited)",
+     "ex": "nobody → not, and no by-agent. “Tom was invited by nobody” sounds very strange."
     }
    ]
   },
@@ -194,11 +199,13 @@
     },
     {
      "q": "Make both sentences passive. Use a by-agent only if it is important!\n(a) Leonardo da Vinci painted the Mona Lisa.\n(b) Somebody painted our classroom last summer.",
-     "a": "(a) The Mona Lisa was painted by Leonardo da Vinci.\n(b) Our classroom was painted last summer.\n(“by somebody” gives no information.)"
+     "a": "(a) The Mona Lisa was painted by Leonardo da Vinci.\n(b) Our classroom was painted last summer.",
+     "ex": "“by somebody” gives no information."
     },
     {
      "q": "Make it passive:\n“She saw us.”",
-     "a": "We were seen by her.\nTraps: us → we, she → her, we → were, see – saw – seen.\nNOT: “Us were seen by she.”"
+     "a": "We were seen by her.",
+     "ex": "Traps: us → we, she → her, we → were, see – saw – seen.\nNOT: “Us were seen by she.”"
     }
    ]
   },
@@ -257,11 +264,13 @@
     },
     {
      "q": "Make one sentence with a relative clause:\n“This is the boy. He won the race.”",
-     "a": "This is the boy who won the race.\n(also: that)\nNOT: “… the boy who he won …” – “who” replaces “he”."
+     "a": "This is the boy who won the race.\n(also: that)",
+     "ex": "NOT: “… the boy who he won …” – “who” replaces “he”."
     },
     {
      "q": "Make one sentence:\n“The woman is my aunt. You met her at the party.”",
-     "a": "The woman (who/that) you met at the party is my aunt.\nTraps: the relative clause goes in the middle, and “her” disappears."
+     "a": "The woman (who/that) you met at the party is my aunt.",
+     "ex": "Traps: the relative clause goes in the middle, and “her” disappears."
     }
    ]
   },
@@ -326,7 +335,8 @@
     },
     {
      "q": "Make ONE sentence with a contact clause:\n“This is the girl. I told you about her.”",
-     "a": "This is the girl I told you about.\nTraps: “about” stays at the end, “her” disappears.\n(With who/that it's correct, too – but then it's not a contact clause.)"
+     "a": "This is the girl I told you about.",
+     "ex": "Traps: “about” stays at the end, “her” disappears.\nWith who/that it's correct, too – but then it's not a contact clause."
     }
    ]
   },
@@ -387,11 +397,13 @@
     },
     {
      "q": "Make one sentence with “which” and a passive:\n“Tea is a drink. People drink it all over the world.”",
-     "a": "Tea is a drink which is drunk all over the world.\n(also: that is drunk)\ndrink – drank – drunk; no “by people”."
+     "a": "Tea is a drink which is drunk all over the world.\n(also: that is drunk)",
+     "ex": "drink – drank – drunk; no “by people”."
     },
     {
      "q": "Find and correct THREE mistakes:\n“The house who was build by my grandpa are very old.”",
-     "a": "The house which was built by my grandpa is very old.\n(who → which/that, build → built, are → is)"
+     "a": "The house which was built by my grandpa is very old.",
+     "ex": "who → which/that, build → built, are → is"
     }
    ]
   }

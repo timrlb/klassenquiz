@@ -70,7 +70,8 @@
     },
     {
      "q": "Steigere die Adjektive „gut“ und „viel“.",
-     "a": "gut – besser – am besten\nviel – mehr – am meisten\n(Positiv – Komparativ – Superlativ; beide sind unregelmäßig.)"
+     "a": "gut – besser – am besten\nviel – mehr – am meisten",
+     "ex": "Positiv – Komparativ – Superlativ; beide sind unregelmäßig."
     }
    ]
   },
@@ -131,7 +132,8 @@
     },
     {
      "q": "Mache die Umstellprobe: Aus wie vielen Satzgliedern besteht der Satz?\n„Am Montag schreibt die 6b einen Test.“",
-     "a": "Aus vier: Am Montag | schreibt | die 6b | einen Test.\nZum Beispiel: Die 6b schreibt am Montag einen Test."
+     "a": "Aus vier: Am Montag | schreibt | die 6b | einen Test.",
+     "ex": "Zum Beispiel: Die 6b schreibt am Montag einen Test."
     },
     {
      "q": "Bestimme alle Satzglieder:\n„Nach der Schule schenkt Mia ihrer Oma einen Blumenstrauß.“",
@@ -173,7 +175,8 @@
     },
     {
      "q": "Setze ins Perfekt:\n„Er läuft zur Schule.“",
-     "a": "Er ist zur Schule gelaufen.\nBei Bewegung von einem Ort zum anderen bildet man das Perfekt mit „sein“."
+     "a": "Er ist zur Schule gelaufen.",
+     "ex": "Bei Bewegung von einem Ort zum anderen bildet man das Perfekt mit „sein“."
     },
     {
      "q": "Welche Form ist das Plusquamperfekt von „ich esse“?",
@@ -261,11 +264,13 @@
     },
     {
      "q": "Verbinde die beiden Sätze mit „obwohl“:\n„Es ist kalt. Wir gehen baden.“",
-     "a": "Obwohl es kalt ist, gehen wir baden.\n(auch: Wir gehen baden, obwohl es kalt ist.)\nIm Nebensatz rückt das Verb ans Ende."
+     "a": "Obwohl es kalt ist, gehen wir baden.\n(auch: Wir gehen baden, obwohl es kalt ist.)",
+     "ex": "Im Nebensatz rückt das Verb ans Ende."
     },
     {
      "q": "Verbinde die Sätze mit einem Relativsatz:\n„Das ist der Hund. Er hat meinen Schuh geklaut.“",
-     "a": "Das ist der Hund, der meinen Schuh geklaut hat.\nDas Relativpronomen „der“ ersetzt „er“, das gebeugte Verb rückt ans Ende, und vor dem Relativsatz steht ein Komma."
+     "a": "Das ist der Hund, der meinen Schuh geklaut hat.",
+     "ex": "Das Relativpronomen „der“ ersetzt „er“, das gebeugte Verb rückt ans Ende, und vor dem Relativsatz steht ein Komma."
     }
    ]
   },
@@ -326,11 +331,13 @@
     },
     {
      "q": "Setze die fehlenden Kommata:\n„Lisa die neben mir sitzt hat heute Geburtstag.“",
-     "a": "Lisa, die neben mir sitzt, hat heute Geburtstag.\nEin eingeschobener Relativsatz wird vorne und hinten durch Kommata abgetrennt."
+     "a": "Lisa, die neben mir sitzt, hat heute Geburtstag.",
+     "ex": "Ein eingeschobener Relativsatz wird vorne und hinten durch Kommata abgetrennt."
     },
     {
      "q": "Setze die drei fehlenden Kommata:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“",
-     "a": "Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.\n(Nebensatz · Aufzählung · vor „aber“)"
+     "a": "Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.",
+     "ex": "Nebensatz · Aufzählung · vor „aber“"
     }
    ]
   },
@@ -383,7 +390,8 @@
     },
     {
      "q": "Setze „das“ oder „dass“ ein:\n„___ Pferd, ___ dort steht, gehört meiner Tante. Ich wusste nicht, ___ sie ein Pferd hat.“",
-     "a": "Das Pferd, das dort steht, gehört meiner Tante. Ich wusste nicht, dass sie ein Pferd hat.\n(Artikel · Relativpronomen · Konjunktion)"
+     "a": "Das Pferd, das dort steht, gehört meiner Tante. Ich wusste nicht, dass sie ein Pferd hat.",
+     "ex": "Artikel · Relativpronomen · Konjunktion"
     },
     {
      "q": "Bestimme die Wortarten von „dass“ und „das“ und begründe:\n„Ich hoffe, dass das Wetter hält.“",

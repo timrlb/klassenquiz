@@ -66,11 +66,13 @@
     },
     {
      "q": "Completa con ser o estar:\n«La fiesta ___ en casa de Ana. Todos ___ muy contentos.»",
-     "a": "La fiesta es en casa de Ana. Todos están muy contentos.\nOrt einer Veranstaltung → ser; Gefühl / Zustand → estar."
+     "a": "La fiesta es en casa de Ana. Todos están muy contentos.",
+     "ex": "Ort einer Veranstaltung → ser; Gefühl / Zustand → estar."
     },
     {
      "q": "Explica la diferencia:\n«Pablo es aburrido.» – «Pablo está aburrido.»",
-     "a": "Pablo es aburrido = Pablo ist langweilig (Eigenschaft).\nPablo está aburrido = Pablo langweilt sich (Zustand im Moment).\nEbenso: ser listo (klug) – estar listo (fertig)."
+     "a": "Pablo es aburrido = Pablo ist langweilig (Eigenschaft).\nPablo está aburrido = Pablo langweilt sich (Zustand im Moment).",
+     "ex": "Ebenso: ser listo (klug) – estar listo (fertig)."
     }
    ]
   },
@@ -131,11 +133,13 @@
     },
     {
      "q": "Pon el texto en pasado (indefinido o imperfecto):\n«Hace sol y los niños juegan en la playa. De repente empieza a llover.»",
-     "a": "Hacía sol y los niños jugaban en la playa. De repente empezó a llover.\nBeschreibung / Hintergrund → imperfecto; plötzliches Ereignis (de repente) → indefinido."
+     "a": "Hacía sol y los niños jugaban en la playa. De repente empezó a llover.",
+     "ex": "Beschreibung / Hintergrund → imperfecto; plötzliches Ereignis (de repente) → indefinido."
     },
     {
      "q": "Conjuga en el indefinido (yo / él):\ntener · hacer · poder",
-     "a": "tener: tuve / tuvo\nhacer: hice / hizo\npoder: pude / pudo\n(unregelmäßig und ohne Akzent)"
+     "a": "tener: tuve / tuvo\nhacer: hice / hizo\npoder: pude / pudo",
+     "ex": "unregelmäßig und ohne Akzent"
     }
    ]
   },
@@ -196,11 +200,13 @@
     },
     {
      "q": "Completa con el pretérito perfecto:\n«¿(tú, ver) ___ la nueva película? – No, todavía no la (yo, ver) ___.»",
-     "a": "¿Has visto la nueva película? – No, todavía no la he visto.\nver → visto (unregelmäßig); das Pronomen «la» steht vor haber."
+     "a": "¿Has visto la nueva película? – No, todavía no la he visto.",
+     "ex": "ver → visto (unregelmäßig); das Pronomen «la» steht vor haber."
     },
     {
      "q": "¿Indefinido o pretérito perfecto? Completa:\n«El año pasado (nosotros, ir) ___ a Sevilla. Este año (nosotros, ir) ___ a Valencia.»",
-     "a": "El año pasado fuimos a Sevilla. Este año hemos ido a Valencia.\nAbgeschlossener Zeitraum (el año pasado) → indefinido; Zeitraum, der noch andauert (este año) → pretérito perfecto."
+     "a": "El año pasado fuimos a Sevilla. Este año hemos ido a Valencia.",
+     "ex": "Abgeschlossener Zeitraum (el año pasado) → indefinido; Zeitraum, der noch andauert (este año) → pretérito perfecto."
     }
    ]
   },
@@ -261,11 +267,13 @@
     },
     {
      "q": "Sustituye «las fotos» y «a Marta» por pronombres:\n«Doy las fotos a Marta.»",
-     "a": "Se las doy.\nVor lo, la, los, las wird le / les zu se."
+     "a": "Se las doy.",
+     "ex": "Vor lo, la, los, las wird le / les zu se."
     },
     {
      "q": "Sustituye «el regalo» por un pronombre. Escribe las dos posibilidades:\n«Voy a comprar el regalo mañana.»",
-     "a": "Lo voy a comprar mañana.\nVoy a comprarlo mañana.\nMit Infinitiv: vor dem konjugierten Verb oder an den Infinitiv angehängt."
+     "a": "Lo voy a comprar mañana.\nVoy a comprarlo mañana.",
+     "ex": "Mit Infinitiv: vor dem konjugierten Verb oder an den Infinitiv angehängt."
     }
    ]
   },
@@ -326,11 +334,13 @@
     },
     {
      "q": "Forma el imperativo (vosotros):\nescuchar · abrir · sentarse",
-     "a": "¡Escuchad! · ¡Abrid! · ¡Sentaos!\nBei reflexiven Verben fällt das -d weg: sentad + os → sentaos."
+     "a": "¡Escuchad! · ¡Abrid! · ¡Sentaos!",
+     "ex": "Bei reflexiven Verben fällt das -d weg: sentad + os → sentaos."
     },
     {
      "q": "Pon la frase en negativo:\n«¡Dímelo!»",
-     "a": "¡No me lo digas!\nVerneint: Pronomen vor das Verb, Verb im subjuntivo (decir → digas)."
+     "a": "¡No me lo digas!",
+     "ex": "Verneint: Pronomen vor das Verb, Verb im subjuntivo (decir → digas)."
     }
    ]
   },
@@ -391,11 +401,13 @@
     },
     {
      "q": "¿Por o para? Completa:\n«Gracias ___ tu ayuda. Estudio mucho ___ aprobar el examen.»",
-     "a": "Gracias por tu ayuda. Estudio mucho para aprobar el examen.\npor = Grund / Dank; para = Ziel / Zweck."
+     "a": "Gracias por tu ayuda. Estudio mucho para aprobar el examen.",
+     "ex": "por = Grund / Dank; para = Ziel / Zweck."
     },
     {
      "q": "Corrige los tres errores:\n«Mi hermano es en el jardín. A él le gusta los perros. Ayer él juega al fútbol.»",
-     "a": "Mi hermano está en el jardín. A él le gustan los perros. Ayer él jugó al fútbol.\n(Ort → estar · Plural → gustan · ayer → indefinido)"
+     "a": "Mi hermano está en el jardín. A él le gustan los perros. Ayer él jugó al fútbol.",
+     "ex": "Ort → estar · Plural → gustan · ayer → indefinido"
     }
    ]
   }

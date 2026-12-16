@@ -19,6 +19,8 @@ async def main():
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(500)
+        seed = await pg.evaluate('(() => { const it = __cq.quiz.categories[2].items[2]; return [__cq.quiz.topic, it.a, it.ex]; })()')
+        check(errors, 'sample quiz on a new device: solution and explanation apart', seed[1] == 'Er ist zur Schule gelaufen.' and seed[2].startswith('Bei Bewegung'), seed)
         await pg.evaluate(SETUP); await start_game(pg)
         n = await pg.evaluate('__cq.quiz.categories.length')
         tiles = pg.locator('#board .tile')

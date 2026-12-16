@@ -66,11 +66,13 @@
     },
     {
      "q": "Donne le participe passé :\nfaire · voir · mettre · venir",
-     "a": "fait · vu · mis · venu\n(venir bildet das passé composé mit être: je suis venu(e).)"
+     "a": "fait · vu · mis · venu",
+     "ex": "venir bildet das passé composé mit être: je suis venu(e)."
     },
     {
      "q": "Mets au passé composé :\n« Les filles se lèvent tôt et elles partent à 8 heures. »",
-     "a": "Les filles se sont levées tôt et elles sont parties à 8 heures.\nReflexive Verben und partir → être; Angleichung: -es (feminin Plural)."
+     "a": "Les filles se sont levées tôt et elles sont parties à 8 heures.",
+     "ex": "Reflexive Verben und partir → être; Angleichung: -es (feminin Plural)."
     }
    ]
   },
@@ -135,7 +137,8 @@
     },
     {
      "q": "Imparfait ou passé composé ? Mets le texte au passé :\n« Il fait beau. Nous sommes dans le parc. Tout à coup, il commence à pleuvoir. »",
-     "a": "Il faisait beau. Nous étions dans le parc. Tout à coup, il a commencé à pleuvoir.\nBeschreibung → imparfait; plötzliches Ereignis (tout à coup) → passé composé."
+     "a": "Il faisait beau. Nous étions dans le parc. Tout à coup, il a commencé à pleuvoir.",
+     "ex": "Beschreibung → imparfait; plötzliches Ereignis (tout à coup) → passé composé."
     }
    ]
   },
@@ -196,11 +199,13 @@
     },
     {
      "q": "Remplace par y ou en :\n(a) Tu vas à la piscine ? – Oui, j'___ vais.\n(b) Tu veux du gâteau ? – Oui, j'___ veux.",
-     "a": "(a) j'y vais – y ersetzt eine Ortsangabe mit à.\n(b) j'en veux – en ersetzt du / de la / des + Nomen."
+     "a": "(a) j'y vais\n(b) j'en veux",
+     "ex": "y ersetzt eine Ortsangabe mit à.\nen ersetzt du / de la / des + Nomen."
     },
     {
      "q": "Réponds avec deux pronoms :\n« Tu donnes le livre à Paul ? » – « Oui, … »",
-     "a": "Oui, je le lui donne.\nReihenfolge: le / la / les vor lui / leur."
+     "a": "Oui, je le lui donne.",
+     "ex": "Reihenfolge: le / la / les vor lui / leur."
     }
    ]
   },
@@ -261,11 +266,13 @@
     },
     {
      "q": "Mets à la forme négative avec « ne … jamais » :\n« Elle est allée à Londres. »",
-     "a": "Elle n'est jamais allée à Londres.\nIm passé composé umschließt die Verneinung das Hilfsverb."
+     "a": "Elle n'est jamais allée à Londres.",
+     "ex": "Im passé composé umschließt die Verneinung das Hilfsverb."
     },
     {
      "q": "Corrige les deux erreurs :\n« Je n'ai pas des frères et je mange jamais de poisson. »",
-     "a": "Je n'ai pas de frères et je ne mange jamais de poisson.\n(pas des → pas de · vor « mange » fehlt ne)"
+     "a": "Je n'ai pas de frères et je ne mange jamais de poisson.",
+     "ex": "pas des → pas de · vor « mange » fehlt ne"
     }
    ]
   },
@@ -326,11 +333,13 @@
     },
     {
      "q": "Complète avec l'article :\n« Au petit-déjeuner, je mange ___ pain avec ___ confiture et je bois ___ jus d'orange. »",
-     "a": "du pain · de la confiture · du jus d'orange\nTeilungsartikel: du (m.), de la (f.), de l' (vor Vokal)."
+     "a": "du pain · de la confiture · du jus d'orange",
+     "ex": "Teilungsartikel: du (m.), de la (f.), de l' (vor Vokal)."
     },
     {
      "q": "Explique la différence :\n« J'aime le chocolat. » – « Je mange du chocolat. »",
-     "a": "aimer (Vorliebe, allgemein) → bestimmter Artikel: le chocolat.\nmanger (eine unbestimmte Menge) → Teilungsartikel: du chocolat.\nEbenso: adorer, détester, préférer + le / la / les."
+     "a": "aimer (Vorliebe, allgemein) → bestimmter Artikel: le chocolat.\nmanger (eine unbestimmte Menge) → Teilungsartikel: du chocolat.",
+     "ex": "Ebenso: adorer, détester, préférer + le / la / les."
     }
    ]
   },
@@ -391,11 +400,13 @@
     },
     {
      "q": "Complète avec beau, nouveau et vieux :\n« un ___ appartement · une ___ maison · un ___ homme »",
-     "a": "un bel appartement · une nouvelle maison · un vieil homme\nVor Vokal oder stummem h im Maskulin: bel, nouvel, vieil."
+     "a": "un bel appartement · une nouvelle maison · un vieil homme",
+     "ex": "Vor Vokal oder stummem h im Maskulin: bel, nouvel, vieil."
     },
     {
      "q": "Relie les phrases avec qui, que ou où :\n« C'est la ville. J'ai passé mes vacances dans cette ville. »",
-     "a": "C'est la ville où j'ai passé mes vacances.\noù steht für eine Orts- (oder Zeit-)angabe."
+     "a": "C'est la ville où j'ai passé mes vacances.",
+     "ex": "où steht für eine Orts- (oder Zeit-)angabe."
     }
    ]
   }
