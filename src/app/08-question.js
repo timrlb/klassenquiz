@@ -25,9 +25,11 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = cardValue(id);
   const card = $('qcard'); card.classList.remove('flipped', 'shake'); card.setAttribute('style', sliceVars(c, quiz.categories.length));
   $('questionCategory').textContent = catLabel(c); $('answerCategory').textContent = catLabel(c);
-  const valText = tng('pointsN', val);
-  $('questionValue').textContent = valText; $('answerValue').textContent = valText;
-  $('jokerNotice').textContent = '★ ' + tg('jokerX2'); $('jokerNotice').classList.toggle('hidden', !joker);
+  // A joker shows its doubled value in gold with a star (Tim, 15.12.2026: instead of the pill "Doppelte Punkte").
+  ['questionValue', 'answerValue'].forEach(k => {
+    const el = $(k); el.textContent = tng('pointsN', val); el.classList.toggle('joker', joker); el.title = joker ? tg('jokerX2') : '';
+    if (joker) el.prepend(icon('star', 'qstar'));
+  });
   renderTurnNotice();
   const qt = $('questionText'), hasQ = !!item.q.trim();
   if (hasQ) setFx(qt, item.q); else qt.textContent = item.img ? '' : tg('emptyQuestion');
@@ -60,8 +62,8 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 // "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
 function renderTurnNotice() {
   const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick ? game.teams.find(x => x.id === game.turn) : null;
-  el.classList.toggle('hidden', !tm); if (!tm) return;
-  el.textContent = tg('turnOf', { name: tm.name }); el.setAttribute('style', teamVars(tm));
+  el.classList.toggle('hidden', !tm); $('qtimer').setAttribute('style', tm ? teamVars(tm) : ''); if (!tm) return;
+  el.textContent = tg('turnOf', { name: tm.name });
 }
 // Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
 function fitCardFx() {

@@ -191,24 +191,27 @@ body.ready .app{opacity:1}
 .qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
 .qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
-.qjoker{flex:none;display:inline-flex;align-items:center;height:34px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);padding:0 13px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px rgba(245,179,1,.9)}
 .qpu{flex:none;display:inline-flex;align-items:center;gap:8px;height:34px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;padding:0 14px 0 0;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px var(--kg),inset 0 0 0 1px rgba(255,255,255,.25)}
 .qpu .pu-emb{width:38px;height:38px;margin:-2px 0 -2px -2px}
-.qjoker:not(.hidden)~.qpu{margin-left:0}
-/* B16: whose turn it is, in the team's colour */
-.qturn{flex:0 1 auto;min-width:0;max-width:34%;height:34px;line-height:34px;padding:0 14px;border-radius:999px;background:#fff;color:var(--tcd);font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 2.5px var(--tc),0 6px 16px -8px rgba(0,0,0,.45)}
+.qpts.joker{opacity:1;color:#fddc6b}
+.qstar{width:1em;height:1em;margin-right:.4em;vertical-align:-.14em}
+.qstar svg{fill:currentColor;stroke:none}
+/* B16: whose turn it is, as a tab on the top edge of the card in the team's colour (like "Ist dran" on the team cards) */
+/* B16: whose turn as plain text in the header, like the category (Tim, 15.12.2026: no tab, no extra pills); the time line under it takes the team colour */
+.qturn{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px)}
 /* B9: countdown as a small control (pause / go on, +15 s); the last 5 s as a big number above the card */
-.qclock{flex:none;display:inline-flex;align-items:center;gap:6px}
-.qclock button{height:34px;border:0;border-radius:999px;display:inline-flex;align-items:center;gap:6px;padding:0 13px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:transform .2s var(--spring),background .2s}
+.qclock{flex:none;display:inline-flex;align-items:center;gap:2px;padding-left:12px;margin-left:4px;border-left:1px solid rgba(255,255,255,.25)}
+.qclock button{height:34px;border:0;border-radius:10px;display:inline-flex;align-items:center;gap:7px;padding:0 8px;background:none;color:#fff;font-weight:900;font-size:14px;transition:transform .2s var(--spring),background .2s,color .2s}
 .qclock button:active{transform:scale(.94)}
-@media(hover:hover){.qclock button:hover{background:rgba(255,255,255,.28)}}
+@media(hover:hover){.qclock button:hover{background:rgba(255,255,255,.14)}}
+.qclock-plus{font-size:13px!important;letter-spacing:.04em;opacity:.8}
 .qclock-btn .ico{width:15px;height:15px}
 .qclock-btn .ico svg{stroke-width:2.8}
 .qclock-btn[data-state="play"] .ico svg{stroke-width:1.2;stroke-linejoin:round}
-.qclock-num{font-family:var(--fnum);font-size:16px;min-width:1.4em;text-align:right}
-.qclock.c-warn .qclock-btn{background:#fde047;color:var(--ink);box-shadow:none}
-.qclock.c-paused .qclock-btn{background:#fff;color:var(--g2);box-shadow:none}
-.qclock.c-over .qclock-btn{background:#fca5a5;color:#7f1d1d;box-shadow:none}
+.qclock-num{font-family:var(--fnum);font-size:19px;min-width:1.5em;text-align:right}
+.qclock.c-warn .qclock-btn{color:#fde047}
+.qclock.c-paused .qclock-btn{background:rgba(255,255,255,.16)}
+.qclock.c-over .qclock-btn{color:#fca5a5}
 .qcount{--qc:clamp(84px,8.4vw,112px);position:absolute;left:50%;top:0;z-index:5;width:var(--qc);height:var(--qc);margin:calc(14px - var(--qc)) 0 0 calc(var(--qc) / -2);border-radius:50%;display:grid;place-items:center;
   background:#fff;color:#b91c1c;font-family:var(--fnum);font-weight:900;font-size:calc(var(--qc) * .58);line-height:1;box-shadow:0 0 0 6px #ef4444,0 0 0 14px rgba(239,68,68,.25),0 18px 36px -12px rgba(0,0,0,.55);
   opacity:0;transform:scale(.5);transition:opacity .2s,transform .35s var(--spring);pointer-events:none}
@@ -219,7 +222,7 @@ body.ready .app{opacity:1}
 .qtimer{cursor:pointer}
 .qtimer.t-paused i{background:rgba(255,255,255,.5)}
 .qtimer{position:absolute;left:28px;right:28px;bottom:7px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
-.qtimer i{display:block;height:100%;border-radius:4px;background:rgba(255,255,255,.9);transform-origin:left center;transform:scaleX(1)}
+.qtimer i{display:block;height:100%;border-radius:4px;background:var(--tc,rgba(255,255,255,.9));transform-origin:left center;transform:scaleX(1)}
 .qtimer.t-warn i{background:#fde047;animation:tpulse .5s ease-in-out infinite alternate}
 .qtimer.t-over i{background:#fca5a5}
 @keyframes tpulse{to{opacity:.45}}
@@ -838,7 +841,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.qturn{max-width:none}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
+@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none;margin-right:auto}.qclock{border-left:0;padding-left:0}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 /* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
@@ -893,6 +896,11 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .snack button .ico{width:18px;height:18px}
 .snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
 .snack.show i{animation:snackbar 5s linear forwards}
+/* In the header (wide screens): light glass like the buttons beside it (Tim, 15.12.2026: the dark bar looked out of place) */
+.snack.in-head{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
+.snack.in-head button{background:var(--brand);color:#fff;border-radius:12px;padding:9px 15px}
+@media(hover:hover){.snack.in-head button:hover{background:var(--brand);filter:brightness(1.08)}}
+.snack.in-head i{background:var(--g3);opacity:.35}
 .snack.in-head{left:var(--snx);top:var(--sny);bottom:auto;max-width:calc(50vw - var(--snx) + 40px);transform:translate(0,-50%) translateY(-24px)}
 .snack.in-head.show{transform:translate(0,-50%)}
 .snack-on .wordmark{opacity:0}
@@ -1034,7 +1042,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
         <header class="qhead">
           <span class="qcatlabel" id="questionCategory"></span>
           <span class="qpts" id="questionValue"></span>
-          <span class="qjoker hidden" id="jokerNotice"></span>
           <span class="qpu pk-turbo hidden" id="puNotice"></span>
           <span class="qturn hidden" id="turnNotice"></span>
           <span class="qclock hidden" id="qclock"><button class="qclock-btn" id="timerBtn"></button><button class="qclock-plus" id="timerPlus" data-i18n-aria="timerPlus" data-i18n-title="timerPlus">+15 s</button></span>
@@ -6265,6 +6272,11 @@ const MOL_THEME = { FOREGROUND: MOL_INK, BACKGROUND: '#ffffff', C: MOL_INK, H: M
   I: '#7e22ce', P: '#c2410c', S: '#a16207', B: '#c2410c', SI: '#a5480f' };
 function molMarkup(code) {
   return fxCached('s' + code, () => {
+    // Valenzstrichformel (01c-valence.js); the plain SmilesDrawer picture only when that cannot read or place the code
+    try {
+      const v = valenceMarkup(code);
+      if (v) return { html: v.svg.replace('<svg ', '<svg class="fx-mol" role="img" aria-label="SMILES ' + code.replace(/[&<>"]/g, ch => '&#' + ch.charCodeAt(0) + ';') + '" style="width:calc(var(--mol) * ' + (v.w / 30).toFixed(3) + ')" '), uid: '' };
+    } catch (e) { /* falls back to the picture below */ }
     try {
       const SD = lib('smiles', 'SmilesDrawer'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       // H atoms only where the SMILES writes them as atoms ([H], Valenzstrichformel); otherwise stereo centres stay uncluttered.
@@ -6406,6 +6418,293 @@ function fitFx(root) {
     const k = el.querySelector('.katex'), wide = k && zoom > 0 ? Math.max(0, ...Array.from(k.getClientRects(), r => r.width)) / zoom : 0;
     if (avail > 0 && wide > avail + 0.5) el.style.fontSize = Math.max(0.3, Math.floor(avail / wide * 100) / 100) + 'em';
   }
+}
+// ------------------------------------------------------------ structural formulas as Valenzstrichformel
+// Tim, 15.12.2026: "Alle Strukturformeln sollen als Valenzstrichformel dargestellt werden, nicht als Skelettformel."
+// Every atom is written out (C and H too), bonds as strokes, free electron pairs as short strokes beside the atom.
+// Chains without rings are laid out on a right-angled grid like in school books (main chain across, branches up and down,
+// a bond is drawn longer where the H atoms would collide); molecules with rings take SmilesDrawer's layout (it only places
+// the atoms, the drawing is ours, so both look alike). Benzene rings are drawn with alternating double bonds (Kekulé).
+const MOL_VAL = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };
+const MOL_E = { H: 1, B: 3, C: 4, N: 5, O: 6, P: 5, S: 6, F: 7, Cl: 7, Br: 7, I: 7, Si: 4, Se: 6 };
+// SMILES -> atoms {el, arom, h, q, chiral, bracket, rc, start, tok, end} and bonds {a, b, o, arom} (aromatic bonds count 1 here,
+// kekulize() adds the double bonds). h = hydrogens written in brackets or left out (lowest valence that fits; aromatic atoms
+// one bond more and only the lowest valence). Explicit [H] atoms stay atoms. null when the code cannot be read.
+function smilesGraph(smi) {
+  smi = String(smi || '').trim(); if (!smi) return null;
+  const atoms = [], bonds = [], ring = {}, stack = []; let prev = -1, bond = 0, i = 0, comps = 1, dirs = false;
+  const link = (x, y, o) => {
+    if (x === y || atoms[x].nb.includes(y)) return false;
+    const arom = !o && atoms[x].arom && atoms[y].arom;
+    bonds.push({ a: x, b: y, o: o || 1, arom }); atoms[x].nb.push(y); atoms[y].nb.push(x); return true;
+  };
+  while (i < smi.length) {
+    const ch = smi[i];
+    if (ch === '(') { if (prev < 0) return null; stack.push(prev); i++; continue; }
+    if (ch === ')') { if (!stack.length) return null; prev = stack.pop(); i++; continue; }
+    if ('-=#:/\\.'.includes(ch)) {
+      bond = ch === '=' ? 2 : ch === '#' ? 3 : ch === '.' ? -1 : 0;
+      if (ch === '/' || ch === '\\') dirs = true;
+      if (ch === '.') comps++;
+      i++; continue;
+    }
+    if (/[\d%]/.test(ch)) {
+      if (prev < 0) return null;
+      const d = ch === '%' ? smi.slice(i + 1, i + 3) : ch; i += ch === '%' ? 3 : 1;
+      if (ring[d]) { if (!link(prev, ring[d].at, Math.max(bond, ring[d].bond))) return null; delete ring[d]; }
+      else ring[d] = { at: prev, bond };
+      atoms[prev].rc++; atoms[prev].end = i; bond = 0; continue;
+    }
+    const start = i; let a;
+    if (ch === '[') {
+      const j = smi.indexOf(']', i); if (j < 0) return null;
+      const m = smi.slice(i + 1, j).match(/^(\d*)([A-Z][a-z]?|[a-z][a-z]?)(@{0,2})(H\d*)?([+-]\d*|\+\+|--)?(:\d+)?$/); if (!m) return null;
+      const el = m[2][0].toUpperCase() + m[2].slice(1);
+      if (!MOL_E[el]) return null;
+      const qs = m[5] || '', q = !qs ? 0 : qs === '++' ? 2 : qs === '--' ? -2 : (qs[0] === '+' ? 1 : -1) * (Number(qs.slice(1)) || 1);
+      a = { el, arom: m[2] !== el, h: m[4] ? (Number(m[4].slice(1)) || 1) : 0, q, chiral: m[3], bracket: true, iso: m[1], bh: !!m[4] };
+      i = j + 1;
+    } else if (/[A-Za-z]/.test(ch)) {
+      const two = smi.slice(i, i + 2), el = two === 'Cl' || two === 'Br' ? two : ch.toUpperCase();
+      if (!MOL_VAL[el] || (ch !== ch.toUpperCase() && !'bcnops'.includes(ch))) return null;
+      a = { el, arom: ch !== ch.toUpperCase(), h: null, q: 0, chiral: '', bracket: false };
+      i += el.length;
+    } else return null;
+    Object.assign(a, { nb: [], rc: 0, start, tok: i, end: i });
+    atoms.push(a); const n = atoms.length - 1;
+    if (prev >= 0 && bond !== -1) link(prev, n, bond);
+    prev = n; bond = 0;
+  }
+  if (stack.length || Object.keys(ring).length || !atoms.length) return null;
+  const order = (x, y) => { const b = bonds.find(b => (b.a === x && b.b === y) || (b.a === y && b.b === x)); return b ? b.o : 0; };
+  atoms.forEach((a, k) => {
+    a.bo = a.nb.reduce((s, y) => s + order(k, y), 0);
+    if (a.h !== null) return;
+    const used = a.bo + (a.arom ? 1 : 0), v = a.arom ? MOL_VAL[a.el][0] : MOL_VAL[a.el].find(x => x >= used) || used;
+    a.h = Math.max(0, v - used);
+  });
+  return { atoms, bonds, comps, dirs, smi };
+}
+// Sum formula of a SMILES ({C: 6, H: 12, O: 6}); null when it cannot read the code.
+function smilesFormula(smi) {
+  const g = smilesGraph(smi); if (!g) return null;
+  const count = {};
+  g.atoms.forEach(a => { count[a.el] = (count[a.el] || 0) + 1; if (a.h) count.H = (count.H || 0) + a.h; });
+  return count;
+}
+// Aromatic rings as alternating double bonds: every aromatic atom that still lacks a bond gets exactly one double bond.
+function kekulize(g) {
+  const need = g.atoms.map(a => a.arom && !a.q && MOL_VAL[a.el] && MOL_VAL[a.el][0] - a.bo - a.h === 1);
+  const ar = g.bonds.filter(b => b.arom && need[b.a] && need[b.b]);
+  const done = need.map(x => !x);
+  const go = () => {
+    const k = done.indexOf(false); if (k < 0) return true;
+    for (const b of ar) {
+      const o = b.a === k ? b.b : b.b === k ? b.a : -1; if (o < 0 || done[o]) continue;
+      done[k] = done[o] = true; b.o = 2;
+      if (go()) return true;
+      done[k] = done[o] = false; b.o = 1;
+    }
+    return false;
+  };
+  if (!go()) { ar.forEach(b => { b.o = 1; }); return false; }
+  return true;
+}
+// Free electron pairs: valence electrons minus charge minus bonds (incl. H), halved.
+function lonePairs(a, bo) { const e = MOL_E[a.el]; return e ? Math.max(0, Math.floor((e - a.q - bo - a.h) / 2)) : 0; }
+
+// --- layout 1: right-angled grid for chains (no rings, no aromatic atoms, one molecule, no cis/trans marks)
+const GRID_DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // right, down, left, up
+function gridLayout(g) {
+  const at = g.atoms.map((a, k) => Object.assign({}, a, { k }));
+  // explicit [H] atoms become H counts of their neighbour
+  const heavy = at.filter(a => a.el !== 'H' || !a.nb.length || a.nb.every(y => at[y].el === 'H'));
+  const idx = new Map(heavy.map((a, k) => [a.k, k]));
+  const nb = heavy.map(a => a.nb.filter(y => idx.has(y)).map(y => idx.get(y)));
+  const hc = heavy.map(a => a.h + a.nb.filter(y => !idx.has(y)).length);
+  const n = heavy.length, nbonds = nb.reduce((s, x) => s + x.length, 0) / 2;
+  if (n > 40 || nbonds !== n - 1 || nb.some((x, k) => x.length + hc[k] > 4)) return null;
+  // main chain = longest path; it starts on a carbon where it can (H3C–…–OH rather than HO–…–CH3)
+  const far = s => { const d = Array(n).fill(-1), p = Array(n).fill(-1), q = [s]; d[s] = 0;
+    while (q.length) { const x = q.shift(); nb[x].forEach(y => { if (d[y] < 0) { d[y] = d[x] + 1; p[y] = x; q.push(y); } }); }
+    let best = s; d.forEach((v, k) => { if (v > d[best] || (v === d[best] && heavy[k].el === 'C' && heavy[best].el !== 'C')) best = k; }); return { best, p }; };
+  const e1 = far(0).best, r = far(e1); let path = []; for (let x = r.best; x >= 0; x = r.p[x]) path.push(x);
+  if (heavy[path[0]].el !== 'C' && heavy[path[path.length - 1]].el === 'C') path.reverse();
+  const cells = new Map(), log = [], pos = Array(n), hs = [];
+  const key = (x, y) => x + ',' + y;
+  const set = (x, y, v) => { const k = key(x, y); log.push([k, cells.get(k)]); cells.set(k, v); };
+  const undo = m => { while (log.length > m) { const [k, v] = log.pop(); if (v === undefined) cells.delete(k); else cells.set(k, v); } };
+  let steps = 0;
+  const sideOf = (a, x, y) => { const c = cells.get(key(x, y)); return c && c.side === a; };
+  // reserve the free sides of atom a at (x, y); back = direction towards its parent
+  const reserve = (a, x, y, back) => GRID_DIRS.forEach(([dx, dy], d) => { if (d !== back && !cells.has(key(x + dx, y + dy))) set(x + dx, y + dy, { side: a }); });
+  const putH = (a, x, y, prefs) => {
+    let left = hc[a];
+    for (const d of prefs) { if (!left) break; const [dx, dy] = GRID_DIRS[d];
+      if (sideOf(a, x + dx, y + dy)) { set(x + dx, y + dy, { atom: true }); hs.push({ a, x: x + dx, y: y + dy }); left--; } }
+    return !left;
+  };
+  // places atom a (coming from parent p in direction dir) and everything behind it
+  const place = (a, p, x, y, dir) => {
+    if (++steps > 20000) return false;
+    const back = dir < 0 ? -1 : (dir + 2) % 4;
+    set(x, y, { atom: true }); pos[a] = [x, y]; reserve(a, x, y, back);
+    const kids = nb[a].filter(y2 => y2 !== p).sort((u, v) => depth(v, a) - depth(u, a));
+    const straight = dir < 0 ? 0 : dir, prefs = [straight, (straight + 3) % 4, (straight + 1) % 4, (straight + 2) % 4].filter(d => d !== back);
+    const free = prefs.filter(d => sideOf(a, x + GRID_DIRS[d][0], y + GRID_DIRS[d][1])).length;
+    if (free < kids.length + hc[a]) return false;
+    const go = k => {
+      if (k === kids.length) return putH(a, x, y, dir < 0 ? [2, 3, 1, 0] : prefs);
+      for (const d of prefs) for (let len = 1; len <= 3; len++) {
+        const [dx, dy] = GRID_DIRS[d]; if (!sideOf(a, x + dx, y + dy)) break;
+        let ok = true; for (let s = 2; s <= len && ok; s++) ok = !cells.has(key(x + dx * s, y + dy * s));
+        if (!ok) break;
+        const m = log.length; for (let s = 1; s < len; s++) set(x + dx * s, y + dy * s, { bond: true });
+        if (place(kids[k], a, x + dx * len, y + dy * len, d) && go(k + 1)) return true;
+        undo(m);
+      }
+      return false;
+    };
+    return go(0);
+  };
+  const dcache = new Map();
+  const depth = (a, p) => { const k = a + '>' + p; if (!dcache.has(k)) dcache.set(k, 1 + Math.max(0, ...nb[a].filter(y => y !== p).map(y => depth(y, a)))); return dcache.get(k); };
+  // main chain first, so that branches never take a place its own hydrogens need
+  path.forEach((a, i) => { set(i, 0, { atom: true }); pos[a] = [i, 0]; });
+  path.forEach((a, i) => reserve(a, i, 0, -1));
+  const single = path.length === 1;
+  for (let i = 0; i < path.length; i++) {
+    const a = path[i], [x, y] = pos[a], kids = nb[a].filter(v => v !== path[i - 1] && v !== path[i + 1]);
+    // branches up and down (the side away from the last branch first), then the H atoms; the ends also take left/right
+    const vert = i % 2 ? [1, 3] : [3, 1], ends = i === 0 && i === path.length - 1 ? [2, 0] : i === 0 ? [2] : i === path.length - 1 ? [0] : [];
+    const ok = (function go(k) {
+      if (k === kids.length) return putH(a, x, y, single ? [2, 0, 1, 3] : ends.concat(vert));
+      for (const d of vert.concat(ends)) for (let len = 1; len <= 3; len++) {
+        const [dx, dy] = GRID_DIRS[d]; if (!sideOf(a, x + dx, y + dy)) break;
+        let free = true; for (let s = 2; s <= len && free; s++) free = !cells.has(key(x + dx * s, y + dy * s));
+        if (!free) break;
+        const m = log.length; for (let s = 1; s < len; s++) set(x + dx * s, y + dy * s, { bond: true });
+        if (place(kids[k], a, x + dx * len, y + dy * len, d) && go(k + 1)) return true;
+        undo(m);
+      }
+      return false;
+    })(0);
+    if (!ok) return null;
+  }
+  const atomsOut = heavy.map((a, k) => ({ el: a.el, q: a.q, x: pos[k][0], y: pos[k][1] }));
+  const bondsOut = g.bonds.filter(b => idx.has(b.a) && idx.has(b.b)).map(b => ({ a: idx.get(b.a), b: idx.get(b.b), o: b.o }));
+  hs.forEach(hh => { atomsOut.push({ el: 'H', q: 0, x: hh.x, y: hh.y }); bondsOut.push({ a: hh.a, b: atomsOut.length - 1, o: 1 }); });
+  return { atoms: atomsOut, bonds: bondsOut, unit: 1 };
+}
+
+// --- layout 2: SmilesDrawer places the atoms (rings), with every H written as its own atom
+function explicitHSmiles(g) {
+  let out = '', last = 0;
+  g.atoms.forEach(a => {
+    out += g.smi.slice(last, a.start);
+    if (a.bracket) {
+      // an H inside the brackets counts first among the neighbours; written after the ring digits it moves behind them,
+      // so an odd number of ring digits turns the chirality around
+      const ch = a.chiral && a.bh && a.rc % 2 ? (a.chiral === '@' ? '@@' : '@') : a.chiral;
+      const qs = !a.q ? '' : (a.q > 0 ? '+' : '-') + (Math.abs(a.q) > 1 ? Math.abs(a.q) : '');
+      out += '[' + (a.iso || '') + (a.arom ? a.el.toLowerCase() : a.el) + ch + qs + ']';
+    } else out += g.smi.slice(a.start, a.tok);
+    out += g.smi.slice(a.tok, a.end) + '([H])'.repeat(a.h);
+    last = a.end;
+  });
+  return out + g.smi.slice(last);
+}
+function ringLayout(g) {
+  const SD = lib('smiles', 'SmilesDrawer');
+  const drawer = new SD.SvgDrawer({ bondLength: 30, explicitHydrogens: true, compactDrawing: false }), pre = drawer.preprocessor;
+  const smi = explicitHSmiles(g); let err = null;
+  SD.parse(smi, tree => { pre.initDraw(tree, 'light', false, []); pre.processGraph(); }, e => { err = e || 'SMILES'; });
+  if (err) return null;
+  const vs = pre.graph.vertices;
+  // vertices come in the order of the code: each atom, then the H atoms written behind it
+  const atoms = [], bonds = [], map = [];
+  let v = 0;
+  for (let k = 0; k < g.atoms.length; k++) {
+    const a = g.atoms[k], vx = vs[v];
+    if (!vx || vx.value.element.toUpperCase() !== a.el.toUpperCase()) return null;
+    map[k] = atoms.length; atoms.push({ el: a.el, q: a.q, x: vx.position.x, y: vx.position.y, v: v++ });
+    for (let j = 0; j < a.h; j++) { const hv = vs[v]; if (!hv || hv.value.element !== 'H') return null;
+      atoms.push({ el: 'H', q: 0, x: hv.position.x, y: hv.position.y, v: v++ }); bonds.push({ a: map[k], b: atoms.length - 1, o: 1 }); }
+  }
+  if (v !== vs.length) return null;
+  g.bonds.forEach(b => bonds.push({ a: map[b.a], b: map[b.b], o: b.o }));
+  // wedges from the stereo centres (narrow end at the centre)
+  const byV = new Map(atoms.map((a, k) => [a.v, k]));
+  pre.graph.edges.forEach(e => {
+    if (e.wedge !== 'up' && e.wedge !== 'down') return;
+    const s = byV.get(e.sourceId), t = byV.get(e.targetId), bd = bonds.find(b => (b.a === s && b.b === t) || (b.a === t && b.b === s));
+    if (!bd) return;
+    const centreFirst = vs[e.sourceId].value.isStereoCenter || !vs[e.targetId].value.isStereoCenter;
+    bd.a = centreFirst ? s : t; bd.b = centreFirst ? t : s; bd.w = e.wedge;
+  });
+  return { atoms, bonds, unit: 30 };
+}
+
+// --- drawing (same for both layouts): labels, bonds that stop before the labels, electron pairs and charges in the free gaps
+const VAL_U = 34, VAL_FS = 15.5;
+function valenceSvg(m) {
+  const s = VAL_U / m.unit, fs = VAL_FS, gap = 2.2;
+  const A = m.atoms.map(a => ({ el: a.el, q: a.q || 0, x: a.x * s, y: a.y * s, hw: fs * (a.el.length > 1 ? 0.5 : 0.36), hh: fs * 0.36 }));
+  const nbAng = A.map(() => []), bo = A.map(() => 0);
+  m.bonds.forEach(b => { const p = A[b.a], q = A[b.b]; nbAng[b.a].push(Math.atan2(q.y - p.y, q.x - p.x)); nbAng[b.b].push(Math.atan2(p.y - q.y, p.x - q.x)); bo[b.a] += b.o; bo[b.b] += b.o; });
+  const exit = (a, ux, uy) => Math.min((a.hw + gap) / Math.max(Math.abs(ux), 1e-6), (a.hh + gap) / Math.max(Math.abs(uy), 1e-6));
+  const colour = el => { const c = MOL_THEME[el.toUpperCase()]; return !c || c === MOL_INK ? 'currentColor' : c; };
+  const f = v => Math.round(v * 10) / 10;
+  const parts = []; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  const line = (ax, ay, bx, by, c, w) => parts.push('<line x1="' + f(ax) + '" y1="' + f(ay) + '" x2="' + f(bx) + '" y2="' + f(by) + '" stroke="' + (c || 'currentColor') + '" stroke-width="' + (w || 1.6) + '" stroke-linecap="round"/>');
+  m.bonds.forEach(b => {
+    const p = A[b.a], q = A[b.b], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux;
+    const t0 = exit(p, ux, uy), t1 = L - exit(q, ux, uy); if (t1 <= t0) return;
+    const sx = p.x + ux * t0, sy = p.y + uy * t0, ex = p.x + ux * t1, ey = p.y + uy * t1;
+    if (b.w === 'up') { parts.push('<polygon points="' + [[sx, sy], [ex + px * 3.2, ey + py * 3.2], [ex - px * 3.2, ey - py * 3.2]].map(v => f(v[0]) + ',' + f(v[1])).join(' ') + '" fill="currentColor"/>'); return; }
+    if (b.w === 'down') { for (let k = 0; k <= 5; k++) { const tt = k / 5, w = 0.4 + 2.8 * tt, cx = sx + (ex - sx) * tt, cy = sy + (ey - sy) * tt; line(cx + px * w, cy + py * w, cx - px * w, cy - py * w, null, 1.2); } return; }
+    const offs = b.o === 2 ? [-2.4, 2.4] : b.o === 3 ? [-3.6, 0, 3.6] : [0];
+    offs.forEach(o => line(sx + px * o, sy + py * o, ex + px * o, ey + py * o));
+  });
+  A.forEach((a, k) => {
+    const c = colour(a.el);
+    parts.push('<text x="' + f(a.x) + '" y="' + f(a.y + fs * 0.36) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="' + fs + '" fill="' + c + '">' + a.el + '</text>');
+    grow(a.x - a.hw, a.y - a.hh); grow(a.x + a.hw, a.y + a.hh);
+    const lp = a.el === 'H' ? 0 : lonePairs({ el: a.el, q: a.q, h: 0 }, bo[k]);
+    const slots = lp + (a.q ? 1 : 0); if (!slots) return;
+    // spread the pairs (and the charge) over the gaps between the bonds, more into the wider gaps
+    const ang = nbAng[k].slice().sort((u, v) => u - v), out = [];
+    if (!ang.length) { for (let j = 0; j < slots; j++) out.push(-Math.PI / 2 + j * 2 * Math.PI / slots); }
+    else {
+      const gaps = ang.map((u, j) => ({ from: u, size: (j + 1 < ang.length ? ang[j + 1] : ang[0] + 2 * Math.PI) - u, n: 0 }));
+      for (let j = 0; j < slots; j++) gaps.reduce((b, gg) => gg.size / (gg.n + 1) > b.size / (b.n + 1) ? gg : b).n++;
+      gaps.forEach(gg => { for (let j = 1; j <= gg.n; j++) out.push(gg.from + gg.size * j / (gg.n + 1)); });
+    }
+    // the charge takes the slot nearest to top right
+    let qi = -1; if (a.q) { let best = 9; out.forEach((t, j) => { const d = Math.abs(Math.atan2(Math.sin(t + Math.PI / 4), Math.cos(t + Math.PI / 4))); if (d < best) { best = d; qi = j; } }); }
+    out.forEach((t, j) => {
+      const ux = Math.cos(t), uy = Math.sin(t), r = exit(a, ux, uy) + (j === qi ? 4.5 : 1.2), cx = a.x + ux * r, cy = a.y + uy * r;
+      if (j === qi) {
+        parts.push('<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="4.6" fill="none" stroke="' + c + '" stroke-width="1.1"/>');
+        line(cx - 2.6, cy, cx + 2.6, cy, c, 1.2); if (a.q > 0) line(cx, cy - 2.6, cx, cy + 2.6, c, 1.2);
+        grow(cx - 5, cy - 5); grow(cx + 5, cy + 5);
+      } else {
+        line(cx - uy * 4.6, cy + ux * 4.6, cx + uy * 4.6, cy - ux * 4.6, c, 1.5);
+        grow(cx - 5, cy - 5); grow(cx + 5, cy + 5);
+      }
+    });
+  });
+  const pad = 3, w = x1 - x0 + 2 * pad, hgt = y1 - y0 + 2 * pad;
+  return { w, h: hgt, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + f(x0 - pad) + ' ' + f(y0 - pad) + ' ' + f(w) + ' ' + f(hgt) + '">' + parts.join('') + '</svg>' };
+}
+// SMILES -> {html} of a Valenzstrichformel, or null when this way cannot draw it (then the plain SmilesDrawer picture is used)
+function valenceMarkup(code) {
+  const g = smilesGraph(code); if (!g) return null;
+  const chain = g.comps === 1 && !g.dirs && g.atoms.every(a => !a.arom && !a.rc);
+  if (!chain) kekulize(g);
+  const m = (chain && gridLayout(g)) || ringLayout(g); if (!m) return null;
+  return valenceSvg(m);
 }
 // @ts-check
 // ----------------------------------------------------------------- i18n
@@ -7939,9 +8238,11 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   const { item, c, r } = pos, joker = isJoker(id), base = quiz.points[r], val = cardValue(id);
   const card = $('qcard'); card.classList.remove('flipped', 'shake'); card.setAttribute('style', sliceVars(c, quiz.categories.length));
   $('questionCategory').textContent = catLabel(c); $('answerCategory').textContent = catLabel(c);
-  const valText = tng('pointsN', val);
-  $('questionValue').textContent = valText; $('answerValue').textContent = valText;
-  $('jokerNotice').textContent = '★ ' + tg('jokerX2'); $('jokerNotice').classList.toggle('hidden', !joker);
+  // A joker shows its doubled value in gold with a star (Tim, 15.12.2026: instead of the pill "Doppelte Punkte").
+  ['questionValue', 'answerValue'].forEach(k => {
+    const el = $(k); el.textContent = tng('pointsN', val); el.classList.toggle('joker', joker); el.title = joker ? tg('jokerX2') : '';
+    if (joker) el.prepend(icon('star', 'qstar'));
+  });
   renderTurnNotice();
   const qt = $('questionText'), hasQ = !!item.q.trim();
   if (hasQ) setFx(qt, item.q); else qt.textContent = item.img ? '' : tg('emptyQuestion');
@@ -7974,8 +8275,8 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 // "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
 function renderTurnNotice() {
   const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick ? game.teams.find(x => x.id === game.turn) : null;
-  el.classList.toggle('hidden', !tm); if (!tm) return;
-  el.textContent = tg('turnOf', { name: tm.name }); el.setAttribute('style', teamVars(tm));
+  el.classList.toggle('hidden', !tm); $('qtimer').setAttribute('style', tm ? teamVars(tm) : ''); if (!tm) return;
+  el.textContent = tg('turnOf', { name: tm.name });
 }
 // Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
 function fitCardFx() {
@@ -10363,46 +10664,6 @@ const MOL_LIST = [
   ['Biologie und Medizin', [['Koffein', 'Cn1cnc2c1c(=O)n(C)c(=O)n2C'], ['Nikotin', 'CN1CCCC1c1cccnc1'], ['Ascorbinsäure (Vitamin C)', 'OCC(O)C1OC(=O)C(O)=C1O'],
     ['Dopamin', 'NCCc1ccc(O)c(O)c1'], ['Adrenalin', 'CNCC(O)c1ccc(O)c(O)c1'], ['Serotonin', 'NCCc1c[nH]c2ccc(O)cc12'], ['Acetylcholin', 'CC(=O)OCC[N+](C)(C)C'], ['Ibuprofen', 'CC(C)Cc1ccc(cc1)C(C)C(=O)O']]]
 ];
-// Sum formula of a SMILES ({C: 6, H: 12, O: 6}), with the hydrogens SMILES leaves out (lowest valence that fits the bonds;
-// aromatic atoms count one more bond). Enough for the list above; null when it cannot read the code.
-const MOL_VAL = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };
-function smilesFormula(smi) {
-  const atoms = [], count = {}, ring = {}, stack = []; let prev = -1, bond = 0, i = 0;
-  const add = (el, arom, hx) => { const a = { el, arom, hx, b: 0 }; atoms.push(a); count[el] = (count[el] || 0) + 1; return atoms.length - 1; };
-  const link = (x, y, o) => { const ord = o || (atoms[x].arom && atoms[y].arom ? 1 : 1); atoms[x].b += ord; atoms[y].b += ord; };
-  while (i < smi.length) {
-    const ch = smi[i];
-    if (ch === '(') { stack.push(prev); i++; continue; }
-    if (ch === ')') { prev = stack.pop(); i++; continue; }
-    if ('-=#:/\\.'.includes(ch)) { bond = ch === '=' ? 2 : ch === '#' ? 3 : ch === '.' ? -1 : 1; i++; continue; }
-    let n = -1;
-    if (ch === '[') {
-      const j = smi.indexOf(']', i); if (j < 0) return null;
-      const m = smi.slice(i + 1, j).match(/^\d*([A-Z][a-z]?|[a-z][a-z]?)(@*)(H\d*)?/); if (!m) return null;
-      const el = m[1][0].toUpperCase() + m[1].slice(1), hs = m[3] ? (Number(m[3].slice(1)) || 1) : 0;
-      if (el === 'H') { n = add('H', false, 0); } else { n = add(el, m[1] !== el && m[1][0] === m[1][0].toLowerCase(), hs); count.H = (count.H || 0) + hs; }
-      i = j + 1;
-    } else if (/[A-Za-z]/.test(ch)) {
-      const two = smi.slice(i, i + 2), el = two === 'Cl' || two === 'Br' ? two : ch.toUpperCase();
-      if (!MOL_VAL[el]) return null;
-      n = add(el, ch !== ch.toUpperCase(), null); i += el.length;
-    } else if (/[\d%]/.test(ch)) {
-      const d = ch === '%' ? smi.slice(i + 1, i + 3) : ch; i += ch === '%' ? 3 : 1;
-      if (ring[d]) { link(prev, ring[d].at, Math.max(bond, ring[d].bond)); delete ring[d]; } else ring[d] = { at: prev, bond };
-      bond = 0; continue;
-    } else return null;
-    if (prev >= 0 && bond !== -1) link(prev, n, bond);
-    prev = n; bond = 0;
-  }
-  atoms.forEach(a => {
-    if (a.hx !== null) return;   // bracket atom: its H are written
-    // aromatic: one bond more, and only the lowest valence (an aromatic N with three neighbours carries no H)
-    const used = a.b + (a.arom ? 1 : 0), v = a.arom ? MOL_VAL[a.el][0] : MOL_VAL[a.el].find(x => x >= used) || used;
-    count.H = (count.H || 0) + Math.max(0, v - used);
-  });
-  if (!count.H) delete count.H;
-  return count;
-}
 // A sum formula as typed ("C6H12O6", "CH3COOH", "Ca(OH)2"): element counts, or null when it is not one plain formula.
 function sumFormula(s) {
   s = String(s || '').replace(/\\ce\{|\}/g, '').replace(/\s+/g, '');
@@ -10420,7 +10681,6 @@ function sumFormula(s) {
 function sameFormula(a, b) { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every(k => a[k] === b[k]); }
 // "C₆H₁₂O₆" for the hint line, as typed
 function formulaText(s) { return String(s).replace(/\\ce\{|\}|\s+/g, '').replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[+d]); }
-// Valences: the lowest one that fits the bonds (as in SMILES); charges as usual (N+ 4, O- 1, C+/- 3 …).
 // Structure tab of the chemistry window: pick a substance from the list (Tim, 14.12.2026: drawing and SMILES input removed,
 // "das Zeichnen und die SMILES-Variante können doch wieder weg"). A structure that is not in the list stays as it is
 // until another substance is chosen; experts can still write \smiles{…} into the text.
@@ -10839,7 +11099,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, smilesFormula, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();

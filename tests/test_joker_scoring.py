@@ -31,14 +31,14 @@ async def main():
         # open another former joker tile (unplayed) -> no joker reveal
         if len(info) > 1:
             await tiles.nth(info[1][0]).click(); await idle(pg)
-            check(errors, 'former joker: no notice, no reveal', await pg.evaluate('[!document.getElementById("jokerNotice").classList.contains("hidden"), document.getElementById("jokerReveal").classList.contains("visible")]') == [False, False])
+            check(errors, 'former joker: no notice, no reveal', await pg.evaluate('[document.getElementById("questionValue").classList.contains("joker"), document.getElementById("jokerReveal").classList.contains("visible")]') == [False, False])
             await pg.click('#revealBtn'); await pg.wait_for_timeout(500)
             await pg.locator('.award-btn').first.click(); await idle(pg)
             s2 = await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
             check(errors, 'former joker counts single', sum(s2) == sum(s1) + info[1][1], s2, 'expected +', info[1][1])
         # correction of the played joker while off: value still doubled
         await tiles.nth(idx).click(); await idle(pg)
-        check(errors, 'played joker keeps its notice while off', await pg.evaluate('!document.getElementById("jokerNotice").classList.contains("hidden")'), await pg.locator('#jokerNotice').inner_text())
+        check(errors, 'played joker keeps its notice while off', await pg.evaluate('document.getElementById("questionValue").classList.contains("joker")'), await pg.locator('#questionValue').inner_text())
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(600)
         # reset game with jokers off
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400)

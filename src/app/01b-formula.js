@@ -136,6 +136,11 @@ const MOL_THEME = { FOREGROUND: MOL_INK, BACKGROUND: '#ffffff', C: MOL_INK, H: M
   I: '#7e22ce', P: '#c2410c', S: '#a16207', B: '#c2410c', SI: '#a5480f' };
 function molMarkup(code) {
   return fxCached('s' + code, () => {
+    // Valenzstrichformel (01c-valence.js); the plain SmilesDrawer picture only when that cannot read or place the code
+    try {
+      const v = valenceMarkup(code);
+      if (v) return { html: v.svg.replace('<svg ', '<svg class="fx-mol" role="img" aria-label="SMILES ' + code.replace(/[&<>"]/g, ch => '&#' + ch.charCodeAt(0) + ';') + '" style="width:calc(var(--mol) * ' + (v.w / 30).toFixed(3) + ')" '), uid: '' };
+    } catch (e) { /* falls back to the picture below */ }
     try {
       const SD = lib('smiles', 'SmilesDrawer'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       // H atoms only where the SMILES writes them as atoms ([H], Valenzstrichformel); otherwise stereo centres stay uncluttered.

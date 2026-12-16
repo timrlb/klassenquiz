@@ -83,10 +83,17 @@ async def main():
             check(errors, 'answer %d: set, no source visible' % (n + 1), back['fx'] >= 1 and '\\(' not in back['text'] and '\\ce' not in back['text'], back)
             if n < 3: await pg.locator('.award-btn').first.click(); await wait(1300)
             else: await pg.click('#closeQuestion'); await wait(600)  # the last one stays open, so no ceremony starts
-        # Hydrogens: only drawn as atoms where the SMILES writes [H] (stereo centres of a sugar stay clean)
-        hs = await pg.evaluate('''() => ['\\\\smiles{OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O}', '\\\\smiles{[H]OC([H])([H])[H]}'].map(s => {
-          const d = document.createElement('div'); d.append(__cq.fx(s)); return [...d.querySelectorAll('text')].filter(t => t.textContent === 'H').length; })''')
-        check(errors, 'H atoms only where written', hs == [0, 4], hs)
+        # Valenzstrichformel (Tim, 15.12.2026): every atom written out, H included; chains on a right-angled grid
+        hs = await pg.evaluate('''() => ['\\\\smiles{OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O}', '\\\\smiles{[H]OC([H])([H])[H]}', '\\\\smiles{CCO}'].map(s => {
+          const d = document.createElement('div'); d.append(__cq.fx(s)); const tx = [...d.querySelectorAll('text')].map(t => t.textContent);
+          return [tx.filter(t => t === 'H').length, tx.filter(t => t === 'C').length]; })''')
+        check(errors, 'valence formula: all H and C written (glucose, methanol, ethanol)', hs == [[12, 6], [4, 1], [6, 2]], hs)
+        grid = await pg.evaluate('''() => { const d = document.createElement('div'); d.append(__cq.fx('\\\\smiles{CC(C)CO}')); const ls = [...d.querySelectorAll('line')];
+          return ls.length > 10 && ls.every(l => l.getAttribute('x1') === l.getAttribute('x2') || l.getAttribute('y1') === l.getAttribute('y2')); }''')
+        check(errors, 'valence formula: a chain is drawn at right angles (bonds and electron pairs)', grid)
+        lp = await pg.evaluate('''() => ['O', 'N', 'Cl', 'C=O'].map(s => { const r = __cq.valenceMarkup(s); const d = document.createElement('div'); d.innerHTML = r.svg;
+          return d.querySelectorAll('line').length - d.querySelectorAll('line[stroke="currentColor"]').length; })''')
+        check(errors, 'valence formula: free electron pairs as strokes (water 2, ammonia 1, HCl 3, formaldehyde 2)', lp == [2, 1, 3, 2], lp)
         # A long reaction in a narrow line: smaller instead of cut off
         fit = await pg.evaluate('''() => { const d = document.createElement('h2'); d.className = 'qtext'; d.style.cssText = 'width:420px;position:fixed;left:0;top:0';
           d.append(__cq.fx('\\\\ce{C6H12O6 + 6O2 -> 6CO2 + 6H2O}')); document.body.append(d); const w0 = d.querySelector('.katex').getBoundingClientRect().width;

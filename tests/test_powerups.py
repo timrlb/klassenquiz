@@ -197,7 +197,7 @@ async def main():
         jk = jokers[0]
         jrow = [r for r in range(5) for c in range(cols) if ids[c][r] == jk][0]
         await open_q(jk, False)
-        check(errors, 'joker with turbo: notice says the turbo is kept', 'später' in (await pg.inner_text('#puNotice')).lower() and await pg.locator('#jokerNotice:not(.hidden)').count() == 1, await pg.inner_text('#puNotice'))
+        check(errors, 'joker with turbo: notice says the turbo is kept', 'später' in (await pg.inner_text('#puNotice')).lower() and await pg.locator('#questionValue.joker').count() == 1, await pg.inner_text('#puNotice'))
         await pg.screenshot(path=SH + '05_turbo_joker.png')
         await pg.click('#revealBtn'); await wait(700); await award('Team 1', 3200)
         s_after += pts[jrow] * 2

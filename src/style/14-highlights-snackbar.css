@@ -16,6 +16,11 @@
 .snack button .ico{width:18px;height:18px}
 .snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
 .snack.show i{animation:snackbar 5s linear forwards}
+/* In the header (wide screens): light glass like the buttons beside it (Tim, 15.12.2026: the dark bar looked out of place) */
+.snack.in-head{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
+.snack.in-head button{background:var(--brand);color:#fff;border-radius:12px;padding:9px 15px}
+@media(hover:hover){.snack.in-head button:hover{background:var(--brand);filter:brightness(1.08)}}
+.snack.in-head i{background:var(--g3);opacity:.35}
 .snack.in-head{left:var(--snx);top:var(--sny);bottom:auto;max-width:calc(50vw - var(--snx) + 40px);transform:translate(0,-50%) translateY(-24px)}
 .snack.in-head.show{transform:translate(0,-50%)}
 .snack-on .wordmark{opacity:0}
