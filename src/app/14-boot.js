@@ -10,6 +10,7 @@ function bindStatic() {
   $('fullBtn').classList.toggle('hidden', isAppMode());
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
   $('revealBtn').onclick = () => flipCard(true);
+  $('passBtn').onclick = passQuestion;
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;
   // B2: from a question that is still open in a running game, the answer of this question is covered until tapped.
@@ -38,8 +39,9 @@ function bindStatic() {
   });
 }
 // Keyboard (B10, Etappe 5; iPad with keyboard, school PC): Space/Enter turns the card, on the answer side 1–6 give the points
-// to team 1–6 (with "all answer": tick the team, Enter confirms), 0 = nobody, Z = undo while the undo bar shows. Nothing on
-// screen for it; never while typing or while something lies over the card.
+// to team 1–6 (with "all answer": tick the team, Enter confirms), 0 = nobody, Z = undo while the undo bar shows; on the
+// question side A–F tap an option and W passes the question on (Etappe 7). Nothing on screen for it; never while typing or
+// while something lies over the card.
 function gameKey(e) {
   const el = /** @type {HTMLElement} */ (e.target);
   if (e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || drawer.isOpen()) return;
@@ -52,6 +54,9 @@ function gameKey(e) {
     const ok = /** @type {HTMLButtonElement | null} */ ($('awardBar').querySelector('.achip.primary'));
     e.preventDefault(); if (ok && !ok.disabled) ok.click(); return;
   }
+  // after a tapped answer (Etappe 7) the back only says who got what: Space/Enter closes the card
+  if (back && pendingShow && pendingShow.id === activeItem) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); closeQuestion(); } return; }
+  if (!back && passKey(e)) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); return; }
   if (!back || !/^[0-9]$/.test(e.key)) return;
   e.preventDefault();

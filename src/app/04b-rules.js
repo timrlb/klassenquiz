@@ -203,6 +203,7 @@ function bookAnswer(st, id, alloc, o) {
     if (turns && g.turn) e.turn = g.turn;
     if (modeOf(st.settings).flagAll) e.all = true;
     recordPowerUps(st, id, e);
+    recordPass(st, id, e);
     keepTurn = turns && keepsTurn(st, e);
     g.played[id] = e; g.ended = false;
     if (turns && !keepTurn) passTurn(g);

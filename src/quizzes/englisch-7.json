@@ -214,7 +214,8 @@
    "items": [
     {
      "q": "who or which?\n(a) the girl ___ lives next door\n(b) the bus ___ goes to school",
-     "a": "(a) who – people\n(b) which – things\n(“that” is correct in both.)"
+     "a": "(a) who\n(b) which",
+     "ex": "Use who for people and which for things. “That” is correct in both."
     },
     {
      "q": "A dentist is a person ___ looks after your teeth.",

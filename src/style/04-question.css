@@ -109,3 +109,30 @@
 .statusline{color:var(--muted);font-size:13px;text-align:center}
 .statusline:empty{display:none}
 
+/* Etappe 7: options answered by tapping (one team on turn), struck when wrong; "Weitergeben" next to "Antwort zeigen"; the
+   header shows the draw in the team colours; after a tapped answer the back says who got what */
+.qopts.taps .qopt{width:100%;border:0;font-family:inherit;line-height:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qopts.taps .qopt:disabled:not(.struck){opacity:1;color:var(--ink)}
+.qopts.taps.tf .qopt{text-align:center}
+@media(hover:hover){.qopts.taps .qopt:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 0 3px var(--ac),var(--sh1)}}
+.qopts.taps .qopt:not(:disabled):active{transform:scale(.98)}
+.qopts.taps .qopt:disabled{cursor:default}
+.qopt.struck{opacity:.42;box-shadow:0 0 0 2px var(--line)}
+.qopt.struck .qopt-text{text-decoration:line-through;text-decoration-thickness:.12em;text-decoration-color:#b4232a}
+.qopt.struck .qopt-key{background:#9aa0b8}
+.qopt-x{margin-left:auto;flex:none;width:30px;height:30px;color:#b4232a}
+.qopts.tf .qopt-x,.qopts.tf .qopt-ok{margin-left:12px}
+.qopt.hit{background:#ecfdf5;box-shadow:0 0 0 3px var(--ok),0 14px 30px -14px rgba(16,185,129,.7);transform:scale(1.02)}
+.btn.qpass{border-radius:18px;padding:14px 22px;min-height:56px;font-size:clamp(17px,1.6vw,22px);color:var(--g2);box-shadow:inset 0 0 0 2px rgba(57,77,231,.45),var(--sh1)}
+.btn.qpass .ico{width:22px;height:22px}
+.btn.cta:disabled{opacity:.5}
+.qhead.q-roll{background:linear-gradient(90deg,var(--tcd),var(--tc));transition:background .1s}
+.qhead.q-roll .qturn,.qhead.q-landed .qturn{font-size:clamp(15px,1.5vw,21px);letter-spacing:.1em;max-width:60%}
+.qhead.q-landed{background:linear-gradient(90deg,var(--tcd),var(--tc));animation:q-land .9s ease-out both}
+@keyframes q-land{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.9)}30%{box-shadow:inset 0 0 0 6px rgba(255,255,255,.7)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+.award-done{display:flex;align-items:center;gap:18px;padding:clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) 26px;border-radius:22px;background:var(--tc12,var(--surface2));box-shadow:inset 0 0 0 2px var(--tc30,var(--line))}
+.award-done-pts{font-family:var(--fnum);font-weight:900;font-size:clamp(28px,3vw,42px);color:var(--tcd);line-height:1}
+.award-done-name{font-weight:900;font-size:clamp(17px,1.7vw,23px);color:var(--tcd,var(--ink2));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.award-done.none{color:var(--ink2)}
+.award-done.none>.ico{width:30px;height:30px;color:var(--muted)}
+.award-done-go{margin-left:auto;flex:none}

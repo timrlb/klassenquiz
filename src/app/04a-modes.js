@@ -10,6 +10,7 @@ const MODES = {
     pick: false,             // award: one team gets the points (or steals them); not "tick every team that was right"
     flagAll: false,          // answers are recorded without `all`
     countsTurns: true,       // answers count as turns: power-ups are fair by turns, highlights "fast answer" and "steal" count
+    passOn: true,            // a wrong answer may be passed on to a team drawn at random; options are answered by tapping them (Etappe 7)
     turboAnyTurn: false,     // a turbo is switched on in the team's own turn only
     turboForAll: true,       // ... and doubles the question for every team that answers it, stealing ones too (like a joker)
     puKinds: ['swap', 'second', 'turbo', 'extra', 'radar'],
@@ -22,6 +23,7 @@ const MODES = {
   all: {
     id: 'all', label: 'allAnswer', short: 'modeAllShort', desc: 'modeAllDesc', icon: 'checks', standard: false,
     pick: true, flagAll: true, countsTurns: false,
+    passOn: false,           // everybody has answered already; every team names another option
     turboAnyTurn: false,     // own turn only, as in "one team" (Tim, 16.12.2026: at any time, the picking team dodged a turbo with a 100 question)
     turboForAll: false,      // doubles only for its own team (no stealing here; doubling for all would not help catching up)
     // Second chance = two answers on the slate (Tim, 16.12.2026). No swap: everybody answers the new question too, so it did

@@ -1,5 +1,5 @@
 {
- "about": "Stand 16.12.2026: Endspurt (fn im gespielten Eintrag), Joker-Radar (rd im gespielten Eintrag, radar bis zur nächsten Antwort).",
+ "about": "Stand 16.12.2026: Endspurt (fn im gespielten Eintrag), Joker-Radar (rd im gespielten Eintrag, radar bis zur nächsten Antwort), dazu Weitergabe (ps, pass) aus Etappe 7.",
  "quiz": {
   "id": "qFin",
   "topic": "Formeln (Physik 9) (Endspurt)",
@@ -142,7 +142,10 @@
     "at": 1765700200000,
     "turn": "t2",
     "sc": "t2",
-    "fn": true
+    "fn": true,
+    "ps": [
+     "t3"
+    ]
    },
    "iA2": {
     "alloc": {
@@ -180,6 +183,14 @@
   "radar": {
    "id": "iB3",
    "team": "t3"
+  },
+  "pass": {
+   "id": "iB3",
+   "teams": [
+    "t2"
+   ],
+   "struck": [],
+   "miss": false
   }
  },
  "expect_quiz": {
@@ -326,7 +337,10 @@
     "at": 1765700200000,
     "turn": "t2",
     "sc": "t2",
-    "fn": true
+    "fn": true,
+    "ps": [
+     "t3"
+    ]
    },
    "iA2": {
     "alloc": {
@@ -355,15 +369,23 @@
   "seen": [],
   "swap": null,
   "second": null,
+  "radar": {
+   "id": "iB3",
+   "team": "t3"
+  },
+  "pass": {
+   "id": "iB3",
+   "teams": [
+    "t2"
+   ],
+   "struck": [],
+   "miss": false
+  },
   "started": true,
-  "turnSet": false,
   "turn": "t1",
   "finishedShown": false,
   "decidedShown": true,
   "ended": true,
-  "radar": {
-   "id": "iB3",
-   "team": "t3"
-  }
+  "turnSet": false
  }
 }

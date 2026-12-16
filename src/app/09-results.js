@@ -129,7 +129,8 @@ function highlights(entries) {
   const strictStreak = plays.some(p => !modeAt(p.e).sharedStreak);
   const winnerTeam = entries.length > 1 && entries[0].score > entries[1].score ? entries[0].team : null;
   // Fastest answer (question opened -> answer shown)
-  const fast = plays.filter(p => modeAt(p.e).countsTurns && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
+  // (a question passed on to another team does not count: Etappe 7)
+  const fast = plays.filter(p => modeAt(p.e).countsTurns && !p.e.ps && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
   if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: tg('statFastT'), text: tg('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
   // Biggest single catch
   const big = plays.filter(p => soleWinner(p.e)).map(p => ({ p, v: allocOf(p.e, soleWinner(p.e).id) })).sort((a, b) => b.v - a.v)[0];

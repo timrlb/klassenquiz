@@ -26,7 +26,8 @@
     },
     {
      "q": "Which two young characters illustrate the contrast between feeling American and legally being American? Identify them and explain the contrast.",
-     "a": "The unnamed U.S.-born girl in Sefi Atta’s “Green” is an American citizen, while her Nigerian parents await green cards. Shadow García in Luis Alberto Urrea’s “The Southside Raza Image Federation Corps of Discovery” feels American but lacks U.S. citizenship and lawful immigration status."
+     "a": "The unnamed U.S.-born girl in Sefi Atta’s “Green” is an American citizen, while her Nigerian parents await green cards. Shadow García in Luis Alberto Urrea’s “The Southside Raza Image Federation Corps of Discovery” feels American but lacks U.S. citizenship and lawful immigration status.",
+     "ex": "Citizenship is a legal status, belonging is a feeling. The two characters show that the two do not always go together."
     },
     {
      "q": "Which three protagonists illustrate, respectively, a largely successful, a disillusioning and a legally obstructed version of the American Dream?",
@@ -65,7 +66,8 @@
    "items": [
     {
      "q": "Who repeatedly exclaims “Splendid!” about the Moon landing, and in which story?",
-     "a": "Mrs Croft in “The Third and Final Continent”."
+     "a": "Mrs Croft in “The Third and Final Continent”.",
+     "ex": "The Moon landing in July 1969 mirrors the narrator’s own arrival in America: both are journeys into the unknown."
     },
     {
      "q": "Who says “Red sells.”, and to whom is this advice addressed?",
@@ -73,7 +75,8 @@
     },
     {
      "q": "Who says “Louie and Clark, homes.”, and what adventure does he have in mind?",
-     "a": "Shadow García in “The Southside Raza Image Federation Corps of Discovery”. He wants to explore in a canoe with Junior, inspired by Lewis and Clark."
+     "a": "Shadow García in “The Southside Raza Image Federation Corps of Discovery”. He wants to explore in a canoe with Junior, inspired by Lewis and Clark.",
+     "ex": "Meriwether Lewis and William Clark explored the American West in 1804–1806. Shadow turns their famous expedition into his own adventure."
     },
     {
      "q": "In which two works do the words “Go back home!” and “Use weapon.” become part of a hostile reaction to outsiders? Explain the common underlying problem.",
@@ -90,7 +93,8 @@
    "items": [
     {
      "q": "In which British city is “The Embassy of Cambodia” set?",
-     "a": "London (specifically the district of Willesden)."
+     "a": "London (specifically the district of Willesden).",
+     "ex": "The embassy in the title is a real building in Willesden, North-West London."
     },
     {
      "q": "Which famous London art institution is the main setting of “Loose Change”?",
@@ -116,7 +120,7 @@
     {
      "q": "In Sefi Atta’s “Green”, what does the colour in the title refer to in the context of immigration?",
      "a": "A green card: the U.S. permanent-residence document that the narrator’s Nigerian parents are seeking.",
-     "ex": "The colour green also has other associations in the story."
+     "ex": "A green card allows a person to live and work permanently in the USA and is a step towards citizenship. The colour green also has other associations in the story."
     },
     {
      "q": "The badminton shuttlecock is repeatedly hit back and forth behind the embassy wall. What might this suggest about Fatou’s situation?",
@@ -141,11 +145,13 @@
    "items": [
     {
      "q": "What is Dr Louise Banks’s profession?",
-     "a": "She is a linguist and university professor."
+     "a": "She is a linguist and university professor.",
+     "ex": "A linguist studies how languages work. That is why the army asks her to communicate with the heptapods."
     },
     {
      "q": "How many extraterrestrial spacecraft appear at different locations around Earth?",
-     "a": "Twelve."
+     "a": "Twelve.",
+     "ex": "One of them lands in Montana, where Louise and Ian work with the heptapods."
     },
     {
      "q": "Which brief heptapod message is perceived as a possible threat, and why is that interpretation misleading?",

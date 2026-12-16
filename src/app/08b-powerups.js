@@ -69,10 +69,10 @@ function usePowerUp(tm, kind) {
   else if (kind === 'extra') game.extra = tm.id;
   else if (kind === 'second') {
     // The countdown starts again once the animation is over.
-    game.second = { id: activeItem, team: tm.id }; stopTimer();
+    game.second = { id: activeItem, team: tm.id }; retryAt(ruleState(), activeItem); stopTimer();
     next = () => { if (game.second && activeItem === game.second.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
   }
-  markGame(); flush(); renderTeams(); renderPuCard();
+  markGame(); flush(); renderTeams(); renderCardState();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
   showPuReveal(kind, tm.name, tg(puDescKey(kind)), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });

@@ -206,12 +206,13 @@
   "seen": [],
   "swap": null,
   "second": null,
+  "radar": null,
+  "pass": null,
   "started": true,
   "turn": "tA",
   "finishedShown": false,
   "decidedShown": false,
   "ended": false,
-  "turnSet": false,
-  "radar": null
+  "turnSet": false
  }
 }

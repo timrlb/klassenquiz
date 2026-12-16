@@ -1,5 +1,5 @@
 {
- "about": "Stand Etappe 6, vor Endspurt und Joker-Radar (16.12.2026): Erklärfeld ex bei offenen Fragen (Lösung a bleibt), Erklärung von MC/Wahr-Falsch weiter in a; ein ex an einer MC-Frage (z. B. aus einer Datei) bleibt erhalten.",
+ "about": "Format bis Etappe 6 (16.12.2026, vor der Weitergabe): Erklärfeld ex bei offenen Fragen (Lösung a bleibt), Erklärung von MC/Wahr-Falsch weiter in a; ein ex an einer MC-Frage (z. B. aus einer Datei) bleibt erhalten.",
  "quiz": {
   "id": "qEx",
   "topic": "Formeln (Physik 9)",
@@ -351,12 +351,13 @@
    "id": "iB3",
    "team": "t1"
   },
+  "radar": null,
+  "pass": null,
   "started": true,
   "turn": "t1",
   "finishedShown": false,
   "decidedShown": true,
   "ended": true,
-  "turnSet": false,
-  "radar": null
+  "turnSet": false
  }
 }

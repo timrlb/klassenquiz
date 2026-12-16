@@ -347,12 +347,13 @@
    "id": "iB3",
    "team": "t1"
   },
+  "radar": null,
+  "pass": null,
   "started": true,
   "turn": "t1",
   "finishedShown": false,
   "decidedShown": true,
   "ended": true,
-  "turnSet": false,
-  "radar": null
+  "turnSet": false
  }
 }

@@ -229,7 +229,8 @@ async def main():
             check(errors, 'true/false question: no second-chance button', await pg.locator('#puAction .qpu-act').count() == 0)
             await pg.click('#closeQuestion'); await wait(700)
         else: print('note: no true/false question in the sample quiz')
-        q5 = [x for x in await open_plain() if types[x].startswith('open') or (types[x].startswith('mc') and int(types[x].split(':')[1]) >= 3)][0]
+        # an open question: with options, the second chance only comes after a wrong tap (Etappe 7, test_pass)
+        q5 = [x for x in await open_plain() if types[x].startswith('open')][0]
         await open_q(q5, False)
         check(errors, 'second chance offered on the question card', await pg.locator('#puAction .qpu-act').count() == 1)
         await pg.screenshot(path=SH + '07_second_button.png')

@@ -197,12 +197,13 @@
    "team": "tX"
   },
   "second": null,
+  "radar": null,
+  "pass": null,
   "started": true,
   "turn": "tY",
   "finishedShown": false,
   "decidedShown": false,
   "ended": false,
-  "turnSet": false,
-  "radar": null
+  "turnSet": false
  }
 }

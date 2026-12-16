@@ -14,7 +14,7 @@ function renderOptions(box, item, reveal) {
 let qTiming = null;
 function openQuestion(id, fromEl, skipReveal, backSide) {
   const pos = itemIndex.get(id); if (!pos) return;
-  hideSnack();
+  hideSnack(); stopPassRoll();
   if (isJoker(id) && !game.played[id] && !skipReveal) {
     if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
     Flow.after('open', 420, () => showJokerReveal(() => openQuestion(id, null, true)));
@@ -59,7 +59,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   renderOptions($('answerOpts'), item, true);
   setImg(aimg, item.aimg);
   $('customAward').classList.add('hidden');
-  renderAwards(); show($('quizOverlay')); renderPuCard();
+  show($('quizOverlay')); renderCardState();
   fitCardFx();
   $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
@@ -67,8 +67,9 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   startTimer();
 }
 // "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
+// After a pass (Etappe 7) it names the team that has the question now.
 function renderTurnNotice() {
-  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick ? game.teams.find(x => x.id === game.turn) : null;
+  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick && activeItem ? (game.played[activeItem] ? game.teams.find(x => x.id === game.turn) : answeringTeam(activeItem)) : null;
   el.classList.toggle('hidden', !tm); $('qtimer').setAttribute('style', tm ? teamVars(tm) : ''); if (!tm) return;
   el.textContent = tg('turnOf', { name: tm.name });
 }
@@ -94,13 +95,18 @@ function zoomIn(el, fromEl) {
     el.animate(frames, { duration: fromEl ? 520 : 380, easing: 'cubic-bezier(.2,1.1,.3,1)' });
   } catch (e) {}
 }
-function closeQuestion() { stopTimer(); hide($('quizOverlay')); activeItem = null; }
+// Closing the card after a tapped answer (Etappe 7) brings the board, the flying points and the messages that waited.
+function closeQuestion() {
+  const from = pendingShow ? $('qcard').getBoundingClientRect() : null;
+  stopTimer(); stopPassRoll(); hide($('quizOverlay')); activeItem = null;
+  if (from) runPendingShow(from);
+}
 function flipCard(toBack) {
   const card = $('qcard'), on = toBack == null ? !card.classList.contains('flipped') : toBack;
-  if (card.classList.contains('flipped') === on) return;
+  if (card.classList.contains('flipped') === on || passRolling) return;
   card.classList.toggle('flipped', on); stopTimer(true);
   if (on && qTiming && qTiming.id === activeItem && !qTiming.flip) qTiming.flip = Date.now();
-  renderPuCard();
+  renderCardState();
   Sound.play('flip');
 }
 // Countdown (one switch, the seconds per question from timerSecondsAt): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
@@ -110,7 +116,9 @@ function flipCard(toBack) {
 let timerRAF = null, clock = null;
 function startTimer(ms) {
   // Other values than 0 and TIMER_DEFAULT only come from tests (a short fixed countdown).
-  stopTimer(); const secs = !settings.timer ? 0 : settings.timer === TIMER_DEFAULT ? timerSeconds(activeItem) : settings.timer;
+  stopTimer(); let secs = !settings.timer ? 0 : settings.timer === TIMER_DEFAULT ? timerSeconds(activeItem) : settings.timer;
+  // after a pass (Etappe 7): half the time, at least 10 s (the others have thought along already)
+  const ps = activeItem ? passOf(ruleState(), activeItem) : null; if (ps && ps.teams.length) secs = passSeconds(secs);
   $('qtimer').classList.toggle('hidden', !secs); $('qclock').classList.toggle('hidden', !secs);
   if (!secs) { clock = null; return; }
   const total = ms || secs * 1000;
@@ -158,8 +166,10 @@ function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map
 function renderAwards() {
   if (!activeItem) return;
   const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
+  if (pendingShow && pendingShow.id === activeItem) { renderTapResult(bar); return; }
   if (gameMode().pick) { renderAllAwards(bar, val); return; }
-  const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
+  // the main button goes to the team that has the question (after a pass: the team it went to, Etappe 7)
+  const active = !turnsActive() ? null : game.played[activeItem] ? game.teams.find(tm => tm.id === game.turn) : answeringTeam(activeItem);
   const main = h('div', { class: 'award-main' });
   (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboDoubles(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
     tb ? puEmblem('turbo') : null, h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
@@ -235,10 +245,11 @@ function record(alloc) {
 }
 // Books the answer and keeps a copy of the game before it for undo. A correction keeps everything recorded with the first
 // answer (joker, power-ups, whose turn it was).
-function commitAnswer(id, alloc) {
-  const timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+// A tapped option (Etappe 7) brings the copy from before the tap and the timing of then, so undo goes back to the question.
+function commitAnswer(id, alloc, snap, kind, timing0) {
+  const timing = timing0 !== undefined ? timing0 : qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
   Flow.cancel('answer');
-  undoState = { kind: 'award', snap: gameSnapshot(), id, timing };
+  undoState = { kind: kind || 'award', snap: snap || gameSnapshot(), id, timing };
   const r = settleAnswer(ruleState(), id, alloc, { at: Date.now(), timing, leader: lastLeaderId });
   const pu = answerEvent(r, 'powerUps');
   puHidden = pu ? pu.gifts.map(x => x.tm.id) : [];   // new badges wait for their big moment
@@ -249,15 +260,18 @@ function commitAnswer(id, alloc) {
 // one after the other (new leader 2.6 s, extra turn 2.6 s, a joker radar turned turbo 3.2 s, then the Endspurt and the power-ups);
 // the award ceremony after 2 s or the
 // "decided" message after 2.6 s run beside them.
-function showAnswer(id, alloc, r, from) {
+// later: after a tapped answer, when the card closes (sound and undo bar came with the tap).
+function showAnswer(id, alloc, r, from, later) {
   const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [], moved = deltas.length > 0;
   closeQuestion();
   justPlayed = id; renderBoard();
   renderTeams({ delay: moved ? 820 : 0 });
   if (moved) flyPoints(from, deltas, !!(pts && pts.double));
-  if (r.prev) Sound.play('soft');
-  else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
+  if (!later) {
+    if (r.prev) Sound.play('soft');
+    else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
+    showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
+  }
   const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
   const fin = answerEvent(r, 'finale'), gone = answerEvent(r, 'radarGone');
   Flow.chain('answer', moved ? 1300 : 200, [
@@ -322,8 +336,10 @@ function undo() {
   markGame(); flush();
   Sound.play('undo');
   renderBoard(); renderTeams();
-  // Back to the answer side, so the points can be given again straight away.
+  // Back to the answer side, so the points can be given again straight away. A tapped option, a struck one or a pass
+  // (Etappe 7): back to the question as it was before.
   qTiming = u.timing;
+  if (u.kind === 'tap' || u.kind === 'step') { openQuestion(u.id, null, true); if (u.timing) { qTiming = u.timing; renderCardState(); startTimer(); } return; }
   openQuestion(u.id, null, true, true);
 }
 async function showDecided(tm) {
