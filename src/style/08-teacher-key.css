@@ -16,8 +16,8 @@
 .k-q{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line),var(--sh1)}
 /* played: quieter card, but the text keeps full contrast (opacity made grey text 2.7 : 1) */
 .k-q.played{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
-.k-q.played .k-pts{border-color:#d5d8e6;color:var(--muted)}
-.k-pts{align-self:start;text-align:center;padding:6px 0;border-radius:12px;border:2px solid #c2cbf7;color:var(--g2);font-family:var(--fnum);font-weight:900;font-size:18px}
+.k-q.played .k-pts{border-color:#d4d8e6;color:var(--muted)}
+.k-pts{align-self:start;text-align:center;padding:6px 0;border-radius:12px;border:2px solid #becdf7;color:var(--g2);font-family:var(--fnum);font-weight:900;font-size:18px}
 .k-body{min-width:0;display:grid;gap:8px}
 .k-tags{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .k-question{margin:0;font-size:16px;font-weight:750;line-height:1.4;color:var(--ink);white-space:pre-line}
@@ -32,7 +32,7 @@
 .k-veil,.qe-veil{position:relative}
 .k-veil>.k-sol,.qe-veil>.qe-veil-in{filter:blur(10px);opacity:.55;user-select:none;-webkit-user-select:none;pointer-events:none}
 .k-veil>.k-sol{min-height:52px}
-.k-reveal{position:absolute;inset:0;margin:auto;width:max-content;height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;background:#fff;color:var(--g2);font-weight:800;font-size:15px;box-shadow:0 0 0 1.5px #c2cbf7,var(--sh1)}
+.k-reveal{position:absolute;inset:0;margin:auto;width:max-content;height:44px;padding:0 18px;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;background:#fff;color:var(--g2);font-weight:800;font-size:15px;box-shadow:0 0 0 1.5px #becdf7,var(--sh1)}
 .k-reveal .ico{width:19px;height:19px}
 @media(hover:hover){.k-reveal:hover{background:var(--tint)}}
 

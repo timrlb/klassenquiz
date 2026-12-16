@@ -12,7 +12,7 @@ const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120
 // Team colours are deliberately far from the indigo structure colour and from the gold reward colour.
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
 const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
-const ANSWER_COLORS = ['#394de7', '#394de7', '#394de7', '#394de7'];
+const ANSWER_COLORS = ['#1b53e7', '#1b53e7', '#1b53e7', '#1b53e7'];
 // Countdown setting: 0 = off, TIMER_DEFAULT = on (time per question: timerSecondsAt). Saved as a number, so an older app
 // reading the same storage still sees off or 30 s.
 const TIMER_DEFAULT = 30;
@@ -114,7 +114,7 @@ const CORNER_FLAGS = (() => {
   return {
     de: svg(band(0, 17, '#000') + band(17, 25.5, '#dd0000') + band(25.5, 34, '#ffce00')),
     // France: stripes run from the corner outwards (blue | white | red along the edge), unlike Germany and Spain.
-    fr: svg('<rect width="34" height="34" fill="#fff"/><path d="M0 34L34 0" stroke="#1c1b3f" stroke-opacity=".22" stroke-width="2.4"/><polygon points="0 11.3 0 34 22.7 34" fill="#0055a4"/><polygon points="11.3 0 34 0 34 22.7" fill="#ef4135"/>'),
+    fr: svg('<rect width="34" height="34" fill="#fff"/><path d="M0 34L34 0" stroke="#181c40" stroke-opacity=".22" stroke-width="2.4"/><polygon points="0 11.3 0 34 22.7 34" fill="#0055a4"/><polygon points="11.3 0 34 0 34 22.7" fill="#ef4135"/>'),
     es: svg(band(0, 15.5, '#c60b1e') + band(15.5, 28, '#ffc400') + band(28, 34, '#c60b1e')),
     // Union Jack centred on the corner's edge: the red of the second diagonal shows by half, its outer white not at all.
     en: svg('<rect width="34" height="34" fill="#012169"/><path d="M-5-5L39 39M-5 39L39-5" stroke="#fff" stroke-width="6"/><path d="M-5-5L39 39M-5 39L39-5" stroke="#c8102e" stroke-width="2.6"/>'

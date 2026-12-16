@@ -15,7 +15,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 #printable h1{font-size:19pt;font-weight:900;margin:3pt 0 3pt;color:#111}
 #printable .k-meta{font-size:9pt;color:#555}
 #printable .k-section{display:block;margin:0 0 6pt}
-#printable .k-cat{display:flex;align-items:center;gap:8pt;font-size:13pt;font-weight:900;margin:14pt 0 6pt;padding-bottom:4pt;border-bottom:.75pt solid #c2cbf7;break-after:avoid;page-break-after:avoid;color:#111}
+#printable .k-cat{display:flex;align-items:center;gap:8pt;font-size:13pt;font-weight:900;margin:14pt 0 6pt;padding-bottom:4pt;border-bottom:.75pt solid #becdf7;break-after:avoid;page-break-after:avoid;color:#111}
 #printable .k-catno{width:auto;height:auto;background:none;border:1.2pt solid var(--g3);color:var(--g2);border-radius:5pt;padding:0 5pt;font-size:10.5pt}
 #printable .k-q{display:grid;grid-template-columns:1.45cm minmax(0,1fr);gap:9pt;padding:6pt 0;border-radius:0;background:none;box-shadow:none;border-bottom:.5pt solid #ddd;break-inside:avoid;page-break-inside:avoid;opacity:1}
 #printable .k-pts{border:1.2pt solid var(--g3);color:var(--g2);border-radius:6pt;font-size:11pt;padding:2pt 0}

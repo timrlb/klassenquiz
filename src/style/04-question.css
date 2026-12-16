@@ -7,7 +7,7 @@
 .qcard-inner{position:relative;flex:1;display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .85s var(--spring)}
 .qcard.flipped .qcard-inner{transform:rotateY(180deg)}
 .qface{grid-area:1/1;display:flex;flex-direction:column;min-height:min(560px,calc(var(--vh) - 90px));max-height:calc(var(--vh) - 60px);background:#fff;border-radius:30px;box-shadow:var(--sh3);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.qback{transform:rotateY(180deg);background:linear-gradient(180deg,#f3f3ff 0,#fff 46%)}
+.qback{transform:rotateY(180deg);background:linear-gradient(180deg,#f0f4fe 0,#fff 46%)}
 .qhead{position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:18px clamp(20px,3vw,34px) 20px;min-height:70px;color:#fff;font-weight:850;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
 .qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -103,7 +103,7 @@
 .award-tick .ico{width:18px;height:18px;opacity:0;transition:opacity .15s}
 .award-btn.picked .award-tick{background:rgba(255,255,255,.24);box-shadow:none}
 .award-btn.picked .award-tick .ico{opacity:1}
-.achip.primary{background:var(--brand);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -12px rgba(40,53,164,.75);padding:0 22px}
+.achip.primary{background:var(--brand);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px -12px rgba(20,57,164,.75);padding:0 22px}
 .custom-award{background:var(--surface);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 1px var(--line)}
 .custom-award h3{font-size:16px;margin:0;font-weight:850;color:var(--ink)}
 .custom-award p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
@@ -123,11 +123,11 @@
 .qopts.taps .qopt:disabled{cursor:default}
 .qopt.struck{opacity:.42;box-shadow:0 0 0 2px var(--line)}
 .qopt.struck .qopt-text{text-decoration:line-through;text-decoration-thickness:.12em;text-decoration-color:#b4232a}
-.qopt.struck .qopt-key{background:#9aa0b8}
+.qopt.struck .qopt-key{background:#98a1b8}
 .qopt-x{margin-left:auto;flex:none;width:30px;height:30px;color:#b4232a}
 .qopts.tf .qopt-x,.qopts.tf .qopt-ok{margin-left:12px}
 .qopt.hit{background:#ecfdf5;box-shadow:0 0 0 3px var(--ok),0 14px 30px -14px rgba(16,185,129,.7);transform:scale(1.02)}
-.btn.qpass{border-radius:18px;padding:14px 22px;min-height:56px;font-size:clamp(17px,1.6vw,22px);color:var(--g2);box-shadow:inset 0 0 0 2px rgba(57,77,231,.45),var(--sh1)}
+.btn.qpass{border-radius:18px;padding:14px 22px;min-height:56px;font-size:clamp(17px,1.6vw,22px);color:var(--g2);box-shadow:inset 0 0 0 2px rgba(27,83,231,.45),var(--sh1)}
 .btn.qpass .ico{width:22px;height:22px}
 .btn.cta:disabled{opacity:.5}
 .btn.qnone{border-radius:18px;padding:14px 20px;min-height:56px;font-size:clamp(16px,1.5vw,20px);background:none;color:var(--muted);box-shadow:none}

@@ -16,7 +16,7 @@
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
 .modal-actions .btn{min-width:110px}
 /* menu-style list inside a dialog: a thin frame instead of the shadow on the grey drawer */
-.modal-box .mlist{box-shadow:0 0 0 1px rgba(28,27,63,.13)}
+.modal-box .mlist{box-shadow:0 0 0 1px rgba(24,28,64,.13)}
 .score-edit-list{display:flex;flex-direction:column;gap:10px}
 .score-edit-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--surface)}
 .score-edit-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

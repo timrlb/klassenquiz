@@ -6,13 +6,13 @@
   --fnum:"KQ Num",var(--f);
   --f:"KQ Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --fmono:"KQ Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --bg:#f4f4fb;--ink:#1c1b3f;--ink2:#4a4d6e;--muted:#646883;--line:rgba(28,27,63,.08);
+  --bg:#f2f5fb;--ink:#181c40;--ink2:#474e6f;--muted:#616983;--line:rgba(24,28,64,.08);
   /* Structure: one indigo family. Gold is reserved for rewards (joker, lead, winner). */
-  --g1:#202973;--g2:#2835a4;--g3:#394de7;--brand:linear-gradient(120deg,#2835a4,#394de7 60%,#506cf3);
+  --g1:#152c73;--g2:#1439a4;--g3:#1b53e7;--brand:linear-gradient(120deg,#1439a4,#1b53e7 60%,#3b71f3);
   --gold:#f5b301;--goldl:#fde68a;--goldd:#b77904;
   --ok:#10b981;--okm:#059669;--okd:#047857;--red:#e5484d;--amber:#f59e0b;
   /* Text on gold, pale indigo tint, light grey surfaces */
-  --goldt:#6b4103;--tint:#ecf1ff;--surface:#f6f8fc;--surface2:#f2f4f9;
+  --goldt:#6b4103;--tint:#ebf2ff;--surface:#f6f8fc;--surface2:#f2f4f9;
   /* Catch-up power-ups: pink to violet, apart from the six team colours and from gold (white text at least 4.6 : 1) */
   --pu1:#db2777;--pu2:#7c3aed;--pug:linear-gradient(120deg,var(--pu1),var(--pu2));--pusd:rgba(124,58,237,.75);
   /* Page layers, bottom to top. Small z-index values inside components (2, 3) only order their own children. */
@@ -27,7 +27,7 @@ html,body{height:100%;margin:0}
 body{font-family:var(--f);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(57,77,231,.45);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(27,83,231,.45);outline-offset:2px}
 button:disabled{opacity:.38;cursor:not-allowed}
 .hidden{display:none!important}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
@@ -37,7 +37,7 @@ button:disabled{opacity:.38;cursor:not-allowed}
 /* Soft moving colour behind everything */
 .aurora{position:fixed;inset:-15%;z-index:-1;pointer-events:none;overflow:hidden}
 .aurora i{position:absolute;width:50vw;height:50vw;border-radius:50%;filter:blur(90px);opacity:.5}
-.aurora i:nth-child(1){background:#c2d4fe;left:-8%;top:-12%}
+.aurora i:nth-child(1){background:#bed6fe;left:-8%;top:-12%}
 .aurora i:nth-child(2){background:#dde8ff;right:-10%;top:4%}
 .aurora i:nth-child(3){background:#fef3c7;left:30%;bottom:-24%;opacity:.45}
 

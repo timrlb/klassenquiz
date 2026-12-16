@@ -47,7 +47,7 @@ async def main():
             await pg.wait_for_function('navigator.serviceWorker.controller !== null', timeout=10000)
             cached = await pg.evaluate("caches.keys().then(k => Promise.all(k.map(n => caches.open(n).then(c => c.keys()).then(r => r.map(x => x.url)))))")
             urls = sorted(u.replace(BASE, '') for group in cached for u in group)
-            check(errors, 'app files saved for offline use', urls == sorted(['', 'apple-touch-icon.png?v=3', 'manifest.webmanifest?v=3', 'icon-192.png?v=3', 'icon-512.png?v=3']), urls)
+            check(errors, 'app files saved for offline use', urls == sorted(['', 'apple-touch-icon.png?v=4', 'manifest.webmanifest?v=4', 'icon-192.png?v=4', 'icon-512.png?v=4']), urls)
             # a game in progress
             await start_game(pg)
             await open_tile(pg, pg.locator('.tile').nth(0))
@@ -64,7 +64,7 @@ async def main():
             await pg.screenshot(path=SH + '01_offline.png')
             await pg.goto(BASE + 'index.html?from=bookmark'); await ready(pg)
             check(errors, 'offline: other address of the app starts too', await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))') == scores)
-            check(errors, 'offline: manifest available', await pg.evaluate("fetch('manifest.webmanifest?v=3').then(r => r.ok, () => false)"))
+            check(errors, 'offline: manifest available', await pg.evaluate("fetch('manifest.webmanifest?v=4').then(r => r.ok, () => false)"))
 
             # network back with a new version: it is used at once and replaces the saved copy
             html = (tmp / 'index.html').read_text(encoding='utf-8')
