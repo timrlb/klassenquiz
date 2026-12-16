@@ -102,12 +102,12 @@ function showResults() {
   const arranged = podiumOrder(podiumEntries);
   const pods = arranged.map(e => {
     const se = h('div', { class: 'pod-score' }, complete ? '0' : String(e.score));
-    const el = h('div', { class: 'pod r' + e.rank, style: teamVars(e.team) }, h('div', { class: 'pod-name' }, h('i', { class: 'dot' }), h('span', null, e.team.name)), se, h('div', { class: 'pod-block' }, String(e.rank)));
+    const el = h('div', { class: 'pod r' + e.rank, style: teamVars(e.team) }, h('div', { class: 'pod-name' }, h('span', null, e.team.name)), se, h('div', { class: 'pod-block' }, String(e.rank)));
     return { e, el, se };
   });
   $('podium').replaceChildren(...pods.map(p => p.el));
   const inPodium = new Set(podiumEntries);
-  $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', { style: teamVars(e.team) }, h('span', null, e.rank + '.', h('i', { class: 'dot' }), e.team.name), h('b', null, String(e.score)))));
+  $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', { style: teamVars(e.team) }, h('span', null, e.rank + '. ', h('span', { class: 'rest-name' }, e.team.name)), h('b', null, String(e.score)))));
   $('resultsNewGame').classList.toggle('hidden', !complete);
   $('resultsEnd').classList.toggle('hidden', complete || !game.started);
   // C3 (Etappe 8): after the game every team gets one award, in the order of the final places.

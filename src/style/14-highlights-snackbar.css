@@ -38,10 +38,6 @@
 .decided + .modal-actions{justify-content:center}
 .scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
-.leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(27,83,231,.18)),var(--sh2)}
-.leadbanner .lb-icon{width:42px;height:42px}
-.leadbanner .lb-icon .ico{width:22px;height:22px}
-.wordmark{transition:opacity .3s}
 .banner-on .wordmark{opacity:0}
 .inp.team-inp{box-shadow:inset 0 0 0 2px var(--tc50)}
 .inp.team-inp:focus{box-shadow:inset 0 0 0 2px var(--tc),0 0 0 4px var(--tc30)}

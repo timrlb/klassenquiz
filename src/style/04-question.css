@@ -87,7 +87,6 @@
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
-.achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .achip-pts{font-family:var(--fnum);font-weight:900;font-size:15px}
 .achip.neutral{color:var(--ink2)}
 .achip .ico{width:18px;height:18px}

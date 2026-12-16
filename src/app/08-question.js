@@ -190,7 +190,7 @@ function renderAwards() {
   // (Tim, Dec 2026: "200 on the card, but only 100 flew over" — the turbo now counts for stealing teams as well).
   const differ = turboTeams(activeItem).length > 0;
   if (active) game.teams.filter(tm => tm !== active).forEach(tm => { const v = valueFor(activeItem, tm.id); rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
-    h('i', { class: 'dot' }), tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
+    tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);

@@ -87,7 +87,7 @@ body.ready .app{opacity:1}
 .ring-track{fill:none;stroke:rgba(20,33,61,.07);stroke-width:3}
 .ring-arc{fill:none;stroke:url(#ringGrad);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .9s var(--spring)}
 .ringbtn .ico{width:19px;height:19px}
-.wordmark{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 130px;min-width:0;max-width:100%}
+.wordmark{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 130px;min-width:0;max-width:100%;transition:opacity .3s}
 .wordmark h1{margin:0;padding-bottom:.06em;font-weight:900;font-size:clamp(26px,3.4vw,52px);letter-spacing:.045em;line-height:1.04;text-transform:uppercase;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 .05em}
 .strap{font-weight:750;letter-spacing:.01em;color:var(--ink2);font-size:clamp(14px,1.5vw,20px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
@@ -299,7 +299,6 @@ body.ready .app{opacity:1}
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
-.achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .achip-pts{font-family:var(--fnum);font-weight:900;font-size:15px}
 .achip.neutral{color:var(--ink2)}
 .achip .ico{width:18px;height:18px}
@@ -522,10 +521,10 @@ body.ready .app{opacity:1}
 .flyer{position:fixed;left:0;top:0;font-family:var(--fnum);font-weight:900;font-size:clamp(34px,3.6vw,54px);letter-spacing:-.02em;color:#fff;padding:4px 18px;border-radius:18px;background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:0 14px 30px -10px var(--tc);white-space:nowrap;will-change:transform}
 .flyer.joker{background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);box-shadow:0 0 40px rgba(245,179,1,.8)}
 .spark{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--c);will-change:transform,opacity}
-.leadbanner{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;z-index:var(--z-banner);transform:translate(-50%,-140px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px var(--tc30,var(--line)),var(--sh2);font-weight:900;font-size:clamp(15px,1.5vw,20px);color:var(--ink);transition:transform .6s var(--spring),opacity .3s,visibility 0s linear .6s;pointer-events:none;white-space:nowrap}
+.leadbanner{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;z-index:var(--z-banner);transform:translate(-50%,-140px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:10px 28px 10px 12px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px var(--tc30,rgba(27,83,231,.18)),var(--sh2);font-weight:900;font-size:clamp(17px,1.9vw,24px);color:var(--ink);transition:transform .6s var(--spring),opacity .3s,visibility 0s linear .6s;pointer-events:none;white-space:nowrap;min-width:min(400px,86vw);min-height:62px;justify-content:center}
 .leadbanner.show{transform:translate(-50%,0);opacity:1;visibility:visible}
-.leadbanner .lb-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt)}
-.leadbanner .lb-icon .ico{width:19px;height:19px}
+.leadbanner .lb-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt)}
+.leadbanner .lb-icon .ico{width:22px;height:22px}
 .celebration-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti-piece{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:3px;background:var(--piece-color);opacity:0;animation:piece-flight 1.6s cubic-bezier(.13,.58,.28,1) both;animation-delay:var(--delay)}
 @keyframes piece-flight{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.65)}15%{opacity:1}84%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rotation)) scale(.8)}}
@@ -541,7 +540,6 @@ body.ready .app{opacity:1}
 .pod{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(40px)}
 .pod.in{opacity:1;transform:none;transition:opacity .4s,transform .8s var(--spring)}
 .pod-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-weight:850;color:var(--ink2);font-size:clamp(14px,1.6vw,20px);padding:5px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px var(--tc30),0 6px 16px -8px var(--tc50)}
-.pod-name .dot{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}
 .pod-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod-score{font-family:var(--fnum);font-weight:900;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.01em;color:var(--tcd);line-height:1.15}
 .pod-block{width:100%;border-radius:20px 20px 10px 10px;display:grid;place-items:center;color:#fff;font-family:var(--fnum);font-weight:900;font-size:clamp(30px,4vw,54px);text-shadow:0 2px 8px rgba(0,0,0,.18);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
@@ -553,7 +551,8 @@ body.ready .app{opacity:1}
 .results-rest li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;font-weight:800;color:var(--ink2);font-size:16px}
 .results-rest li:nth-child(odd){background:#f5f7fb}
 .results-rest li b{color:var(--ink);font-family:var(--fnum)}
-.results-rest .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc);margin:0 8px 0 4px}
+/* no colour dot before names (rule since Dec. 2026): the name itself in the team's text colour */
+.results-rest .rest-name{color:var(--tcd)}
 .results-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
 .results-actions .btn{border-radius:18px;padding:14px 26px;min-height:56px;font-size:clamp(17px,1.6vw,22px)}
 
@@ -1085,10 +1084,6 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .decided + .modal-actions{justify-content:center}
 .scorebar.rolling .team{transition:none}
 .leadbanner.team-ic .lb-icon{background:var(--tc);color:#fff}
-.leadbanner{top:max(10px,env(safe-area-inset-top));min-width:min(400px,86vw);min-height:62px;justify-content:center;padding:10px 28px 10px 12px;font-size:clamp(17px,1.9vw,24px);box-shadow:0 0 0 2px var(--tc30,rgba(27,83,231,.18)),var(--sh2)}
-.leadbanner .lb-icon{width:42px;height:42px}
-.leadbanner .lb-icon .ico{width:22px;height:22px}
-.wordmark{transition:opacity .3s}
 .banner-on .wordmark{opacity:0}
 .inp.team-inp{box-shadow:inset 0 0 0 2px var(--tc50)}
 .inp.team-inp:focus{box-shadow:inset 0 0 0 2px var(--tc),0 0 0 4px var(--tc30)}
@@ -9305,7 +9300,7 @@ function renderAwards() {
   // (Tim, Dec 2026: "200 on the card, but only 100 flew over" — the turbo now counts for stealing teams as well).
   const differ = turboTeams(activeItem).length > 0;
   if (active) game.teams.filter(tm => tm !== active).forEach(tm => { const v = valueFor(activeItem, tm.id); rest.append(h('button', { class: 'achip', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
-    h('i', { class: 'dot' }), tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
+    tm.name, differ ? h('span', { class: 'achip-pts' }, '+' + v) : null)); });
   rest.append(h('button', { class: 'achip neutral', onclick: () => record(allocFor({})) }, icon('ban'), tg('noPoints')));
   rest.append(h('button', { class: 'achip neutral', 'aria-label': tg('morePoints'), title: tg('morePoints'), onclick: toggleCustomAward }, icon('more')));
   bar.append(rest);
@@ -10090,12 +10085,12 @@ function showResults() {
   const arranged = podiumOrder(podiumEntries);
   const pods = arranged.map(e => {
     const se = h('div', { class: 'pod-score' }, complete ? '0' : String(e.score));
-    const el = h('div', { class: 'pod r' + e.rank, style: teamVars(e.team) }, h('div', { class: 'pod-name' }, h('i', { class: 'dot' }), h('span', null, e.team.name)), se, h('div', { class: 'pod-block' }, String(e.rank)));
+    const el = h('div', { class: 'pod r' + e.rank, style: teamVars(e.team) }, h('div', { class: 'pod-name' }, h('span', null, e.team.name)), se, h('div', { class: 'pod-block' }, String(e.rank)));
     return { e, el, se };
   });
   $('podium').replaceChildren(...pods.map(p => p.el));
   const inPodium = new Set(podiumEntries);
-  $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', { style: teamVars(e.team) }, h('span', null, e.rank + '.', h('i', { class: 'dot' }), e.team.name), h('b', null, String(e.score)))));
+  $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', { style: teamVars(e.team) }, h('span', null, e.rank + '. ', h('span', { class: 'rest-name' }, e.team.name)), h('b', null, String(e.score)))));
   $('resultsNewGame').classList.toggle('hidden', !complete);
   $('resultsEnd').classList.toggle('hidden', complete || !game.started);
   // C3 (Etappe 8): after the game every team gets one award, in the order of the final places.
