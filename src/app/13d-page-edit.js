@@ -117,12 +117,12 @@ PAGES.edit = function (arg) {
         if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
       };
       draw();
-      ansSecs.push(sec(t('whichCorrect'), [], list), exSection());
+      ansSecs.push(sec(t('mcOptionsLabel'), [], list), exSection());
     } else if (it.type === 'tf') {
       const seg = h('div', { class: 'seg seg-sm' });
       const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
       drawTf();
-      ansSecs.push(sec(t('whichCorrect'), [], seg), exSection());
+      ansSecs.push(sec(t('rightAnswer'), [], seg), exSection());
     } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view), exSection());
     // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
     let ans = ansSecs;

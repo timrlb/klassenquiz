@@ -82,23 +82,30 @@ PAGES.ai = function () {
   });
   if (d.answer.trim()) update();
 
-  const body = h('div', null,
-    h('p', { class: 'hint' }, t('aiIntro')),
-    step(1, t('aiStep1')),
-    field(t('aiTopic'), topic),
-    field(t('aiAudience'), audience),
+  // Etappe 9 (Tim: "an KI-Seite noch etwas optimieren"): the three steps as three white cards, no intro sentence. In step 1 only
+  // topic, class and notes are open; language, size and question types sit behind one row that names their current values
+  // ("Deutsch · 6 Kategorien · 100–500 · alle Fragetypen"), so nothing is hidden, but the page is short.
+  const more = h('div', { class: 'ai-more-body hidden' },
     h('div', { class: 'field' }, h('span', null, t('gameLanguage')), langrow),
     h('div', { class: 'two-col' },
       h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
       field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
-    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg ai-types', role: 'group', 'aria-label': t('aiTypes') }, ...typeBtns)),
-    field(t('aiNotes'), notes),
-    h('div', { class: 'gap' }),
-    step(2, t('aiStep2')),
-    h('div', { class: 'ai-open' }, ...aiBtns), copyHint, h('div', { class: 'ai-copy-row' }, copyBtn),
-    h('div', { class: 'gap' }),
-    step(3, t('aiStep3')),
-    ta, status, create);
+    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg ai-types', role: 'group', 'aria-label': t('aiTypes') }, ...typeBtns)));
+  const moreSum = h('span', { class: 'mdetail' });
+  const moreBtn = h('button', { class: 'ai-more', 'aria-expanded': 'false', onclick: () => {
+    const open = more.classList.toggle('hidden') === false; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); moreBtn.classList.toggle('open', open);
+  } }, icon('grid'), h('span', { class: 'mlabel' }, t('aiMore')), moreSum, icon('right', 'chev'));
+  const drawSum = () => {
+    const pl = aiPointList(d.points);
+    moreSum.textContent = [LANG_NAMES_DE[d.lang] || '', t('aiSumCats', { n: d.cats }), pl.length ? pl[0] + '–' + pl[pl.length - 1] : '',
+      d.types.length === AI_TYPES.length ? t('aiSumAllTypes') : d.types.map(k => ({ open: t('aiTypeOpenShort'), mc: t('aiTypeMcShort'), tf: t('aiTypeTfShort') })[k]).join(', ')].filter(Boolean).join(' · ');
+  };
+  more.addEventListener('click', () => setTimeout(drawSum)); points.addEventListener('input', drawSum); drawSum();
+  const card = (...kids) => h('div', { class: 'ai-card' }, ...kids);
+  const body = h('div', null,
+    card(step(1, t('aiStep1')), field(t('aiTopic'), topic), field(t('aiAudience'), audience), field(t('aiNotes'), notes), moreBtn, more),
+    card(step(2, t('aiStep2')), h('div', { class: 'ai-open' }, ...aiBtns), copyHint, h('div', { class: 'ai-copy-row' }, copyBtn)),
+    card(step(3, t('aiStep3')), ta, status, create));
   return { title: t('aiNewQuiz'), body, wide: true };
 };
 // Prompt links (B3): both pages put the text of `q` into a new chat. Long URLs are fine for both (the prompt is about 3 KB).

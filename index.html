@@ -389,7 +389,7 @@ body.ready .app{opacity:1}
 .joker-star{position:relative;width:clamp(70px,11vw,110px);height:clamp(70px,11vw,110px);filter:drop-shadow(0 8px 18px rgba(146,64,14,.45));animation:joker-pop 1.1s var(--spring) both}
 .joker-star svg{width:100%;height:100%;fill:#fff;stroke:none}
 .joker-title{position:relative;font-size:clamp(34px,5vw,58px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 4px 14px rgba(146,96,4,.45)}
-.joker-sub{position:relative;font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:var(--goldt);background:rgba(255,255,255,.6);padding:5px 14px;border-radius:999px}
+.joker-sub{position:relative;font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:var(--goldt);background:rgba(255,255,255,.6);padding:5px 14px;border-radius:9px}
 @keyframes joker-flip{0%{opacity:0;transform:rotateY(-110deg) scale(.6)}60%{opacity:1;transform:rotateY(14deg) scale(1.04)}100%{transform:none}}
 @keyframes joker-pop{0%{transform:scale(.2) rotate(-200deg);opacity:0}70%{transform:scale(1.18) rotate(12deg);opacity:1}100%{transform:none}}
 /* Power-up moment: a full-screen scene in the power-up's colours, no card and no coin (Tim: "no button"). The symbol itself
@@ -406,7 +406,7 @@ body.ready .app{opacity:1}
 .pur-kicker,.pur-title,.pur-sub{position:relative;z-index:2}
 .pur-kicker{font-size:clamp(20px,2.3vw,30px);font-weight:900;letter-spacing:.08em;text-transform:uppercase;animation:pur-down .5s var(--spring) .1s both}
 .pur-title{font-size:clamp(40px,5.6vw,72px);font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;text-shadow:0 4px 18px rgba(0,0,0,.35);animation:pur-up .6s var(--spring) var(--form) both}
-.pur-sub{max-width:min(900px,92vw);font-size:clamp(22px,2.7vw,34px);font-weight:900;line-height:1.25;color:var(--kp2);background:#fff;padding:12px 28px;border-radius:24px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:pur-up .6s var(--spring) var(--text) both}
+.pur-sub{max-width:min(900px,92vw);font-size:clamp(22px,2.7vw,34px);font-weight:900;line-height:1.25;color:var(--kp2);background:#fff;padding:12px 28px;border-radius:18px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:pur-up .6s var(--spring) var(--text) both}
 @keyframes pur-down{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
 @keyframes pur-up{from{opacity:0;transform:translateY(28px) scale(.9)}to{opacity:1;transform:none}}
 /* the stage: everything centred on the emblem */
@@ -519,12 +519,12 @@ body.ready .app{opacity:1}
 
 /* ---------- Effects: flying points, sparks, lead banner, confetti ---------- */
 .fxlayer{position:fixed;inset:0;pointer-events:none;z-index:var(--z-fx);overflow:hidden}
-.flyer{position:fixed;left:0;top:0;font-family:var(--fnum);font-weight:900;font-size:clamp(34px,3.6vw,54px);letter-spacing:-.02em;color:#fff;padding:4px 18px;border-radius:999px;background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:0 14px 30px -10px var(--tc);white-space:nowrap;will-change:transform}
+.flyer{position:fixed;left:0;top:0;font-family:var(--fnum);font-weight:900;font-size:clamp(34px,3.6vw,54px);letter-spacing:-.02em;color:#fff;padding:4px 18px;border-radius:18px;background:linear-gradient(120deg,var(--tc),var(--tcd));box-shadow:0 14px 30px -10px var(--tc);white-space:nowrap;will-change:transform}
 .flyer.joker{background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);box-shadow:0 0 40px rgba(245,179,1,.8)}
 .spark{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--c);will-change:transform,opacity}
-.leadbanner{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;z-index:var(--z-banner);transform:translate(-50%,-140px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px var(--tc30,var(--line)),var(--sh2);font-weight:900;font-size:clamp(15px,1.5vw,20px);color:var(--ink);transition:transform .6s var(--spring),opacity .3s,visibility 0s linear .6s;pointer-events:none;white-space:nowrap}
+.leadbanner{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;z-index:var(--z-banner);transform:translate(-50%,-140px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px var(--tc30,var(--line)),var(--sh2);font-weight:900;font-size:clamp(15px,1.5vw,20px);color:var(--ink);transition:transform .6s var(--spring),opacity .3s,visibility 0s linear .6s;pointer-events:none;white-space:nowrap}
 .leadbanner.show{transform:translate(-50%,0);opacity:1;visibility:visible}
-.leadbanner .lb-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt)}
+.leadbanner .lb-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--goldl),var(--gold));color:var(--goldt)}
 .leadbanner .lb-icon .ico{width:19px;height:19px}
 .celebration-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti-piece{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:3px;background:var(--piece-color);opacity:0;animation:piece-flight 1.6s cubic-bezier(.13,.58,.28,1) both;animation-delay:var(--delay)}
@@ -540,7 +540,7 @@ body.ready .app{opacity:1}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,1.6vw,18px);min-height:clamp(200px,32vh,300px)}
 .pod{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(40px)}
 .pod.in{opacity:1;transform:none;transition:opacity .4s,transform .8s var(--spring)}
-.pod-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-weight:850;color:var(--ink2);font-size:clamp(14px,1.6vw,20px);padding:5px 12px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px var(--tc30),0 6px 16px -8px var(--tc50)}
+.pod-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-weight:850;color:var(--ink2);font-size:clamp(14px,1.6vw,20px);padding:5px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px var(--tc30),0 6px 16px -8px var(--tc50)}
 .pod-name .dot{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}
 .pod-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod-score{font-family:var(--fnum);font-weight:900;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.01em;color:var(--tcd);line-height:1.15}
@@ -802,7 +802,7 @@ textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;w
 textarea.inp{resize:vertical;min-height:70px;line-height:1.42;font-weight:650;display:block}
 textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;min-height:190px;white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .inp:focus{outline:none;box-shadow:inset 0 0 0 2px var(--g2),0 0 0 4px rgba(57,77,231,.14)}
-.inp::placeholder{color:var(--muted);font-weight:650}
+.inp::placeholder{color:var(--muted);font-weight:400}
 .hint{font-size:13.5px;color:var(--ink2);line-height:1.5;margin:0 0 16px}
 .hint b{color:var(--ink)}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh1)}
@@ -833,10 +833,21 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .parse-status .bad{color:#b4232a;font-weight:750}
 .parse-status ul{margin:4px 0 0;padding-left:18px}
 /* Neues Quiz mit KI */
-.stepno{display:inline-grid;place-items:center;width:21px;height:21px;margin-right:9px;border-radius:50%;background:var(--brand);color:#fff;font-size:11.5px;letter-spacing:0;vertical-align:1px}
+.stepno{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:9px;border-radius:7px;background:var(--brand);color:#fff;font-size:11.5px;letter-spacing:0;vertical-align:1px}
 .btn.wide{width:100%}
 .ai-hint{margin:9px 6px 0;text-align:center}
 /* B3: two equal buttons that open the AI with the prompt, a plain text link to copy it for any other AI */
+.ai-card{background:#fff;border-radius:20px;box-shadow:var(--sh1);padding:16px 16px 18px;margin:0 0 14px}
+.ai-card>.sublabel{margin:0 0 12px}
+.ai-card .field:last-of-type{margin-bottom:12px}
+.ai-card .inp{background:var(--surface)}
+.ai-more{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 12px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:800;text-align:left}
+.ai-more>.ico:first-child{width:20px;height:20px;color:var(--g2)}
+.ai-more .mdetail{font-size:13px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.ai-more .chev{color:#9aa3b8;width:18px;height:18px;transform:rotate(90deg);transition:transform .25s}
+.ai-more.open .chev{transform:rotate(-90deg)}
+.ai-more-body{padding:16px 2px 0}
+.ai-card .ai-paste{margin-bottom:10px}
 .ai-open{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ai-copy-row{text-align:center;margin-top:2px}
 .ai-copy{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px;border:0;background:none;color:var(--g2);font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:rgba(40,53,164,.35);text-underline-offset:3px}
@@ -907,6 +918,8 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .okbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:0 12px;height:42px;background:var(--surface2);color:var(--muted);font-weight:800;font-size:13px;flex:none}
 .okbtn .ico{width:18px;height:18px}
 .okbtn.on{background:#d1fae5;color:var(--okd)}
+/* not ticked: an empty box, so it reads as a checkbox and not as "already right" */
+.okbtn:not(.on) .ico{width:16px;height:16px;margin:1px;border:2px solid currentColor;border-radius:5px;stroke:transparent}
 .qedit-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .qedit-actions .btn{min-height:42px;font-size:15px;padding:9px 14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -1129,7 +1142,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .startwelcome .ico{width:19px;height:19px}
 @media(hover:hover){.startwelcome:hover{background:#dfe6ff}}
 /* question editor, layout C (Tim, 14.12.2026): type as a small choice, one card with one bar and the fields as sections */
-.qe-type{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 4px 0 14px;border-radius:999px;background:#eceff6;font-size:13.5px;font-weight:800;color:var(--ink2)}
+.qe-type{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 4px 0 14px;border-radius:12px;background:#eceff6;font-size:13.5px;font-weight:800;color:var(--ink2)}
 .qe-type-sel{appearance:none;-webkit-appearance:none;border:0;min-height:38px;padding:0 32px 0 4px;background:transparent url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232835a4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/15px;font:inherit;font-weight:800;color:var(--g2);cursor:pointer;outline:0}
 .qe-card{margin:0 0 14px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,33,61,.14)}
 .qe-card:focus-within{box-shadow:inset 0 0 0 2px var(--g2),0 0 0 4px rgba(57,77,231,.14)}
@@ -1319,9 +1332,9 @@ de: {
   aiDistractTf: "Für „wf“ eignen sich verbreitete Irrtümer als Aussage.",
   aiExplainMistake: "; er darf auch den Denkfehler hinter der häufigsten falschen Antwort nennen",
   aiFormatLine: "Nur falls eine Frage oder Antwort das braucht, diese Schreibweisen verwenden (das Quiz stellt sie richtig dar): Mathematische Formeln in LaTeX zwischen \\( und \\), z. B. \\(\\frac{1}{25}\\) oder \\(x^2\\), längere Formeln in einer eigenen Zeile zwischen \\[ und \\]. Chemische Formeln und Reaktionsgleichungen mit mhchem, z. B. \\ce{2H2 + O2 -> 2H2O}. Strukturformeln als SMILES in \\smiles{…}, z. B. \\smiles{CCO} für Ethanol (sollen alle Wasserstoffatome zu sehen sein, H ausdrücklich angeben, z. B. \\smiles{[H]OC([H])([H])[H]}). Programmcode in Backticks, z. B. `print(x)`, mehrzeiligen Code als Block mit Sprache, z. B. ```python … ```, Zeilenumbrüche darin als <br>, Einrückung mit Leerzeichen. Noten (werden als Notenbild gezeigt, ohne Ton) in ABC-Notenschrift als Block mit Sprache abc, z. B. ```abc<br>M:4/4<br>L:1/4<br>K:C<br>C D E F | G2 G2 |]<br>```. Innerhalb von Formeln kein senkrechter Strich |, Betrag als \\lvert x \\rvert.",
-  aiIntro: "In drei Schritten zum fertigen Quiz: Eckdaten eingeben, den Auftrag an ChatGPT, Claude oder eine andere KI geben und deren Antwort hier einfügen.",
   aiLevels: "Höhere Punktwerte bedeuten schwierigere Fragen, also anspruchsvoller, nicht umfangreicher (immer nur eine Aufgabe, keine Teilaufgaben).",
   aiLevelsTop: "Höhere Punktwerte bedeuten schwierigere Fragen: {hi2} erheblich schwerer, {hi} Expertenfragen, die nur die besten Schülerinnen und Schüler lösen (z. B. Rand- oder Sonderfälle). Schwerer heißt anspruchsvoller, nicht umfangreicher: immer nur eine Aufgabe, keine Teilaufgaben.",
+  aiMore: "Sprache & Umfang",
   aiNeedData: "Zuerst Thema und Klasse ausfüllen.",
   aiNeedPoints: "Mindestens einen Punktwert angeben.",
   aiNewQuiz: "Neues Quiz mit KI",
@@ -1336,9 +1349,11 @@ de: {
   aiPointsHint: "Mit Komma getrennt, von leicht nach schwer.",
   aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. {levels}\n{notes}Gib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken).",
   aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. {levels}\n{notes}{types}\nAusgabe: ausschließlich eine Tabelle mit genau sechs Spalten: Kategorie | Punkte | Typ | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: {answers}.\n{distractors}Spalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken){mistake}.",
-  aiStep1: "Eckdaten",
+  aiStep1: "Worum geht es?",
   aiStep2: "KI beauftragen",
   aiStep3: "Antwort einfügen",
+  aiSumAllTypes: "alle Fragetypen",
+  aiSumCats: "{n} Kategorien",
   aiTopic: "Thema",
   aiTopicPh: "z. B. Bruchrechnung oder die Französische Revolution",
   aiTypeMc: "Multiple Choice (Typ „mc“)",
@@ -1547,6 +1562,7 @@ de: {
   leader: "{name} führt!",
   makeActive: "Ist jetzt dran",
   markCorrect: "Als richtig markieren",
+  mcOptionsLabel: "Antworten, richtige abhaken",
   menu: "Menü",
   modeAllDesc: "Ein Team wählt die Frage, alle Teams schreiben ihre Antwort auf einen Zettel. Jede richtige Antwort bekommt die Punkte.",
   modeAllShort: "Alle Teams",
@@ -1679,6 +1695,7 @@ de: {
   results: "Ergebnis",
   reveal: "Antwort zeigen",
   rewardsTitle: "Im Spiel",
+  rightAnswer: "Richtige Antwort",
   save: "Speichern",
   scoreHelp: "Trage den gewünschten Gesamtstand je Team ein. Für Teilpunkte bei einer einzelnen Frage nutze dort „Andere Verteilung“.",
   scoresSaved: "Punktestand gespeichert",
@@ -1765,7 +1782,6 @@ de: {
   undo: "Rückgängig",
   untitledTopic: "Quiz ohne Thema",
   welcomeLink: "Neu hier? So geht’s",
-  whichCorrect: "Richtige Antwort(en)",
   whoStarts: "Wer beginnt?",
   wholeNumbers: "Bitte für jedes Team eine ganze Zahl eingeben.",
   winner: "{name} gewinnt!"
@@ -12147,12 +12163,12 @@ PAGES.edit = function (arg) {
         if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
       };
       draw();
-      ansSecs.push(sec(t('whichCorrect'), [], list), exSection());
+      ansSecs.push(sec(t('mcOptionsLabel'), [], list), exSection());
     } else if (it.type === 'tf') {
       const seg = h('div', { class: 'seg seg-sm' });
       const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
       drawTf();
-      ansSecs.push(sec(t('whichCorrect'), [], seg), exSection());
+      ansSecs.push(sec(t('rightAnswer'), [], seg), exSection());
     } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view), exSection());
     // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
     let ans = ansSecs;
@@ -12311,23 +12327,30 @@ PAGES.ai = function () {
   });
   if (d.answer.trim()) update();
 
-  const body = h('div', null,
-    h('p', { class: 'hint' }, t('aiIntro')),
-    step(1, t('aiStep1')),
-    field(t('aiTopic'), topic),
-    field(t('aiAudience'), audience),
+  // Etappe 9 (Tim: "an KI-Seite noch etwas optimieren"): the three steps as three white cards, no intro sentence. In step 1 only
+  // topic, class and notes are open; language, size and question types sit behind one row that names their current values
+  // ("Deutsch · 6 Kategorien · 100–500 · alle Fragetypen"), so nothing is hidden, but the page is short.
+  const more = h('div', { class: 'ai-more-body hidden' },
     h('div', { class: 'field' }, h('span', null, t('gameLanguage')), langrow),
     h('div', { class: 'two-col' },
       h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
       field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
-    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg ai-types', role: 'group', 'aria-label': t('aiTypes') }, ...typeBtns)),
-    field(t('aiNotes'), notes),
-    h('div', { class: 'gap' }),
-    step(2, t('aiStep2')),
-    h('div', { class: 'ai-open' }, ...aiBtns), copyHint, h('div', { class: 'ai-copy-row' }, copyBtn),
-    h('div', { class: 'gap' }),
-    step(3, t('aiStep3')),
-    ta, status, create);
+    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg ai-types', role: 'group', 'aria-label': t('aiTypes') }, ...typeBtns)));
+  const moreSum = h('span', { class: 'mdetail' });
+  const moreBtn = h('button', { class: 'ai-more', 'aria-expanded': 'false', onclick: () => {
+    const open = more.classList.toggle('hidden') === false; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); moreBtn.classList.toggle('open', open);
+  } }, icon('grid'), h('span', { class: 'mlabel' }, t('aiMore')), moreSum, icon('right', 'chev'));
+  const drawSum = () => {
+    const pl = aiPointList(d.points);
+    moreSum.textContent = [LANG_NAMES_DE[d.lang] || '', t('aiSumCats', { n: d.cats }), pl.length ? pl[0] + '–' + pl[pl.length - 1] : '',
+      d.types.length === AI_TYPES.length ? t('aiSumAllTypes') : d.types.map(k => ({ open: t('aiTypeOpenShort'), mc: t('aiTypeMcShort'), tf: t('aiTypeTfShort') })[k]).join(', ')].filter(Boolean).join(' · ');
+  };
+  more.addEventListener('click', () => setTimeout(drawSum)); points.addEventListener('input', drawSum); drawSum();
+  const card = (...kids) => h('div', { class: 'ai-card' }, ...kids);
+  const body = h('div', null,
+    card(step(1, t('aiStep1')), field(t('aiTopic'), topic), field(t('aiAudience'), audience), field(t('aiNotes'), notes), moreBtn, more),
+    card(step(2, t('aiStep2')), h('div', { class: 'ai-open' }, ...aiBtns), copyHint, h('div', { class: 'ai-copy-row' }, copyBtn)),
+    card(step(3, t('aiStep3')), ta, status, create));
   return { title: t('aiNewQuiz'), body, wide: true };
 };
 // Prompt links (B3): both pages put the text of `q` into a new chat. Long URLs are fine for both (the prompt is about 3 KB).
