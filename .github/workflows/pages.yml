@@ -57,6 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -83,6 +84,19 @@ jobs:
         if: steps.source.outputs.go
         with:
           path: _site
+      # Dez. 2026 fand deploy-pages das gerade hochgeladene Paket zweimal nicht („Found 0 artifact(s)“); ein erneuter Lauf
+      # scheitert dann an zwei Paketen. Deshalb warten, bis GitHub es auflistet.
+      - name: Warten, bis das Paket gelistet ist
+        if: steps.source.outputs.go
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq .total_count 2>/dev/null || echo 0)
+            if [ "$n" -ge 1 ]; then echo "gelistet nach $i Versuch(en)"; sleep 5; exit 0; fi
+            sleep 4
+          done
+          echo "::warning::Paket nach 2 Minuten noch nicht gelistet"
       - id: deployment
         if: steps.source.outputs.go
         uses: actions/deploy-pages@v5
