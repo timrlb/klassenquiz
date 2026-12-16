@@ -2,7 +2,7 @@
 correction, turn order, saving, switching off, and highlights without 'Punkteklau' for these questions."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, FRAME_JS, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, FRAME_JS, start_game, open_tile, idle, reveal
 SH = SHOTS + 'all_answer_'
 errors = []
 
@@ -45,7 +45,7 @@ async def main():
 
         async def open_answer(x):
             await open_tile(pg, tiles.nth(x['i']))
-            if not await pg.locator('#qcard.flipped').count(): await pg.click('#revealBtn'); await wait(900)
+            if not await pg.locator('#qcard.flipped').count(): await reveal(pg); await wait(900)
         toggles = pg.locator('#awardBar .award-main.all .award-btn')
         confirm = pg.locator('#awardBar .achip.primary')
 
@@ -89,7 +89,7 @@ async def main():
 
         # correction of question 1: team 2 was right as well
         await open_tile(pg, tiles.nth(x1['i']))
-        if not await pg.locator('#qcard.flipped').count(): await pg.click('#revealBtn'); await wait(900)
+        if not await pg.locator('#qcard.flipped').count(): await reveal(pg); await wait(900)
         check(errors, 'correction starts with the earlier picks', [await toggles.nth(i).get_attribute('aria-pressed') for i in range(3)] == ['true', 'false', 'true'])
         await toggles.nth(1).click(); await confirm.click(); await idle(pg)
         check(errors, 'correction adds team 2', await scores() == [v, v2 + v, v], await scores())
@@ -143,7 +143,7 @@ async def main():
         await ph.goto(URL); await ph.wait_for_function('document.body.classList.contains("ready")')
         await ph.evaluate('__cq.settings.timer=0; __cq.settings.allAnswer=true; __cq.startGame()'); await ph.wait_for_function('!document.querySelector("#board .startcard")'); await idle(ph)
         await open_tile(ph, ph.locator('.tile').nth(normal[0]['i']))
-        await ph.click('#revealBtn'); await ph.wait_for_timeout(900); await ph.locator('#awardBar .award-btn').first.click(); await ph.wait_for_timeout(300)
+        await reveal(ph); await ph.wait_for_timeout(900); await ph.locator('#awardBar .award-btn').first.click(); await ph.wait_for_timeout(300)
         await ph.screenshot(path=SH + '05_phone.png')
         check(errors, 'phone: no sideways scrolling', await ph.evaluate('document.documentElement.scrollWidth') <= 390)
         print('errors', errors)

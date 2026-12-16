@@ -3,7 +3,7 @@ power-up badges, question card, start screen), the menu stays German, and nothin
 fields, jokers, power-ups, whose turn it is), also after a reload."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'game_language_'
 errors = []
 NAMES = {'de': 'Deutsch', 'en': 'English', 'fr': 'Français', 'es': 'Español'}
@@ -53,7 +53,7 @@ async def main():
         await start_game(pg)
         for k in range(3):
             await open_free(4)
-            await pg.click('#revealBtn'); await wait(600)
+            await reveal(pg); await wait(600)
             await pg.locator('.award-btn').first.click(); await wait(1200)
         await pg.evaluate('''() => { const g = __cq.game; g.pu = { [g.teams[0].id]: 'swap' }; g.turbo = [g.teams[1].id]; g.teams.push({ id: 'tL', name: 'Löwen', adjust: 0 }); __cq.render(); }''')
         await wait(1200)
@@ -91,7 +91,7 @@ async def main():
 
         # Switch while the undo bar of the last answer is still showing: its text follows too, undo still works
         await open_free(1)
-        await pg.click('#revealBtn'); await wait(500)
+        await reveal(pg); await wait(500)
         await pg.locator('.achip.neutral').first.click(); await wait(300)
         await switch('fr')
         snack = await pg.evaluate("[document.getElementById('snack').classList.contains('show'), document.getElementById('snackText').textContent]")

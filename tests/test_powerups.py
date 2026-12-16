@@ -4,7 +4,7 @@ cheaper row, dearer row at the chosen value, first question stays open and marke
 "cannot be caught" message with a turbo."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal as reveal_answer
 SH = SHOTS + 'powerups_'
 errors = []
 
@@ -132,7 +132,7 @@ async def main():
         played = lambda iid: pg.evaluate('(id) => !!__cq.game.played[id]', iid)
         async def open_q(iid, reveal=True):
             await open_tile(pg, tile(iid))
-            if reveal: await pg.click('#revealBtn'); await wait(700)
+            if reveal: await reveal_answer(pg); await wait(700)
         async def award(name, ms=2300):
             main = pg.locator('#awardBar .award-btn', has_text=name)
             await (main.first if await main.count() else pg.locator('#awardBar .achip', has_text=name).first).click(); await wait(ms)
@@ -172,7 +172,7 @@ async def main():
         check(errors, 'question card shows "Turbo ×2" for the team', await pg.locator('#puNotice:not(.hidden)').count() == 1 and 'turbo' in (await pg.inner_text('#puNotice')).lower())
         check(errors, 'the card shows the doubled value (like a joker: it counts for whoever answers)', str(pts[1] * 2) in await pg.inner_text('#questionValue'), await pg.inner_text('#questionValue'))
         await pg.screenshot(path=SH + '04_turbo_card.png')
-        await pg.click('#revealBtn'); await wait(700)
+        await reveal_answer(pg); await wait(700)
         check(errors, 'award button shows the doubled value', ('+%d' % (pts[1] * 2)) in await pg.locator('.award-btn').first.inner_text())
         steal = await pg.locator('#awardBar .achip', has_text='Team 2').first.inner_text()
         check(errors, 'stealing team: its chip shows the doubled value too (Tim: the turbo counts for everyone who answers)', ('+%d' % (pts[1] * 2)) in steal, steal)
@@ -201,7 +201,7 @@ async def main():
         await open_q(jk, False)
         check(errors, 'joker with turbo: notice says the turbo is kept', 'später' in (await pg.inner_text('#puNotice')).lower() and await pg.locator('#questionValue.joker').count() == 1, await pg.inner_text('#puNotice'))
         await pg.screenshot(path=SH + '05_turbo_joker.png')
-        await pg.click('#revealBtn'); await wait(700); await award('Team 1', 3200)
+        await reveal_answer(pg); await wait(700); await award('Team 1', 3200)
         s_after += pts[jrow] * 2
         check(errors, 'joker counts ×2 only, turbo stays switched on', await scores() == [s_after, 0] and await pg.evaluate('__cq.game.turbo') == [t1], await scores())
         await pg.evaluate('__cq.game.turbo = []; __cq.render()')
@@ -239,7 +239,7 @@ async def main():
         check(errors, 'second chance animation over the card', await reveal('second'))
         check(errors, 'second chance used: button gone, power-up gone', await pg.locator('#puAction .qpu-act').count() == 0 and await pg.evaluate('__cq.game.pu') == {})
         check(errors, 'second chance kept in the saved game until the answer', await pg.evaluate('__cq.game.second') == {'id': q5, 'team': t1})
-        await pg.click('#revealBtn'); await wait(700); await award('Team 1')
+        await reveal_answer(pg); await wait(700); await award('Team 1')
         check(errors, 'second chance recorded with the answer', await pg.evaluate('(id) => __cq.game.played[id].sc', q5) == t1 and await pg.evaluate('__cq.game.second') is None)
 
         # ------------------------------------------------------------ swap: same row first; the first question stays open and is marked
@@ -258,7 +258,7 @@ async def main():
         check(errors, 'the new question is open on the card', await pg.evaluate('() => document.getElementById("quizOverlay").classList.contains("active")') and await pg.evaluate('(id) => __cq.game.swap.to === id', sw['to']))
         check(errors, 'swapped question stays open and is marked as seen', await pg.evaluate('(id) => [!__cq.game.played[id], __cq.game.seen.includes(id)]', row2[0]) == [True, True] and await pg.locator('.tile.seen[data-id="%s"] .tile-seen' % row2[0]).count() == 1)
         await pg.screenshot(path=SH + '09_swapped_card.png')
-        await pg.click('#revealBtn'); await wait(700); await award('Team 2')
+        await reveal_answer(pg); await wait(700); await award('Team 2')
         e = await pg.evaluate('(id) => __cq.game.played[id]', sw['to'])
         check(errors, 'swapped-in question recorded with value and origin', e.get('base') == pts[2] and e.get('sw') == row2[0] and await pg.evaluate('__cq.game.swap') is None, e)
         await pg.screenshot(path=SH + '10_board_seen.png')
@@ -367,7 +367,7 @@ async def main():
         sw = await pg.evaluate('__cq.game.swap')
         check(errors, 'card of the dearer question shows the chosen value', sw['to'] in keep[1:] and str(pts[1]) in await pg.inner_text('#questionValue'), await pg.inner_text('#questionValue'))
         s0 = await scores()
-        await pg.click('#revealBtn'); await wait(700); await award('Team 1')
+        await reveal_answer(pg); await wait(700); await award('Team 1')
         s1 = await scores()
         check(errors, 'it counts the chosen value', s1[0] - s0[0] == pts[1], [s0, s1])
 

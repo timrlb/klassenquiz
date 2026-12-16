@@ -4,7 +4,7 @@ finds a joker, its symbol flies there and the question opens; with all teams ans
 as "two answers" and starts the countdown again; the switch on the page "Spielregeln" is saved."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'finale_'
 errors = []
 
@@ -30,7 +30,7 @@ async def main():
         await idle(pg)
         check(errors, 'before: single values, no Endspurt frame', await pg.locator('#board.finale').count() == 0)
         last = ids[19]
-        await open_tile(pg, tile(last)); await pg.click('#revealBtn'); await wait(700)
+        await open_tile(pg, tile(last)); await reveal(pg); await wait(700)
         check(errors, 'the answer that starts it counts single', await pg.locator('#finNotice:not(.hidden)').count() == 0)
         await pg.locator('#awardBar .award-btn').first.click()
         await pg.wait_for_function("document.getElementById('puReveal').classList.contains('visible') && document.getElementById('puReveal').classList.contains('pk-finale')", timeout=8000)
@@ -47,7 +47,7 @@ async def main():
         await open_tile(pg, tile(q))
         check(errors, 'card: doubled value and the Endspurt pill', (await pg.inner_text('#questionValue')).startswith(str(2 * pts[r25]) + ' ') and await pg.locator('#finNotice:not(.hidden)').count() == 1, await pg.inner_text('#questionValue'))
         await pg.screenshot(path=SH + '03_card.png')
-        await pg.click('#revealBtn'); await wait(700)
+        await reveal(pg); await wait(700)
         before = await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))')
         await pg.locator('#awardBar .award-btn').first.click(); await wait(1500)
         e = await pg.evaluate('(id) => __cq.game.played[id]', q)
@@ -89,7 +89,7 @@ async def main():
         found = await pg.evaluate('__cq.game.radar')
         check(errors, 'a joker was found and its question is open', found and found['id'] in jokers and await pg.locator('#puAction .qpu-act').count() == 0, found)
         await pg.screenshot(path=SH + '08_radar_card.png')
-        await pg.click('#revealBtn'); await wait(700)
+        await reveal(pg); await wait(700)
         await pg.locator('#awardBar .award-btn').first.click(); await wait(1500)
         e = await pg.evaluate('(id) => __cq.game.played[id]', found['id'])
         check(errors, 'recorded: joker and who found it', e.get('jk') is True and e.get('rd') == await pg.evaluate('__cq.game.teams[0].id'), e)

@@ -3,7 +3,7 @@ run at the same time): given after a real round end, the text stays to read, the
 badge; two at one round end, announced one after the other; all of it also with "reduce motion"."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal as reveal_answer
 SH = SHOTS + 'powerups_'
 errors = []
 
@@ -35,7 +35,7 @@ async def main():
         t1 = await pg.evaluate('__cq.game.teams[0].id'); t2 = await pg.evaluate('__cq.game.teams[1].id')
         async def open_q(iid, reveal=True):
             await open_tile(pg, tile(iid))
-            if reveal: await pg.click('#revealBtn'); await wait(700)
+            if reveal: await reveal_answer(pg); await wait(700)
         async def award(name, ms=2300):
             main = pg.locator('#awardBar .award-btn', has_text=name)
             await (main.first if await main.count() else pg.locator('#awardBar .achip', has_text=name).first).click(); await wait(ms)

@@ -45,3 +45,9 @@ async def open_tile(pg, tile, calm=True, timeout=30000):
     await tile.click()
     await pg.wait_for_function('!!document.querySelector("#quizOverlay.active")', timeout=timeout)
     if calm: await idle(pg, timeout)
+
+async def reveal(pg):
+    """"Antwort zeigen". With one team on turn, multiple choice and true/false start with the options to tap only (the button
+    comes after a wrong tap); there the button is pressed in code, like the Space key does it."""
+    if await pg.locator('#revealBtn:visible').count(): await pg.click('#revealBtn')
+    else: await pg.evaluate("document.getElementById('revealBtn').click()")

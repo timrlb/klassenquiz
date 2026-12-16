@@ -3,7 +3,7 @@ multiple choice and true/false in `a` (as before). Checks the card (under the so
 hinzufügen", type switch keeps solution and explanation), the teacher key, export and import of a file."""
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'explanation_'
 errors = []
 SETUP = r'''(() => { const q = __cq.quiz, c0 = q.categories[0].items;
@@ -25,7 +25,7 @@ async def main():
         n = await pg.evaluate('__cq.quiz.categories.length')
         tiles = pg.locator('#board .tile')
         # card: open question, explanation under the solution, smaller and not bold, the formula in it drawn
-        await open_tile(pg, tiles.nth(0)); await pg.click('#revealBtn'); await idle(pg)
+        await open_tile(pg, tiles.nth(0)); await reveal(pg); await idle(pg)
         st = await pg.evaluate('''(() => { const n = document.getElementById('answerNote'), a = document.getElementById('answerText'), cs = getComputedStyle(n);
           return { shown: !n.classList.contains('hidden'), text: n.textContent, katex: !!n.querySelector('.katex'), w: +cs.fontWeight, fs: parseFloat(cs.fontSize), afs: parseFloat(getComputedStyle(a).fontSize),
             below: n.getBoundingClientRect().top >= a.getBoundingClientRect().bottom }; })()''')
@@ -33,12 +33,12 @@ async def main():
         check(errors, 'explanation smaller and not bold', st['w'] <= 500 and st['fs'] < st['afs'], st['w'], st['fs'], st['afs'])
         await pg.screenshot(path=SH + '01_open_back.png')
         await pg.click('#closeQuestion'); await idle(pg)
-        await open_tile(pg, tiles.nth(n)); await pg.click('#revealBtn'); await idle(pg)
+        await open_tile(pg, tiles.nth(n)); await reveal(pg); await idle(pg)
         st = await pg.evaluate('[!document.getElementById("answerNote").classList.contains("hidden"), document.getElementById("answerNote").textContent]')
         check(errors, 'multiple choice: explanation from a', st == [True, 'Alkohole tragen eine OH-Gruppe.'], st)
         await pg.screenshot(path=SH + '02_mc_back.png')
         await pg.click('#closeQuestion'); await idle(pg)
-        await open_tile(pg, tiles.nth(2 * n)); await pg.click('#revealBtn'); await idle(pg)
+        await open_tile(pg, tiles.nth(2 * n)); await reveal(pg); await idle(pg)
         check(errors, 'no explanation: nothing under the solution', await pg.evaluate('document.getElementById("answerNote").classList.contains("hidden")'))
         await pg.click('#closeQuestion'); await idle(pg)
         # editor

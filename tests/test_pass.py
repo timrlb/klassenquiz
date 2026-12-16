@@ -5,7 +5,7 @@ closes; true/false ends after one wrong tap; open questions pass every other tea
 only before the first pass; nothing of it with "all teams answer"."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'pass_'
 errors = []
 
@@ -33,6 +33,7 @@ async def main():
         await start_game(pg)
         teams = await pg.evaluate('__cq.game.teams.map(t => t.id)')
         await pg.evaluate('id => { __cq.game.turn = id; __cq.render(); }', teams[0])
+        frame = lambda: pg.evaluate('(() => { const c = document.getElementById("qcard"); return c.classList.contains("framed") ? getComputedStyle(c).getPropertyValue("--tc").trim() : null; })()')
         scores = lambda: pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))')
         tile = lambda id: pg.locator('#board .tile[data-id="%s"]' % id)
         opts = pg.locator('#questionOpts .qopt')
@@ -41,23 +42,30 @@ async def main():
         await open_tile(pg, tile(mc))
         check(errors, 'options are buttons that can be tapped', await pg.locator('#questionOpts.taps button.qopt:not([disabled])').count() == 4)
         check(errors, 'no "Weitergeben" before an answer', await pg.locator('#passBtn.hidden').count() == 1)
+        check(errors, 'tapping first: no "Antwort zeigen" yet, a quiet "Keine Antwort" instead', await pg.locator('#revealBtn.hidden').count() == 1 and await pg.locator('#noAnsBtn:not(.hidden)').count() == 1)
+        check(errors, 'card frame in the colour of the team on turn', await frame() == '#f25c54', await frame())
         await pg.keyboard.press('a')
         check(errors, 'key A taps option A: wrong, struck, team cannot tap again', await pg.evaluate('__cq.game.pass && __cq.game.pass.struck.join()') == '0'
               and 'struck' in await opts.nth(0).get_attribute('class') and await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 0,
               await pg.evaluate('JSON.stringify(__cq.game.pass)'), await opts.nth(0).get_attribute('class'), await pg.locator('#questionOpts button.qopt:not([disabled])').count())
         check(errors, '"Weitergeben" appears, undo bar names the miss', await pg.locator('#passBtn:not(.hidden)').count() == 1 and 'falsch' in await pg.inner_text('#snackText'), await pg.inner_text('#snackText'))
         check(errors, 'no points for a wrong tap', await scores() == [0, 0, 0])
+        check(errors, 'after the wrong tap: "Antwort zeigen" appears, "Keine Antwort" goes', await pg.locator('#revealBtn:not(.hidden)').count() == 1 and await pg.locator('#noAnsBtn.hidden').count() == 1)
         await pg.screenshot(path=SH + '01_mc_struck.png')
         await pg.keyboard.press('z'); await idle(pg)
         check(errors, 'undo takes the strike back', await pg.evaluate('__cq.game.pass === null || __cq.game.pass.struck.length === 0')
               and await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 4 and await pg.locator('#passBtn.hidden').count() == 1)
         await opts.nth(2).click()
         await pg.click('#passBtn')
-        await pg.wait_for_timeout(250)
+        await pg.wait_for_timeout(900)
+        check(errors, 'the draw: team names run through a reel over the card, the frame is off', await pg.locator('#qreel:not(.hidden) .qreel-name').count() >= 4 and await frame() is None,
+              await pg.locator('#qreel .qreel-name').count(), await frame())
         await pg.screenshot(path=SH + '02_draw.png')
         await idle(pg)
+        check(errors, 'reel gone after the draw', await pg.locator('#qreel.hidden').count() == 1)
         target = await pg.evaluate('__cq.game.pass.teams[0]')
         tname = await pg.evaluate('id => __cq.game.teams.find(t => t.id === id).name', target)
+        check(errors, 'frame in the colour of the team that got it', await frame() == await pg.evaluate('id => ["#f25c54","#3b9bf5","#4cb944"][__cq.game.teams.findIndex(t => t.id === id)]', target), await frame())
         check(errors, 'passed to another team, the card names it', target != teams[0] and tname.lower() in (await pg.inner_text('#turnNotice')).lower(), target, await pg.inner_text('#turnNotice'))
         half = await pg.evaluate('id => Math.max(10, Math.ceil(__cq.timerSeconds(id) / 2))', mc)
         clock = int(await pg.inner_text('#qclock') or 0)
@@ -97,7 +105,7 @@ async def main():
         await pg.click('#passBtn'); await idle(pg)
         check(errors, 'open question: passed to both other teams, then no more', await pg.evaluate('__cq.game.pass.teams.length') == 2 and await pg.locator('#passBtn.hidden').count() == 1)
         last = await pg.evaluate('__cq.game.pass.teams[1]')
-        await pg.click('#revealBtn'); await idle(pg)
+        await reveal(pg); await idle(pg)
         main = pg.locator('#awardBar .award-main .award-btn')
         lname = await pg.evaluate('id => __cq.game.teams.find(t => t.id === id).name', last)
         check(errors, 'answer side: the main button is for the team that has it', await main.count() == 1 and lname in await main.inner_text(), await main.inner_text())
@@ -138,11 +146,24 @@ async def main():
         check(errors, 'last option wrong: no points, second chance and pass recorded', e['sc'] == teams[0] and len(e['ps']) == 1 and all(v == 0 for v in e['alloc'].values()), e)
         await pg.keyboard.press('Enter'); await idle(pg)
 
+        # --- "Keine Antwort": nothing struck, the question can go on; undo takes it back
+        na = await pg.evaluate('(() => { const it = __cq.quiz.categories[4].items[0]; it.type = "mc"; it.opts = [{t:"X",ok:true},{t:"Y",ok:false},{t:"Z",ok:false}]; __cq.render(); return it.id; })()')
+        await open_tile(pg, tile(na))
+        await pg.click('#noAnsBtn')
+        check(errors, '"Keine Antwort": nothing struck, no more taps, "Weitergeben" and "Antwort zeigen" appear',
+              await pg.evaluate('__cq.game.pass && __cq.game.pass.miss && __cq.game.pass.struck.length === 0') and await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 0
+              and await pg.locator('#passBtn:not(.hidden)').count() == 1 and await pg.locator('#revealBtn:not(.hidden)').count() == 1 and 'keine Antwort' in await pg.inner_text('#snackText'))
+        await pg.screenshot(path=SH + '08_no_answer.png')
+        await pg.keyboard.press('z'); await idle(pg)
+        check(errors, 'undo: options tappable again', await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 3 and await pg.locator('#noAnsBtn:not(.hidden)').count() == 1)
+        await pg.keyboard.press('Escape'); await idle(pg)
+
         # --- "all teams answer": options stay plain, no passing
         await pg.evaluate('__cq.settings.allAnswer = true')
         rest = await pg.evaluate('(() => { const it = __cq.quiz.categories[0].items[1]; it.type = "mc"; it.opts = [{t:"X",ok:true},{t:"Y",ok:false},{t:"Z",ok:false}]; __cq.render(); return it.id; })()')
         await open_tile(pg, tile(rest))
-        check(errors, '"all teams answer": no tapping, no passing', await pg.locator('#questionOpts.taps').count() == 0 and await pg.locator('#passBtn.hidden').count() == 1)
+        check(errors, '"all teams answer": no tapping, no passing, no team frame', await pg.locator('#questionOpts.taps').count() == 0 and await pg.locator('#passBtn.hidden').count() == 1
+              and await frame() is None and await pg.locator('#revealBtn:not(.hidden)').count() == 1)
         await pg.keyboard.press('Escape'); await idle(pg)
         await pg.evaluate('__cq.settings.allAnswer = false')
 

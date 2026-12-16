@@ -1,6 +1,6 @@
 import asyncio, json
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'game_flow_'
 errors = []
 async def _started(pg): await start_game(pg)
@@ -28,7 +28,7 @@ async def main():
         await settle(pg, 600); await pg.screenshot(path=SH+'02_board3.png')
         # front & back spacing
         await open_tile(pg, tiles.nth(normal[0])); await pg.screenshot(path=SH+'03_front.png')
-        await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'04_back.png')
+        await reveal(pg); await settle(pg, 1100); await pg.screenshot(path=SH+'04_back.png')
         turn0 = await pg.evaluate('__cq.game.turn'); s0 = await scores(pg)
         # the undo bar stays 5 s: tap it straight away (a screenshot first made this fail on a busy machine)
         await pg.locator('.award-btn').first.click(); await pg.wait_for_selector('#snack.show', timeout=3000)
@@ -52,7 +52,7 @@ async def main():
         idx = 1
         if idx in jk: print('mc tile is joker')
         await open_tile(pg, tiles.nth(idx)); await pg.screenshot(path=SH+'08_mc_front.png')
-        await settle(pg, 300); await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'09_mc_back.png')
+        await settle(pg, 300); await reveal(pg); await settle(pg, 1100); await pg.screenshot(path=SH+'09_mc_back.png')
         await pg.locator('.award-btn').first.click(); await idle(pg)
         # play a few with timing for stats
         # (power-up moments are tested in test_powerups; here they would only make the test wait)
@@ -60,7 +60,7 @@ async def main():
         for k, i in enumerate(normal[2:9]):
             if await pg.locator('.tile').nth(i).get_attribute('class') and 'used' in await pg.locator('.tile').nth(i).get_attribute('class'): continue
             await open_tile(pg, tiles.nth(i)); await settle(pg, 2100 if k == 0 else 200)   # only answer times of 2 s and more count for "fast answer"
-            await pg.click('#revealBtn'); await settle(pg, 400)
+            await reveal(pg); await settle(pg, 400)
             # mostly the same team -> streak
             if k % 3 == 2: await pg.locator('.achip:not(.neutral)').first.click()
             else: await pg.locator('.award-btn').first.click()
@@ -78,7 +78,7 @@ async def main():
         i = None
         for cand in normal:
             if 'used' not in (await tiles.nth(cand).get_attribute('class')): i = cand; break
-        await open_tile(pg, tiles.nth(i)); await pg.click('#revealBtn'); await settle(pg, 700)
+        await open_tile(pg, tiles.nth(i)); await reveal(pg); await settle(pg, 700)
         await pg.locator('.achip.neutral').first.click(); await idle(pg)
         print('modal before 2.6s?', await pg.locator('#modal.open').count())
         await settle(pg, 400); await pg.screenshot(path=SH+'12_decided.png')
@@ -124,7 +124,7 @@ async def main():
         p2 = await ctx2.new_page(); p2.on('pageerror', lambda e: errors.append(('pageerror2', str(e))))
         await p2.goto(URL); await _started(p2); await settle(p2, 1200)
         await p2.locator('.tile').nth(normal[0]).click(); await settle(p2, 1000); await p2.screenshot(path=SH+'18_phone_front.png')
-        await p2.click('#revealBtn'); await settle(p2, 1000); await p2.screenshot(path=SH+'19_phone_back.png')
+        await reveal(p2); await settle(p2, 1000); await p2.screenshot(path=SH+'19_phone_back.png')
         await p2.locator('.award-btn').first.click(); await settle(p2, 700); await p2.screenshot(path=SH+'20_phone_snack.png')
         await settle(p2, 1500); await p2.click('#resultsBtn'); await settle(p2, 800); await p2.screenshot(path=SH+'21_phone_standings.png')
         print('errors', errors)

@@ -3,7 +3,7 @@ that can be paused and extended with a big number in the last 5 s (B9), keyboard
 things (B16: whose turn on the card, undo bar in the header, no full-screen button in the Home Screen app)."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, idle
+from _common import URL, SHOTS, CHROME, check, start_game, idle, reveal
 SH = SHOTS + 'lesson_'
 errors = []
 
@@ -94,8 +94,8 @@ async def main():
         turn = await pg.evaluate('__cq.game.teams.find(t => t.id === __cq.game.turn).name')
         check(errors, 'card says whose turn it is', await pg.text_content('#turnNotice') == turn + ' ist dran', await pg.text_content('#turnNotice'))
         check(errors, 'countdown shown as plain seconds after whose turn', await pg.locator('#qclock:not(.hidden)').count() == 1 and await pg.locator('#qclock button, #timerPlus').count() == 0)
-        tc = await pg.evaluate("(() => { const i = __cq.game.teams.findIndex(t => t.id === __cq.game.turn); return [document.getElementById('qtimer').style.getPropertyValue('--tc'), document.querySelectorAll('#scorebar .team')[i].style.getPropertyValue('--tc')]; })()")
-        check(errors, 'time line in the colour of the team whose turn it is', tc[0] and tc[0] == tc[1], tc)
+        tc = await pg.evaluate("(() => { const i = __cq.game.teams.findIndex(t => t.id === __cq.game.turn); return [document.getElementById('qcard').classList.contains('framed') && document.getElementById('qcard').style.getPropertyValue('--tc'), document.querySelectorAll('#scorebar .team')[i].style.getPropertyValue('--tc')]; })()")
+        check(errors, 'card frame and time line in the colour of the team whose turn it is', tc[0] and tc[0] == tc[1], tc)
         n1 = int(await pg.inner_text('#qclock')); await wait(pg, 1300); n2 = int(await pg.inner_text('#qclock'))
         check(errors, 'the seconds count down', 0 < n2 < n1 <= 15, n1, n2)
         await pg.wait_for_selector('#qcount.show', timeout=40000); await wait(pg, 300)
@@ -150,7 +150,7 @@ async def main():
         check(errors, 'phone: everything in the card header fits', hd)
         ov = await pg.evaluate('(() => { const t = document.getElementById("turnNotice").getBoundingClientRect(), h = document.querySelector(".qfront .qhead").getBoundingClientRect(), c = document.querySelector(".qfront .qcatlabel").getBoundingClientRect(); return t.width > 0 && t.top >= h.top && t.bottom <= h.bottom && t.top >= c.bottom - 1; })()')
         check(errors, 'phone: whose turn in the header, on its own line under the category', ov)
-        await pg.click('#revealBtn'); await wait(pg, 900); await pg.locator('.award-btn').first.click(); await wait(pg, 600)
+        await reveal(pg); await wait(pg, 900); await pg.locator('.award-btn').first.click(); await wait(pg, 600)
         box = await pg.evaluate('[document.getElementById("snack").getBoundingClientRect().top, innerHeight, document.getElementById("snack").className]')
         check(errors, 'phone: undo bar at the bottom', box[0] > box[1] / 2 and 'in-head' not in box[2], box)
         await b.close()

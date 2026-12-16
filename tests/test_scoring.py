@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, FRAME_JS, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, FRAME_JS, start_game, open_tile, idle, reveal
 SH = SHOTS + 'scoring_'
 errors = []
 async def _started(pg): await start_game(pg)
@@ -26,7 +26,7 @@ async def main():
         shown = lambda: pg.locator('.team-score').all_inner_texts()
         tiles = pg.locator('.tile')
         await open_tile(pg, tiles.nth(normal[0])); await pg.screenshot(path=SH+'02_front.png')
-        await pg.click('#revealBtn'); await settle(pg, 1100); await pg.screenshot(path=SH+'03_back.png')
+        await reveal(pg); await settle(pg, 1100); await pg.screenshot(path=SH+'03_back.png')
         a1 = await active()   # the starting team is drawn at random
         await pg.locator('.award-btn').first.click(); await settle(pg, 450); await pg.screenshot(path=SH+'04_fly.png')
         await settle(pg, 1500); await pg.screenshot(path=SH+'05_after.png')
@@ -36,7 +36,7 @@ async def main():
         check(errors, 'turn passes to the next team', await active() == 1 - a1)
         check(errors, 'scorebar shows the scores', await shown() == [str(x) for x in s1], await shown())
         # second award to team 2 via main button -> tie, then team 1 none
-        await open_tile(pg, tiles.nth(normal[1])); await pg.click('#revealBtn'); await settle(pg, 900)
+        await open_tile(pg, tiles.nth(normal[1])); await reveal(pg); await settle(pg, 900)
         await pg.locator('.achip.neutral').last.click(); await settle(pg, 300); await pg.screenshot(path=SH+'06_custom.png')
         await pg.locator('#customAward .btn').nth(1).click(); await idle(pg)
         s2 = await scores(); share = int(val(normal[1]) / 2 + 0.5)
@@ -46,7 +46,7 @@ async def main():
         # joker
         a3 = await active(); jid = await pg.evaluate(f'__cq.quiz.categories[{jk[0] % cols}].items[{jk[0] // cols}].id')
         await tiles.nth(jk[0]).click(); await settle(pg, 900); await pg.screenshot(path=SH+'08_joker.png'); await settle(pg, 1600)
-        await pg.click('#revealBtn'); await settle(pg, 900); await pg.locator('.award-btn').first.click(); await settle(pg, 500); await pg.screenshot(path=SH+'09_joker_fly.png'); await settle(pg, 1200)
+        await reveal(pg); await settle(pg, 900); await pg.locator('.award-btn').first.click(); await settle(pg, 500); await pg.screenshot(path=SH+'09_joker_fly.png'); await settle(pg, 1200)
         await pg.screenshot(path=SH+'10_lead.png')
         s3 = await scores(); exp = list(s2); exp[a3] += val(jk[0])
         check(errors, 'joker: double value to the active team', s3 == exp, s3, 'expected', exp)
@@ -58,7 +58,7 @@ async def main():
         check(errors, 'even split: two sections, first team on the left, gap in the middle of the top edge',
               len(top) == 2 and top[0][0] == C0 and top[1][0] == C1 and abs((top[0][2] + top[1][1]) / 2 - f['w'] / 2) < 2 and abs(f['total'][C0] - f['total'][C1]) < 3, f)
         s = await scores(); v = val(normal[2]); small = v // 10
-        await open_tile(pg, tiles.nth(normal[2])); await pg.click('#revealBtn'); await settle(pg, 900)
+        await open_tile(pg, tiles.nth(normal[2])); await reveal(pg); await settle(pg, 900)
         await pg.locator('.achip.neutral').last.click(); await settle(pg, 300)
         await pg.locator('#customAward input').nth(0).fill(str(v - small)); await pg.locator('#customAward input').nth(1).fill(str(small))
         await pg.locator('#customAward .btn.primary').click(); await idle(pg)
@@ -90,10 +90,10 @@ async def main():
         mcIdx = 2*6+5; tfIdx = 3*6+5
         if mcIdx in jk: print('mc tile is joker')
         await tiles.nth(mcIdx).click(); await settle(pg, 2600 if mcIdx in jk else 900); await pg.screenshot(path=SH+'14_mc_front.png')
-        await pg.click('#revealBtn'); await settle(pg, 1000); await pg.screenshot(path=SH+'15_mc_back.png')
+        await reveal(pg); await settle(pg, 1000); await pg.screenshot(path=SH+'15_mc_back.png')
         await pg.locator('.award-btn').first.click(); await idle(pg)
         await tiles.nth(tfIdx).click(); await settle(pg, 2600 if tfIdx in jk else 900); await pg.screenshot(path=SH+'16_tf_front.png')
-        await pg.click('#revealBtn'); await settle(pg, 1000); await pg.screenshot(path=SH+'17_tf_back.png')
+        await reveal(pg); await settle(pg, 1000); await pg.screenshot(path=SH+'17_tf_back.png')
         await pg.keyboard.press('Escape'); await settle(pg, 300)
         # countdown
         # countdown of 8 s (the look is the same for every length): running, last 5 s, over

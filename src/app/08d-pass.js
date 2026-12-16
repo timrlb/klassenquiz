@@ -17,8 +17,13 @@ function renderCardState() {
   const id = activeItem, pos = id ? itemIndex.get(id) : null; if (!pos) return;
   renderFrontOptions(pos.item);
   if (!passRolling) renderTurnNotice();
-  const can = !passRolling && !answerSeen() && canPassAt(ruleState(), id);
+  const st = ruleState(), seen = answerSeen(), can = !passRolling && !seen && canPassAt(st, id);
+  // Tapping questions (Tim, 16.12.2026): at first only the options (and "Keine Antwort"), so it is clear that the team's
+  // answer is tapped; "Weitergeben" and "Antwort zeigen" come after a wrong tap or no answer.
+  const p = passOf(st, id), tapping = !seen && tapsOptionsAt(st, id) && !(p && p.miss);
   $('passBtn').classList.toggle('hidden', !can);
+  $('noAnsBtn').classList.toggle('hidden', !tapping || passRolling);
+  $('revealBtn').classList.toggle('hidden', tapping);
   $('revealBtn').disabled = passRolling;
   renderAwards();
 }
@@ -58,6 +63,16 @@ function tapOption(i) {
   if (r.end) { finishOnCard(id, allocFor({}), snap, timing, 900); return; }
   undoState = { kind: 'step', snap, id, timing };
   showSnack(() => tg('snackMiss', { name: tm.name }));
+}
+// "Keine Antwort": the team holding a question with options says nothing (or the time is up); then it can go on.
+function noAnswer() {
+  const id = activeItem; if (!id || passRolling || answerSeen()) return;
+  const snap = gameSnapshot(), tm = answeringTeam(id), timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+  const r = noAnswerAt(ruleState(), id); if (!r || !tm) return;
+  stopTimer(true); markGame(); flush(); renderCardState(); Sound.play('none');
+  if (r.end) { finishOnCard(id, allocFor({}), snap, timing, 700); return; }
+  undoState = { kind: 'step', snap, id, timing };
+  showSnack(() => tg('snackNoAnswer', { name: tm.name }));
 }
 function bumpStruck(i) {
   const el = $('questionOpts').querySelector('[data-opt="' + i + '"]');
@@ -105,37 +120,54 @@ function passQuestion() {
   undoState = { kind: 'step', snap, id, timing };
   stopTimer(); rollPass(pool, tm);
 }
-// The header lights up in the colours of the teams still in the draw, slowing down, and stops on the team that gets it.
+// A slot-machine reel over the card (Tim, 16.12.2026: the header flashing in team colours, the text jumping and the sudden
+// return to indigo looked restless): the names of the teams still in the draw run through a window that fades out at the
+// top and bottom, slow down and stop on the team that gets it. The card's frame fades out meanwhile and comes back in that
+// team's colour. Ticks: one per name passing the middle.
 function rollPass(pool, tm) {
-  const head = $('qcard').querySelector('.qfront .qhead'), turn = $('turnNotice');
-  passRolling = true; renderCardState(); head.classList.add('q-roll');
-  $('qclock').classList.add('hidden'); $('qtimer').classList.add('hidden');   // the new countdown comes with the team
-  const show = x => { head.setAttribute('style', teamVars(x)); turn.classList.remove('hidden'); turn.textContent = tg('turnOf', { name: x.name }); };
-  const target = pool.indexOf(tm), n = pool.length, steps = n < 2 ? 0 : (n === 2 ? 3 : 2) * n + target;
-  let at = 60;
-  for (let i = 0; i <= steps; i++) {
-    const k = steps ? i / steps : 1, x = n < 2 ? tm : pool[i % n];
-    Flow.after('pass', at, () => { show(x); Sound.play('roll', k); });
-    at += 70 + Math.pow(k, 2.2) * 260;
-  }
-  Flow.after('pass', at + 260, () => {
-    passRolling = false; head.classList.remove('q-roll'); head.classList.add('q-landed');
-    Flow.after('pass', 900, () => { head.classList.remove('q-landed'); head.removeAttribute('style'); });
-    show(tm); Sound.play('turn'); renderCardState(); startTimer();
+  const reel = $('qreel'), card = $('qcard');
+  passRolling = true; renderCardState(); card.classList.remove('framed');
+  $('turnNotice').classList.add('hidden'); $('qclock').classList.add('hidden'); $('qtimer').classList.add('hidden');   // the new countdown comes with the team
+  const target = pool.indexOf(tm), n = pool.length, steps = n < 2 ? 2 : (n === 2 ? 4 : n === 3 ? 3 : 2) * n + target;
+  const at = i => pool[((i % n) + n) % n] || tm, line = x => h('div', { class: 'qreel-name', style: teamVars(x) }, x.name);
+  const strip = h('div', { class: 'qreel-strip' }); for (let i = -1; i <= steps + 1; i++) strip.append(line(n < 2 ? tm : at(i)));
+  reel.replaceChildren(h('div', { class: 'qreel-label' }, tg('passOn')), h('div', { class: 'qreel-win' }, h('div', { class: 'qreel-mask' }, strip)));
+  const head = card.querySelector('.qfront .qhead'); if (head) reel.style.setProperty('--qht', /** @type {HTMLElement} */ (head).offsetHeight + 'px');
+  reel.classList.remove('hidden', 'out'); reel.classList.add('in');
+  const L = strip.firstElementChild ? /** @type {HTMLElement} */ (strip.firstElementChild).offsetHeight : 0;
+  // when each name reaches the middle: quick at first, slowing down like a wheel
+  const times = [0]; let t = 250;
+  for (let i = 1; i <= steps; i++) { const k = i / steps; t += 55 + Math.pow(k, 2.6) * 330; times.push(t); }
+  const T = t + 420;
+  if (strip.animate && L) {
+    const frames = times.map((x, i) => ({ offset: x / T, transform: 'translateY(' + (-i * L) + 'px)' }));
+    frames.push({ offset: (t + 150) / T, transform: 'translateY(' + (-(steps + 0.16) * L) + 'px)' }, { offset: 1, transform: 'translateY(' + (-steps * L) + 'px)' });
+    strip.animate(frames, { duration: T, fill: 'forwards', easing: 'linear' });
+  } else strip.style.transform = 'translateY(' + (-steps * L) + 'px)';
+  for (let i = 1; i <= steps; i++) Flow.after('pass', times[i], () => Sound.play('roll', i / steps));
+  Flow.after('pass', T, () => {
+    const won = strip.children[steps + 1]; if (won) won.classList.add('won');
+    Sound.play('turn');
+    card.setAttribute('style', teamVars(tm)); card.classList.add('framed');
+  });
+  Flow.after('pass', T + 750, () => {
+    reel.classList.remove('in'); reel.classList.add('out');
+    passRolling = false; renderCardState(); startTimer();
     // the undo bar only now, so it does not give the draw away (undo works from the tap on)
     if (undoState && undoState.kind === 'step') showSnack(() => tg('snackPass', { name: tm.name }));
+    Flow.after('pass', 300, () => { reel.classList.add('hidden'); reel.classList.remove('out'); reel.replaceChildren(); });
   });
 }
 function stopPassRoll() {
   Flow.cancel('pass');
-  if (!passRolling && !$('qcard').querySelector('.qfront .qhead.q-landed')) return;
+  const reel = $('qreel'); reel.classList.add('hidden'); reel.classList.remove('in', 'out'); reel.replaceChildren();
   passRolling = false;
-  const head = $('qcard').querySelector('.qfront .qhead'); head.classList.remove('q-roll', 'q-landed'); head.removeAttribute('style');
 }
-// Keys on the front (B10): A–F tap an option, W passes on.
+// Keys on the front (B10): A–F tap an option, N = no answer, W passes on.
 function passKey(e) {
   const k = e.key.toLowerCase();
   if (k === 'w') { e.preventDefault(); passQuestion(); return true; }
+  if (k === 'n') { e.preventDefault(); noAnswer(); return true; }
   const i = 'abcdef'.indexOf(k);
   if (i < 0 || k.length !== 1) return false;
   e.preventDefault(); tapOption(i); return true;

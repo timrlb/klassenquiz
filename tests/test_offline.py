@@ -2,7 +2,7 @@
 offline start with saved data, updates arriving as soon as the network is back, and a hanging network (school Wi-Fi)."""
 import asyncio, pathlib, shutil, socket, subprocess, sys, tempfile, threading, time
 from playwright.async_api import async_playwright
-from _common import ROOT, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import ROOT, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'offline_'
 errors = []
 PORT = 8766
@@ -51,7 +51,7 @@ async def main():
             # a game in progress
             await start_game(pg)
             await open_tile(pg, pg.locator('.tile').nth(0))
-            await pg.click('#revealBtn'); await pg.wait_for_timeout(600)
+            await reveal(pg); await pg.wait_for_timeout(600)
             await pg.locator('.award-btn').first.click(); await idle(pg)
             await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(300)
             scores = await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')

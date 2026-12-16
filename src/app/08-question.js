@@ -68,10 +68,18 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 }
 // "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
 // After a pass (Etappe 7) it names the team that has the question now.
+// The card gets a frame in that team's colour (Tim, 16.12.2026; like the team card on turn and the played tiles).
 function renderTurnNotice() {
-  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick && activeItem ? (game.played[activeItem] ? game.teams.find(x => x.id === game.turn) : answeringTeam(activeItem)) : null;
-  el.classList.toggle('hidden', !tm); $('qtimer').setAttribute('style', tm ? teamVars(tm) : ''); if (!tm) return;
+  const el = $('turnNotice'), card = $('qcard'), tm = turnsActive() && !gameMode().pick && activeItem ? holdingTeam(activeItem) : null;
+  el.classList.toggle('hidden', !tm); card.classList.toggle('framed', !!tm); if (!tm) return;
+  card.setAttribute('style', teamVars(tm));
   el.textContent = tg('turnOf', { name: tm.name });
+}
+// The team holding the question: after the answer the last team it was passed to, or the team on turn then.
+function holdingTeam(id) {
+  const e = game.played[id]; if (!e) return answeringTeam(id);
+  const t = e.ps && e.ps.length ? e.ps[e.ps.length - 1] : e.turn;
+  return game.teams.find(x => x.id === t) || null;
 }
 // Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
 function fitCardFx() {

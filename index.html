@@ -310,10 +310,26 @@ body.ready .app{opacity:1}
 .btn.qpass{border-radius:18px;padding:14px 22px;min-height:56px;font-size:clamp(17px,1.6vw,22px);color:var(--g2);box-shadow:inset 0 0 0 2px rgba(57,77,231,.45),var(--sh1)}
 .btn.qpass .ico{width:22px;height:22px}
 .btn.cta:disabled{opacity:.5}
-.qhead.q-roll{background:linear-gradient(90deg,var(--tcd),var(--tc));transition:background .1s}
-.qhead.q-roll .qturn,.qhead.q-landed .qturn{font-size:clamp(15px,1.5vw,21px);letter-spacing:.1em;max-width:60%}
-.qhead.q-landed{background:linear-gradient(90deg,var(--tcd),var(--tc));animation:q-land .9s ease-out both}
-@keyframes q-land{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.9)}30%{box-shadow:inset 0 0 0 6px rgba(255,255,255,.7)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+.btn.qnone{border-radius:18px;padding:14px 20px;min-height:56px;font-size:clamp(16px,1.5vw,20px);background:none;color:var(--muted);box-shadow:none}
+@media(hover:hover){.btn.qnone:hover{background:var(--surface2);color:var(--ink2)}}
+/* The card's frame in the colour of the team holding the question (Tim, 16.12.2026), fading in and out */
+.qcard .qface{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--sh3);transition:box-shadow .45s ease-out}
+.qcard.framed .qface{box-shadow:0 0 0 8px var(--tc),0 0 56px -6px var(--tc50),var(--sh3)}
+/* Passing on: a slot-machine reel of team names over the card, fading out at the top and bottom */
+.qfront{position:relative}
+.qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.qreel.in{animation:fade-in .25s ease-out both}
+.qreel.out{animation:qreel-out .3s ease-in both}
+@keyframes qreel-out{to{opacity:0}}
+.qreel-label{text-transform:uppercase;letter-spacing:.14em;font-weight:900;font-size:clamp(14px,1.3vw,18px);color:var(--muted)}
+.qreel-win{--rl:clamp(60px,7vw,90px);position:relative;width:min(88%,700px);height:calc(var(--rl) * 3);border-radius:28px;background:#fff;box-shadow:0 0 0 2px var(--line),var(--sh2)}
+.qreel-win::before{content:"";position:absolute;left:14px;right:14px;top:var(--rl);height:var(--rl);border-radius:18px;background:var(--surface2)}
+.qreel-mask{position:relative;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%)}
+.qreel-strip{will-change:transform}
+.qreel-name{height:var(--rl);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--rl) * .56);color:var(--tcd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qreel-name.won{animation:qreel-won .6s var(--spring) both}
+@keyframes qreel-won{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1.06)}}
 .award-done{display:flex;align-items:center;gap:18px;padding:clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) 26px;border-radius:22px;background:var(--tc12,var(--surface2));box-shadow:inset 0 0 0 2px var(--tc30,var(--line))}
 .award-done-pts{font-family:var(--fnum);font-weight:900;font-size:clamp(28px,3vw,42px);color:var(--tcd);line-height:1}
 .award-done-name{font-weight:900;font-size:clamp(17px,1.7vw,23px);color:var(--tcd,var(--ink2));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -904,7 +920,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
+@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 /* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
@@ -1123,7 +1139,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
             <div class="qopts hidden" id="questionOpts"></div>
           </div>
         </div>
-        <footer class="qfoot"><div class="qpu-actions" id="puAction"></div><button class="btn qpass hidden" id="passBtn"><span data-i18n="passOn"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/></svg></span></button><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
+        <div class="qreel hidden" id="qreel" aria-live="polite"></div>
+        <footer class="qfoot"><div class="qpu-actions" id="puAction"></div><button class="btn qnone hidden" id="noAnsBtn"><span data-i18n="giveUp"></span></button><button class="btn qpass hidden" id="passBtn"><span data-i18n="passOn"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/></svg></span></button><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
       </article>
       <article class="qface qback">
         <header class="qhead">
@@ -1397,6 +1414,7 @@ de: {
   gameLanguageHint: "Sprache von Spielbrett, Fragekarte und Siegerehrung. Das Menü bleibt auf Deutsch.",
   gameMode: "Spielmodus",
   giveTo: "für {name}",
+  giveUp: "Keine Antwort",
   imageError: "Das Bild konnte nicht geladen werden. Bitte ein anderes Foto oder eine JPG/PNG-Datei wählen.",
   imageOnly: "(nur Bild)",
   importInvalid: "Diese Datei ist kein gültiges Quiz. Erwartet wird eine .json-Datei aus „Quiz als Datei sichern“ oder eine Tabelle (.csv/.txt).",
@@ -1560,6 +1578,7 @@ de: {
   snackAward: "{n} für {name}",
   snackMany: "{n} für {count} Teams",
   snackMiss: "{name}: falsch",
+  snackNoAnswer: "{name}: keine Antwort",
   snackNone: "Keine Punkte vergeben",
   snackPass: "Weitergegeben an {name}",
   snackSplit: "Punkte verteilt",
@@ -1664,6 +1683,7 @@ en: {
   gameBoard: "Game board",
   gameMode: "Game mode",
   giveTo: "to {name}",
+  giveUp: "No answer",
   jokerRevealTitle: "Joker!",
   jokerX2: "Double points",
   keepPlaying: "Keep playing",
@@ -1734,6 +1754,7 @@ en: {
   snackAward: "{n} for {name}",
   snackMany: "{n} for {count} teams",
   snackMiss: "{name}: wrong",
+  snackNoAnswer: "{name}: no answer",
   snackNone: "No points given",
   snackPass: "Passed to {name}",
   snackSplit: "Points shared",
@@ -1811,6 +1832,7 @@ fr: {
   gameBoard: "Plateau de jeu",
   gameMode: "Mode de jeu",
   giveTo: "pour {name}",
+  giveUp: "Pas de réponse",
   jokerRevealTitle: "Joker !",
   jokerX2: "Points doublés",
   keepPlaying: "Continuer",
@@ -1881,6 +1903,7 @@ fr: {
   snackAward: "{n} pour {name}",
   snackMany: "{n} pour {count} équipes",
   snackMiss: "{name} : faux",
+  snackNoAnswer: "{name} : pas de réponse",
   snackNone: "Aucun point attribué",
   snackPass: "Passée à {name}",
   snackSplit: "Points partagés",
@@ -1958,6 +1981,7 @@ es: {
   gameBoard: "Tablero",
   gameMode: "Modo de juego",
   giveTo: "para {name}",
+  giveUp: "Sin respuesta",
   jokerRevealTitle: "¡Comodín!",
   jokerX2: "Puntos dobles",
   keepPlaying: "Seguir jugando",
@@ -2028,6 +2052,7 @@ es: {
   snackAward: "{n} para {name}",
   snackMany: "{n} para {count} equipos",
   snackMiss: "{name}: incorrecto",
+  snackNoAnswer: "{name}: sin respuesta",
   snackNone: "Sin puntos",
   snackPass: "Pasada a {name}",
   snackSplit: "Puntos repartidos",
@@ -7909,6 +7934,14 @@ function tapOptionAt(st, id, i) {
   const p = passState(st, id); p.struck.push(i); p.miss = true;
   return { right: false, end: !canPassAt(st, id) && !secondLeftAt(st, id), team };
 }
+/** "Keine Antwort": the team holding a question with options gives no answer. Nothing is struck, but it may not tap any
+ *  more; like a wrong tap it can be passed on (or a second chance used), otherwise it ends without points.
+ *  @param {RuleState} st @param {string} id @returns {{ end: boolean, team: string | null } | null} */
+function noAnswerAt(st, id) {
+  const p0 = passOf(st, id); if (!tapsOptionsAt(st, id) || (p0 && p0.miss)) return null;
+  const team = answeringAt(st, id), p = passState(st, id); p.miss = true;
+  return { end: !canPassAt(st, id) && !secondLeftAt(st, id), team };
+}
 /** May the team holding the question still use a held second chance on it? @param {RuleState} st @param {string} id */
 function secondLeftAt(st, id) {
   const tm = st.game.teams.find(x => x.id === answeringAt(st, id)), p = puHeld(st, tm);
@@ -8683,10 +8716,18 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
 }
 // "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
 // After a pass (Etappe 7) it names the team that has the question now.
+// The card gets a frame in that team's colour (Tim, 16.12.2026; like the team card on turn and the played tiles).
 function renderTurnNotice() {
-  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick && activeItem ? (game.played[activeItem] ? game.teams.find(x => x.id === game.turn) : answeringTeam(activeItem)) : null;
-  el.classList.toggle('hidden', !tm); $('qtimer').setAttribute('style', tm ? teamVars(tm) : ''); if (!tm) return;
+  const el = $('turnNotice'), card = $('qcard'), tm = turnsActive() && !gameMode().pick && activeItem ? holdingTeam(activeItem) : null;
+  el.classList.toggle('hidden', !tm); card.classList.toggle('framed', !!tm); if (!tm) return;
+  card.setAttribute('style', teamVars(tm));
   el.textContent = tg('turnOf', { name: tm.name });
+}
+// The team holding the question: after the answer the last team it was passed to, or the team on turn then.
+function holdingTeam(id) {
+  const e = game.played[id]; if (!e) return answeringTeam(id);
+  const t = e.ps && e.ps.length ? e.ps[e.ps.length - 1] : e.turn;
+  return game.teams.find(x => x.id === t) || null;
 }
 // Formulas on both sides of the card fit their lines (again once the formula fonts are there, and after a resize).
 function fitCardFx() {
@@ -9269,8 +9310,13 @@ function renderCardState() {
   const id = activeItem, pos = id ? itemIndex.get(id) : null; if (!pos) return;
   renderFrontOptions(pos.item);
   if (!passRolling) renderTurnNotice();
-  const can = !passRolling && !answerSeen() && canPassAt(ruleState(), id);
+  const st = ruleState(), seen = answerSeen(), can = !passRolling && !seen && canPassAt(st, id);
+  // Tapping questions (Tim, 16.12.2026): at first only the options (and "Keine Antwort"), so it is clear that the team's
+  // answer is tapped; "Weitergeben" and "Antwort zeigen" come after a wrong tap or no answer.
+  const p = passOf(st, id), tapping = !seen && tapsOptionsAt(st, id) && !(p && p.miss);
   $('passBtn').classList.toggle('hidden', !can);
+  $('noAnsBtn').classList.toggle('hidden', !tapping || passRolling);
+  $('revealBtn').classList.toggle('hidden', tapping);
   $('revealBtn').disabled = passRolling;
   renderAwards();
 }
@@ -9310,6 +9356,16 @@ function tapOption(i) {
   if (r.end) { finishOnCard(id, allocFor({}), snap, timing, 900); return; }
   undoState = { kind: 'step', snap, id, timing };
   showSnack(() => tg('snackMiss', { name: tm.name }));
+}
+// "Keine Antwort": the team holding a question with options says nothing (or the time is up); then it can go on.
+function noAnswer() {
+  const id = activeItem; if (!id || passRolling || answerSeen()) return;
+  const snap = gameSnapshot(), tm = answeringTeam(id), timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+  const r = noAnswerAt(ruleState(), id); if (!r || !tm) return;
+  stopTimer(true); markGame(); flush(); renderCardState(); Sound.play('none');
+  if (r.end) { finishOnCard(id, allocFor({}), snap, timing, 700); return; }
+  undoState = { kind: 'step', snap, id, timing };
+  showSnack(() => tg('snackNoAnswer', { name: tm.name }));
 }
 function bumpStruck(i) {
   const el = $('questionOpts').querySelector('[data-opt="' + i + '"]');
@@ -9357,37 +9413,54 @@ function passQuestion() {
   undoState = { kind: 'step', snap, id, timing };
   stopTimer(); rollPass(pool, tm);
 }
-// The header lights up in the colours of the teams still in the draw, slowing down, and stops on the team that gets it.
+// A slot-machine reel over the card (Tim, 16.12.2026: the header flashing in team colours, the text jumping and the sudden
+// return to indigo looked restless): the names of the teams still in the draw run through a window that fades out at the
+// top and bottom, slow down and stop on the team that gets it. The card's frame fades out meanwhile and comes back in that
+// team's colour. Ticks: one per name passing the middle.
 function rollPass(pool, tm) {
-  const head = $('qcard').querySelector('.qfront .qhead'), turn = $('turnNotice');
-  passRolling = true; renderCardState(); head.classList.add('q-roll');
-  $('qclock').classList.add('hidden'); $('qtimer').classList.add('hidden');   // the new countdown comes with the team
-  const show = x => { head.setAttribute('style', teamVars(x)); turn.classList.remove('hidden'); turn.textContent = tg('turnOf', { name: x.name }); };
-  const target = pool.indexOf(tm), n = pool.length, steps = n < 2 ? 0 : (n === 2 ? 3 : 2) * n + target;
-  let at = 60;
-  for (let i = 0; i <= steps; i++) {
-    const k = steps ? i / steps : 1, x = n < 2 ? tm : pool[i % n];
-    Flow.after('pass', at, () => { show(x); Sound.play('roll', k); });
-    at += 70 + Math.pow(k, 2.2) * 260;
-  }
-  Flow.after('pass', at + 260, () => {
-    passRolling = false; head.classList.remove('q-roll'); head.classList.add('q-landed');
-    Flow.after('pass', 900, () => { head.classList.remove('q-landed'); head.removeAttribute('style'); });
-    show(tm); Sound.play('turn'); renderCardState(); startTimer();
+  const reel = $('qreel'), card = $('qcard');
+  passRolling = true; renderCardState(); card.classList.remove('framed');
+  $('turnNotice').classList.add('hidden'); $('qclock').classList.add('hidden'); $('qtimer').classList.add('hidden');   // the new countdown comes with the team
+  const target = pool.indexOf(tm), n = pool.length, steps = n < 2 ? 2 : (n === 2 ? 4 : n === 3 ? 3 : 2) * n + target;
+  const at = i => pool[((i % n) + n) % n] || tm, line = x => h('div', { class: 'qreel-name', style: teamVars(x) }, x.name);
+  const strip = h('div', { class: 'qreel-strip' }); for (let i = -1; i <= steps + 1; i++) strip.append(line(n < 2 ? tm : at(i)));
+  reel.replaceChildren(h('div', { class: 'qreel-label' }, tg('passOn')), h('div', { class: 'qreel-win' }, h('div', { class: 'qreel-mask' }, strip)));
+  const head = card.querySelector('.qfront .qhead'); if (head) reel.style.setProperty('--qht', /** @type {HTMLElement} */ (head).offsetHeight + 'px');
+  reel.classList.remove('hidden', 'out'); reel.classList.add('in');
+  const L = strip.firstElementChild ? /** @type {HTMLElement} */ (strip.firstElementChild).offsetHeight : 0;
+  // when each name reaches the middle: quick at first, slowing down like a wheel
+  const times = [0]; let t = 250;
+  for (let i = 1; i <= steps; i++) { const k = i / steps; t += 55 + Math.pow(k, 2.6) * 330; times.push(t); }
+  const T = t + 420;
+  if (strip.animate && L) {
+    const frames = times.map((x, i) => ({ offset: x / T, transform: 'translateY(' + (-i * L) + 'px)' }));
+    frames.push({ offset: (t + 150) / T, transform: 'translateY(' + (-(steps + 0.16) * L) + 'px)' }, { offset: 1, transform: 'translateY(' + (-steps * L) + 'px)' });
+    strip.animate(frames, { duration: T, fill: 'forwards', easing: 'linear' });
+  } else strip.style.transform = 'translateY(' + (-steps * L) + 'px)';
+  for (let i = 1; i <= steps; i++) Flow.after('pass', times[i], () => Sound.play('roll', i / steps));
+  Flow.after('pass', T, () => {
+    const won = strip.children[steps + 1]; if (won) won.classList.add('won');
+    Sound.play('turn');
+    card.setAttribute('style', teamVars(tm)); card.classList.add('framed');
+  });
+  Flow.after('pass', T + 750, () => {
+    reel.classList.remove('in'); reel.classList.add('out');
+    passRolling = false; renderCardState(); startTimer();
     // the undo bar only now, so it does not give the draw away (undo works from the tap on)
     if (undoState && undoState.kind === 'step') showSnack(() => tg('snackPass', { name: tm.name }));
+    Flow.after('pass', 300, () => { reel.classList.add('hidden'); reel.classList.remove('out'); reel.replaceChildren(); });
   });
 }
 function stopPassRoll() {
   Flow.cancel('pass');
-  if (!passRolling && !$('qcard').querySelector('.qfront .qhead.q-landed')) return;
+  const reel = $('qreel'); reel.classList.add('hidden'); reel.classList.remove('in', 'out'); reel.replaceChildren();
   passRolling = false;
-  const head = $('qcard').querySelector('.qfront .qhead'); head.classList.remove('q-roll', 'q-landed'); head.removeAttribute('style');
 }
-// Keys on the front (B10): A–F tap an option, W passes on.
+// Keys on the front (B10): A–F tap an option, N = no answer, W passes on.
 function passKey(e) {
   const k = e.key.toLowerCase();
   if (k === 'w') { e.preventDefault(); passQuestion(); return true; }
+  if (k === 'n') { e.preventDefault(); noAnswer(); return true; }
   const i = 'abcdef'.indexOf(k);
   if (i < 0 || k.length !== 1) return false;
   e.preventDefault(); tapOption(i); return true;
@@ -11661,6 +11734,7 @@ function bindStatic() {
   $('fullBtn').classList.toggle('hidden', isAppMode());
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
   $('revealBtn').onclick = () => flipCard(true);
+  $('noAnsBtn').onclick = noAnswer;
   $('passBtn').onclick = passQuestion;
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;

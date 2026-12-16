@@ -10,6 +10,7 @@ function bindStatic() {
   $('fullBtn').classList.toggle('hidden', isAppMode());
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
   $('revealBtn').onclick = () => flipCard(true);
+  $('noAnsBtn').onclick = noAnswer;
   $('passBtn').onclick = passQuestion;
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;

@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'joker_scoring_'
 errors = []
 async def _started(pg): await start_game(pg)
@@ -17,7 +17,7 @@ async def main():
         idx, pts, jid = info[0]
         await tiles.nth(idx).click(); await idle(pg)
         await pg.screenshot(path=SH+'20_joker_card.png')
-        await pg.click('#revealBtn'); await pg.wait_for_timeout(600)
+        await reveal(pg); await pg.wait_for_timeout(600)
         await pg.locator('.award-btn').first.click(); await idle(pg)
         s1 = await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
         check(errors, 'joker doubles the points', sorted(s1) == [0, pts * 2], s1, 'expected', pts * 2)
@@ -32,7 +32,7 @@ async def main():
         if len(info) > 1:
             await tiles.nth(info[1][0]).click(); await idle(pg)
             check(errors, 'former joker: no notice, no reveal', await pg.evaluate('[document.getElementById("questionValue").classList.contains("joker"), document.getElementById("jokerReveal").classList.contains("visible")]') == [False, False])
-            await pg.click('#revealBtn'); await pg.wait_for_timeout(500)
+            await reveal(pg); await pg.wait_for_timeout(500)
             await pg.locator('.award-btn').first.click(); await idle(pg)
             s2 = await pg.evaluate('__cq.game.teams.map(t=>__cq.teamScore(t))')
             check(errors, 'former joker counts single', sum(s2) == sum(s1) + info[1][1], s2, 'expected +', info[1][1])

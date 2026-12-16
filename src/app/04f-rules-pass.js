@@ -74,6 +74,14 @@ function tapOptionAt(st, id, i) {
   const p = passState(st, id); p.struck.push(i); p.miss = true;
   return { right: false, end: !canPassAt(st, id) && !secondLeftAt(st, id), team };
 }
+/** "Keine Antwort": the team holding a question with options gives no answer. Nothing is struck, but it may not tap any
+ *  more; like a wrong tap it can be passed on (or a second chance used), otherwise it ends without points.
+ *  @param {RuleState} st @param {string} id @returns {{ end: boolean, team: string | null } | null} */
+function noAnswerAt(st, id) {
+  const p0 = passOf(st, id); if (!tapsOptionsAt(st, id) || (p0 && p0.miss)) return null;
+  const team = answeringAt(st, id), p = passState(st, id); p.miss = true;
+  return { end: !canPassAt(st, id) && !secondLeftAt(st, id), team };
+}
 /** May the team holding the question still use a held second chance on it? @param {RuleState} st @param {string} id */
 function secondLeftAt(st, id) {
   const tm = st.game.teams.find(x => x.id === answeringAt(st, id)), p = puHeld(st, tm);

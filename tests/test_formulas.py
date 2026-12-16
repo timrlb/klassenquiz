@@ -3,7 +3,7 @@ in the teacher key (screen, PDF of the Home Screen app, file for the phone) and 
 ($ as currency, escapes, broken formulas); table import with | and ; inside formulas and code, and tables copied from chat pages."""
 import asyncio, json, pathlib
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'formulas_'
 QUIZ = (pathlib.Path(__file__).parent / 'formeln-test.json').read_text(encoding='utf-8')
 errors = []
@@ -76,7 +76,7 @@ async def main():
             if n in (0, 1): check(errors, 'card %d: formula set by KaTeX' % (n + 1), front['katex'] >= 1, front)
             if n == 2: check(errors, 'card 3: structure drawn', front['mol'] >= 2, front)
             if n == 3: check(errors, 'card 4: code coloured in the code font', front['code'] >= 2 and 'KQ Mono' in front['codeFont'], front)
-            await pg.click('#revealBtn'); await wait(900)
+            await reveal(pg); await wait(900)
             await pg.screenshot(path=SH + '%d_answer.png' % (n + 1))
             back = await pg.evaluate('''() => { const a = document.getElementById('answerText'), n = document.getElementById('answerNote');
               return { text: a.textContent + n.textContent, fx: a.querySelectorAll('.katex,.fx-c').length + n.querySelectorAll('.katex').length }; }''')

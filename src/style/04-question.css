@@ -126,10 +126,26 @@
 .btn.qpass{border-radius:18px;padding:14px 22px;min-height:56px;font-size:clamp(17px,1.6vw,22px);color:var(--g2);box-shadow:inset 0 0 0 2px rgba(57,77,231,.45),var(--sh1)}
 .btn.qpass .ico{width:22px;height:22px}
 .btn.cta:disabled{opacity:.5}
-.qhead.q-roll{background:linear-gradient(90deg,var(--tcd),var(--tc));transition:background .1s}
-.qhead.q-roll .qturn,.qhead.q-landed .qturn{font-size:clamp(15px,1.5vw,21px);letter-spacing:.1em;max-width:60%}
-.qhead.q-landed{background:linear-gradient(90deg,var(--tcd),var(--tc));animation:q-land .9s ease-out both}
-@keyframes q-land{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.9)}30%{box-shadow:inset 0 0 0 6px rgba(255,255,255,.7)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+.btn.qnone{border-radius:18px;padding:14px 20px;min-height:56px;font-size:clamp(16px,1.5vw,20px);background:none;color:var(--muted);box-shadow:none}
+@media(hover:hover){.btn.qnone:hover{background:var(--surface2);color:var(--ink2)}}
+/* The card's frame in the colour of the team holding the question (Tim, 16.12.2026), fading in and out */
+.qcard .qface{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent,var(--sh3);transition:box-shadow .45s ease-out}
+.qcard.framed .qface{box-shadow:0 0 0 8px var(--tc),0 0 56px -6px var(--tc50),var(--sh3)}
+/* Passing on: a slot-machine reel of team names over the card, fading out at the top and bottom */
+.qfront{position:relative}
+.qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.qreel.in{animation:fade-in .25s ease-out both}
+.qreel.out{animation:qreel-out .3s ease-in both}
+@keyframes qreel-out{to{opacity:0}}
+.qreel-label{text-transform:uppercase;letter-spacing:.14em;font-weight:900;font-size:clamp(14px,1.3vw,18px);color:var(--muted)}
+.qreel-win{--rl:clamp(60px,7vw,90px);position:relative;width:min(88%,700px);height:calc(var(--rl) * 3);border-radius:28px;background:#fff;box-shadow:0 0 0 2px var(--line),var(--sh2)}
+.qreel-win::before{content:"";position:absolute;left:14px;right:14px;top:var(--rl);height:var(--rl);border-radius:18px;background:var(--surface2)}
+.qreel-mask{position:relative;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%)}
+.qreel-strip{will-change:transform}
+.qreel-name{height:var(--rl);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--rl) * .56);color:var(--tcd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qreel-name.won{animation:qreel-won .6s var(--spring) both}
+@keyframes qreel-won{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1.06)}}
 .award-done{display:flex;align-items:center;gap:18px;padding:clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) 26px;border-radius:22px;background:var(--tc12,var(--surface2));box-shadow:inset 0 0 0 2px var(--tc30,var(--line))}
 .award-done-pts{font-family:var(--fnum);font-weight:900;font-size:clamp(28px,3vw,42px);color:var(--tcd);line-height:1}
 .award-done-name{font-weight:900;font-size:clamp(17px,1.7vw,23px);color:var(--tcd,var(--ink2));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

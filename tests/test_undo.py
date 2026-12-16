@@ -2,7 +2,7 @@
 (B2: teacher key on screen, pencil on the question card)."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'undo_'
 errors = []
 
@@ -32,7 +32,7 @@ async def main():
         await pg.evaluate('''() => { const g = __cq.game; g.seen = ['xSeen']; g.puLast = 1; g.pu[g.teams[1].id] = 'turbo'; }''')
         before = await pg.evaluate(GAME)
         f1 = await open_free(pg)
-        await pg.click('#revealBtn'); await wait(pg, 700)
+        await reveal(pg); await wait(pg, 700)
         await pg.locator('.award-btn').first.click(); await wait(pg, 600)
         check(errors, 'points given', await pg.evaluate('(id) => !!__cq.game.played[id]', f1['id']))
         await pg.click('#snackUndo'); await wait(pg, 900)
