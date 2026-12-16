@@ -25,7 +25,7 @@
 .mitem{display:flex;align-items:center;gap:14px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:12px 16px;text-align:left;font-size:16.5px;font-weight:750;color:var(--ink);min-height:58px}
 .mitem:first-child{border-top:0}
 @media(hover:hover){.mitem:hover{background:var(--surface)}}
-.mitem>.ico:first-child{width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
+.mitem>.ico:first-child{width:36px;height:36px;padding:8px;border-radius:11px;flex:none;background:var(--brand);color:#fff}
 .mlabel{flex:1;min-width:0}
 .mdetail{color:var(--muted);font-weight:750;font-size:14.5px;white-space:nowrap}
 .mitem .chev{color:#b5bdcc;width:18px;height:18px}
@@ -92,22 +92,22 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 textarea.inp.mono.ai-paste{min-height:150px}
 /* Joker & Power-Ups */
 .mitem.pu{padding:12px 16px}
-.mitem.pu>.pu-ico{width:40px;height:40px;padding:8px;border-radius:12px;flex:none;display:grid;place-items:center}
+.mitem.pu>.pu-ico{width:36px;height:36px;padding:8px;border-radius:11px;flex:none;display:grid;place-items:center}
 .pu-gold{background:linear-gradient(140deg,var(--goldl),var(--gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
 .pu-gold svg{width:100%;height:100%;fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px rgba(146,64,14,.4))}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
 .pu-plain{background:var(--brand);color:#fff}
 .pu-plain .ico{width:100%;height:100%}
-.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
-.mitem.pu>.pu-emb.pu-ico svg{width:70%;height:70%}
+.mitem.pu>.pu-emb.pu-ico{width:36px;height:36px;padding:0;border-radius:11px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
+.mitem.pu>.pu-emb.pu-ico svg{width:64%;height:64%}
 .pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .pu-grad .ico{width:100%;height:100%}
 /* The four power-ups under their switch: explained, for reading only */
-.pu-kinds{display:grid;gap:14px;padding:6px 16px 18px 70px;transition:opacity .3s}
+.pu-kinds{display:grid;gap:14px;padding:6px 16px 18px 66px;transition:opacity .3s}
 .pu-kinds.off{opacity:.5}
 .pu-kind{display:flex;align-items:flex-start;gap:14px;font-size:16px;font-weight:800;color:var(--ink)}
-.pu-kind .pu-emb{width:36px;height:36px;margin-top:1px;border-radius:11px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
+.pu-kind .pu-emb{width:32px;height:32px;margin-top:1px;border-radius:10px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
 .pu-kind .pu-desc{font-size:14.5px}
 .mitem.mode{align-items:flex-start;padding:14px 16px}
 .mitem.mode>.ico:first-child{margin-top:2px}
@@ -180,7 +180,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .qz.active .qz-meta{color:var(--g2)}
 .btngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:10px 6px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-weight:850;font-size:14px;text-align:center;line-height:1.25;box-shadow:var(--sh1);transition:transform .2s var(--spring)}
-.tilebtn .ico{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand);color:#fff}
+.tilebtn .ico{width:36px;height:36px;padding:8px;border-radius:11px;background:var(--brand);color:#fff}
 @media(hover:hover){.tilebtn:hover{transform:translateY(-2px)}}
 
 @media(max-width:640px){.ai-open .btn{padding:10px 8px}.ai-open .ico{display:none}}
@@ -201,7 +201,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 /* "So geht's" (B12): steps with a symbol, then the keyboard shortcuts */
 .help-step{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
 .help-step:first-child{border-top:0}
-.help-step>.ico{flex:none;width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
+.help-step>.ico{flex:none;width:36px;height:36px;padding:8px;border-radius:11px;background:var(--brand);color:#fff}
 .help-title{font-size:16.5px;font-weight:800;color:var(--ink);margin:5px 0 3px}
 .help-step p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink2)}
 .help-keys{display:grid;grid-template-columns:auto 1fr;padding:6px 0}

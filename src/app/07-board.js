@@ -375,10 +375,11 @@ function editTeamName(tm) {
   inp.select();
 }
 function teamActions(tm) {
-  const list = h('div', { class: 'action-list' });
-  if (turnsActive()) list.append(h('button', { class: 'btn', onclick: () => { setTurn(tm.id); modalCancel(); } }, icon('next'), t('makeActive')));
-  list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); editTeamName(tm); } }, icon('edit'), t('renameTeam2')));
-  list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); openScoreEditor(); } }, icon('trophy'), t('editScores')));
+  // Same rows as the menu (icon tile, label, arrow), Etappe 9 second pass
+  const list = h('div', { class: 'mlist action-list' });
+  if (turnsActive()) list.append(mitem('next', t('makeActive'), null, () => { setTurn(tm.id); modalCancel(); }, { chevron: false }));
+  list.append(mitem('edit', t('renameTeam2'), null, () => { modalCancel(); editTeamName(tm); }));
+  list.append(mitem('trophy', t('editScores'), null, () => { modalCancel(); openScoreEditor(); }));
   modal({ title: tm.name, body: list, actions: [{ label: t('close'), value: null }], dismiss: null });
 }
 function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; if (!game.started) game.turnSet = true; markGame(); renderTeams(); Sound.play('turn'); }

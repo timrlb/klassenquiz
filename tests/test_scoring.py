@@ -105,7 +105,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.evaluate('__cq.settings.timer=0')
         # teams page and team action
         await pg.locator('.team').nth(1).click(); await settle(pg, 400); await pg.screenshot(path=SH+'21_team_actions.png')
-        await pg.locator('#modalBox .btn', has_text='Ist jetzt dran').click(); await settle(pg, 500)
+        await pg.locator('#modalBox .mitem', has_text='Ist jetzt dran').click(); await settle(pg, 500)
         check(errors, '"Ist jetzt dran" sets the turn', await active() == 1)
         await pg.click('#menuBtn'); await settle(pg, 400); await pg.locator('.mitem', has_text='Teams & Punkte').click(); await settle(pg, 400)
         await pg.screenshot(path=SH+'22_teams_page.png')

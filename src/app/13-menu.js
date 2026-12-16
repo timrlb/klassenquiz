@@ -54,11 +54,15 @@ function field(label, el, extra) { return h('label', { class: 'field' }, h('span
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
 
 // The three ways to a new quiz, in this order (Tim, 16.12.2026: "Mit KI erstellen" first, then "Selbst erstellen").
+// The three ways to a new quiz: tiles under "Meine Quizze", rows with a short line each on the page "Neues Quiz"
+function createWays() {
+  return [
+    { icon: 'sparkle', label: t('createWithAi'), desc: t('createWithAiDesc'), onClick: () => drawer.push('ai') },
+    { icon: 'plus', label: t('createSelf'), desc: t('createSelfDesc'), onClick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } },
+    { icon: 'upload', label: t('openFile'), desc: t('openFileDesc'), onClick: openImport }];
+}
 function createTiles() {
-  return h('div', { class: 'btngrid' },
-    h('button', { class: 'tilebtn', onclick: () => drawer.push('ai') }, icon('sparkle'), h('span', null, t('createWithAi'))),
-    h('button', { class: 'tilebtn', onclick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } }, icon('plus'), h('span', null, t('createSelf'))),
-    h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile'))));
+  return h('div', { class: 'btngrid' }, ...createWays().map(w => h('button', { class: 'tilebtn create-way', onclick: w.onClick }, icon(w.icon), h('span', null, w.label))));
 }
 const PAGES = {
   home() {
@@ -107,8 +111,7 @@ const PAGES = {
       h('div', { class: 'colheads' }, h('span', null, t('teamName')), h('span', null, t('pointsWord'))),
       list,
       addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { dropUndo(); game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
-      h('p', { class: 'hint', style: 'margin-top:16px' }, t('turnHint')),
-      h('p', { class: 'hint' }, t('teamsHint')));
+      h('p', { class: 'hint', style: 'margin-top:16px' }, t('teamsHint')));
     return { title: t('teamsScores'), body };
   },
 
@@ -136,7 +139,10 @@ const PAGES = {
 
   // "Neues Quiz" (own menu row, Tim 16.12.2026): the same three ways as under "Meine Quizze"
   create() {
-    return { title: t('newQuizMenu'), body: h('div', null, h('p', { class: 'hint' }, t('createIntro')), createTiles()) };
+    const list = h('div', { class: 'mlist' }, ...createWays().map(w => h('button', { class: 'mitem pu create-way', onclick: w.onClick },
+      h('span', { class: 'pu-ico pu-plain', 'aria-hidden': 'true' }, icon(w.icon)),
+      h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, w.label), h('span', { class: 'pu-desc' }, w.desc)), icon('right', 'chev'))));
+    return { title: t('newQuizMenu'), body: list };
   },
 
   // Game mode (who answers) as two explained choices, then countdown, jokers, Endspurt and catch-up power-ups: one compact row each,

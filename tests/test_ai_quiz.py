@@ -47,7 +47,7 @@ async def main():
         await pg.click('#drawerBack'); await pg.wait_for_timeout(350)
         # quizzes page
         await pg.locator('.mitem', has_text='Neues Quiz').click(); await pg.wait_for_timeout(400)
-        check(errors, 'menu row "Neues Quiz" offers the same three ways', await pg.locator('#drawerBody .tilebtn').all_inner_texts() == ['Mit KI erstellen', 'Selbst erstellen', 'Datei öffnen'])
+        check(errors, 'menu row "Neues Quiz" offers the same three ways, each with a short line', [x.split('\n') for x in await pg.locator('#drawerBody .create-way').all_inner_texts()] == [['Mit KI erstellen', 'Thema und Klasse eingeben, die KI schreibt die Fragen.'], ['Selbst erstellen', 'Leeres Quiz, die Fragen tippst du selbst ein.'], ['Datei öffnen', 'Gespeichertes Quiz oder Tabelle (CSV), z. B. von Kolleginnen und Kollegen.']])
         await pg.click('#drawerBack'); await pg.wait_for_timeout(350)
         await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=SH+'04_quizzes.png')

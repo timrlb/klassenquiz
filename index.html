@@ -590,7 +590,9 @@ body.ready .app{opacity:1}
 .dialoghead{display:flex;align-items:center;gap:14px;justify-content:space-between}
 .eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:13px;font-weight:900;color:var(--g1)}
 .teacher-title{font-size:clamp(24px,3vw,38px);margin:0;font-weight:900;color:var(--ink)}
-.close{width:46px;height:46px;border-radius:15px;border:0;background:var(--surface2);color:var(--ink2);font-size:24px;font-weight:700;flex:none}
+.close{width:44px;height:44px;border-radius:14px;border:0;background:var(--surface2);color:var(--ink2);display:grid;place-items:center;flex:none}
+.close .ico{width:21px;height:21px}
+@media(hover:hover){.close:hover{color:var(--g2)}}
 .hintpill{background:var(--tint);border-radius:12px;padding:9px 12px;color:var(--g2);font-size:13px;font-weight:650}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .keylist{display:grid;gap:18px}
@@ -599,7 +601,9 @@ body.ready .app{opacity:1}
 .k-cat{display:flex;align-items:center;gap:12px;margin:8px 0 2px;font-size:20px;font-weight:900;color:var(--ink)}
 .k-catno{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--brand);color:#fff;font-family:var(--fnum);font-size:16px;flex:none}
 .k-q{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line),var(--sh1)}
-.k-q.played{opacity:.62}
+/* played: quieter card, but the text keeps full contrast (opacity made grey text 2.7 : 1) */
+.k-q.played{background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.k-q.played .k-pts{border-color:#d5d8e6;color:var(--muted)}
 .k-pts{align-self:start;text-align:center;padding:6px 0;border-radius:12px;border:2px solid #c2cbf7;color:var(--g2);font-family:var(--fnum);font-weight:900;font-size:18px}
 .k-body{min-width:0;display:grid;gap:8px}
 .k-tags{font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -774,7 +778,7 @@ textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;w
 .mitem{display:flex;align-items:center;gap:14px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:12px 16px;text-align:left;font-size:16.5px;font-weight:750;color:var(--ink);min-height:58px}
 .mitem:first-child{border-top:0}
 @media(hover:hover){.mitem:hover{background:var(--surface)}}
-.mitem>.ico:first-child{width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
+.mitem>.ico:first-child{width:36px;height:36px;padding:8px;border-radius:11px;flex:none;background:var(--brand);color:#fff}
 .mlabel{flex:1;min-width:0}
 .mdetail{color:var(--muted);font-weight:750;font-size:14.5px;white-space:nowrap}
 .mitem .chev{color:#b5bdcc;width:18px;height:18px}
@@ -841,22 +845,22 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 textarea.inp.mono.ai-paste{min-height:150px}
 /* Joker & Power-Ups */
 .mitem.pu{padding:12px 16px}
-.mitem.pu>.pu-ico{width:40px;height:40px;padding:8px;border-radius:12px;flex:none;display:grid;place-items:center}
+.mitem.pu>.pu-ico{width:36px;height:36px;padding:8px;border-radius:11px;flex:none;display:grid;place-items:center}
 .pu-gold{background:linear-gradient(140deg,var(--goldl),var(--gold));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
 .pu-gold svg{width:100%;height:100%;fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px rgba(146,64,14,.4))}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
 .pu-plain{background:var(--brand);color:#fff}
 .pu-plain .ico{width:100%;height:100%}
-.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
-.mitem.pu>.pu-emb.pu-ico svg{width:70%;height:70%}
+.mitem.pu>.pu-emb.pu-ico{width:36px;height:36px;padding:0;border-radius:11px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
+.mitem.pu>.pu-emb.pu-ico svg{width:64%;height:64%}
 .pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .pu-grad .ico{width:100%;height:100%}
 /* The four power-ups under their switch: explained, for reading only */
-.pu-kinds{display:grid;gap:14px;padding:6px 16px 18px 70px;transition:opacity .3s}
+.pu-kinds{display:grid;gap:14px;padding:6px 16px 18px 66px;transition:opacity .3s}
 .pu-kinds.off{opacity:.5}
 .pu-kind{display:flex;align-items:flex-start;gap:14px;font-size:16px;font-weight:800;color:var(--ink)}
-.pu-kind .pu-emb{width:36px;height:36px;margin-top:1px;border-radius:11px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
+.pu-kind .pu-emb{width:32px;height:32px;margin-top:1px;border-radius:10px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
 .pu-kind .pu-desc{font-size:14.5px}
 .mitem.mode{align-items:flex-start;padding:14px 16px}
 .mitem.mode>.ico:first-child{margin-top:2px}
@@ -929,7 +933,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .qz.active .qz-meta{color:var(--g2)}
 .btngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .tilebtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:10px 6px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-weight:850;font-size:14px;text-align:center;line-height:1.25;box-shadow:var(--sh1);transition:transform .2s var(--spring)}
-.tilebtn .ico{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand);color:#fff}
+.tilebtn .ico{width:36px;height:36px;padding:8px;border-radius:11px;background:var(--brand);color:#fff}
 @media(hover:hover){.tilebtn:hover{transform:translateY(-2px)}}
 
 @media(max-width:640px){.ai-open .btn{padding:10px 8px}.ai-open .ico{display:none}}
@@ -950,7 +954,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 /* "So geht's" (B12): steps with a symbol, then the keyboard shortcuts */
 .help-step{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
 .help-step:first-child{border-top:0}
-.help-step>.ico{flex:none;width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
+.help-step>.ico{flex:none;width:36px;height:36px;padding:8px;border-radius:11px;background:var(--brand);color:#fff}
 .help-title{font-size:16.5px;font-weight:800;color:var(--ink);margin:5px 0 3px}
 .help-step p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink2)}
 .help-keys{display:grid;grid-template-columns:auto 1fr;padding:6px 0}
@@ -976,8 +980,8 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .modal-text{margin:0 0 14px;line-height:1.5;color:var(--ink2);white-space:pre-line;font-size:15.5px}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
 .modal-actions .btn{min-width:110px}
-.action-list{display:flex;flex-direction:column;gap:8px}
-.action-list .btn{justify-content:flex-start;min-height:54px;font-size:16px}
+/* menu-style list inside a dialog: a thin frame instead of the shadow on the grey drawer */
+.modal-box .mlist{box-shadow:0 0 0 1px rgba(28,27,63,.13)}
 .score-edit-list{display:flex;flex-direction:column;gap:10px}
 .score-edit-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--surface)}
 .score-edit-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1243,7 +1247,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 
 <section class="overlay" id="teacherOverlay" role="dialog" aria-modal="true">
   <div class="dialog">
-    <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close">×</button></div>
+    <div class="dialoghead"><div><div class="eyebrow" data-i18n="teacherEyebrow"></div><h2 class="teacher-title" data-i18n="teacherTitle"></h2></div><button class="close" id="closeTeacher" data-i18n-aria="close"><span class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>
     <div class="hintpill" id="teacherHintText"></div>
     <div class="btnrow"><button class="btn primary" id="shareKeyBtn" data-i18n="shareKey"></button><button class="btn" id="printBtn" data-i18n="print"></button><button class="btn hidden" id="revealAllBtn" data-i18n="keyRevealAll"></button></div>
     <div class="keylist" id="keylist"></div>
@@ -1382,9 +1386,10 @@ de: {
   copySuffix: "(Kopie)",
   correctShort: "richtig",
   countdown: "Countdown",
-  createIntro: "Am schnellsten geht es mit einer KI: Du gibst Thema und Klasse ein, die KI schreibt die Fragen. Eine Quiz-Datei, die dir jemand geschickt hat, öffnest du mit „Datei öffnen“.",
   createSelf: "Selbst erstellen",
+  createSelfDesc: "Leeres Quiz, die Fragen tippst du selbst ein.",
   createWithAi: "Mit KI erstellen",
+  createWithAiDesc: "Thema und Klasse eingeben, die KI schreibt die Fragen.",
   customHelp: "Punkte frei verteilen, Teilpunkte vergeben oder Minuspunkte eintragen. Regulärer Wert: {val} Punkte.",
   customTitle: "Punkte frei verteilen",
   decidedText: "{name} kann nicht mehr eingeholt werden. Wollt ihr die restlichen Fragen trotzdem noch spielen?",
@@ -1576,6 +1581,7 @@ de: {
   noStorage: "Dieser Browser erlaubt kein dauerhaftes Speichern. Änderungen gehen beim Schließen verloren. Bitte das Quiz als Datei sichern.",
   ok: "OK",
   openFile: "Datei öffnen",
+  openFileDesc: "Gespeichertes Quiz oder Tabelle (CSV), z. B. von Kolleginnen und Kollegen.",
   optionPh: "Antwort {l}",
   optionsOn: "{n} Optionen an",
   optionsOn_1: "1 Option an",
@@ -1733,14 +1739,14 @@ de: {
   switchQuiz: "Quiz wechseln",
   tableCreated: "Neues Quiz mit {n} Fragen erstellt",
   teacherEyebrow: "Lehrerschlüssel",
-  teacherHint: "Bei gespiegeltem Bildschirm sieht die Klasse diese Übersicht. Tipp: „Aufs Handy schicken“ (z. B. per AirDrop), dann hast du die Lösungen während des Spiels in der Hand.",
-  teacherHintVeiled: "Das Spiel läuft: Die Lösungen offener Fragen sind verdeckt, falls die Klasse mitsieht. Antippen zeigt eine Lösung. Tipp: „Aufs Handy schicken“, dann hast du alle Lösungen in der Hand.",
+  teacherHint: "Sieht die Klasse mit? Mit „Aufs Handy schicken“ hast du die Lösungen in der Hand.",
+  teacherHintVeiled: "Das Spiel läuft, deshalb sind die Lösungen offener Fragen verdeckt. Antippen zeigt eine Lösung.",
   teacherKey: "Lehrerschlüssel & Drucken",
   teacherTitle: "Alle Fragen & Antworten",
   teamN: "Team {n}",
   teamName: "Teamname",
   teamScores: "Punktestände",
-  teamsHint: "Tippe oben auf ein Team, um es umzubenennen, seine Punkte zu korrigieren oder es an die Reihe zu nehmen.",
+  teamsHint: "Im Spiel: Teamkarte antippen, um das Team dranzunehmen, umzubenennen oder Punkte zu korrigieren.",
   teamsLabel: "Teams",
   teamsRemoveConfirm: "{list} haben schon Punkte. Trotzdem entfernen?",
   teamsScores: "Teams & Punkte",
@@ -1750,7 +1756,6 @@ de: {
   topicLabel: "Thema (optional)",
   topicPh: "z. B. On the Move, Bruchrechnung, Weihnachten",
   trueWord: "Wahr",
-  turnHint: "Das Team, das dran ist, leuchtet auf und bekommt auf der Antwortseite den großen Punkte-Knopf. Nach jeder Frage ist automatisch das nächste Team dran. Bei jedem neuen Spiel wird das Startteam ausgelost.",
   turnLabel: "Ist dran",
   turnOf: "{name} ist dran",
   typeLabel: "Fragetyp",
@@ -9078,10 +9083,11 @@ function editTeamName(tm) {
   inp.select();
 }
 function teamActions(tm) {
-  const list = h('div', { class: 'action-list' });
-  if (turnsActive()) list.append(h('button', { class: 'btn', onclick: () => { setTurn(tm.id); modalCancel(); } }, icon('next'), t('makeActive')));
-  list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); editTeamName(tm); } }, icon('edit'), t('renameTeam2')));
-  list.append(h('button', { class: 'btn', onclick: () => { modalCancel(); openScoreEditor(); } }, icon('trophy'), t('editScores')));
+  // Same rows as the menu (icon tile, label, arrow), Etappe 9 second pass
+  const list = h('div', { class: 'mlist action-list' });
+  if (turnsActive()) list.append(mitem('next', t('makeActive'), null, () => { setTurn(tm.id); modalCancel(); }, { chevron: false }));
+  list.append(mitem('edit', t('renameTeam2'), null, () => { modalCancel(); editTeamName(tm); }));
+  list.append(mitem('trophy', t('editScores'), null, () => { modalCancel(); openScoreEditor(); }));
   modal({ title: tm.name, body: list, actions: [{ label: t('close'), value: null }], dismiss: null });
 }
 function setTurn(id) { if (game.turn === id) return; stopRoll(); game.turn = id; if (!game.started) game.turnSet = true; markGame(); renderTeams(); Sound.play('turn'); }
@@ -10958,11 +10964,15 @@ function field(label, el, extra) { return h('label', { class: 'field' }, h('span
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
 
 // The three ways to a new quiz, in this order (Tim, 16.12.2026: "Mit KI erstellen" first, then "Selbst erstellen").
+// The three ways to a new quiz: tiles under "Meine Quizze", rows with a short line each on the page "Neues Quiz"
+function createWays() {
+  return [
+    { icon: 'sparkle', label: t('createWithAi'), desc: t('createWithAiDesc'), onClick: () => drawer.push('ai') },
+    { icon: 'plus', label: t('createSelf'), desc: t('createSelfDesc'), onClick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } },
+    { icon: 'upload', label: t('openFile'), desc: t('openFileDesc'), onClick: openImport }];
+}
 function createTiles() {
-  return h('div', { class: 'btngrid' },
-    h('button', { class: 'tilebtn', onclick: () => drawer.push('ai') }, icon('sparkle'), h('span', null, t('createWithAi'))),
-    h('button', { class: 'tilebtn', onclick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } }, icon('plus'), h('span', null, t('createSelf'))),
-    h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile'))));
+  return h('div', { class: 'btngrid' }, ...createWays().map(w => h('button', { class: 'tilebtn create-way', onclick: w.onClick }, icon(w.icon), h('span', null, w.label))));
 }
 const PAGES = {
   home() {
@@ -11011,8 +11021,7 @@ const PAGES = {
       h('div', { class: 'colheads' }, h('span', null, t('teamName')), h('span', null, t('pointsWord'))),
       list,
       addButton(t('addTeam'), game.teams.length >= MAX_TEAMS, () => { dropUndo(); game.teams.push({ id: uid('t'), name: tg('teamN', { n: game.teams.length + 1 }), adjust: 0 }); ensureTurn(game); markGame(); renderTeams(); drawer.refresh(); }),
-      h('p', { class: 'hint', style: 'margin-top:16px' }, t('turnHint')),
-      h('p', { class: 'hint' }, t('teamsHint')));
+      h('p', { class: 'hint', style: 'margin-top:16px' }, t('teamsHint')));
     return { title: t('teamsScores'), body };
   },
 
@@ -11040,7 +11049,10 @@ const PAGES = {
 
   // "Neues Quiz" (own menu row, Tim 16.12.2026): the same three ways as under "Meine Quizze"
   create() {
-    return { title: t('newQuizMenu'), body: h('div', null, h('p', { class: 'hint' }, t('createIntro')), createTiles()) };
+    const list = h('div', { class: 'mlist' }, ...createWays().map(w => h('button', { class: 'mitem pu create-way', onclick: w.onClick },
+      h('span', { class: 'pu-ico pu-plain', 'aria-hidden': 'true' }, icon(w.icon)),
+      h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, w.label), h('span', { class: 'pu-desc' }, w.desc)), icon('right', 'chev'))));
+    return { title: t('newQuizMenu'), body: list };
   },
 
   // Game mode (who answers) as two explained choices, then countdown, jokers, Endspurt and catch-up power-ups: one compact row each,
