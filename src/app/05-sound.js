@@ -128,11 +128,15 @@ const Sound = (() => {
       [[0.55, 1], [0.75, 0.7], [1.03, 1], [1.24, 0.7]].forEach(([t, g]) => { kick(t, 0.05 * g); tone(150, t, 0.16, { type: 'triangle', to: 80, g: 0.12 * g, a: 0.004, lp: 1200 }); noise(t, 0.08, 0.12 * g, 'lowpass', 700); });
       [1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, 1.42 + i * 0.06, 0.35, { g: 0.05, echo: 0.12 }));
     },
-    // Joker radar: sonar pings while the beam sweeps, then a golden sparkle when the joker is found.
+    // Joker radar (Tim, 16.12.2026: "weniger wie ein Klingeln, eher ein hohes U-Boot-Sonar"): one long, pure sonar ping with
+    // its echoes in the water while the beam sweeps, the faint return ping and two quick blips when the joker is found, then
+    // a soft lock-on (small kick, open fifth) instead of a bell arpeggio.
     pu_radar() {
-      [0.15, 0.6, 1.0].forEach((t, i) => { tone(1318.5, t, 0.5, { g: 0.06 - i * 0.012, echo: 0.16 }); tone(1975.5, t, 0.25, { g: 0.02 }); });
-      noise(0.1, 1.2, 0.02, 'bandpass', 1500, 3000); kick(1.4, 0.08);
-      [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, 1.4 + i * 0.05, 0.32, { type: 'triangle', g: 0.055, echo: 0.12 }));
+      tone(1480, 0.3, 1.7, { g: 0.055, a: 0.004, echo: 0.33 }); tone(1480, 0.3, 1.2, { g: 0.022, det: 7 });
+      noise(0.25, 1.4, 0.012, 'bandpass', 700, 1300);
+      tone(1480, 1.12, 0.7, { g: 0.02, a: 0.02, echo: 0.2 });
+      [1.1, 1.2].forEach(t => tone(1975.5, t, 0.09, { g: 0.04, a: 0.003 }));
+      kick(1.4, 0.07); [987.77, 1480].forEach(f => tone(f, 1.4, 0.55, { type: 'triangle', g: 0.028, echo: 0.14 }));
     },
     // Endspurt: a rising rush while the flag goes up, then a short bright call (no victory fanfare: the game goes on).
     pu_finale() {

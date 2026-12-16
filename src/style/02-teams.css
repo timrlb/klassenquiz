@@ -38,8 +38,6 @@
 .pu-emb svg{width:64%;height:64%;fill:#fff;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
 .pu-emb .g-a1,.pu-emb .g-a2,.pu-emb .g-flame{transform-box:fill-box;transform-origin:center}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
-.g-sweep{fill-opacity:.5}
-.pu-emb .g-scan{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
 .pu-badge{position:absolute;top:-24px;right:-12px;z-index:3;display:inline-flex;align-items:center;height:32px;padding:0 14px 0 0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
