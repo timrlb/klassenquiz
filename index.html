@@ -203,7 +203,7 @@ body.ready .app{opacity:1}
 .tile.found .tile-num{background:none;color:var(--goldt);-webkit-text-fill-color:var(--goldt)}
 .tile-joker{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--gold),var(--goldd));color:#fff;box-shadow:0 4px 10px -4px rgba(183,121,4,.7)}
 .tile-joker .ico{width:64%;height:64%}
-.tile-joker svg{fill:currentColor;stroke:none}
+.tile-joker svg{fill:currentColor;stroke:none;transform:translateY(5%)}   /* the star's box sits high in the 24 grid (2.8–19.7) */
 .tile.found-in{animation:found-in 1.2s var(--spring)}
 @keyframes found-in{0%{transform:scale(1);box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 0 rgba(245,179,1,.7)}35%{transform:scale(1.12)}100%{transform:none;box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 26px rgba(245,179,1,0)}}
 .board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
@@ -473,7 +473,7 @@ body.ready .app{opacity:1}
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
 /* Joker radar (Tim, 16.12.2026: "wie ein richtiger Radar, der einmal das Feld scannt und an einer Stelle einen Joker ortet",
    no big star with rays): the scope appears, a sonar ring goes out, the beam sweeps round once (240° at 1.1 s); where it
-   passes the joker, the blip flashes up, sonar rings go out from there and a ring locks on. The blip sits at 7.32/14.7 of
+   passes the joker, the star flashes up brightly once and a sonar ring goes out from there (Tim: no ring around it). The blip sits at 7.32/14.7 of
    the 24 grid, in the stage at 6% + 88% of that = 32.8%/59.9%. */
 .pk-radar .pur-rays,.pk-radar .pur-spark,.pk-radar .pur-burst{display:none}
 .pk-radar .p1{animation:rd-in .45s var(--spring) .05s both}
@@ -488,10 +488,9 @@ body.ready .app{opacity:1}
 .pur-ping{inset:4%;border-radius:50%;border:4px solid rgba(255,255,255,.7);opacity:0;animation:rd-ping 1.3s ease-out var(--d) both}
 @keyframes rd-ping{0%{opacity:0;transform:scale(.6)}8%{opacity:.85}100%{opacity:0;transform:scale(2.6)}}
 .pur-ping.at{inset:auto;left:32.8%;top:59.9%;width:30%;height:30%;margin:-15% 0 0 -15%;border-width:3px}
-.pur-lock{z-index:2;left:32.8%;top:59.9%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;border:5px solid;border-color:#fff transparent;opacity:0;
-  filter:drop-shadow(0 0 8px var(--k1));animation:rd-lock .45s cubic-bezier(.2,.8,.3,1) var(--d) both,rd-turn 2.4s linear calc(var(--d) + .45s) infinite}
-@keyframes rd-lock{from{opacity:0;transform:scale(2.6) rotate(-90deg)}to{opacity:1;transform:none}}
-@keyframes rd-turn{to{transform:rotate(360deg)}}
+.pur-blink{z-index:2;left:32.8%;top:59.9%;width:26%;height:26%;margin:-13% 0 0 -13%;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0,rgba(255,255,255,.9) 22%,var(--k1) 42%,transparent 68%);animation:rd-flash .7s ease-out var(--d) both}
+@keyframes rd-flash{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.7)}}
 .pu-emb.idle .g-blip{animation:rd-beat 1.1s ease-in-out infinite}
 /* Endspurt: the pole shoots up, the chequered flag unfurls from it and keeps waving; speed streaks run across */
 .pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
@@ -8840,9 +8839,11 @@ function renderBoard(intro) {
   quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
     const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
-    const seen = !done && settings.powerUps && game.seen.includes(it.id);
+    const seen0 = !done && settings.powerUps && game.seen.includes(it.id);
     // Found with the joker radar: shows as a joker (gold, star, doubled value) until it is answered (Tim, 16.12.2026)
     const found = !done && radarFoundAt(ruleState(), it.id), shown = found ? p * JOKER_FACTOR : p;
+    // a found joker that was swapped away shows the joker only: one symbol per field (Tim, 16.12.2026: not two coins in a corner)
+    const seen = seen0 && !found;
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
       class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : '') + (found ? ' found' : ''), 'data-id': it.id,
@@ -9595,8 +9596,9 @@ function puStage(kind) {
   const out = [el('pur-rays'), el('pur-glow'), el('pur-burst')];
   if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
   if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
-  // radar: one sonar ring goes out from the centre with the ping; where the joker is found, two more go out and a ring locks on
-  if (kind === 'radar') [['pur-ping', 0.3], ['pur-ping at', 1.12], ['pur-ping at', 1.45], ['pur-lock', 1.15]].forEach(([c, d]) => { const w = el(c); w.style.setProperty('--d', d + 's'); out.push(w); });
+  // radar: one sonar ring goes out from the centre with the ping; where the beam passes the joker, the star flashes up once
+  // and a ring goes out from there (Tim, 16.12.2026: no bracket ring around the star)
+  if (kind === 'radar') [['pur-ping', 0.3], ['pur-blink', 1.08], ['pur-ping at', 1.12]].forEach(([c, d]) => { const w = el(c); w.style.setProperty('--d', d + 's'); out.push(w); });
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));

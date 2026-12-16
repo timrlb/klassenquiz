@@ -29,8 +29,9 @@ function puStage(kind) {
   const out = [el('pur-rays'), el('pur-glow'), el('pur-burst')];
   if (kind === 'swap') out.push(el('pur-swoosh s1'), el('pur-swoosh s2'));
   if (kind === 'extra') for (let i = 0; i < 3; i++) { const w = el('pur-wave'); w.style.setProperty('--d', (i * 0.5) + 's'); out.push(w); }
-  // radar: one sonar ring goes out from the centre with the ping; where the joker is found, two more go out and a ring locks on
-  if (kind === 'radar') [['pur-ping', 0.3], ['pur-ping at', 1.12], ['pur-ping at', 1.45], ['pur-lock', 1.15]].forEach(([c, d]) => { const w = el(c); w.style.setProperty('--d', d + 's'); out.push(w); });
+  // radar: one sonar ring goes out from the centre with the ping; where the beam passes the joker, the star flashes up once
+  // and a ring goes out from there (Tim, 16.12.2026: no bracket ring around the star)
+  if (kind === 'radar') [['pur-ping', 0.3], ['pur-blink', 1.08], ['pur-ping at', 1.12]].forEach(([c, d]) => { const w = el(c); w.style.setProperty('--d', d + 's'); out.push(w); });
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));

@@ -215,9 +215,11 @@ function renderBoard(intro) {
   quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
     const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
-    const seen = !done && settings.powerUps && game.seen.includes(it.id);
+    const seen0 = !done && settings.powerUps && game.seen.includes(it.id);
     // Found with the joker radar: shows as a joker (gold, star, doubled value) until it is answered (Tim, 16.12.2026)
     const found = !done && radarFoundAt(ruleState(), it.id), shown = found ? p * JOKER_FACTOR : p;
+    // a found joker that was swapped away shows the joker only: one symbol per field (Tim, 16.12.2026: not two coins in a corner)
+    const seen = seen0 && !found;
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
       class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : '') + (found ? ' found' : ''), 'data-id': it.id,

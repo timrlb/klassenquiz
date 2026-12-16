@@ -94,7 +94,7 @@
 @keyframes g-a2{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
 /* Joker radar (Tim, 16.12.2026: "wie ein richtiger Radar, der einmal das Feld scannt und an einer Stelle einen Joker ortet",
    no big star with rays): the scope appears, a sonar ring goes out, the beam sweeps round once (240° at 1.1 s); where it
-   passes the joker, the blip flashes up, sonar rings go out from there and a ring locks on. The blip sits at 7.32/14.7 of
+   passes the joker, the star flashes up brightly once and a sonar ring goes out from there (Tim: no ring around it). The blip sits at 7.32/14.7 of
    the 24 grid, in the stage at 6% + 88% of that = 32.8%/59.9%. */
 .pk-radar .pur-rays,.pk-radar .pur-spark,.pk-radar .pur-burst{display:none}
 .pk-radar .p1{animation:rd-in .45s var(--spring) .05s both}
@@ -109,10 +109,9 @@
 .pur-ping{inset:4%;border-radius:50%;border:4px solid rgba(255,255,255,.7);opacity:0;animation:rd-ping 1.3s ease-out var(--d) both}
 @keyframes rd-ping{0%{opacity:0;transform:scale(.6)}8%{opacity:.85}100%{opacity:0;transform:scale(2.6)}}
 .pur-ping.at{inset:auto;left:32.8%;top:59.9%;width:30%;height:30%;margin:-15% 0 0 -15%;border-width:3px}
-.pur-lock{z-index:2;left:32.8%;top:59.9%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;border:5px solid;border-color:#fff transparent;opacity:0;
-  filter:drop-shadow(0 0 8px var(--k1));animation:rd-lock .45s cubic-bezier(.2,.8,.3,1) var(--d) both,rd-turn 2.4s linear calc(var(--d) + .45s) infinite}
-@keyframes rd-lock{from{opacity:0;transform:scale(2.6) rotate(-90deg)}to{opacity:1;transform:none}}
-@keyframes rd-turn{to{transform:rotate(360deg)}}
+.pur-blink{z-index:2;left:32.8%;top:59.9%;width:26%;height:26%;margin:-13% 0 0 -13%;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0,rgba(255,255,255,.9) 22%,var(--k1) 42%,transparent 68%);animation:rd-flash .7s ease-out var(--d) both}
+@keyframes rd-flash{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.7)}}
 .pu-emb.idle .g-blip{animation:rd-beat 1.1s ease-in-out infinite}
 /* Endspurt: the pole shoots up, the chequered flag unfurls from it and keeps waving; speed streaks run across */
 .pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
