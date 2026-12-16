@@ -16,6 +16,18 @@ test('race: scores after each answer in order, corrections by hand at the end', 
   assert.deepEqual(R.raceIn(st).pop(), Object.fromEntries(st.game.teams.map(tm => [tm.id, R.scoreOf(st.game, tm)])), 'last step = final score');
 });
 
+test('race marks: joker for each team that scored on it, every power-up used, at its step', () => {
+  const st = fresh(2);
+  settle(st, 'q0_4', { T0: 500 });
+  st.game.jokers = ['q1_0']; settle(st, 'q1_0', { T1: 200, T0: 0 });
+  settle(st, 'q2_0', { T0: 0 }); Object.assign(st.game.played.q2_0, { tb: ['T0', 'T1'], sc: 'T0', xt: true, turn: 'T1' });
+  st.game.played.q0_4.rd = 'T0'; st.game.played.q0_4.sw = 'q0_3'; st.game.played.q0_4.turn = 'T0';
+  const marks = R.raceMarksIn(st).map(m => m.i + m.t + m.kind).sort();
+  assert.deepEqual(marks, ['1T0radar', '1T0swap', '2T1joker', '3T0second', '3T0turbo', '3T1extra', '3T1turbo']);
+  st.game.played.q2_0.sc = 'gone';
+  assert.ok(!R.raceMarksIn(st).some(m => m.t === 'gone'), 'removed teams are left out');
+});
+
 // Random whole games: every team exactly one award, no kind twice (except the fallbacks), the facts are true.
 test('one award per team in thousands of random games, both modes, 1–6 teams', () => {
   for (let n = 0; n < 1500; n++) {

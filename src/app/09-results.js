@@ -144,7 +144,7 @@ let raceSeen = '';
 // to right, answer by answer, the team name with its score rides at the tip. Calm on purpose, so the class can follow it: each
 // new score is reached in a calm rise over up to one round (raceCurve), about 0.45 s per answer (7–14 s), the y axis starts at
 // the first round's scale and grows a little ahead of the lines, the name tags glide when they make room for each other. A
-// small gold star pops up where a team won a joker. A tap skips to the end.
+// small gold star pops up where a team won a joker, a power-up's emblem where a team used one. A tap skips to the end.
 let raceFrame = 0, raceTimer = null, raceSkip = null;
 // Monotone cubic interpolation (Fritsch–Carlson) through the points (xs, ys): passes through every point and never swings
 // above or below its neighbours, so a line never shows a score the team didn't have.
@@ -177,7 +177,7 @@ function raceCurve(steps, t, ramp) {
 }
 function runRace(steps, then) {
   const panel = $('resultsPanel'), box = $('race'), n = steps.length - 1, dur = clamp(n * 450, 7000, 14000);
-  const plays = playsIn(ruleState()), ids = game.teams.map(tm => tm.id);
+  const ids = game.teams.map(tm => tm.id);
   panel.classList.add('racing');
   $('resultsKicker').textContent = tg('raceTitle');
   const W = 720, H = 330, L = 50, R = 160, T = 18, B = 16, NS = 'http://www.w3.org/2000/svg';
@@ -192,8 +192,10 @@ function runRace(steps, then) {
     lines.append(line, dot);
     return [tm.id, { line, dot, num, el, ly: NaN }];
   }));
-  // joker moments: the answer and each team that won points on the joker
-  const jokers = []; plays.forEach((p, i) => { if (p.e.jk) ids.forEach(t => { if (allocOf(p.e, t) > 0) jokers.push({ i: i + 1, t, el: null }); }); });
+  // marks along the lines: a gold star where a team won a joker, the power-up's emblem where a team used one; several on the
+  // same spot stack upwards
+  /** @type {Map<string, number>} */ const stack = new Map();
+  const marks = raceMarksIn(ruleState()).map(m => { const key = m.i + '|' + m.t, j = stack.get(key) || 0; stack.set(key, j + 1); return Object.assign({ j, el: /** @type {Element | null} */ (null) }, m); });
   const stage = h('div', { class: 'rl-stage' }, svg, ...[...teams.values()].map(o => o.el)), tagH = () => teams.values().next().value.el.offsetHeight;   // gap in chart units: narrow screens draw the chart smaller
   box.replaceChildren(stage, h('div', { class: 'race-skip' }, tg('raceSkip')));
   const lo = Math.min(0, ...steps.map(s => Math.min(...ids.map(t => s[t])))), top = Math.max(100, ...steps.map(s => Math.max(...ids.map(t => s[t]))));
@@ -202,10 +204,11 @@ function runRace(steps, then) {
   let yMax = first * 1.1, lead = null, t0 = performance.now() + 500, last = t0 - 500, finished = false;
   const X = x => L + (W - L - R) * x / n, Y = v => T + (H - T - B) * (1 - (v - lo) / (yMax - lo || 1));
   const frame = now => {
-    const dt = Math.min(100, now - last); last = now;
+    const dt = Math.max(0, now - last); last = now;   // slow frames (busy device) catch up at once
     const x = clamp((now - t0) / dur, 0, 1) * n, ease = k => 1 - Math.exp(-dt / k);
-    // the axis grows a little ahead of the lines (the next answer and a half), smoothly and never back down
-    const ahead = Math.min(n, x + 1.5), target = Math.max(100, ...ids.map(t => Math.max(...steps.slice(0, Math.floor(ahead) + 1).map(s => s[t]))));
+    // the axis grows a little ahead of the lines (a line climbs up to `ramp` answers early, plus half an answer), smoothly and
+    // never back down
+    const ahead = Math.min(n, x + ramp + 0.5), target = Math.max(100, ...ids.map(t => Math.max(...steps.slice(0, Math.floor(ahead) + 1).map(s => s[t]))));
     yMax = Math.max(yMax, yMax + (target * 1.1 - yMax) * ease(500));
     grid.replaceChildren();
     for (let v = gridStep; v < yMax; v += gridStep) { const y = Y(v); grid.append(svgEl('line', { x1: L, x2: W - R + 10, y1: y, y2: y }), Object.assign(svgEl('text', { x: L - 8, y: y + 4, 'text-anchor': 'end' }), { textContent: String(v) })); }
@@ -224,7 +227,8 @@ function runRace(steps, then) {
     for (let k = 1; k < order.length; k++) if (order[k].y - order[k - 1].y < gap) order[k].y = order[k - 1].y + gap;
     const over = order.length ? order[order.length - 1].y - (H - 6) : 0; if (over > 0) order.forEach(o => { o.y -= over; });
     order.forEach((o, k) => {
-      const tm = teams.get(o.t); tm.el.style.zIndex = String(order.length - k);   // a team that overtakes glides past in front tm.ly = isNaN(tm.ly) ? o.y : tm.ly + (o.y - tm.ly) * ease(120);
+      const tm = teams.get(o.t); tm.el.style.zIndex = String(order.length - k);   // a team that overtakes glides past in front
+      tm.ly = isNaN(tm.ly) ? o.y : tm.ly + (o.y - tm.ly) * ease(120);
       tm.el.style.left = (X(x) + 14) / W * 100 + '%'; tm.el.style.top = tm.ly / H * 100 + '%';
     });
     // the crown goes with the numbers on the tags
@@ -232,9 +236,16 @@ function runRace(steps, then) {
     const alone = best.length > 1 && sc.get(best[0]) > 0 && sc.get(best[1]) < sc.get(best[0]) ? best[0] : null;
     ids.forEach(t => teams.get(t).el.classList.toggle('lead', t === alone));
     if (alone && alone !== lead && lead) Sound.play('roll'); if (alone) lead = alone;
-    jokers.forEach(j => {
-      if (!j.el && x >= j.i - 0.3) { j.el = svgEl('g', { class: 'rl-star' }); j.el.innerHTML = '<path d="M0 -11 3.2 -3.6 11 -3.4 4.8 1.6 6.8 9.4 0 5 -6.8 9.4 -4.8 1.6 -11 -3.4 -3.2 -3.6Z"/>'; stars.append(j.el); Sound.play('tick'); }
-      if (j.el) j.el.setAttribute('transform', 'translate(' + X(j.i).toFixed(1) + ' ' + Y(steps[j.i][j.t]).toFixed(1) + ')');
+    marks.forEach(m => {
+      if (!m.el && x >= m.i - 0.3) {
+        if (m.kind === 'joker') { m.el = svgEl('g', { class: 'rl-star' }); m.el.innerHTML = '<path d="M0 -11 3.2 -3.6 11 -3.4 4.8 1.6 6.8 9.4 0 5 -6.8 9.4 -4.8 1.6 -11 -3.4 -3.2 -3.6Z"/>'; stars.append(m.el); }
+        else { m.el = puEmblem(m.kind, 'rl-pu'); stage.append(m.el); }
+        Sound.play('tick');
+      }
+      if (!m.el) return;
+      const mx = X(m.i), my = Y(steps[m.i][m.t]) - m.j * 26;
+      if (m.kind === 'joker') m.el.setAttribute('transform', 'translate(' + mx.toFixed(1) + ' ' + my.toFixed(1) + ')');
+      else { const st = /** @type {HTMLElement} */ (m.el).style; st.left = mx / W * 100 + '%'; st.top = my / H * 100 + '%'; }
     });
     if (x >= n && !finished) {
       finished = true; panel.removeEventListener('click', raceSkip); raceSkip = null;

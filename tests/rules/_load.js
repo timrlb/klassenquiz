@@ -11,7 +11,7 @@ const NAMES = ['clone', 'shuffle', 'uid', 'MAX_TEAMS', 'JOKER_FACTOR', 'TURBO_FA
   'timerSecondsAt', 'playedIn', 'completeIn', 'FINALE_FACTOR', 'finaleSize', 'inFinale', 'finaleAt', 'finaleAhead', 'reachableAt', 'turnsOn', 'passTurn', 'roundsIn', 'turnsIn', 'remainingAt', 'decidedIn', 'bookAnswer',
   'clearPowerUps', 'readPowerUps', 'cleanPowerUps', 'puDescFor', 'puHeld', 'turboTeamsAt', 'turboDoublesFor', 'valueForTeam', 'cardValueAt',
   'puGapFor', 'givePowerUps', 'pickKind', 'swapPool', 'radarPool', 'radarToTurbo', 'radarFind', 'radarFoundAt', 'puUsableAt', 'swapIn', 'recordPowerUps', 'keepsTurn', 'fitPowerUps',
-  'settleAnswer', 'answerEvent', 'STREAK_MIN', 'streaksIn', 'placesIn', 'overtakeIn', 'playsIn', 'raceIn', 'AWARD_KINDS', 'awardFacts', 'awardsIn',
+  'settleAnswer', 'answerEvent', 'STREAK_MIN', 'streaksIn', 'placesIn', 'overtakeIn', 'playsIn', 'raceIn', 'raceMarksIn', 'AWARD_KINDS', 'awardFacts', 'awardsIn',
   'optionsOk', 'passOf', 'answeringAt', 'triedAt', 'onTurnAt', 'tapsOptionsAt', 'optionsLeftAt', 'canTapAt', 'passPoolAt', 'canPassAt',
   'tapOptionAt', 'noAnswerAt', 'canNoAnswerAt', 'secondLeftAt', 'passOnAt', 'triedYetAt', 'retryAt', 'passSeconds', 'recordPass', 'readPass'];
 // Small, fast random numbers with a seed (mulberry32).

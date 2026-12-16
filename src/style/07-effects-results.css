@@ -52,6 +52,9 @@
 .rl-line{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(15,23,42,.12))}
 .rl-dot{stroke:#fff;stroke-width:3}
 .rl-star{fill:var(--gold);stroke:#fff;stroke-width:2;animation:rl-pop .7s var(--spring)}
+/* power-ups used, as small emblems on the line (above the line, under the name tags) */
+.pu-emb.rl-pu{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);z-index:0;box-shadow:0 0 0 2px #fff,0 3px 8px -3px rgba(15,23,42,.4);animation:rl-pu-pop .7s var(--spring) both}
+@keyframes rl-pu-pop{0%{opacity:0;scale:.2}60%{opacity:1;scale:1.5}100%{scale:1}}
 @keyframes rl-pop{0%{opacity:0;scale:.2}60%{opacity:1;scale:1.5}100%{scale:1}}
 .rl-label{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--tc);color:#fff;font-weight:850;font-size:clamp(12px,1.25vw,15px);white-space:nowrap;box-shadow:0 4px 10px -4px var(--tc)}
 .rl-label b{font-family:var(--fnum);font-weight:900}

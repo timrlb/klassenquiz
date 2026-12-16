@@ -131,9 +131,10 @@ function rollPass(pool, tm) {
   const reel = $('qreel'), card = $('qcard');
   passRolling = true; renderCardState(); card.classList.remove('framed');
   $('turnNotice').classList.add('hidden'); $('qclock').classList.add('hidden'); $('qtimer').classList.add('hidden');   // the new countdown comes with the team
-  const target = pool.indexOf(tm), n = pool.length, steps = n < 2 ? 2 : (n === 2 ? 4 : n === 3 ? 3 : 2) * n + target;
+  if (pool.length < 2) return showPassTo(tm);
+  const target = pool.indexOf(tm), n = pool.length, steps = (n === 2 ? 4 : n === 3 ? 3 : 2) * n + target;
   const at = i => pool[((i % n) + n) % n] || tm, line = x => h('div', { class: 'qreel-name', style: teamVars(x) }, x.name);
-  const strip = h('div', { class: 'qreel-strip' }); for (let i = -1; i <= steps + 1; i++) strip.append(line(n < 2 ? tm : at(i)));
+  const strip = h('div', { class: 'qreel-strip' }); for (let i = -1; i <= steps + 1; i++) strip.append(line(at(i)));
   reel.replaceChildren(h('div', { class: 'qreel-label' }, tg('passOn')), h('div', { class: 'qreel-win' }, h('div', { class: 'qreel-mask' }, strip)));
   const head = card.querySelector('.qfront .qhead'); if (head) reel.style.setProperty('--qht', /** @type {HTMLElement} */ (head).offsetHeight + 'px');
   reel.classList.remove('hidden', 'out'); reel.classList.add('in');
@@ -153,13 +154,27 @@ function rollPass(pool, tm) {
     Sound.play('turn');
     card.setAttribute('style', teamVars(tm)); card.classList.add('framed');
   });
-  Flow.after('pass', T + 750, () => {
-    reel.classList.remove('in'); reel.classList.add('out');
-    passRolling = false; renderCardState(); startTimer();
-    // the undo bar only now, so it does not give the draw away (undo works from the tap on)
-    if (undoState && undoState.kind === 'step') showSnack(() => tg('snackPass', { name: tm.name }));
-    Flow.after('pass', 300, () => { reel.classList.add('hidden'); reel.classList.remove('out'); reel.replaceChildren(); });
-  });
+  Flow.after('pass', T + 750, () => endPassRoll(tm));
+}
+// Only one team left that can take it (Tim, 16.12.2026): nothing to draw, the same window shows its name at once and stays
+// a moment, so the class sees that the question has changed hands.
+function showPassTo(tm) {
+  const reel = $('qreel'), card = $('qcard');
+  const name = h('div', { class: 'qreel-name', style: teamVars(tm) }, tm.name);
+  const strip = h('div', { class: 'qreel-strip' }, h('div', { class: 'qreel-name' }), name, h('div', { class: 'qreel-name' }));
+  reel.replaceChildren(h('div', { class: 'qreel-label' }, tg('passOn')), h('div', { class: 'qreel-win' }, h('div', { class: 'qreel-mask' }, strip)));
+  const head = card.querySelector('.qfront .qhead'); if (head) reel.style.setProperty('--qht', /** @type {HTMLElement} */ (head).offsetHeight + 'px');
+  reel.classList.remove('hidden', 'out'); reel.classList.add('in');
+  Flow.after('pass', 250, () => { name.classList.add('won'); Sound.play('turn'); card.setAttribute('style', teamVars(tm)); card.classList.add('framed'); });
+  Flow.after('pass', 1700, () => endPassRoll(tm));
+}
+function endPassRoll(tm) {
+  const reel = $('qreel');
+  reel.classList.remove('in'); reel.classList.add('out');
+  passRolling = false; renderCardState(); startTimer();
+  // the undo bar only now, so it does not give the draw away (undo works from the tap on)
+  if (undoState && undoState.kind === 'step') showSnack(() => tg('snackPass', { name: tm.name }));
+  Flow.after('pass', 300, () => { reel.classList.add('hidden'); reel.classList.remove('out'); reel.replaceChildren(); });
 }
 function stopPassRoll() {
   Flow.cancel('pass');

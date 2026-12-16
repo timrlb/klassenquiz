@@ -19,6 +19,25 @@ function raceIn(st) {
   return steps;
 }
 
+// Marks along the race (Tim, 16.12.2026: joker stars showed, used power-ups didn't): `i` = the step of `raceIn` after that
+// answer, `t` = team, `kind` = 'joker' (the team won points on a joker) or the power-up the team used on it (turbo, swap,
+// second, extra, radar), whatever the outcome.
+/** @param {RuleState} st @returns {{ i: number, t: string, kind: string }[]} */
+function raceMarksIn(st) {
+  const ids = st.game.teams.map(tm => tm.id); /** @type {{ i: number, t: string, kind: string }[]} */ const out = [];
+  const add = (/** @type {number} */ i, /** @type {string | undefined} */ t, /** @type {string} */ kind) => { if (t && ids.includes(t)) out.push({ i, t, kind }); };
+  playsIn(st).forEach((p, k) => {
+    const e = p.e, i = k + 1;
+    if (e.jk) ids.forEach(t => { if (allocOf(e, t) > 0) add(i, t, 'joker'); });
+    (e.tb || []).forEach(t => add(i, t, 'turbo'));
+    if (e.sw) add(i, e.turn, 'swap');
+    add(i, e.sc, 'second');
+    if (e.xt) add(i, e.turn, 'extra');
+    add(i, e.rd, 'radar');
+  });
+  return out;
+}
+
 // Every kind of award: the team's value (higher is better) or null when it has not earned it. `top`: only for the best team,
 // not as a personal fact (a text like "most points" would be wrong otherwise). Facts beyond the value go in `x`.
 /** @typedef {{ v: number, n: number, x?: Record<string, number | string> }} AwardFact */

@@ -63,12 +63,18 @@ async def main():
         # ------------------------------------------------------------ ceremony
         await pg.evaluate('''() => { const g = __cq.game; __cq.quiz.categories.forEach((c, ci) => c.items.forEach((it, r) => { if (!g.played[it.id])
           g.played[it.id] = { alloc: (ci + r) % 3 ? { [g.teams[(ci + r) % 3].id]: __cq.quiz.points[r] } : {}, at: Date.now() + ci * 10 + r, turn: g.teams[(ci + r) % 3].id }; }));
+          const e = Object.values(g.played).find(x => x.turn); e.tb = [e.turn];
           g.finishedShown = true; __cq.render(); }''')
         await pg.click('#resultsBtn')
         await pg.wait_for_function("document.querySelectorAll('#race .rl-label').length === 3 && document.querySelectorAll('#race .rl-line').length === 3", timeout=5000)
         check(errors, 'points race first: one line and name tag per team, podium hidden', await pg.locator('#podium').is_hidden() and (await pg.inner_text('#resultsKicker')).upper() == 'PUNKTE-RENNEN')
         await pg.wait_for_timeout(1500); await pg.screenshot(path=SH + '03_race.png')
         check(errors, 'race still running: not idle', not await pg.evaluate('__cq.idle()'))
+        tops = await pg.evaluate("[...document.querySelectorAll('#race .rl-label')].map(l => parseFloat(l.style.top))")
+        check(errors, 'name tags inside the chart, none on top of another', all(-3 < t < 103 for t in tops) and len(tops) == 3
+              and min(abs(a - b) for i, a in enumerate(tops) for b in tops[i + 1:]) > 4, tops)
+        await pg.wait_for_function("document.querySelector('#race .rl-pu.pk-turbo')", timeout=15000)
+        check(errors, 'a used turbo shows as its emblem on the line', True)
         await pg.click('#race')                               # a tap skips to the end
         await pg.wait_for_timeout(300)
         tags = await pg.evaluate("[...document.querySelectorAll('#race .rl-label b')].map(b => +b.textContent)")
