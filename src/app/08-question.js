@@ -128,15 +128,16 @@ function startTimer(ms) {
 // Runs from clock.left; the first call waits half a second, so the time starts once the card has zoomed in.
 function runClock(delay) {
   const c = clock; if (!c) return;
-  const t0 = performance.now() + (delay || 0), from = c.left; let lastSec = null;
+  const t0 = performance.now() + (delay || 0), from = c.left;
   c.paused = false; c.over = false; drawClock();
+  // The ticks and the end sound are scheduled on the audio clock about a second before the first tick (Sound.countdown).
+  let heard = false;
   const step = now => {
     if (clock !== c || c.paused) return;
     c.left = Math.max(0, from - Math.max(0, now - t0));
-    const s = Math.ceil(c.left / 1000);
     drawClock();
-    if (c.left <= 5000 && c.left > 0 && s !== lastSec) { lastSec = s; Sound.play('tick'); }
-    if (c.left <= 0) { c.over = true; drawClock(); Sound.play('timeup'); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; return; }
+    if (!heard && c.left <= 6000 && c.left > 0) { heard = true; Sound.countdown(c.left, t0 - now); }
+    if (c.left <= 0) { c.over = true; drawClock(); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; return; }
     timerRAF = requestAnimationFrame(step);
   };
   timerRAF = requestAnimationFrame(step);
@@ -157,6 +158,7 @@ function drawClock() {
 // keepVisible: the card is turned (the line stays as it was); the countdown then waits paused.
 function stopTimer(keepVisible) {
   if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null;
+  if (!clock || !clock.over) Sound.stopCountdown();   // the end sound already playing is left to finish
   if (keepVisible && clock && !clock.over) { clock.paused = true; drawClock(); }
   if (!keepVisible) { clock = null; $('qtimer').classList.remove('t-warn', 't-paused'); $('qcount').classList.remove('show'); }
   $('qcount').classList.remove('show');

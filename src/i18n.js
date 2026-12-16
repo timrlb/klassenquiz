@@ -354,7 +354,7 @@ de: {
   scoresSaved: "Punktestand gespeichert",
   secExtras: "Extras",
   secGame: "Spiel",
-  secQuiz: "Aktuelles Quiz",
+  secQuiz: "Quiz",
   shareKey: "Aufs Handy schicken",
   snackAward: "{n} für {name}",
   snackMany: "{n} für {count} Teams",

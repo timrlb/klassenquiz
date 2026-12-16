@@ -2,6 +2,7 @@
 (momentary LUFS over 400 ms, K-weighted), here through "small speakers" (nothing below 200 Hz, like an iPad or a projector).
 Big moments, normal feedback and the quiet ticks each stay in their range, so the game is about as loud as other apps at the
 same volume, and nothing clips: single sounds stay below the limiter and overlapping sounds are caught by it.
+The countdown is scheduled on the audio clock: exactly one second between the ticks, also when the screen stutters.
 Also: the audio recovers by itself after an interruption (next tap) and after a stopped clock (new context)."""
 import asyncio, pathlib, re
 from playwright.async_api import async_playwright
@@ -34,6 +35,17 @@ MEASURE = r'''async ([code, names, arg, dur, noLimit]) => {
   return { peak: 20 * Math.log10(Math.max(peak, 1e-9)), lufs: -0.691 + 10 * Math.log10(Math.max(best, 1e-12)) };
 }'''
 
+COUNTDOWN = r'''async ([code, stop]) => {
+  const SR = 48000; let off = null;
+  code = code.split('c.currentTime + t + 0.01').join('c.currentTime + t + 0.5');
+  window.AudioContext = function () { off = new OfflineAudioContext(1, SR * 7, SR); return off; };
+  const S = new Function('settings', code + '\nreturn Sound;')({ sound: true });
+  S.countdown(5200, 300); if (stop) S.stopCountdown();
+  const d = (await off.startRendering()).getChannelData(0), on = []; let quiet = SR;
+  for (let i = 0; i < d.length; i++) { if (Math.abs(d[i]) > 0.002) { if (quiet > SR * 0.2) on.push(i / SR); quiet = 0; } else quiet++; }
+  return on;
+}'''
+
 RECOVER = r'''async (code) => {
   const S = new Function('settings', code + '\nreturn Sound;')({ sound: true }), wait = ms => new Promise(r => setTimeout(r, ms));
   S.play('tick'); const a = S.context(); await wait(300); const out = [a.state];
@@ -62,6 +74,11 @@ async def main():
         for names in (['award', 'lead', 'turn'], ['jokerWin', 'lead'], ['drumroll', 'fanfare'], ['pu_turbo', 'award']):
             r = await m(names)
             check(errors, 'overlapping %s: limiter stops clipping' % ' + '.join(names), r['peak'] < -0.1, 'peak %.1f dBFS' % r['peak'])
+        # countdown (Tim, 16.12.2026, at the projector: "Piep------PiepPiep------PiepPIEP")
+        on = await pg.evaluate(COUNTDOWN, [SRC, False])
+        gaps = [round(b - a, 3) for a, b in zip(on, on[1:])]
+        check(errors, 'countdown: five ticks and the end sound, exactly one second apart', len(on) == 6 and all(abs(x - 1) < 0.003 for x in gaps) and abs(on[0] - 1.0) < 0.01, on)
+        check(errors, 'countdown: stopping silences what is already scheduled', await pg.evaluate(COUNTDOWN, [SRC, True]) == [])
         # recovery (iPad at the projector, Dec 2026: no sound): a stopped clock gets a fresh context, an interruption ends with the next tap
         pg2 = await b.new_page(); pg2.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         await pg2.goto(URL.rsplit('/', 1)[0] + '/manifest.webmanifest')   # a fresh page: the measuring above replaced AudioContext
