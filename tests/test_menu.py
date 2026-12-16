@@ -17,6 +17,8 @@ async def main():
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(400)
         await pg.click('#menuBtn'); await wait(400)
         # Countdown: just on/off on the page "Spielregeln" (Tim, 16.12.2026), the time follows the question
+        first = (await pg.locator('#drawerBody .mitem .mlabel').first.inner_text()).strip()
+        check(errors, '"Neues Quiz" is the first row of the menu (Tim, 16.12.2026)', first == 'Neues Quiz', first)
         check(errors, 'no countdown row in the main menu', await pg.locator('#drawerBody .mitem', has_text='Countdown').count() == 0)
         await pg.locator('.mitem', has_text='Spielregeln').click(); await wait(450)
         row = pg.locator('#drawerBody .mitem', has_text='Countdown')

@@ -66,12 +66,12 @@ const PAGES = {
     const body = h('div');
     if (Store.mode === 'memory') body.append(h('div', { class: 'warn' }, t('noStorage')));
     else if (Store.fellBack) body.append(h('div', { class: 'warn' }, t('storageFallbackMenu')));
+    // Tim, 16.12.2026: creating a quiz is what new colleagues look for first, so it has its own row at the very top, without a
+    // heading (it is not about the open quiz). Same three ways as at the bottom of "Meine Quizze", so "Datei öffnen" is in both.
+    body.append(h('div', { class: 'msec' }, h('div', { class: 'mlist' }, mitem('plus', t('newQuizMenu'), null, () => drawer.push('create')))));
     body.append(section(t('secQuiz'), quizName(quiz), [
       mitem('edit', t('editQuiz'), filledCount(quiz) + '/' + itemIndex.size, () => drawer.push('edit')),
-      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes')),
-      // Tim, 16.12.2026: creating a quiz is what new colleagues look for first, so it has its own row (same three ways as at the
-      // bottom of "Meine Quizze", so "Datei öffnen" is found in both places)
-      mitem('plus', t('newQuizMenu'), null, () => drawer.push('create'))
+      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes'))
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
