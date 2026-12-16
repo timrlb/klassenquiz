@@ -206,6 +206,7 @@
   "seen": [],
   "swap": null,
   "second": null,
+  "pass": null,
   "started": true,
   "turn": "tA",
   "finishedShown": false,

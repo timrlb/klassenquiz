@@ -69,11 +69,14 @@ function sanitizeGame(raw, q) {
       if (typeof v.sw === 'string') e.sw = v.sw;
       if (typeof v.sc === 'string') e.sc = v.sc;
       if (v.xt === true) e.xt = true;
+      // passed on to these teams (Etappe 7)
+      if (Array.isArray(v.ps)) { const ps = v.ps.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i); if (ps.length) e.ps = ps; }
       g.played[k] = e;
     }
   }
   if (raw && Array.isArray(raw.jokers)) g.jokers = raw.jokers.filter(x => typeof x === 'string');
   readPowerUps(raw, g);
+  readPass(raw, g);
   g.finishedShown = !!(raw && raw.finishedShown);
   g.decidedShown = !!(raw && raw.decidedShown);
   g.ended = !!(raw && raw.ended);
@@ -112,13 +115,13 @@ function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random(
 function newGame(q, teams) { const g = blankGame(teams || defaultTeams(q && q.lang)); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 /** An empty game with these teams: nothing played, no jokers, no power-ups, not started. @param {Team[]} teams @returns {Game} */
 function blankGame(teams) {
-  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null,
+  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null, pass: null,
     started: false, turn: null, finishedShown: false, decidedShown: false, ended: false };
 }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
 /** @type {{ game: Game, ids: string[] } | null} */ let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.pass = null; g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.ex.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
 // The explanation ("Warum?", Etappe 6): open questions keep it in `ex` next to their solution `a`; multiple choice and
 // true/false have always used `a` for it, so their saved data stays as it was (also readable by older versions).

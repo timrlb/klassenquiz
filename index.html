@@ -287,6 +287,33 @@ body.ready .app{opacity:1}
 .statusline{color:var(--muted);font-size:13px;text-align:center}
 .statusline:empty{display:none}
 
+/* Etappe 7: options answered by tapping (one team on turn), struck when wrong; "Weitergeben" next to "Antwort zeigen"; the
+   header shows the draw in the team colours; after a tapped answer the back says who got what */
+.qopts.taps .qopt{width:100%;border:0;font-family:inherit;line-height:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qopts.taps .qopt:disabled:not(.struck){opacity:1;color:var(--ink)}
+.qopts.taps.tf .qopt{text-align:center}
+@media(hover:hover){.qopts.taps .qopt:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 0 0 3px var(--ac),var(--sh1)}}
+.qopts.taps .qopt:not(:disabled):active{transform:scale(.98)}
+.qopts.taps .qopt:disabled{cursor:default}
+.qopt.struck{opacity:.42;box-shadow:0 0 0 2px var(--line)}
+.qopt.struck .qopt-text{text-decoration:line-through;text-decoration-thickness:.12em;text-decoration-color:#b4232a}
+.qopt.struck .qopt-key{background:#9aa0b8}
+.qopt-x{margin-left:auto;flex:none;width:30px;height:30px;color:#b4232a}
+.qopts.tf .qopt-x,.qopts.tf .qopt-ok{margin-left:12px}
+.qopt.hit{background:#ecfdf5;box-shadow:0 0 0 3px var(--ok),0 14px 30px -14px rgba(16,185,129,.7);transform:scale(1.02)}
+.btn.qpass{border-radius:18px;padding:14px 22px;min-height:56px;font-size:clamp(17px,1.6vw,22px);color:var(--g2);box-shadow:inset 0 0 0 2px rgba(57,77,231,.45),var(--sh1)}
+.btn.qpass .ico{width:22px;height:22px}
+.btn.cta:disabled{opacity:.5}
+.qhead.q-roll{background:linear-gradient(90deg,var(--tcd),var(--tc));transition:background .1s}
+.qhead.q-roll .qturn,.qhead.q-landed .qturn{font-size:clamp(15px,1.5vw,21px);letter-spacing:.1em;max-width:60%}
+.qhead.q-landed{background:linear-gradient(90deg,var(--tcd),var(--tc));animation:q-land .9s ease-out both}
+@keyframes q-land{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,.9)}30%{box-shadow:inset 0 0 0 6px rgba(255,255,255,.7)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+.award-done{display:flex;align-items:center;gap:18px;padding:clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) clamp(10px,1.2vw,14px) 26px;border-radius:22px;background:var(--tc12,var(--surface2));box-shadow:inset 0 0 0 2px var(--tc30,var(--line))}
+.award-done-pts{font-family:var(--fnum);font-weight:900;font-size:clamp(28px,3vw,42px);color:var(--tcd);line-height:1}
+.award-done-name{font-weight:900;font-size:clamp(17px,1.7vw,23px);color:var(--tcd,var(--ink2));min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.award-done.none{color:var(--ink2)}
+.award-done.none>.ico{width:30px;height:30px;color:var(--muted)}
+.award-done-go{margin-left:auto;flex:none}
 /* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 18px;min-height:46px;font-size:clamp(14px,1.2vw,17px);font-weight:800;color:var(--ink2);background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.1),var(--sh1);transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.btn:hover{box-shadow:0 0 0 1px rgba(57,77,231,.35),var(--sh1)}}
@@ -1064,7 +1091,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
             <div class="qopts hidden" id="questionOpts"></div>
           </div>
         </div>
-        <footer class="qfoot"><div class="qpu-actions" id="puAction"></div><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
+        <footer class="qfoot"><div class="qpu-actions" id="puAction"></div><button class="btn qpass hidden" id="passBtn"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/></svg></span><span data-i18n="passOn"></span></button><button class="btn cta" id="revealBtn"><span data-i18n="reveal"></span><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span></button></footer>
       </article>
       <article class="qface qback">
         <header class="qhead">
@@ -1205,6 +1232,7 @@ de: {
   backToBoard: "Zurück zum Spielbrett",
   backToQuestion: "Frage",
   cancel: "Abbrechen",
+  cardDone: "Weiter",
   catTooLong: "Zu lang: Auf diesem Bildschirm wird der Name stark verkleinert. Bitte kürzen.",
   categoryN: "Kategorie {n}",
   categoryName: "Name der Kategorie",
@@ -1400,6 +1428,7 @@ de: {
   parseSkipped: "{n} Zeilen übersprungen (ohne Kategorie oder gültige Punktzahl).",
   parseTruncCats: "Nur die ersten {max} Kategorien werden übernommen.",
   parseTruncRows: "Nur die {max} kleinsten Punktwerte werden übernommen.",
+  passOn: "Weitergeben",
   played: "gespielt",
   pointLevels: "Punktwerte",
   pointValue: "Punktwert",
@@ -1452,10 +1481,13 @@ de: {
   puWhenBoard: "Vor der Fragenwahl einsetzen.",
   puWhenCard: "Auf der Fragekarte einsetzen, vor der Lösung.",
   puWhyBoard: "Erst wieder auf dem Spielbrett, vor der Fragenwahl.",
+  puWhyMiss: "Erst die falsche Antwort antippen.",
   puWhyMode: "Nicht bei „Alle Teams antworten“.",
   puWhyNone: "Keine andere Frage mehr offen.",
+  puWhyPassed: "Nicht mehr, die Frage wurde weitergegeben.",
   puWhyQuestion: "Erst auf der Fragekarte, wenn {name} dran ist.",
   puWhyTf: "Nicht bei Wahr/Falsch-Fragen.",
+  puWhyTried: "Nicht mehr nach einem Antwortversuch.",
   puWhyTurn: "Erst wenn {name} dran ist, vor der Fragenwahl.",
   questionLabel: "Frage",
   questionPh: "Frage eingeben",
@@ -1483,7 +1515,9 @@ de: {
   shareKey: "Aufs Handy schicken",
   snackAward: "{n} für {name}",
   snackMany: "{n} für {count} Teams",
+  snackMiss: "{name}: falsch",
   snackNone: "Keine Punkte vergeben",
+  snackPass: "Weitergegeben an {name}",
   snackSplit: "Punkte verteilt",
   solution: "Lösung",
   sounds: "Töne",
@@ -1560,6 +1594,7 @@ en: {
   backToBoard: "Back to board",
   backToQuestion: "Question",
   cancel: "Cancel",
+  cardDone: "Continue",
   ceremony: "Award ceremony",
   checkEmpty: "{n} empty fields",
   checkEmpty_1: "1 empty field",
@@ -1593,6 +1628,7 @@ en: {
   newLead: "{name} takes the lead!",
   noAnswer: "No answer provided.",
   noPoints: "No points",
+  passOn: "Pass on",
   played: "played",
   pointsCorrected: "Points corrected",
   pointsFor: "Points for {name}",
@@ -1627,10 +1663,13 @@ en: {
   puWhenBoard: "Use before choosing a question.",
   puWhenCard: "Use on the question card, before the answer.",
   puWhyBoard: "Back on the board first, before choosing.",
+  puWhyMiss: "Tap the wrong answer first.",
   puWhyMode: "Not in “All teams answer”.",
   puWhyNone: "No other question left.",
+  puWhyPassed: "Not any more, the question was passed on.",
   puWhyQuestion: "Only on the question card, on {name}'s turn.",
   puWhyTf: "Not for true/false questions.",
+  puWhyTried: "Not after an answer was given.",
   puWhyTurn: "Only on {name}'s turn, before choosing.",
   questionsN: "{n} questions",
   questionsN_1: "1 question",
@@ -1639,7 +1678,9 @@ en: {
   reveal: "Reveal answer",
   snackAward: "{n} for {name}",
   snackMany: "{n} for {count} teams",
+  snackMiss: "{name}: wrong",
   snackNone: "No points given",
+  snackPass: "Passed to {name}",
   snackSplit: "Points shared",
   solution: "Answer",
   splitAll: "Split · +{n} each",
@@ -1689,6 +1730,7 @@ fr: {
   backToBoard: "Retour au plateau",
   backToQuestion: "Question",
   cancel: "Annuler",
+  cardDone: "Continuer",
   ceremony: "Remise des prix",
   checkEmpty: "{n} cases vides",
   checkEmpty_1: "1 case vide",
@@ -1722,6 +1764,7 @@ fr: {
   newLead: "{name} prend la tête !",
   noAnswer: "Aucune réponse indiquée.",
   noPoints: "Aucun point",
+  passOn: "Passer",
   played: "jouée",
   pointsCorrected: "Points corrigés",
   pointsFor: "Points pour {name}",
@@ -1756,10 +1799,13 @@ fr: {
   puWhenBoard: "À utiliser avant de choisir une question.",
   puWhenCard: "À utiliser sur la carte, avant la réponse.",
   puWhyBoard: "D’abord sur le plateau, avant le choix.",
+  puWhyMiss: "Touchez d’abord la mauvaise réponse.",
   puWhyMode: "Pas en mode « Toutes les équipes répondent ».",
   puWhyNone: "Plus aucune autre question.",
+  puWhyPassed: "Plus maintenant, la question a été passée.",
   puWhyQuestion: "Seulement sur la carte, au tour de {name}.",
   puWhyTf: "Pas pour les questions vrai/faux.",
+  puWhyTried: "Plus après une réponse.",
   puWhyTurn: "Seulement au tour de {name}, avant le choix.",
   questionsN: "{n} questions",
   questionsN_1: "1 question",
@@ -1768,7 +1814,9 @@ fr: {
   reveal: "Afficher la réponse",
   snackAward: "{n} pour {name}",
   snackMany: "{n} pour {count} équipes",
+  snackMiss: "{name} : faux",
   snackNone: "Aucun point attribué",
+  snackPass: "Passée à {name}",
   snackSplit: "Points partagés",
   solution: "Réponse",
   splitAll: "Partager · +{n} chacun",
@@ -1818,6 +1866,7 @@ es: {
   backToBoard: "Volver al tablero",
   backToQuestion: "Pregunta",
   cancel: "Cancelar",
+  cardDone: "Continuar",
   ceremony: "Entrega de premios",
   checkEmpty: "{n} casillas vacías",
   checkEmpty_1: "1 casilla vacía",
@@ -1851,6 +1900,7 @@ es: {
   newLead: "¡{name} toma la delantera!",
   noAnswer: "No hay respuesta.",
   noPoints: "Sin puntos",
+  passOn: "Pasar",
   played: "jugada",
   pointsCorrected: "Puntos corregidos",
   pointsFor: "Puntos para {name}",
@@ -1885,10 +1935,13 @@ es: {
   puWhenBoard: "Úsalo antes de elegir una pregunta.",
   puWhenCard: "Úsalo en la tarjeta, antes de la respuesta.",
   puWhyBoard: "Primero en el tablero, antes de elegir.",
+  puWhyMiss: "Primero toca la respuesta incorrecta.",
   puWhyMode: "No en «Todos los equipos responden».",
   puWhyNone: "No queda otra pregunta.",
+  puWhyPassed: "Ya no, la pregunta se ha pasado.",
   puWhyQuestion: "Solo en la tarjeta, en el turno de {name}.",
   puWhyTf: "No en preguntas de verdadero/falso.",
+  puWhyTried: "Ya no después de una respuesta.",
   puWhyTurn: "Solo en el turno de {name}, antes de elegir.",
   questionsN: "{n} preguntas",
   questionsN_1: "1 pregunta",
@@ -1897,7 +1950,9 @@ es: {
   reveal: "Mostrar respuesta",
   snackAward: "{n} para {name}",
   snackMany: "{n} para {count} equipos",
+  snackMiss: "{name}: incorrecto",
   snackNone: "Sin puntos",
+  snackPass: "Pasada a {name}",
   snackSplit: "Puntos repartidos",
   solution: "Respuesta",
   splitAll: "Repartir · +{n} cada uno",
@@ -7027,11 +7082,14 @@ function sanitizeGame(raw, q) {
       if (typeof v.sw === 'string') e.sw = v.sw;
       if (typeof v.sc === 'string') e.sc = v.sc;
       if (v.xt === true) e.xt = true;
+      // passed on to these teams (Etappe 7)
+      if (Array.isArray(v.ps)) { const ps = v.ps.filter((x, i, a) => typeof x === 'string' && a.indexOf(x) === i); if (ps.length) e.ps = ps; }
       g.played[k] = e;
     }
   }
   if (raw && Array.isArray(raw.jokers)) g.jokers = raw.jokers.filter(x => typeof x === 'string');
   readPowerUps(raw, g);
+  readPass(raw, g);
   g.finishedShown = !!(raw && raw.finishedShown);
   g.decidedShown = !!(raw && raw.decidedShown);
   g.ended = !!(raw && raw.ended);
@@ -7070,13 +7128,13 @@ function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random(
 function newGame(q, teams) { const g = blankGame(teams || defaultTeams(q && q.lang)); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 /** An empty game with these teams: nothing played, no jokers, no power-ups, not started. @param {Team[]} teams @returns {Game} */
 function blankGame(teams) {
-  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null,
+  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null, pass: null,
     started: false, turn: null, finishedShown: false, decidedShown: false, ended: false };
 }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
 /** @type {{ game: Game, ids: string[] } | null} */ let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
-function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
+function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.pass = null; g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
 function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.ex.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
 // The explanation ("Warum?", Etappe 6): open questions keep it in `ex` next to their solution `a`; multiple choice and
 // true/false have always used `a` for it, so their saved data stays as it was (also readable by older versions).
@@ -7104,6 +7162,7 @@ const MODES = {
     pick: false,             // award: one team gets the points (or steals them); not "tick every team that was right"
     flagAll: false,          // answers are recorded without `all`
     countsTurns: true,       // answers count as turns: power-ups are fair by turns, highlights "fast answer" and "steal" count
+    passOn: true,            // a wrong answer may be passed on to a team drawn at random; options are answered by tapping them (Etappe 7)
     turboAnyTurn: false,     // a turbo is switched on in the team's own turn only
     turboForAll: true,       // ... and doubles the question for every team that answers it, stealing ones too (like a joker)
     puKinds: ['swap', 'second', 'turbo', 'extra'],
@@ -7116,6 +7175,7 @@ const MODES = {
   all: {
     id: 'all', label: 'allAnswer', short: 'modeAllShort', desc: 'modeAllDesc', icon: 'checks', standard: false,
     pick: true, flagAll: true, countsTurns: false,
+    passOn: false,           // everybody has answered already; every team names another option
     turboAnyTurn: false,     // own turn only, as in "one team" (Tim, 16.12.2026: at any time, the picking team dodged a turbo with a 100 question)
     turboForAll: false,      // doubles only for its own team (no stealing here; doubling for all would not help catching up)
     puKinds: ['swap', 'turbo'],
@@ -7309,6 +7369,7 @@ function bookAnswer(st, id, alloc, o) {
     if (turns && g.turn) e.turn = g.turn;
     if (modeOf(st.settings).flagAll) e.all = true;
     recordPowerUps(st, id, e);
+    recordPass(st, id, e);
     keepTurn = turns && keepsTurn(st, e);
     g.played[id] = e; g.ended = false;
     if (turns && !keepTurn) passTurn(g);
@@ -7488,7 +7549,15 @@ function puUsableAt(st, tm, kind, ui) {
   if (!id || g.played[id] || !onTurn || ui.busy) return { ok: false, why: 'puWhyQuestion' };
   const p = st.index.get(id); if (!p) return { ok: false, why: 'puWhyQuestion' };
   const it = p.item;
-  if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && it.opts.filter(o => o.t.trim()).length < 3))) return { ok: false, why: 'puWhyTf' };
+  // Passing on (Etappe 7): a second chance only before the first pass; with tapped options only after a wrong tap and with two
+  // options left at least (the struck one counts as a try). A swap only before the first try.
+  const ps = passOf(st, id);
+  if (kind === 'second' && ps && ps.teams.length) return { ok: false, why: 'puWhyPassed' };
+  if (kind === 'swap' && triedYetAt(st, id)) return { ok: false, why: 'puWhyTried' };
+  if (kind === 'second' && tapsOptionsAt(st, id)) {
+    if (!(ps && ps.miss)) return it.type === 'tf' ? { ok: false, why: 'puWhyTf' } : { ok: false, why: 'puWhyMiss' };
+    if (optionsLeftAt(st, id) < 2) return { ok: false, why: 'puWhyTf' };
+  } else if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && it.opts.filter(o => o.t.trim()).length < 3))) return { ok: false, why: 'puWhyTf' };
   // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
   if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
   return { ok: true };
@@ -7611,6 +7680,111 @@ function settleAnswer(st, id, alloc, o) {
 /** The first event of a type, or null. @template {AnswerEvent['type']} T @param {AnswerResult} r @param {T} type
  *  @returns {Extract<AnswerEvent, { type: T }> | null} */
 function answerEvent(r, type) { return /** @type {any} */ (r.events.find(ev => ev.type === type) || null); }
+// @ts-check
+// ------------------------------------------------------------ rules: passing a question on (Etappe 7)
+// Only where the mode says so (MODES passOn: "one team on turn", Tim, 14.12.2026). A team answers wrong: the question goes
+// to a team drawn at random among those that have not tried it yet, each team at most once. Multiple choice and true/false
+// are answered by tapping the option the team names: right gives the points at once, wrong strikes the option out; then it
+// may be passed on as long as at least two options are left, so with n options at most n − 1 teams try (true/false and two
+// options: never). The team that gets it answers for the full value with joker and turbo (the turbo of the team on turn
+// counts for every team that answers, as with stealing) and half the time (at least 10 s). Whose turn it is does not change:
+// afterwards the team after the one on turn is up, a pass counts as nobody's turn (power-up rounds, fair by turns).
+// Second chance: only before the first pass; with options it needs a wrong tap first and at least two options left, so the
+// struck option counts as a try. Swap: only before the first try.
+// Game state: pass { id, teams (passed to, in order), struck (option indexes), miss (the team holding it answered wrong) }
+// until the next answer; the answer records the teams as ps.
+
+const PASS_MIN_SECONDS = 10;
+/** The options shown on the card, right or wrong: multiple choice (filled options) or true/false. @param {Item} it @returns {boolean[]} */
+function optionsOk(it) {
+  if (it.type === 'tf') return it.tf === null ? [] : [it.tf === true, it.tf === false];
+  if (it.type === 'mc') return it.opts.filter(o => o.t.trim()).map(o => o.ok);
+  return [];
+}
+/** Pass state of this question (null: nothing happened on it yet). @param {RuleState} st @param {string} id @returns {Pass | null} */
+function passOf(st, id) { const p = st.game.pass; return p && p.id === id ? p : null; }
+/** The team that has the question now: the last one it was passed to, else the team on turn (one team: that team). @param {RuleState} st @param {string} id */
+function answeringAt(st, id) {
+  const p = passOf(st, id);
+  return p && p.teams.length ? p.teams[p.teams.length - 1] : onTurnAt(st);
+}
+/** Teams that have tried this question: the team on turn, then those it was passed to. @param {RuleState} st @param {string} id */
+function triedAt(st, id) { const p = passOf(st, id), first = onTurnAt(st); return (first ? [first] : []).concat(p ? p.teams : []); }
+/** The team on turn (one team: that team). @param {RuleState} st */
+function onTurnAt(st) { const g = st.game; return g.teams.some(tm => tm.id === g.turn) ? g.turn : g.teams[0] ? g.teams[0].id : null; }
+/** Are the options answered by tapping them? Not with "all teams answer" (every team names another one). @param {RuleState} st @param {string} id */
+function tapsOptionsAt(st, id) {
+  const pos = st.index.get(id); if (!pos || st.game.played[id] || !modeOf(st.settings).passOn || !st.game.teams.length) return false;
+  const ok = optionsOk(pos.item); return ok.length >= 2 && ok.some(Boolean);
+}
+/** Options still to choose from (not struck). @param {RuleState} st @param {string} id */
+function optionsLeftAt(st, id) {
+  const pos = st.index.get(id); if (!pos) return 0;
+  const p = passOf(st, id), n = optionsOk(pos.item).length;
+  return n - (p ? p.struck.filter(i => i < n).length : 0);
+}
+/** Can this option be tapped now? @param {RuleState} st @param {string} id @param {number} i */
+function canTapAt(st, id, i) {
+  if (!tapsOptionsAt(st, id)) return false;
+  const p = passOf(st, id), n = optionsOk(/** @type {Cell} */ (st.index.get(id)).item).length;
+  return i >= 0 && i < n && !(p && (p.miss || p.struck.includes(i)));
+}
+/** Teams that may still get the question passed to them. @param {RuleState} st @param {string} id */
+function passPoolAt(st, id) { const tried = triedAt(st, id); return st.game.teams.filter(tm => !tried.includes(tm.id)).map(tm => tm.id); }
+/** Can the question be passed on now? Open question: while a team has not tried it. Options: after a wrong tap, with at least
+ *  two options left. @param {RuleState} st @param {string} id */
+function canPassAt(st, id) {
+  const g = st.game, pos = st.index.get(id);
+  if (!pos || g.played[id] || !modeOf(st.settings).passOn || g.teams.length < 2 || !passPoolAt(st, id).length) return false;
+  if (!tapsOptionsAt(st, id)) return pos.item.type === 'open';
+  const p = passOf(st, id);
+  return !!(p && p.miss) && optionsLeftAt(st, id) >= 2;
+}
+/** @param {RuleState} st @param {string} id @returns {Pass} */
+function passState(st, id) {
+  const g = st.game;
+  if (!g.pass || g.pass.id !== id) g.pass = { id, teams: [], struck: [], miss: false };
+  return g.pass;
+}
+/** An option tapped: right (the caller books the points) or wrong (struck out). end: wrong and nothing is left to try (no pass,
+ *  no second chance), so the caller books "no points". @param {RuleState} st @param {string} id @param {number} i
+ *  @returns {{ right: boolean, end: boolean, team: string | null } | null} null: not possible now */
+function tapOptionAt(st, id, i) {
+  if (!canTapAt(st, id, i)) return null;
+  const team = answeringAt(st, id), ok = optionsOk(/** @type {Cell} */ (st.index.get(id)).item);
+  if (ok[i]) return { right: true, end: false, team };
+  const p = passState(st, id); p.struck.push(i); p.miss = true;
+  return { right: false, end: !canPassAt(st, id) && !secondLeftAt(st, id), team };
+}
+/** May the team holding the question still use a held second chance on it? @param {RuleState} st @param {string} id */
+function secondLeftAt(st, id) {
+  const tm = st.game.teams.find(x => x.id === answeringAt(st, id)), p = puHeld(st, tm);
+  return !!(tm && p && !p.armed && p.kind === 'second' && puUsableAt(st, tm, 'second', { busy: false, board: false, question: id }).ok);
+}
+/** Passes the question to a team drawn at random among those that have not tried it. Returns its id, or null. @param {RuleState} st @param {string} id */
+function passOnAt(st, id) {
+  if (!canPassAt(st, id)) return null;
+  const pool = passPoolAt(st, id), to = pool[Math.floor(Math.random() * pool.length)];
+  const p = passState(st, id); p.teams.push(to); p.miss = false;
+  return to;
+}
+/** Has anybody tried this question yet (a wrong tap or a pass)? @param {RuleState} st @param {string} id */
+function triedYetAt(st, id) { const p = passOf(st, id); return !!(p && (p.teams.length || p.struck.length || p.miss)); }
+/** A second chance lets the team on turn try again (the struck options stay). @param {RuleState} st @param {string} id */
+function retryAt(st, id) { const p = passOf(st, id); if (p) p.miss = false; }
+/** Countdown after a pass: half the time of the question, rounded up, at least 10 s. @param {number} secs */
+function passSeconds(secs) { return secs ? Math.max(PASS_MIN_SECONDS, Math.ceil(secs / 2)) : 0; }
+/** Recorded with the answer: the teams it was passed to. Ends the pass state, whichever question was answered. @param {RuleState} st @param {string} id @param {Played} e */
+function recordPass(st, id, e) { const p = passOf(st, id); if (p && p.teams.length) e.ps = p.teams.slice(); st.game.pass = null; }
+/** Saved pass state (since Etappe 7; older games have none). @param {any} raw saved game @param {Game} g */
+function readPass(raw, g) {
+  g.pass = null;
+  const p = raw && raw.pass, ids = new Set(g.teams.map(tm => tm.id));
+  if (!p || typeof p.id !== 'string') return;
+  const teams = Array.isArray(p.teams) ? p.teams.filter(/** @param {any} x @param {number} i @param {any[]} a */ (x, i, a) => typeof x === 'string' && ids.has(x) && a.indexOf(x) === i) : [];
+  const struck = Array.isArray(p.struck) ? p.struck.filter(/** @param {any} x @param {number} i @param {any[]} a */ (x, i, a) => Number.isSafeInteger(x) && x >= 0 && x < 6 && a.indexOf(x) === i) : [];
+  g.pass = { id: p.id, teams, struck, miss: p.miss === true };
+}
 // ---------------------------------------------------------------- sound
 // Synthesised in the browser (no audio files): punchy "neon level-up" style.
 const Sound = (() => {
@@ -7839,7 +8013,7 @@ function copyWithFeedback(text, okMsg) {
 // the podium, the joker and power-up moments) is scheduled here in named groups instead of loose timers, so one call stops
 // a group (or all of them) and the tests can ask whether the screen is calm (`__cq.idle()`). Short display times of
 // toast, banner and undo bar are not part of it: they only hide something.
-/** @typedef {'answer' | 'roll' | 'podium' | 'joker' | 'pu' | 'open'} FlowGroup */
+/** @typedef {'answer' | 'roll' | 'podium' | 'joker' | 'pu' | 'open' | 'pass'} FlowGroup */
 const Flow = {
   /** @type {Map<number, FlowGroup>} */ timers: new Map(),
   /** Runs fn after ms, in a group. @param {FlowGroup} group @param {number} ms @param {() => void} fn @returns {number} */
@@ -7892,14 +8066,14 @@ function closeTopLayer() { const l = topLayer(); if (l) l.close(); return !!l; }
 // One stop for everything that is still to come in a game: messages after an award, drawing who starts, the podium, the
 // power-up moment and the banner. Undo and "reset game" call it before they change the game.
 function stopShows() {
-  Flow.cancel('answer', 'roll', 'podium', 'open');
-  stopRoll(); hideBanner(); puHidden = []; cancelPuReveal();   // the caller draws the team cards again
+  Flow.cancel('answer', 'roll', 'podium', 'open', 'pass');
+  stopRoll(); stopPassRoll(); pendingShow = null; hideBanner(); puHidden = []; cancelPuReveal();   // the caller draws the team cards again
 }
 // Calm screen (for tests): nothing scheduled, no big moment, no roulette, no flying points, no finite animation running
 // (endless ones such as a pulsing badge do not count, nor the undo bar's countdown line). The animations themselves always
 // run in full.
 function screenIdle() {
-  if (Flow.pending() || pur || rolling || layerOpen('joker', 'pu')) return false;
+  if (Flow.pending() || pur || rolling || passRolling || layerOpen('joker', 'pu')) return false;
   if (elOf('fxLayer').childElementCount || document.querySelector('.pur-flyer, .pur-trail, .pur-land')) return false;
   return !document.getAnimations || document.getAnimations().every(a => {
     const fx = /** @type {KeyframeEffect | null} */ (a.effect), t = fx && fx.getComputedTiming(), el = fx && fx.target;
@@ -8261,7 +8435,7 @@ function renderOptions(box, item, reveal) {
 let qTiming = null;
 function openQuestion(id, fromEl, skipReveal, backSide) {
   const pos = itemIndex.get(id); if (!pos) return;
-  hideSnack();
+  hideSnack(); stopPassRoll();
   if (isJoker(id) && !game.played[id] && !skipReveal) {
     if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
     Flow.after('open', 420, () => showJokerReveal(() => openQuestion(id, null, true)));
@@ -8306,7 +8480,7 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   renderOptions($('answerOpts'), item, true);
   setImg(aimg, item.aimg);
   $('customAward').classList.add('hidden');
-  renderAwards(); show($('quizOverlay')); renderPuCard();
+  show($('quizOverlay')); renderCardState();
   fitCardFx();
   $('qbodyFront').scrollTop = 0; $('qbodyBack').scrollTop = 0;
   if (backSide) { card.classList.add('flipped'); startTimer(); stopTimer(true); zoomIn(card, null); return; }
@@ -8314,8 +8488,9 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   startTimer();
 }
 // "Team 2 ist dran" on the card (B16), in the team's colour; only when one team answers (with "all answer" everyone does).
+// After a pass (Etappe 7) it names the team that has the question now.
 function renderTurnNotice() {
-  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick ? game.teams.find(x => x.id === game.turn) : null;
+  const el = $('turnNotice'), tm = turnsActive() && !gameMode().pick && activeItem ? (game.played[activeItem] ? game.teams.find(x => x.id === game.turn) : answeringTeam(activeItem)) : null;
   el.classList.toggle('hidden', !tm); $('qtimer').setAttribute('style', tm ? teamVars(tm) : ''); if (!tm) return;
   el.textContent = tg('turnOf', { name: tm.name });
 }
@@ -8341,13 +8516,18 @@ function zoomIn(el, fromEl) {
     el.animate(frames, { duration: fromEl ? 520 : 380, easing: 'cubic-bezier(.2,1.1,.3,1)' });
   } catch (e) {}
 }
-function closeQuestion() { stopTimer(); hide($('quizOverlay')); activeItem = null; }
+// Closing the card after a tapped answer (Etappe 7) brings the board, the flying points and the messages that waited.
+function closeQuestion() {
+  const from = pendingShow ? $('qcard').getBoundingClientRect() : null;
+  stopTimer(); stopPassRoll(); hide($('quizOverlay')); activeItem = null;
+  if (from) runPendingShow(from);
+}
 function flipCard(toBack) {
   const card = $('qcard'), on = toBack == null ? !card.classList.contains('flipped') : toBack;
-  if (card.classList.contains('flipped') === on) return;
+  if (card.classList.contains('flipped') === on || passRolling) return;
   card.classList.toggle('flipped', on); stopTimer(true);
   if (on && qTiming && qTiming.id === activeItem && !qTiming.flip) qTiming.flip = Date.now();
-  renderPuCard();
+  renderCardState();
   Sound.play('flip');
 }
 // Countdown (one switch, the seconds per question from timerSecondsAt): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
@@ -8357,7 +8537,9 @@ function flipCard(toBack) {
 let timerRAF = null, clock = null;
 function startTimer(ms) {
   // Other values than 0 and TIMER_DEFAULT only come from tests (a short fixed countdown).
-  stopTimer(); const secs = !settings.timer ? 0 : settings.timer === TIMER_DEFAULT ? timerSeconds(activeItem) : settings.timer;
+  stopTimer(); let secs = !settings.timer ? 0 : settings.timer === TIMER_DEFAULT ? timerSeconds(activeItem) : settings.timer;
+  // after a pass (Etappe 7): half the time, at least 10 s (the others have thought along already)
+  const ps = activeItem ? passOf(ruleState(), activeItem) : null; if (ps && ps.teams.length) secs = passSeconds(secs);
   $('qtimer').classList.toggle('hidden', !secs); $('qclock').classList.toggle('hidden', !secs);
   if (!secs) { clock = null; return; }
   const total = ms || secs * 1000;
@@ -8405,8 +8587,10 @@ function allocFor(map) { const a = {}; game.teams.forEach(tm => { a[tm.id] = map
 function renderAwards() {
   if (!activeItem) return;
   const bar = $('awardBar'); bar.replaceChildren(); const val = valueOf(activeItem);
+  if (pendingShow && pendingShow.id === activeItem) { renderTapResult(bar); return; }
   if (gameMode().pick) { renderAllAwards(bar, val); return; }
-  const active = turnsActive() ? game.teams.find(tm => tm.id === game.turn) : null;
+  // the main button goes to the team that has the question (after a pass: the team it went to, Etappe 7)
+  const active = !turnsActive() ? null : game.played[activeItem] ? game.teams.find(tm => tm.id === game.turn) : answeringTeam(activeItem);
   const main = h('div', { class: 'award-main' });
   (active ? [active] : game.teams).forEach(tm => { const v = valueFor(activeItem, tm.id), tb = turboDoubles(activeItem, tm.id); main.append(h('button', { class: 'award-btn', style: teamVars(tm), onclick: () => record(allocFor({ [tm.id]: v })) },
     tb ? puEmblem('turbo') : null, h('span', { class: 'award-pts' }, '+' + v), h('span', { class: 'award-name' }, active ? tg('giveTo', { name: tm.name }) : tm.name))); });
@@ -8482,10 +8666,11 @@ function record(alloc) {
 }
 // Books the answer and keeps a copy of the game before it for undo. A correction keeps everything recorded with the first
 // answer (joker, power-ups, whose turn it was).
-function commitAnswer(id, alloc) {
-  const timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+// A tapped option (Etappe 7) brings the copy from before the tap and the timing of then, so undo goes back to the question.
+function commitAnswer(id, alloc, snap, kind, timing0) {
+  const timing = timing0 !== undefined ? timing0 : qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
   Flow.cancel('answer');
-  undoState = { kind: 'award', snap: gameSnapshot(), id, timing };
+  undoState = { kind: kind || 'award', snap: snap || gameSnapshot(), id, timing };
   const r = settleAnswer(ruleState(), id, alloc, { at: Date.now(), timing, leader: lastLeaderId });
   const pu = answerEvent(r, 'powerUps');
   puHidden = pu ? pu.gifts.map(x => x.tm.id) : [];   // new badges wait for their big moment
@@ -8495,15 +8680,18 @@ function commitAnswer(id, alloc) {
 // The events on screen. Timing as before Etappe 4: points fly at once, the messages start after 1.3 s (0.2 s without points)
 // one after the other (new leader 2.6 s, extra turn 2.6 s, then the power-ups); the award ceremony after 2 s or the
 // "decided" message after 2.6 s run beside them.
-function showAnswer(id, alloc, r, from) {
+// later: after a tapped answer, when the card closes (sound and undo bar came with the tap).
+function showAnswer(id, alloc, r, from, later) {
   const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [], moved = deltas.length > 0;
   closeQuestion();
   justPlayed = id; renderBoard();
   renderTeams({ delay: moved ? 820 : 0 });
   if (moved) flyPoints(from, deltas, !!(pts && pts.double));
-  if (r.prev) Sound.play('soft');
-  else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
-  showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
+  if (!later) {
+    if (r.prev) Sound.play('soft');
+    else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
+    showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
+  }
   const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
   Flow.chain('answer', moved ? 1300 : 200, [
     () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
@@ -8565,8 +8753,10 @@ function undo() {
   markGame(); flush();
   Sound.play('undo');
   renderBoard(); renderTeams();
-  // Back to the answer side, so the points can be given again straight away.
+  // Back to the answer side, so the points can be given again straight away. A tapped option, a struck one or a pass
+  // (Etappe 7): back to the question as it was before.
   qTiming = u.timing;
+  if (u.kind === 'tap' || u.kind === 'step') { openQuestion(u.id, null, true); if (u.timing) { qTiming = u.timing; renderCardState(); startTimer(); } return; }
   openQuestion(u.id, null, true, true);
 }
 async function showDecided(tm) {
@@ -8647,10 +8837,10 @@ function usePowerUp(tm, kind) {
   else if (kind === 'extra') game.extra = tm.id;
   else if (kind === 'second') {
     // The countdown starts again once the animation is over.
-    game.second = { id: activeItem, team: tm.id }; stopTimer();
+    game.second = { id: activeItem, team: tm.id }; retryAt(ruleState(), activeItem); stopTimer();
     next = () => { if (game.second && activeItem === game.second.id && questionOpen() && !$('qcard').classList.contains('flipped')) startTimer(); };
   }
-  markGame(); flush(); renderTeams(); renderPuCard();
+  markGame(); flush(); renderTeams(); renderCardState();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
   showPuReveal(kind, tm.name, tg(puDescKey(kind)), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
@@ -8836,6 +9026,148 @@ function cancelPuReveal() {
   endPuReveal(false); document.querySelectorAll('.pu-badge.incoming').forEach(x => x.classList.remove('incoming'));
   if (puHidden.length) { puHidden = []; renderTeams(); }   // announcements cut short: the badges show right away
 }
+// ------------------------------------------------------ passing on, tapping options: on screen (Etappe 7)
+// The rules are in 04f-rules-pass.js. Here: the options on the front of the card as buttons (one team on turn), the button
+// "Weitergeben" with a short roulette in the card header, the countdown with half the time, and the answer by tapping:
+// right gives the points at once and turns the card to the solution and its explanation; the board, the flying points and
+// the messages follow when the card is closed (pendingShow). Wrong strikes the option out; when nothing is left to try, the
+// card turns with "no points". Every step has the 5 s undo.
+let passRolling = false;
+/** @type {{ id: string, alloc: Record<string, number>, r: AnswerResult, game: Game } | null} */
+let pendingShow = null;
+function answeringTeam(id) { const t = answeringAt(ruleState(), id); return game.teams.find(tm => tm.id === t) || null; }
+// The solution was shown (the card was turned): nothing is tapped or passed on any more.
+function answerSeen() { return !!(qTiming && qTiming.id === activeItem && qTiming.flip) || $('qcard').classList.contains('flipped'); }
+function optionLabels(item) { return item.type === 'tf' ? [tg('trueWord'), tg('falseWord')] : mcOptions(item).map(o => o.t); }
+// The front of the card: options (buttons while they can be tapped), whose turn, the pass button, power-up buttons.
+function renderCardState() {
+  renderPuCard();
+  const id = activeItem, pos = id ? itemIndex.get(id) : null; if (!pos) return;
+  renderFrontOptions(pos.item);
+  if (!passRolling) renderTurnNotice();
+  const can = !passRolling && !answerSeen() && canPassAt(ruleState(), id);
+  $('passBtn').classList.toggle('hidden', !can);
+  $('revealBtn').disabled = passRolling;
+  renderAwards();
+}
+function renderFrontOptions(item, hit) {
+  const box = $('questionOpts'), id = activeItem, st = ruleState();
+  const taps = !!id && tapsOptionsAt(st, id) && !answerSeen();
+  if (!taps) { renderOptions(box, item, false); const p = passOf(st, id); if (p && !game.played[id]) markStruck(box, p.struck); return; }
+  const ok = optionsOk(item), labels = optionLabels(item), tf = item.type === 'tf', p = passOf(st, id);
+  box.replaceChildren(); box.className = 'qopts taps' + (tf ? ' tf' : '');
+  labels.forEach((t, i) => {
+    const struck = !!p && p.struck.includes(i), on = hit === i, can = !passRolling && hit == null && canTapAt(st, id, i);
+    const b = h('button', { class: 'qopt' + (struck ? ' struck' : '') + (on ? ' hit' : ''), type: 'button', 'data-opt': String(i), disabled: !can,
+      style: '--ac:' + (tf ? ['#10b981', '#ef4444'][i] : ANSWER_COLORS[i]), onclick: () => tapOption(i) },
+      tf ? null : h('span', { class: 'qopt-key' }, 'ABCDEF'[i]), h('span', { class: 'qopt-text' }, tf ? t : fx(t)),
+      struck ? icon('x', 'qopt-x') : on && ok[i] ? icon('check', 'qopt-ok') : null);
+    if (struck) b.setAttribute('aria-label', 'ABCDEF'[i] + ' ✗');
+    box.append(b);
+  });
+}
+// Options struck before the card was turned stay struck on its front (also for a question with options that is not tapped).
+function markStruck(box, struck) { box.querySelectorAll('.qopt').forEach((el, i) => { if (struck.includes(i)) { el.classList.add('struck'); el.append(icon('x', 'qopt-x')); } }); }
+
+// A tapped option. Right: points at once, the card turns to the solution. Wrong: struck out; nothing left to try: no points.
+function tapOption(i) {
+  const id = activeItem; if (!id || passRolling || answerSeen() || !canTapAt(ruleState(), id, i)) return;
+  const snap = gameSnapshot(), tm = answeringTeam(id), timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+  const r = tapOptionAt(ruleState(), id, i); if (!r || !tm) return;
+  stopTimer(true);
+  const item = itemIndex.get(id).item;
+  if (r.right) {
+    renderFrontOptions(item, i);
+    finishOnCard(id, allocFor({ [tm.id]: valueFor(id, tm.id) }), snap, timing);
+    return;
+  }
+  markGame(); flush();
+  renderCardState(); bumpStruck(i); Sound.play('none');
+  if (r.end) { finishOnCard(id, allocFor({}), snap, timing, 900); return; }
+  undoState = { kind: 'step', snap, id, timing };
+  showSnack(() => tg('snackMiss', { name: tm.name }));
+}
+function bumpStruck(i) {
+  const el = $('questionOpts').querySelector('[data-opt="' + i + '"]');
+  if (el && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(9px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+}
+// The answer is booked at once (with the undo bar); the card turns to the solution and its explanation after a moment. The
+// rest (board, team cards, flying points, messages) comes when the card is closed.
+function finishOnCard(id, alloc, snap, timing, delay) {
+  if (qTiming && qTiming.id === id && !qTiming.flip) qTiming.flip = Date.now();
+  const r = commitAnswer(id, alloc, snap, 'tap', timing);
+  pendingShow = { id, alloc, r, game };
+  const pts = answerEvent(r, 'points'), deltas = pts ? pts.deltas : [];
+  Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
+  showSnack(() => snackText(alloc));
+  Flow.after('pass', delay || 650, () => { if (activeItem === id && pendingShow && pendingShow.id === id) flipCard(true); });
+}
+// The card is closed: now the board and the messages, as after any award.
+function runPendingShow(from) {
+  const p = pendingShow; pendingShow = null;
+  if (!p) return;
+  if (p.game !== game || !itemIndex.has(p.id)) { puHidden = []; return; }
+  showAnswer(p.id, p.alloc, p.r, from, true);
+}
+// Back of the card after a tapped answer: who got what, and "Weiter" (Enter) back to the board.
+function renderTapResult(bar) {
+  const p = /** @type {NonNullable<typeof pendingShow>} */ (pendingShow);
+  const won = game.teams.find(tm => allocOf(game.played[p.id], tm.id) > 0);
+  const v = won ? allocOf(game.played[p.id], won.id) : 0;
+  bar.append(h('div', { class: 'award-done' + (won ? '' : ' none'), style: won ? teamVars(won) : '' },
+    won ? h('span', { class: 'award-done-pts' }, '+' + v) : icon('ban'),
+    h('span', { class: 'award-done-name' }, won ? won.name : tg('noPoints')),
+    h('button', { class: 'btn cta award-done-go', onclick: closeQuestion }, h('span', null, tg('cardDone')), icon('next'))));
+  $('previousAward').textContent = '';
+}
+
+// "Weitergeben": a team that has not tried it yet is drawn in the card header, then its countdown starts (half the time).
+function passQuestion() {
+  const id = activeItem; if (!id || passRolling || answerSeen() || !canPassAt(ruleState(), id)) return;
+  const snap = gameSnapshot(), timing = qTiming && qTiming.id === id ? Object.assign({}, qTiming) : null;
+  const pool = passPoolAt(ruleState(), id).map(x => game.teams.find(tm => tm.id === x)).filter(Boolean);
+  const to = passOnAt(ruleState(), id); if (!to) return;
+  const tm = game.teams.find(x => x.id === to);
+  markGame(); flush();
+  hideSnack();   // a bar still showing (e.g. the wrong tap) must not end this undo when its time runs out
+  undoState = { kind: 'step', snap, id, timing };
+  stopTimer(); rollPass(pool, tm);
+}
+// The header lights up in the colours of the teams still in the draw, slowing down, and stops on the team that gets it.
+function rollPass(pool, tm) {
+  const head = $('qcard').querySelector('.qfront .qhead'), turn = $('turnNotice');
+  passRolling = true; renderCardState(); head.classList.add('q-roll');
+  $('qclock').classList.add('hidden'); $('qtimer').classList.add('hidden');   // the new countdown comes with the team
+  const show = x => { head.setAttribute('style', teamVars(x)); turn.classList.remove('hidden'); turn.textContent = tg('turnOf', { name: x.name }); };
+  const target = pool.indexOf(tm), n = pool.length, steps = n < 2 ? 0 : (n === 2 ? 3 : 2) * n + target;
+  let at = 60;
+  for (let i = 0; i <= steps; i++) {
+    const k = steps ? i / steps : 1, x = n < 2 ? tm : pool[i % n];
+    Flow.after('pass', at, () => { show(x); Sound.play('roll', k); });
+    at += 70 + Math.pow(k, 2.2) * 260;
+  }
+  Flow.after('pass', at + 260, () => {
+    passRolling = false; head.classList.remove('q-roll'); head.classList.add('q-landed');
+    Flow.after('pass', 900, () => { head.classList.remove('q-landed'); head.removeAttribute('style'); });
+    show(tm); Sound.play('turn'); renderCardState(); startTimer();
+    // the undo bar only now, so it does not give the draw away (undo works from the tap on)
+    if (undoState && undoState.kind === 'step') showSnack(() => tg('snackPass', { name: tm.name }));
+  });
+}
+function stopPassRoll() {
+  Flow.cancel('pass');
+  if (!passRolling && !$('qcard').querySelector('.qfront .qhead.q-landed')) return;
+  passRolling = false;
+  const head = $('qcard').querySelector('.qfront .qhead'); head.classList.remove('q-roll', 'q-landed'); head.removeAttribute('style');
+}
+// Keys on the front (B10): A–F tap an option, W passes on.
+function passKey(e) {
+  const k = e.key.toLowerCase();
+  if (k === 'w') { e.preventDefault(); passQuestion(); return true; }
+  const i = 'abcdef'.indexOf(k);
+  if (i < 0 || k.length !== 1) return false;
+  e.preventDefault(); tapOption(i); return true;
+}
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
@@ -8967,7 +9299,8 @@ function highlights(entries) {
   const strictStreak = plays.some(p => !modeAt(p.e).sharedStreak);
   const winnerTeam = entries.length > 1 && entries[0].score > entries[1].score ? entries[0].team : null;
   // Fastest answer (question opened -> answer shown)
-  const fast = plays.filter(p => modeAt(p.e).countsTurns && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
+  // (a question passed on to another team does not count: Etappe 7)
+  const fast = plays.filter(p => modeAt(p.e).countsTurns && !p.e.ps && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
   if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: tg('statFastT'), text: tg('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
   // Biggest single catch
   const big = plays.filter(p => soleWinner(p.e)).map(p => ({ p, v: allocOf(p.e, soleWinner(p.e).id) })).sort((a, b) => b.v - a.v)[0];
@@ -11094,6 +11427,7 @@ function bindStatic() {
   $('fullBtn').classList.toggle('hidden', isAppMode());
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
   $('revealBtn').onclick = () => flipCard(true);
+  $('passBtn').onclick = passQuestion;
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;
   // B2: from a question that is still open in a running game, the answer of this question is covered until tapped.
@@ -11122,8 +11456,9 @@ function bindStatic() {
   });
 }
 // Keyboard (B10, Etappe 5; iPad with keyboard, school PC): Space/Enter turns the card, on the answer side 1–6 give the points
-// to team 1–6 (with "all answer": tick the team, Enter confirms), 0 = nobody, Z = undo while the undo bar shows. Nothing on
-// screen for it; never while typing or while something lies over the card.
+// to team 1–6 (with "all answer": tick the team, Enter confirms), 0 = nobody, Z = undo while the undo bar shows; on the
+// question side A–F tap an option and W passes the question on (Etappe 7). Nothing on screen for it; never while typing or
+// while something lies over the card.
 function gameKey(e) {
   const el = /** @type {HTMLElement} */ (e.target);
   if (e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || drawer.isOpen()) return;
@@ -11136,6 +11471,9 @@ function gameKey(e) {
     const ok = /** @type {HTMLButtonElement | null} */ ($('awardBar').querySelector('.achip.primary'));
     e.preventDefault(); if (ok && !ok.disabled) ok.click(); return;
   }
+  // after a tapped answer (Etappe 7) the back only says who got what: Space/Enter closes the card
+  if (back && pendingShow && pendingShow.id === activeItem) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); closeQuestion(); } return; }
+  if (!back && passKey(e)) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); return; }
   if (!back || !/^[0-9]$/.test(e.key)) return;
   e.preventDefault();

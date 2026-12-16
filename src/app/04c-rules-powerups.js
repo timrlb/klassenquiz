@@ -171,7 +171,15 @@ function puUsableAt(st, tm, kind, ui) {
   if (!id || g.played[id] || !onTurn || ui.busy) return { ok: false, why: 'puWhyQuestion' };
   const p = st.index.get(id); if (!p) return { ok: false, why: 'puWhyQuestion' };
   const it = p.item;
-  if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && it.opts.filter(o => o.t.trim()).length < 3))) return { ok: false, why: 'puWhyTf' };
+  // Passing on (Etappe 7): a second chance only before the first pass; with tapped options only after a wrong tap and with two
+  // options left at least (the struck one counts as a try). A swap only before the first try.
+  const ps = passOf(st, id);
+  if (kind === 'second' && ps && ps.teams.length) return { ok: false, why: 'puWhyPassed' };
+  if (kind === 'swap' && triedYetAt(st, id)) return { ok: false, why: 'puWhyTried' };
+  if (kind === 'second' && tapsOptionsAt(st, id)) {
+    if (!(ps && ps.miss)) return it.type === 'tf' ? { ok: false, why: 'puWhyTf' } : { ok: false, why: 'puWhyMiss' };
+    if (optionsLeftAt(st, id) < 2) return { ok: false, why: 'puWhyTf' };
+  } else if (kind === 'second' && (it.type === 'tf' || (it.type === 'mc' && it.opts.filter(o => o.t.trim()).length < 3))) return { ok: false, why: 'puWhyTf' };
   // A joker question may be swapped too (Tim, Dec 2026): the team gives up the double, the joker stays on the question left open.
   if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
   return { ok: true };

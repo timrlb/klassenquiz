@@ -34,7 +34,10 @@ interface Played {
   sw?: string;                          // swapped-in question: the question swapped away
   sc?: string;                          // team that used a second chance on it
   xt?: true;                            // an extra turn was used after it
+  ps?: string[];                        // teams it was passed to, in order (Etappe 7)
 }
+/** A question being passed on (Etappe 7): teams it went to, struck options, the team holding it answered wrong. */
+interface Pass { id: string; teams: string[]; struck: number[]; miss: boolean }
 interface Swap { from: string; to: string; base: number; team: string | null }
 /** Saved as game:<quizId>. Team total = adjust + sum of alloc (the turbo is already inside alloc). */
 interface Game {
@@ -45,6 +48,7 @@ interface Game {
   seen: string[];                       // swapped away, open and known
   swap: Swap | null;                    // swapped-in question until the next answer
   second: { id: string; team: string } | null;   // second chance until the next answer
+  pass: Pass | null;                    // passing on and tapped options until the next answer (Etappe 7; missing in older data)
   started: boolean; turnSet?: boolean; turn: string | null;
   finishedShown: boolean; decidedShown: boolean; ended: boolean;
 }
@@ -60,7 +64,7 @@ interface RuleState { quiz: Quiz; game: Game; settings: Settings; index: Map<str
 /** One entry of the mode table (04a-modes.js). */
 interface Mode {
   id: ModeId; label: string; short: string; desc: string; icon: string; standard: boolean;
-  pick: boolean; flagAll: boolean; countsTurns: boolean;
+  pick: boolean; flagAll: boolean; countsTurns: boolean; passOn: boolean;
   turboAnyTurn: boolean; turboForAll: boolean;
   puKinds: PuKind[]; puSecond: boolean;
   puDesc: Partial<Record<PuKind, string>>; puReplace: Partial<Record<PuKind, PuKind>>;

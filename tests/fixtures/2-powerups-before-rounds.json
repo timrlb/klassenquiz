@@ -197,6 +197,7 @@
    "team": "tX"
   },
   "second": null,
+  "pass": null,
   "started": true,
   "turn": "tY",
   "finishedShown": false,

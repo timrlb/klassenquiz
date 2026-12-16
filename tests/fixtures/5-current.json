@@ -1,8 +1,8 @@
 {
- "about": "Stand Etappe 6 (16.12.2026): Erklärfeld ex bei offenen Fragen (Lösung a bleibt), Erklärung von MC/Wahr-Falsch weiter in a; ein ex an einer MC-Frage (z. B. aus einer Datei) bleibt erhalten.",
+ "about": "Stand Etappe 7 (16.12.2026): Weitergabe. Im gespielten Eintrag ps (Teams, an die die Frage weiterging, in Reihenfolge; doppelte und kaputte Einträge fallen weg), im Spielstand pass {id, teams, struck, miss} bis zur nächsten Antwort (unbekannte Teams und ungültige Optionsnummern fallen weg).",
  "quiz": {
-  "id": "qEx",
-  "topic": "Formeln (Physik 9)",
+  "id": "qPass",
+  "topic": "Weitergabe (Physik 9)",
   "lang": "de",
   "points": [
    100,
@@ -153,6 +153,21 @@
     "tb": [
      "t3"
     ]
+   },
+   "iB2": {
+    "alloc": {
+     "t1": 0,
+     "t2": 0,
+     "t3": 300
+    },
+    "at": 1765700400000,
+    "rt": 21000,
+    "turn": "t2",
+    "ps": [
+     "t3",
+     "t3",
+     7
+    ]
    }
   },
   "jokers": [
@@ -176,11 +191,25 @@
   "turn": "t1",
   "finishedShown": false,
   "decidedShown": true,
-  "ended": true
+  "ended": true,
+  "pass": {
+   "id": "iB3",
+   "teams": [
+    "t3",
+    "tGone"
+   ],
+   "struck": [
+    1,
+    1,
+    9,
+    -1
+   ],
+   "miss": true
+  }
  },
  "expect_quiz": {
-  "id": "qEx",
-  "topic": "Formeln (Physik 9)",
+  "id": "qPass",
+  "topic": "Weitergabe (Physik 9)",
   "points": [
    100,
    200,
@@ -333,6 +362,19 @@
     "tb": [
      "t3"
     ]
+   },
+   "iB2": {
+    "alloc": {
+     "t1": 0,
+     "t2": 0,
+     "t3": 300
+    },
+    "at": 1765700400000,
+    "rt": 21000,
+    "turn": "t2",
+    "ps": [
+     "t3"
+    ]
    }
   },
   "jokers": [
@@ -350,6 +392,16 @@
   "second": {
    "id": "iB3",
    "team": "t1"
+  },
+  "pass": {
+   "id": "iB3",
+   "teams": [
+    "t3"
+   ],
+   "struck": [
+    1
+   ],
+   "miss": true
   },
   "started": true,
   "turn": "t1",

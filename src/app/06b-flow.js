@@ -4,7 +4,7 @@
 // the podium, the joker and power-up moments) is scheduled here in named groups instead of loose timers, so one call stops
 // a group (or all of them) and the tests can ask whether the screen is calm (`__cq.idle()`). Short display times of
 // toast, banner and undo bar are not part of it: they only hide something.
-/** @typedef {'answer' | 'roll' | 'podium' | 'joker' | 'pu' | 'open'} FlowGroup */
+/** @typedef {'answer' | 'roll' | 'podium' | 'joker' | 'pu' | 'open' | 'pass'} FlowGroup */
 const Flow = {
   /** @type {Map<number, FlowGroup>} */ timers: new Map(),
   /** Runs fn after ms, in a group. @param {FlowGroup} group @param {number} ms @param {() => void} fn @returns {number} */
@@ -57,14 +57,14 @@ function closeTopLayer() { const l = topLayer(); if (l) l.close(); return !!l; }
 // One stop for everything that is still to come in a game: messages after an award, drawing who starts, the podium, the
 // power-up moment and the banner. Undo and "reset game" call it before they change the game.
 function stopShows() {
-  Flow.cancel('answer', 'roll', 'podium', 'open');
-  stopRoll(); hideBanner(); puHidden = []; cancelPuReveal();   // the caller draws the team cards again
+  Flow.cancel('answer', 'roll', 'podium', 'open', 'pass');
+  stopRoll(); stopPassRoll(); pendingShow = null; hideBanner(); puHidden = []; cancelPuReveal();   // the caller draws the team cards again
 }
 // Calm screen (for tests): nothing scheduled, no big moment, no roulette, no flying points, no finite animation running
 // (endless ones such as a pulsing badge do not count, nor the undo bar's countdown line). The animations themselves always
 // run in full.
 function screenIdle() {
-  if (Flow.pending() || pur || rolling || layerOpen('joker', 'pu')) return false;
+  if (Flow.pending() || pur || rolling || passRolling || layerOpen('joker', 'pu')) return false;
   if (elOf('fxLayer').childElementCount || document.querySelector('.pur-flyer, .pur-trail, .pur-land')) return false;
   return !document.getAnimations || document.getAnimations().every(a => {
     const fx = /** @type {KeyframeEffect | null} */ (a.effect), t = fx && fx.getComputedTiming(), el = fx && fx.target;
