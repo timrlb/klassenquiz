@@ -5,23 +5,23 @@ PAGES.edit = function (arg) {
   const wrap = h('div');
   const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
   if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
-  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), h('div', { class: 'msec-note' }, counter(topic, LIMITS.topic))));
-  wrap.append(h('label', { class: 'field' }, topic, h('small', { class: 'field-hint' }, t('topicHint'))));
+  // Etappe 9 (Tim: hint sentences, counters): no hint under the fields, characters left only shortly before the limit.
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), rest(topic, LIMITS.topic)));
+  wrap.append(h('label', { class: 'field' }, topic));
   wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('gameLanguage'))));
   wrap.append(h('div', { class: 'field' },
     h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
       h('button', { class: 'langbtn' + (l === quiz.lang ? ' active' : ''), 'aria-pressed': l === quiz.lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setGameLang(l) },
-        flagImg(l), h('span', null, I18N[l].langSelf)))),
-    h('small', { class: 'field-hint' }, t('gameLanguageHint'))));
+        flagImg(l), h('span', null, I18N[l].langSelf))))));
 
-  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
-  wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions'))));
   const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
   const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
   // A3: questions whose explanation field was opened with "+ Erklärung hinzufügen" (a filled one is always shown), and the
   // solution of an open question while it is switched to another type (switching back brings it back; not saved).
   const exOpen = new Set(), stash = new Map();
-  const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
+  // Filled questions of a category, only while some are missing (a full category needs no counter)
+  const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('hidden', n === c.items.length); };
   function summary(it, r) {
     const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
     const flags = h('span', { class: 'qflags' }, it.img || it.aimg ? icon('image') : null, isFilled(it) && !answerReady(it) ? h('span', { class: 'warnflag', title: t('answerMissing') }, icon('alert')) : null);
@@ -163,9 +163,10 @@ PAGES.edit = function (arg) {
     const name = h('input', { class: 'inp catname', value: c.name, maxlength: String(Math.max(LIMITS.cat, c.name.length)), placeholder: t('categoryN', { n: ci + 1 }), 'aria-label': t('categoryName'), oninput: e => { c.name = e.target.value; markQuiz(); renderBoardSoon(); } });
     const warn = h('div', { class: 'catwarn hidden' }, icon('alert'), t('catTooLong')); warns.set(c.id, warn);
     const box = h('div', { class: 'qbox' }, h('div', { class: 'qcat-head2', style: sliceVars(ci, quiz.categories.length) }, h('span', { class: 'catwrap' }, name, counter(name, LIMITS.cat)), cnt,
-      h('button', { class: 'sbtn sm', disabled: ci === 0, 'aria-label': t('moveUp'), title: t('moveUp'), onclick: () => moveCat(ci, -1) }, icon('up')),
-      h('button', { class: 'sbtn sm', disabled: ci === quiz.categories.length - 1, 'aria-label': t('moveDown'), title: t('moveDown'), onclick: () => moveCat(ci, 1) }, icon('down')),
-      h('button', { class: 'sbtn sm danger', disabled: quiz.categories.length <= 1, 'aria-label': t('deleteCategory'), title: t('deleteCategory'), onclick: () => deleteCat(ci) }, icon('trash'))));
+      moreButton(t('categoryActions'), () => [
+        { icon: 'up', label: t('moveUp'), disabled: ci === 0, onClick: () => moveCat(ci, -1) },
+        { icon: 'down', label: t('moveDown'), disabled: ci === quiz.categories.length - 1, onClick: () => moveCat(ci, 1) },
+        { icon: 'trash', label: t('deleteCategory'), danger: true, disabled: quiz.categories.length <= 1, onClick: () => deleteCat(ci) }], 'sm')));
     box.append(warn);
     c.items.forEach(it => { const host = h('div', { class: 'qitem' }); els.set(it.id, host); box.append(host); });
     wrap.append(h('section', { class: 'qcat' }, box));
@@ -176,7 +177,7 @@ PAGES.edit = function (arg) {
   wrap.append(addButton(t('addCategory'), quiz.categories.length >= MAX_CATS, addCat));
 
   // Point values as compact chips
-  wrap.append(h('div', { class: 'gap' }), h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels')), h('div', { class: 'msec-note' }, quiz.points.length + ' / ' + MAX_ROWS)));
+  wrap.append(h('div', { class: 'gap' }), h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels'))));
   const chips = h('div', { class: 'chips' });
   quiz.points.forEach((p, r) => {
     const inp = h('input', { class: 'chip-inp', type: 'number', min: '1', max: String(MAX_POINTS), step: '1', inputmode: 'numeric', value: String(p), 'aria-label': t('pointValue') + ' ' + (r + 1),
@@ -185,7 +186,7 @@ PAGES.edit = function (arg) {
     chips.append(h('div', { class: 'chip' }, inp, quiz.points.length > 1 ? h('button', { class: 'chip-x', 'aria-label': t('deletePointLevel'), title: t('deletePointLevel'), onclick: () => deleteRow(r) }, icon('x')) : null));
   });
   if (quiz.points.length < MAX_ROWS) chips.append(h('button', { class: 'chip chip-add', 'aria-label': t('addPointLevel'), title: t('addPointLevel'), onclick: addRow }, icon('plus')));
-  wrap.append(chips, h('p', { class: 'hint', style: 'margin-top:8px' }, t('pointsHint')));
+  wrap.append(chips);
 
   return {
     title: t('editQuiz'), body: wrap, wide: true,

@@ -31,7 +31,7 @@ async def main():
         check(errors, 'German quizzes: grade 5, 6, then no grade; then English', order[:3] == ['Zahlen (Klasse 5)', 'Wortarten, Satzglieder & Kommata (Deutsch 6)', 'Ohne Klasse'] and 'English' in order[3], order)
         await pg.screenshot(path=SH+'02_quizzes.png')
         async with pg.expect_download() as dl:
-            await pg.locator('#drawerBody .qz .sbtn').first.click()
+            await pg.locator('#drawerBody .qz .sbtn').first.click(); await pg.locator('.popmenu .popitem', has_text='Als Datei sichern').click()   # "…" menu (Etappe 9)
         d = await dl.value; data = json.loads(open(await d.path(), encoding='utf-8').read())
         check(errors, 'export name', d.suggested_filename.startswith('Klassenquiz - ') and d.suggested_filename.endswith('.json'), d.suggested_filename)
         check(errors, 'export content', data['app'] == 'classroom-quiz' and data['format'] == 2 and data['quiz']['topic'] == await pg.evaluate('__cq.quiz.topic'))

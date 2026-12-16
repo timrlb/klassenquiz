@@ -72,7 +72,6 @@ function fxParse(s) {
   text(s.slice(plain), plain);
   return out;
 }
-function hasFx(s) { return FX_TEST.test(s || '') && fxParse(s).some(p => p.k !== 't'); }
 // Plain text for language guessing and text sizes: formulas without their commands, structures as a short placeholder.
 function fxText(s) {
   return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : texPlain(p.tex)).join('');

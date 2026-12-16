@@ -34,7 +34,7 @@ out = ['/* Score digits: Montserrat Black, subset without tabular figures. Copyr
        '   SIL Open Font License 1.1, https://openfontlicense.org. Embedded so texts break and fit the same way on every device. */']
 uni = (list(range(0x20, 0x7f)) + list(range(0xa0, 0x180)) + list(range(0x2010, 0x2028)) + list(range(0x2030, 0x203b))
        + [0x20ac, 0x2122, 0x2190, 0x2191, 0x2192, 0x2193, 0x2212, 0x2605, 0x2713])
-# Characters offered by the "Zeichen" palette (src/app/13b-fxedit.js, FX_CHARS); those Inter lacks come from the system font.
+# Characters offered by the "Zeichen" palette of the formula editor (src/app/13b*.js); those Inter lacks come from the system font.
 uni += [ord(c) for c in ('αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'
                          'əʊʌæɑɒɔɜʃʒðŋɡɹʔːˈˌɛœøɐçʎɲɾ' 'ǎǐǒǔȳ'
                          '≈≠≤≥∞√∑∫∆∂⇒⇔↔⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋′″')]

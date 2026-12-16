@@ -13,8 +13,11 @@
 .qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
 .qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
-.qpu{flex:none;display:inline-flex;align-items:center;gap:8px;height:34px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;padding:0 14px 0 0;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px var(--kg),inset 0 0 0 1px rgba(255,255,255,.25)}
-.qpu .pu-emb{width:38px;height:38px;margin:-2px 0 -2px -2px}
+.qmods{flex:none;display:flex;align-items:center;justify-content:center;gap:10px 26px;flex-wrap:wrap;padding:10px clamp(20px,3vw,34px);background:var(--surface2);border-bottom:1px solid var(--line)}
+.qpu{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--kp2);font-size:clamp(13px,1.15vw,16px);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.qpu .pu-emb{width:22px;height:22px;background:none;box-shadow:none;color:var(--kp1)}
+.qpu .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
+.qpu .pu-emb .g-ring{stroke:currentColor}
 .qpts.joker{opacity:1;color:#fddc6b}
 .qstar{width:1em;height:1em;margin-right:.4em;vertical-align:-.14em}
 .qstar svg{fill:currentColor;stroke:none}
@@ -40,7 +43,7 @@
 @keyframes tpulse{to{opacity:.45}}
 .qcard.shake{animation:shake .5s ease-in-out}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.qflipback{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 13px;font-weight:800;font-size:13px;flex:none}
+.qflipback{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:0 13px;font-weight:800;font-size:13px;flex:none}
 .qflipback .ico{width:16px;height:16px}
 .qbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:clamp(28px,3.6vw,54px) clamp(24px,4vw,64px) 20px;display:flex;flex-direction:column;gap:clamp(16px,2.2vh,26px)}
 .qcenter{margin:auto 0;padding-bottom:4vh;display:flex;flex-direction:column;gap:clamp(18px,2.6vh,30px)}
@@ -51,8 +54,9 @@
 .qimage{display:block;max-width:100%;max-height:calc(var(--vh) * .38);object-fit:contain;align-self:flex-start;border-radius:18px;box-shadow:var(--sh1);background:#f4f6fa;cursor:zoom-in}
 .qfoot{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:6px clamp(24px,4vw,64px) clamp(24px,3vw,40px)}
 .qpu-actions{margin-right:auto;display:flex;gap:10px;min-width:0}
-.qpu-act{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 22px 0 8px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-weight:900;font-size:clamp(17px,1.6vw,21px);box-shadow:0 10px 24px -10px var(--kg);animation:pu-glow 2.6s ease-in-out infinite}
-.qpu-act .pu-emb{width:46px;height:46px}
+.qpu-act{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 20px 0 16px;border:0;border-radius:18px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-weight:900;font-size:clamp(17px,1.6vw,21px);box-shadow:0 12px 26px -12px var(--kg)}
+.qpu-act .pu-emb{width:26px;height:26px;background:none;box-shadow:none}
+.qpu-act .pu-emb svg{width:100%;height:100%;filter:none}
 .qpu-act small{font-size:.72em;font-weight:800;opacity:.9;padding-left:10px;margin-left:2px;border-left:1px solid rgba(255,255,255,.45);white-space:nowrap}
 .alabel{font-size:clamp(12px,1.1vw,15px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--g3)}
 .atext{font-weight:800;font-size:clamp(26px,3.3vw,52px);line-height:1.18;letter-spacing:-.012em;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin-top:-8px;text-wrap:pretty}
@@ -81,7 +85,7 @@
 .award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 @supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
-.achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
+.achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
 .achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .achip-pts{font-family:var(--fnum);font-weight:900;font-size:15px}

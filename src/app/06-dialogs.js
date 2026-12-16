@@ -27,14 +27,34 @@ function uiConfirm(text, o) {
   o = o || {};
   return modal({ title: o.title, text, dismiss: false, actions: [{ label: t('cancel'), value: false }, { label: o.ok || t('ok'), kind: o.danger ? 'danger' : 'primary', value: true }] });
 }
-function uiPrompt(title, value, o) {
-  o = o || {};
-  const inp = h('input', { class: 'inp', value: value || '', maxlength: o.maxlength || 120 });
-  let resolve;
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); resolve && resolve(); } });
-  const p = modal({ title, body: inp, dismiss: null, actions: [{ label: t('cancel'), value: null }, { label: t('ok'), kind: 'primary', value: '__ok' }] });
-  resolve = () => { if (modalClose) modalClose('__ok'); };
-  return p.then(v => (v === '__ok' ? inp.value : null));
+// Small menu of actions under a "…" button (Etappe 9: one button per row instead of a row of symbol buttons). Closes on a
+// tap outside, Escape (LAYERS), scrolling or when the drawer draws a new page. A second tap on the same button closes it.
+/** @type {(() => void) & { anchor?: Element } | null} */ let popClose = null;
+/** @param {HTMLElement} anchor @param {Array<{ icon: string, label: string, onClick: () => void, danger?: boolean, disabled?: boolean } | null>} items */
+function popMenu(anchor, items) {
+  if (popClose) { const same = popClose.anchor === anchor; popClose(); if (same) return; }
+  /** @type {(() => void) & { anchor?: Element }} */ const close = () => {
+    box.remove(); popClose = null; anchor.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true); window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close);
+  };
+  const box = h('div', { class: 'popmenu', role: 'menu' }, items.filter(Boolean).map(it => h('button', { class: 'popitem' + (it.danger ? ' danger' : ''), role: 'menuitem', disabled: !!it.disabled,
+    onclick: e => { e.stopPropagation(); close(); it.onClick(); } }, icon(it.icon), h('span', null, it.label))));
+  /** @param {Event} e */ const outside = e => { const x = /** @type {Node} */ (e.target); if (!box.contains(x) && !anchor.contains(x)) close(); };
+  document.body.append(box);
+  const r = anchor.getBoundingClientRect(), w = box.offsetWidth, bh = box.offsetHeight;
+  const top = r.bottom + 6 + bh > innerHeight - 8 ? Math.max(8, r.top - 6 - bh) : r.bottom + 6;
+  box.style.top = top + 'px'; box.style.left = clamp(r.right - w, 8, innerWidth - w - 8) + 'px';
+  anchor.setAttribute('aria-expanded', 'true');
+  close.anchor = anchor; popClose = close;
+  document.addEventListener('pointerdown', outside, true);
+  setTimeout(() => { if (popClose === close) { window.addEventListener('scroll', close, true); window.addEventListener('resize', close); } }, 0);
+  const first = /** @type {HTMLElement | null} */ (box.querySelector('button:not([disabled])')); if (first) first.focus({ preventScroll: true });
+}
+/** A "…" button that opens popMenu with the items (a function, so they are read when tapped). @param {string} label @param {() => any[]} items */
+function moreButton(label, items, cls) {
+  const b = h('button', { class: 'sbtn more' + (cls ? ' ' + cls : ''), 'aria-label': label, title: label, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, icon('more'));
+  b.onclick = e => { e.stopPropagation(); popMenu(b, items()); };
+  return b;
 }
 let toastTimer = null;
 function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600); }

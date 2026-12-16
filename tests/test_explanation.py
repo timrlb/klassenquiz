@@ -72,7 +72,7 @@ async def main():
         # export and import keep ex
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400); await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
         async with pg.expect_download() as dl:
-            await pg.locator('#drawerBody .qz.active .sbtn').first.click()
+            await pg.locator('#drawerBody .qz.active .sbtn').first.click(); await pg.locator('.popmenu .popitem', has_text='Als Datei sichern').click()   # "…" menu (Etappe 9)
         d = await dl.value; data = json.loads(open(await d.path(), encoding='utf-8').read())
         its = data['quiz']['categories'][0]['items']
         check(errors, 'export: ex only where there is one', its[0].get('ex', '').startswith('Blaues Licht') and its[2].get('ex') == 'Seit dem Mittelalter.' and 'ex' not in its[1], [i.get('ex') for i in its[:3]])

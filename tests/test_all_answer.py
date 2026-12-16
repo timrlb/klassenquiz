@@ -26,14 +26,14 @@ async def main():
         check(errors, 'menu row shows mode and jokers, opens a page', await row.count() == 1 and 'Ein Team · ' in await row.inner_text() and 'Optionen an' in await row.inner_text() and await row.locator('.chev').count() == 1, await row.inner_text())
         await row.click(); await wait(400)
         cards = pg.locator('#drawerBody .mitem.mode')
-        check(errors, 'two explained choices, "Ein Team ist dran" is the default', await cards.count() == 2 and await cards.nth(0).get_attribute('aria-checked') == 'true'
-              and 'Standard' in await cards.nth(0).inner_text() and 'Zettel' in await cards.nth(1).inner_text())
+        check(errors, 'two explained choices, "Ein Team ist dran" is the default (no "Standard" tag since Etappe 9)', await cards.count() == 2 and await cards.nth(0).get_attribute('aria-checked') == 'true'
+              and 'Zettel' in await cards.nth(1).inner_text())
         await cards.nth(1).click(); await wait(400)
         check(errors, 'choosing "Alle Teams antworten" turns it on', await pg.evaluate('__cq.settings.allAnswer') is True and await cards.nth(1).get_attribute('aria-checked') == 'true' and await cards.nth(0).get_attribute('aria-checked') == 'false')
         await pg.screenshot(path=SH + '01_menu.png')
         await pg.click('#drawerClose'); await wait(500)
         check(errors, 'start card names the mode', 'Alle Teams antworten' in await pg.inner_text('.startmeta'), await pg.inner_text('.startmeta'))
-        await pg.locator('.startlink', has_text='Spielmodus').click(); await wait(500)
+        await pg.locator('.startlink', has_text='Spielregeln').click(); await wait(500)
         check(errors, 'start card link opens the mode page', await pg.inner_text('#drawerTitle') == 'Spielregeln' and await pg.locator('#drawerBody .mitem.mode').count() == 2)
         await pg.click('#drawerClose'); await wait(500)
         await start_game(pg)

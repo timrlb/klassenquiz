@@ -42,10 +42,11 @@ function renderTeams(opts) {
       sb.append(h('div', { class: 'team', role: 'button', tabindex: '0', 'data-team': id, onclick: tap,
         onkeydown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); const x = game.teams.find(z => z.id === id); if (x) teamActions(x); } } },
         h('span', { class: 'team-turn' }, tg('turnLabel')),
-        h('span', { class: 'team-streak hidden' }, icon('fire'), h('b')),
         h('span', { class: 'team-place' }),
         h('span', { class: 'team-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'team-name-text' }), icon('edit', 'team-name-pen')),
-        h('span', { class: 'team-score' }, String(teamScore(tm)))));
+        h('span', { class: 'team-score' }, String(teamScore(tm))),
+        // Etappe 9 (Tim, 16.12.2026: "an jeder Ecke runde Knöpfe"): streak and power-up sit in one status line inside the card.
+        h('span', { class: 'team-status' }, h('span', { class: 'team-streak hidden' }, icon('fire'), h('b')))));
     });
   }
   sb.classList.toggle('many', game.teams.length > 4);
@@ -69,7 +70,7 @@ function renderTeams(opts) {
     } else { el.textContent = String(sc); showStreak(card, n, !!opts.delay); }
     shownScores.set(tm.id, sc);
   });
-  sb.classList.toggle('has-pu', !!sb.querySelector('.pu-badge')); // room above the cards for the badges
+  statusRoom();
   requestAnimationFrame(fitTeamNames);
   updateStartCard();
   // The crown moves only once the numbers have finished counting.
@@ -77,9 +78,9 @@ function renderTeams(opts) {
   clearTimeout(renderTeams.crownTm);
   if (opts.delay) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
 }
-// Live streak (C1, Etappe 8): a flame pill on the top left of the card from 3 right answers in a row (own turn), with the count.
+// Live streak (C1, Etappe 8): a flame with the count in the status line of the card from 3 right answers in a row (own turn).
 // It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. Not gold (that is the lead)
-// and not orange-red (the turbo): white with the team colour. animate: the number changed with this answer.
+// and not orange-red (the turbo): the team colour. animate: the number changed with this answer.
 function showStreak(card, n, animate) {
   const el = card.querySelector('.team-streak'); if (!el) return;
   const was = Number(el.dataset.n || 0), on = n >= STREAK_MIN;
@@ -93,7 +94,12 @@ function showStreak(card, n, animate) {
     if (animate) { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.add('hidden'); }, 900); }
     else el.classList.add('hidden');
   }
-  const sb = $('scorebar'); sb.classList.toggle('has-streak', !!sb.querySelector('.team-streak:not(.hidden):not(.out)'));
+  statusRoom();
+}
+// All cards get the status line as soon as one card shows something, so the cards keep one height.
+function statusRoom() {
+  const sb = $('scorebar');
+  sb.classList.toggle('has-status', !!sb.querySelector('.pu-badge, .team-streak:not(.hidden)'));
 }
 // Overtaking (C1): the card shows its new place for a moment ("Platz 2 ↑"), together with the banner.
 function showPlace(tm, place) {
@@ -243,6 +249,8 @@ const renderBoardSoon = debounce(() => renderBoard(), 180);
 
 // Start card as the start centre (B1, B7, Etappe 5): start, number of teams, mode, change quiz, and a line when the quiz still
 // has gaps. Team names are typed right on the team cards (B13). At most three lines under the button plus the check line.
+// On the very first start of the app on a device (no saved settings yet) a welcome line points to "So geht's" (B12).
+let firstStart = false;
 function startCard() {
   const count = h('div', { class: 'teamcount', role: 'radiogroup', 'aria-label': tg('teamsLabel') }, h('span', { class: 'teamcount-label' }, tg('teamsLabel')),
     [2, 3, 4, 5, 6].map(n => h('button', { class: 'tc-btn', role: 'radio', 'data-n': n, onclick: () => setTeamCount(n) }, String(n))));
@@ -254,7 +262,8 @@ function startCard() {
       h('div', { class: 'startmeta' }),
       h('div', { class: 'startlinks' },
         h('button', { class: 'startlink', onclick: openQuizSwitch }, icon('folder'), tg('switchQuiz')),
-        h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode'))),
+        h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameRules'))),
+      firstStart ? h('button', { class: 'startwelcome', onclick: () => drawer.open('help') }, icon('help'), tg('welcomeLink')) : null,
       issues.list.length ? h('div', { class: 'startcheck', role: 'note' }, icon('alert'), h('span', { class: 'startcheck-text' }, issues.list.join(' · ')),
         h('button', { class: 'startcheck-go', onclick: () => drawer.open('edit', issues.focus ? { focus: issues.focus } : {}) }, tg('checkShow'))) : null)));
 }

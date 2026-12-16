@@ -139,7 +139,7 @@ async def main():
         # export: no jokers field
         await pg.click('#menuBtn'); await pg.wait_for_timeout(400); await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
         async with pg.expect_download() as dl:
-            await pg.locator('#drawerBody .qz.active .sbtn').first.click()
+            await pg.locator('#drawerBody .qz.active .sbtn').first.click(); await pg.locator('.popmenu .popitem', has_text='Als Datei sichern').click()   # "…" menu (Etappe 9)
         d = await dl.value; data = json.loads(open(await d.path(), encoding='utf-8').read())
         check(errors, 'export format', data.get('app') == 'classroom-quiz' and data.get('format') == 2 and sorted(data['quiz'].keys()) == ['categories', 'lang', 'points', 'topic'], sorted(data['quiz'].keys()))
         check(errors, 'export file name', d.suggested_filename == 'Klassenquiz - Animals and food.json', d.suggested_filename)

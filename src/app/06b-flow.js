@@ -31,13 +31,14 @@ const Flow = {
 
 // The layers over the board, topmost first: one table for "is it open?", Escape (closes the top one) and "do not
 // interrupt" (a message waits while one of them is open), instead of asking CSS classes all over the code.
-/** @typedef {'modal' | 'lightbox' | 'joker' | 'pu' | 'results' | 'question' | 'teacher' | 'drawer'} LayerId */
+/** @typedef {'popmenu' | 'modal' | 'lightbox' | 'joker' | 'pu' | 'results' | 'question' | 'teacher' | 'drawer'} LayerId */
 /** @param {string} id */
 const elOf = id => /** @type {HTMLElement} */ ($(id));
 /** @param {string} id @param {string} cls */
 const byClass = (id, cls) => () => elOf(id).classList.contains(cls);
 /** @type {{ id: LayerId, open: () => boolean, close: () => void }[]} */
 const LAYERS = [
+  { id: 'popmenu', open: () => !!popClose, close: () => { if (popClose) popClose(); } },
   { id: 'modal', open: () => !!modalClose, close: () => modalCancel() },
   { id: 'lightbox', open: byClass('lightbox', 'active'), close: () => hide(elOf('lightbox')) },
   { id: 'joker', open: byClass('jokerReveal', 'visible'), close: () => finishJokerReveal() },

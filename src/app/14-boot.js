@@ -81,6 +81,7 @@ async function boot() {
   let all = {};
   try { all = await Store.getAll(); } catch (e) {}
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
+  firstStart = !all.meta;
   // First start: German, countdown on. Older saved times (15 … 120 s) mean on: the time now follows the question.
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
   settings.timer = meta.timer === 0 ? 0 : TIMER_DEFAULT;

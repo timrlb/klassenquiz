@@ -1,9 +1,8 @@
-/* ---------- Teams: white cards with a glow in the team colour ---------- */
+/* ---------- Teams: white cards with a frame in the team colour (Etappe 9: no tint, nothing hanging off the edges) ---------- */
 .scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.4vw,20px);padding:12px 4px 4px}
-.scorebar.has-pu,.scorebar.has-streak{padding-top:22px}
 .team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
-  background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
-@media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}}
+  box-shadow:0 0 0 2px var(--tc50),var(--sh1)}
+@media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc),var(--sh1)}}
 .team{cursor:pointer;-webkit-user-select:none;user-select:none}
 .team:focus-visible{outline:3px solid var(--tc);outline-offset:3px}
 /* B13: before the game the names are typed right on the card (pencil after the name); in the game via "Umbenennen" */
@@ -14,7 +13,7 @@
 .team.editing .team-name{width:100%}
 .team.editing .team-name-text,.team.editing .crown,.team.editing .team-name-pen{display:none}
 .team-name-inp{flex:1;width:100%;min-width:0;margin:-2px 0;padding:2px 8px;border:0;border-radius:10px;background:#fff;font:inherit;font-weight:800;color:var(--ink);text-align:center;box-shadow:inset 0 0 0 2px var(--tc);outline:none;-webkit-user-select:text;user-select:text}
-.team.active{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--tc),0 0 0 10px var(--tc30),0 0 44px 0 var(--tc50),0 16px 32px -12px var(--tc50)}
+.team.active{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 4px var(--tc),0 0 32px -2px var(--tc50),0 14px 28px -14px var(--tc)}
 .scorebar.rolling .team:not(.pick){opacity:.5}
 .team-turn{display:none;position:absolute;top:-12px;left:50%;transform:translate(-50%,6px) scale(.8);opacity:0;background:var(--tc);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px -6px var(--tc);transition:opacity .35s,transform .45s var(--spring)}
 .team.active .team-turn{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -25,7 +24,10 @@
 .team.lead .crown{display:inline-flex}
 .team-score{font-family:var(--fnum);font-weight:900;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.01em;color:var(--tcd)}
 .scorebar.many .team{padding:8px 8px 10px}
-/* Power-up badge: a pill on the top right edge of the team card (the "your turn" pill sits in the middle) */
+/* Status line (Etappe 9): streak and power-up as flat chips inside the card, under the score. Every card gets the line as soon
+   as one card shows something (has-status), so the cards keep one height. */
+.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:28px;max-width:100%;margin-top:3px}
+.scorebar.has-status .team-status{display:flex}
 .pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
 .pk-turbo{--k1:#fb923c;--k2:#dc2626;--kp1:#c2410c;--kp2:#b91c1c;--kg:rgba(234,88,12,.62);--kgl:rgba(234,88,12,.2)}
@@ -40,24 +42,23 @@
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-.pu-badge{position:absolute;top:-24px;right:-12px;z-index:3;display:inline-flex;align-items:center;height:32px;padding:0 14px 0 0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
-  box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg);animation:pu-glow 2.6s ease-in-out infinite}
-.pu-badge .pu-emb{width:42px;height:42px;margin:-5px 8px -5px -6px}
-.pu-badge::after{content:'';position:absolute;inset:-8px}
-.pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:3px}
-.pu-badge.armed{animation:pu-armed 1s ease-in-out infinite alternate}
-.scorebar.many .pu-badge{padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}
-.scorebar.many .pu-badge .pu-emb{margin:0}
+.pu-badge{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0;height:28px;padding:0 10px 0 7px;border-radius:9px;background:var(--kgl);color:var(--kp2);font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.pu-badge .pu-emb{width:20px;height:20px;background:none;box-shadow:none}
+.pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
+.pu-badge .pu-emb .g-ring{stroke:currentColor}
+.pu-label{overflow:hidden;text-overflow:ellipsis}
+.pu-badge::after{content:'';position:absolute;inset:-8px -4px}
+.pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
+.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;animation:pu-armed 1.2s ease-in-out infinite alternate}
+.scorebar.many .pu-badge{padding:0 7px}
 .scorebar.many .pu-label{display:none}
-@keyframes pu-glow{0%,100%{box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg)}50%{box-shadow:0 0 0 2.5px #fff,0 0 0 8px var(--kgl),0 8px 22px -6px var(--kg)}}
-@keyframes pu-armed{from{box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--kgl),0 8px 18px -6px var(--kg)}to{box-shadow:0 0 0 2.5px #fff,0 0 0 12px var(--kgl),0 8px 26px -4px var(--kg)}}
+@keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
-.team-streak{position:absolute;top:-17px;left:-10px;z-index:3;display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 12px 0 7px;border-radius:999px;background:#fff;color:var(--tcd);
-  box-shadow:0 0 0 2.5px var(--tc),0 6px 14px -6px var(--tc50);pointer-events:none;transform-origin:30% 100%}
-.team-streak .ico{width:21px;height:21px;color:var(--tc);transform-origin:50% 90%;animation:streak-flicker 1.6s ease-in-out infinite}
-.team-streak b{font-family:var(--fnum);font-weight:900;font-size:18px;line-height:1}
-.team-streak.hot{background:linear-gradient(140deg,var(--tc),var(--tcd));color:#fff;box-shadow:0 0 0 2.5px #fff,0 0 0 6px var(--tc30),0 8px 18px -6px var(--tc)}
+.team-streak{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 6px;border-radius:9px;background:var(--tc12);color:var(--tcd);pointer-events:none;transform-origin:30% 100%}
+.team-streak .ico{width:18px;height:18px;color:var(--tc);transform-origin:50% 90%;animation:streak-flicker 1.6s ease-in-out infinite}
+.team-streak b{font-family:var(--fnum);font-weight:900;font-size:16px;line-height:1}
+.team-streak.hot{background:linear-gradient(140deg,var(--tc),var(--tcd));color:#fff}
 .team-streak.hot .ico{color:#fff}
 .team-streak.flare{animation:streak-flare .9s var(--spring)}
 .team-streak.flare .ico{animation:streak-burst .9s ease-out,streak-flicker 1.6s ease-in-out .9s infinite}
@@ -66,14 +67,11 @@
 @keyframes streak-flare{0%{transform:scale(.3);opacity:0}45%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
 @keyframes streak-burst{0%{transform:scale(.6) translateY(4px)}40%{transform:scale(1.6,1.9) translateY(-3px);filter:drop-shadow(0 0 6px var(--tc))}100%{transform:none}}
 @keyframes streak-out{0%{transform:scale(1);opacity:1}35%{transform:scale(1.08);filter:grayscale(1)}100%{transform:scale(.4) translateY(6px);opacity:0;filter:grayscale(1)}}
-/* Overtaking (C1): the new place for a moment, at the bottom edge of the card, while the banner says who passed whom. */
-.team-place{position:absolute;bottom:-14px;left:50%;z-index:3;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 12px;border-radius:999px;background:var(--tcd);color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
-  box-shadow:0 0 0 2.5px #fff,0 6px 14px -6px var(--tc);transform:translate(-50%,8px) scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
+/* Overtaking (C1): the new place for a moment over the name ("Platz 2 ↑"), while the banner says who passed whom. */
+.team-place{position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;height:28px;border-radius:9px;background:var(--tcd);color:#fff;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  transform:scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
 .team-place .ico{width:15px;height:15px;stroke-width:3}
-.team-place.show{transform:translate(-50%,0) scale(1);opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
-.scorebar.many .team-streak{padding:0 9px 0 5px;height:28px;left:-6px}
-.scorebar.many .team-streak .ico{width:18px;height:18px}
-.scorebar.many .team-streak b{font-size:15px}
+.team-place.show{transform:none;opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
 

@@ -91,12 +91,11 @@ body.ready .app{opacity:1}
 .wordmark h1{margin:0;padding-bottom:.06em;font-weight:900;font-size:clamp(26px,3.4vw,52px);letter-spacing:.045em;line-height:1.04;text-transform:uppercase;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 .05em}
 .strap{font-weight:750;letter-spacing:.01em;color:var(--ink2);font-size:clamp(14px,1.5vw,20px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
-/* ---------- Teams: white cards with a glow in the team colour ---------- */
+/* ---------- Teams: white cards with a frame in the team colour (Etappe 9: no tint, nothing hanging off the edges) ---------- */
 .scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.4vw,20px);padding:12px 4px 4px}
-.scorebar.has-pu,.scorebar.has-streak{padding-top:22px}
 .team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
-  background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
-@media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}}
+  box-shadow:0 0 0 2px var(--tc50),var(--sh1)}
+@media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc),var(--sh1)}}
 .team{cursor:pointer;-webkit-user-select:none;user-select:none}
 .team:focus-visible{outline:3px solid var(--tc);outline-offset:3px}
 /* B13: before the game the names are typed right on the card (pencil after the name); in the game via "Umbenennen" */
@@ -107,7 +106,7 @@ body.ready .app{opacity:1}
 .team.editing .team-name{width:100%}
 .team.editing .team-name-text,.team.editing .crown,.team.editing .team-name-pen{display:none}
 .team-name-inp{flex:1;width:100%;min-width:0;margin:-2px 0;padding:2px 8px;border:0;border-radius:10px;background:#fff;font:inherit;font-weight:800;color:var(--ink);text-align:center;box-shadow:inset 0 0 0 2px var(--tc);outline:none;-webkit-user-select:text;user-select:text}
-.team.active{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--tc),0 0 0 10px var(--tc30),0 0 44px 0 var(--tc50),0 16px 32px -12px var(--tc50)}
+.team.active{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 4px var(--tc),0 0 32px -2px var(--tc50),0 14px 28px -14px var(--tc)}
 .scorebar.rolling .team:not(.pick){opacity:.5}
 .team-turn{display:none;position:absolute;top:-12px;left:50%;transform:translate(-50%,6px) scale(.8);opacity:0;background:var(--tc);color:#fff;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 14px -6px var(--tc);transition:opacity .35s,transform .45s var(--spring)}
 .team.active .team-turn{opacity:1;transform:translate(-50%,0) scale(1)}
@@ -118,7 +117,10 @@ body.ready .app{opacity:1}
 .team.lead .crown{display:inline-flex}
 .team-score{font-family:var(--fnum);font-weight:900;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.01em;color:var(--tcd)}
 .scorebar.many .team{padding:8px 8px 10px}
-/* Power-up badge: a pill on the top right edge of the team card (the "your turn" pill sits in the middle) */
+/* Status line (Etappe 9): streak and power-up as flat chips inside the card, under the score. Every card gets the line as soon
+   as one card shows something (has-status), so the cards keep one height. */
+.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:28px;max-width:100%;margin-top:3px}
+.scorebar.has-status .team-status{display:flex}
 .pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
 .pk-turbo{--k1:#fb923c;--k2:#dc2626;--kp1:#c2410c;--kp2:#b91c1c;--kg:rgba(234,88,12,.62);--kgl:rgba(234,88,12,.2)}
@@ -133,24 +135,23 @@ body.ready .app{opacity:1}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-.pu-badge{position:absolute;top:-24px;right:-12px;z-index:3;display:inline-flex;align-items:center;height:32px;padding:0 14px 0 0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-size:14px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
-  box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg);animation:pu-glow 2.6s ease-in-out infinite}
-.pu-badge .pu-emb{width:42px;height:42px;margin:-5px 8px -5px -6px}
-.pu-badge::after{content:'';position:absolute;inset:-8px}
-.pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:3px}
-.pu-badge.armed{animation:pu-armed 1s ease-in-out infinite alternate}
-.scorebar.many .pu-badge{padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}
-.scorebar.many .pu-badge .pu-emb{margin:0}
+.pu-badge{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0;height:28px;padding:0 10px 0 7px;border-radius:9px;background:var(--kgl);color:var(--kp2);font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.pu-badge .pu-emb{width:20px;height:20px;background:none;box-shadow:none}
+.pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
+.pu-badge .pu-emb .g-ring{stroke:currentColor}
+.pu-label{overflow:hidden;text-overflow:ellipsis}
+.pu-badge::after{content:'';position:absolute;inset:-8px -4px}
+.pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
+.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;animation:pu-armed 1.2s ease-in-out infinite alternate}
+.scorebar.many .pu-badge{padding:0 7px}
 .scorebar.many .pu-label{display:none}
-@keyframes pu-glow{0%,100%{box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg)}50%{box-shadow:0 0 0 2.5px #fff,0 0 0 8px var(--kgl),0 8px 22px -6px var(--kg)}}
-@keyframes pu-armed{from{box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--kgl),0 8px 18px -6px var(--kg)}to{box-shadow:0 0 0 2.5px #fff,0 0 0 12px var(--kgl),0 8px 26px -4px var(--kg)}}
+@keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
-.team-streak{position:absolute;top:-17px;left:-10px;z-index:3;display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 12px 0 7px;border-radius:999px;background:#fff;color:var(--tcd);
-  box-shadow:0 0 0 2.5px var(--tc),0 6px 14px -6px var(--tc50);pointer-events:none;transform-origin:30% 100%}
-.team-streak .ico{width:21px;height:21px;color:var(--tc);transform-origin:50% 90%;animation:streak-flicker 1.6s ease-in-out infinite}
-.team-streak b{font-family:var(--fnum);font-weight:900;font-size:18px;line-height:1}
-.team-streak.hot{background:linear-gradient(140deg,var(--tc),var(--tcd));color:#fff;box-shadow:0 0 0 2.5px #fff,0 0 0 6px var(--tc30),0 8px 18px -6px var(--tc)}
+.team-streak{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 6px;border-radius:9px;background:var(--tc12);color:var(--tcd);pointer-events:none;transform-origin:30% 100%}
+.team-streak .ico{width:18px;height:18px;color:var(--tc);transform-origin:50% 90%;animation:streak-flicker 1.6s ease-in-out infinite}
+.team-streak b{font-family:var(--fnum);font-weight:900;font-size:16px;line-height:1}
+.team-streak.hot{background:linear-gradient(140deg,var(--tc),var(--tcd));color:#fff}
 .team-streak.hot .ico{color:#fff}
 .team-streak.flare{animation:streak-flare .9s var(--spring)}
 .team-streak.flare .ico{animation:streak-burst .9s ease-out,streak-flicker 1.6s ease-in-out .9s infinite}
@@ -159,14 +160,11 @@ body.ready .app{opacity:1}
 @keyframes streak-flare{0%{transform:scale(.3);opacity:0}45%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
 @keyframes streak-burst{0%{transform:scale(.6) translateY(4px)}40%{transform:scale(1.6,1.9) translateY(-3px);filter:drop-shadow(0 0 6px var(--tc))}100%{transform:none}}
 @keyframes streak-out{0%{transform:scale(1);opacity:1}35%{transform:scale(1.08);filter:grayscale(1)}100%{transform:scale(.4) translateY(6px);opacity:0;filter:grayscale(1)}}
-/* Overtaking (C1): the new place for a moment, at the bottom edge of the card, while the banner says who passed whom. */
-.team-place{position:absolute;bottom:-14px;left:50%;z-index:3;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 12px;border-radius:999px;background:var(--tcd);color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
-  box-shadow:0 0 0 2.5px #fff,0 6px 14px -6px var(--tc);transform:translate(-50%,8px) scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
+/* Overtaking (C1): the new place for a moment over the name ("Platz 2 ↑"), while the banner says who passed whom. */
+.team-place{position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;height:28px;border-radius:9px;background:var(--tcd);color:#fff;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  transform:scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
 .team-place .ico{width:15px;height:15px;stroke-width:3}
-.team-place.show{transform:translate(-50%,0) scale(1);opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
-.scorebar.many .team-streak{padding:0 9px 0 5px;height:28px;left:-6px}
-.scorebar.many .team-streak .ico{width:18px;height:18px}
-.scorebar.many .team-streak b{font-size:15px}
+.team-place.show{transform:none;opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
 
@@ -195,14 +193,14 @@ body.ready .app{opacity:1}
 .tile.empty{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 2px rgba(20,33,61,.07)}
 .tile.empty .tile-num{opacity:.4}
 .tile.seen{box-shadow:var(--sh1),inset 0 0 0 3px rgba(124,58,237,.4)}
-.tile-seen{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--k1),var(--k2));color:#fff;box-shadow:0 4px 10px -4px var(--kg)}
-.tile-seen .ico{width:62%;height:62%}
+.tile-seen{position:absolute;top:8px;right:9px;display:grid;place-items:center;width:clamp(20px,2.2vw,30px);height:clamp(20px,2.2vw,30px);color:var(--kp1)}
+.tile-seen .ico{width:100%;height:100%;stroke-width:2.4}
 /* Joker found with the joker radar (Tim, 16.12.2026): the field shows its joker in gold (a reward) until it is answered:
-   light gold, gold frame, the doubled value in dark gold, a gold star coin in the corner like the eye of a swapped question. */
+   light gold, gold frame, the doubled value in dark gold, a gold star in the corner like the eye of a swapped question (Etappe 9: plain symbols, no coins). */
 .tile.found{background:linear-gradient(160deg,#fffbeb,var(--goldl));box-shadow:var(--sh1),inset 0 0 0 4px var(--gold)}
 .tile.found .tile-num{background:none;color:var(--goldt);-webkit-text-fill-color:var(--goldt)}
-.tile-joker{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--gold),var(--goldd));color:#fff;box-shadow:0 4px 10px -4px rgba(183,121,4,.7)}
-.tile-joker .ico{width:64%;height:64%}
+.tile-joker{position:absolute;top:8px;right:9px;display:grid;place-items:center;width:clamp(20px,2.2vw,30px);height:clamp(20px,2.2vw,30px);color:var(--goldd)}
+.tile-joker .ico{width:100%;height:100%}
 .tile-joker svg{fill:currentColor;stroke:none;transform:translateY(5%)}   /* the star's box sits high in the 24 grid (2.8–19.7) */
 .tile.found-in{animation:found-in 1.2s var(--spring)}
 @keyframes found-in{0%{transform:scale(1);box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 0 rgba(245,179,1,.7)}35%{transform:scale(1.12)}100%{transform:none;box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 26px rgba(245,179,1,0)}}
@@ -227,8 +225,11 @@ body.ready .app{opacity:1}
 .qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
 .qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
-.qpu{flex:none;display:inline-flex;align-items:center;gap:8px;height:34px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;padding:0 14px 0 0;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 16px -6px var(--kg),inset 0 0 0 1px rgba(255,255,255,.25)}
-.qpu .pu-emb{width:38px;height:38px;margin:-2px 0 -2px -2px}
+.qmods{flex:none;display:flex;align-items:center;justify-content:center;gap:10px 26px;flex-wrap:wrap;padding:10px clamp(20px,3vw,34px);background:var(--surface2);border-bottom:1px solid var(--line)}
+.qpu{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--kp2);font-size:clamp(13px,1.15vw,16px);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.qpu .pu-emb{width:22px;height:22px;background:none;box-shadow:none;color:var(--kp1)}
+.qpu .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
+.qpu .pu-emb .g-ring{stroke:currentColor}
 .qpts.joker{opacity:1;color:#fddc6b}
 .qstar{width:1em;height:1em;margin-right:.4em;vertical-align:-.14em}
 .qstar svg{fill:currentColor;stroke:none}
@@ -254,7 +255,7 @@ body.ready .app{opacity:1}
 @keyframes tpulse{to{opacity:.45}}
 .qcard.shake{animation:shake .5s ease-in-out}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.qflipback{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:0 13px;font-weight:800;font-size:13px;flex:none}
+.qflipback{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:0 13px;font-weight:800;font-size:13px;flex:none}
 .qflipback .ico{width:16px;height:16px}
 .qbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:clamp(28px,3.6vw,54px) clamp(24px,4vw,64px) 20px;display:flex;flex-direction:column;gap:clamp(16px,2.2vh,26px)}
 .qcenter{margin:auto 0;padding-bottom:4vh;display:flex;flex-direction:column;gap:clamp(18px,2.6vh,30px)}
@@ -265,8 +266,9 @@ body.ready .app{opacity:1}
 .qimage{display:block;max-width:100%;max-height:calc(var(--vh) * .38);object-fit:contain;align-self:flex-start;border-radius:18px;box-shadow:var(--sh1);background:#f4f6fa;cursor:zoom-in}
 .qfoot{flex:none;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:6px clamp(24px,4vw,64px) clamp(24px,3vw,40px)}
 .qpu-actions{margin-right:auto;display:flex;gap:10px;min-width:0}
-.qpu-act{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 22px 0 8px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-weight:900;font-size:clamp(17px,1.6vw,21px);box-shadow:0 10px 24px -10px var(--kg);animation:pu-glow 2.6s ease-in-out infinite}
-.qpu-act .pu-emb{width:46px;height:46px}
+.qpu-act{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 20px 0 16px;border:0;border-radius:18px;background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;font-weight:900;font-size:clamp(17px,1.6vw,21px);box-shadow:0 12px 26px -12px var(--kg)}
+.qpu-act .pu-emb{width:26px;height:26px;background:none;box-shadow:none}
+.qpu-act .pu-emb svg{width:100%;height:100%;filter:none}
 .qpu-act small{font-size:.72em;font-weight:800;opacity:.9;padding-left:10px;margin-left:2px;border-left:1px solid rgba(255,255,255,.45);white-space:nowrap}
 .alabel{font-size:clamp(12px,1.1vw,15px);font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--g3)}
 .atext{font-weight:800;font-size:clamp(26px,3.3vw,52px);line-height:1.18;letter-spacing:-.012em;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin-top:-8px;text-wrap:pretty}
@@ -295,7 +297,7 @@ body.ready .app{opacity:1}
 .award-name{font-size:clamp(15px,1.4vw,20px);opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
 @supports(text-box:trim-both cap alphabetic){.award-pts,.award-name{text-box:trim-both cap alphabetic;line-height:1.2;padding-block:.06em}.award-name{overflow:visible}}
 .award-rest{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
-.achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
+.achip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:0 18px;min-height:46px;background:#fff;color:var(--tcd,var(--ink2));font-weight:800;font-size:15.5px;box-shadow:0 0 0 2px var(--tc30,rgba(20,33,61,.1));transition:transform .2s var(--spring),box-shadow .2s}
 @media(hover:hover){.achip:hover{transform:translateY(-1px);box-shadow:0 0 0 2px var(--tc,rgba(20,33,61,.25))}}
 .achip .dot{width:10px;height:10px;border-radius:50%;background:var(--tc)}
 .achip-pts{font-family:var(--fnum);font-weight:900;font-size:15px}
@@ -649,16 +651,9 @@ body.ready .app{opacity:1}
 .fx-code .hljs-params,.fx-code .hljs-subst{color:inherit}
 /* Editor preview */
 .fx-prev{margin:-4px 0 14px;padding:10px 14px 12px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700;line-height:1.35;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
-.fx-prev-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.fx-prev-part+.fx-prev-part{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.fx-prev-opt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400;color:var(--ink2)}
-.fx-prev-opt.ok{font-weight:800;color:var(--ink)}
-.fx-prev-key{flex:none;min-width:2.4em;color:var(--muted)}
-.fx-prev-opt.ok .fx-prev-key{color:var(--okd)}
 .fx-prev .fx-err{color:#c02a2f;text-decoration:underline wavy;text-underline-offset:3px}
 .fx-prev-errs{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;font-weight:400;line-height:1.4;color:#b4232a;white-space:normal}
 .fx-prev-fix{color:var(--muted);margin-top:2px}
-.fx-prev-tip{margin-top:8px;font-size:12.5px;font-weight:400;color:var(--muted);white-space:normal}
 /* Editor: tool bar on the text field (13b-fxedit.js) and tappable parts of the preview */
 .fx-bar{display:flex;align-items:center;gap:2px;padding:4px 8px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .fx-bar::-webkit-scrollbar{display:none}
@@ -701,7 +696,6 @@ body.ready .app{opacity:1}
 .fx-pen .ico{width:13px;height:13px}
 .fx-err .fx-pen{background:#c02a2f}
 @media(hover:hover){.fx-tap:hover{box-shadow:0 0 0 2px var(--g3);background:rgba(57,77,231,.05)}.fx-tool:hover{background:var(--tint);color:var(--g2)}}
-.fxe-empty{font-size:15px;font-weight:700;color:var(--muted)}
 .fxe-note{min-height:18px;margin:0 0 10px;font-size:13.5px;font-weight:700;color:#b4232a;text-align:center}
 .fxe-note.shake{animation:shake .4s}
 .fxe-keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -716,7 +710,6 @@ body.ready .app{opacity:1}
 .fxe-piano{display:flex;gap:3px;margin:0 0 12px;padding:6px;border-radius:14px;background:#eef0f7;overflow-x:auto}
 .fxe-pkey{flex:1 0 38px;min-height:88px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;border:0;border-radius:0 0 9px 9px;background:#fff;box-shadow:0 0 0 1px rgba(20,33,61,.14),0 2px 0 rgba(20,33,61,.12);font-size:15px;font-weight:800;color:var(--ink2);transition:transform .12s var(--spring)}
 .fxe-pkey:active{transform:translateY(2px);background:var(--tint)}
-.fxe-grow{flex:1;min-width:0}
 .fxe-chem,.fxe-src,.fxe-code{font-family:var(--fmono);font-variant-ligatures:none}
 /* every window has the same input box: one line high (64px), same frame as the formula field (Tim: "nicht jedes ein anders großes Eingabefeld") */
 .inp.fxe-input{display:block;min-height:64px;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 2px rgba(40,53,164,.28)}
@@ -725,8 +718,6 @@ body.ready .app{opacity:1}
 .inp.fxe-chem{font-size:24px}
 textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;white-space:pre;overflow-x:auto;tab-size:4}
 .fxe-seg{margin:0 0 14px}
-.fxe-tabs{overflow-x:auto;margin:0 -4px 6px;padding:0 4px}
-.fxe-tabs .seg{width:max-content;min-width:100%}
 .fxe-details{margin-top:6px}
 .fxe-details summary{cursor:pointer;font-size:13.5px;font-weight:800;color:var(--g2);padding:8px 0}
 .fxe-hint{display:block;margin:8px 2px 4px}
@@ -734,8 +725,6 @@ textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;w
 .fxe-mf math-field{display:block;width:100%;min-height:64px;padding:7px 16px;border-radius:16px;font-size:30px;background:#fff;box-shadow:inset 0 0 0 2px rgba(40,53,164,.28);--caret-color:var(--g3);--selection-background-color:#dfe6ff;--primary-color:var(--g2);--contains-highlight-background-color:#f1f4ff}
 .fxe-mf math-field:focus-within{box-shadow:inset 0 0 0 2px var(--g3)}
 .fxe-mf math-field::part(menu-toggle){display:none}
-.modal.kb-up{align-items:flex-start}
-.modal.kb-up .modal-box{max-height:100%}
 /* Structural formulas: list and drawing area (13c-moledit.js) */
 .mol-list{max-height:min(46vh,380px);overflow:auto;margin-top:10px;padding-right:4px}
 .mol-grp+.mol-grp{margin-top:12px}
@@ -804,7 +793,6 @@ textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;w
 
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
 .field>span{font-size:13px;font-weight:800;color:var(--ink2)}
-.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:800;color:var(--ink2)}
 .field-hint{font-size:12.5px;color:var(--muted);line-height:1.4}
 .inp{width:100%;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:17px;font-weight:650;padding:11px 13px;min-height:46px;box-shadow:inset 0 0 0 1px rgba(20,33,61,.12);-webkit-appearance:none;appearance:none}
 textarea.inp{resize:vertical;min-height:70px;line-height:1.42;font-weight:650;display:block}
@@ -813,7 +801,6 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .inp::placeholder{color:var(--muted);font-weight:650}
 .hint{font-size:13.5px;color:var(--ink2);line-height:1.5;margin:0 0 16px}
 .hint b{color:var(--ink)}
-.hint.tight{margin:-2px 4px 10px;font-size:12.5px;color:var(--muted)}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh1)}
 .rowedit{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
 .rowedit:first-child{border-top:0}
@@ -859,9 +846,9 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-gold svg{width:100%;height:100%;fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px rgba(146,64,14,.4))}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
-.pu-x{display:inline-block;padding:1px 7px;border-radius:99px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);font-weight:900;font-size:12px}
-.pu-x.fin{background:linear-gradient(120deg,var(--g3),var(--g2));color:#fff}
-.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px}
+.pu-plain{background:var(--brand);color:#fff}
+.pu-plain .ico{width:100%;height:100%}
+.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
 .mitem.pu>.pu-emb.pu-ico svg{width:70%;height:70%}
 .pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .pu-grad .ico{width:100%;height:100%}
@@ -869,24 +856,22 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-kinds{display:grid;gap:14px;padding:6px 16px 18px 70px;transition:opacity .3s}
 .pu-kinds.off{opacity:.5}
 .pu-kind{display:flex;align-items:flex-start;gap:14px;font-size:16px;font-weight:800;color:var(--ink)}
-.pu-kind .pu-emb{width:38px;height:38px;margin-top:1px}
+.pu-kind .pu-emb{width:36px;height:36px;margin-top:1px;border-radius:11px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
 .pu-kind .pu-desc{font-size:14.5px}
 .mitem.mode{align-items:flex-start;padding:14px 16px}
 .mitem.mode>.ico:first-child{margin-top:2px}
 .mitem.mode.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--g3)}
 .mitem.mode.compact{align-items:center;min-height:54px;padding:10px 16px 10px 20px}
 .mitem.mode.compact .radio{margin-top:0}
-.mode-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#eef0f6;color:var(--muted);font-size:11.5px;font-weight:800;vertical-align:2px}
 .radio{flex:none;width:24px;height:24px;margin-top:6px;border-radius:50%;box-shadow:inset 0 0 0 2px #b5bdcc;display:grid;place-items:center}
 .mitem.mode.on .radio{box-shadow:inset 0 0 0 7px var(--g3);background:#fff}
 
 /* Editor: categories with their questions */
 .qcat{margin:0 0 18px}
 .qcat-count{font-size:12.5px;color:var(--muted);font-weight:800;flex:none}
-.qcat-count.done{color:var(--okd)}
 .qbox{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh1)}
 .qcat-head2{display:flex;align-items:center;gap:6px;padding:8px;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
-.qcat-head2 .qcat-count,.qcat-head2 .qcat-count.done{color:#fff;margin:0 4px}
+.qcat-head2 .qcat-count{color:#fff;margin:0 4px}
 .qcat-head2 .sbtn{background:rgba(255,255,255,.18);color:#fff}
 @media(hover:hover){.qcat-head2 .sbtn:hover:not(:disabled){background:rgba(255,255,255,.3);color:#fff}}
 .catwrap{position:relative;flex:1;min-width:0;display:flex}
@@ -953,6 +938,27 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .ai-type .ico{width:20px;height:20px;padding:3px;border-radius:6px;box-shadow:inset 0 0 0 2px #a9afc8;color:transparent;flex:none}
 .ai-type.active .ico{background:var(--g2);box-shadow:none;color:#fff}
 @media(max-width:640px){.seg.ai-types .segbtn{font-size:13.5px;gap:5px;padding:8px 4px}}
+/* "…" menu (Etappe 9): the actions of a row in one small menu */
+.popmenu{position:fixed;z-index:var(--z-toast);min-width:220px;padding:6px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pm-in .16s ease-out}
+@keyframes pm-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.popitem{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border:0;border-radius:11px;background:none;color:var(--ink);font-size:15.5px;font-weight:750;text-align:left}
+.popitem .ico{width:19px;height:19px;color:var(--g2)}
+.popitem.danger,.popitem.danger .ico{color:#b4232a}
+.popitem:disabled{opacity:.4}
+@media(hover:hover){.popitem:hover:not(:disabled){background:var(--surface)}}
+.popitem:focus-visible{outline:2px solid var(--g3);outline-offset:-2px}
+/* "So geht's" (B12): steps with a symbol, then the keyboard shortcuts */
+.help-step{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.help-step:first-child{border-top:0}
+.help-step>.ico{flex:none;width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
+.help-title{font-size:16.5px;font-weight:800;color:var(--ink);margin:5px 0 3px}
+.help-step p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.help-keys{display:grid;grid-template-columns:auto 1fr;padding:6px 0}
+.help-key{display:contents}
+.help-key kbd,.help-key span{padding:8px 16px;border-top:1px solid var(--line)}
+.help-key:first-child kbd,.help-key:first-child span{border-top:0}
+.help-key kbd{font:800 14px/1.3 var(--f);color:var(--g2);white-space:nowrap}
+.help-key span{font-size:14.5px;color:var(--ink2);padding-left:4px}
 /* Modal & toast */
 .modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
 .modal.open{display:flex;animation:fade-in .2s ease-out both}
@@ -984,7 +990,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{top:-18px;right:-8px;padding:0;background:none;height:auto;box-shadow:none;border-radius:50%}.pu-badge .pu-label{display:none}.scorebar .pu-badge .pu-emb{width:30px;height:30px;margin:0}.scorebar.has-pu{padding-top:16px}}
+@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{padding:0 6px}.pu-label{display:none}.team-status{min-height:24px;margin-top:2px}.team-streak,.pu-badge{height:24px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 /* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
@@ -1075,9 +1081,9 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .board.prestart .tile-num{background:none;color:#9aa0b8;opacity:.45}
 .startpanel{position:absolute;left:0;right:0;bottom:0;top:clamp(54px,12%,100px);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
 .startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
-.startbtn{position:relative;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;padding:10px 40px 10px 30px;min-height:clamp(70px,8vh,84px);
+.startbtn{position:relative;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:22px;padding:10px 40px 10px 30px;min-height:clamp(70px,8vh,84px);
   background:var(--brand);color:#fff;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 36px -14px rgba(40,53,164,.8);transition:transform .25s var(--spring)}
-.startbtn::before{content:"";position:absolute;inset:-7px;border-radius:999px;border:3px solid rgba(70,89,242,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}
+.startbtn::before{content:"";position:absolute;inset:-7px;border-radius:28px;border:3px solid rgba(70,89,242,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}
 .startplay{width:clamp(38px,3.9vw,46px);height:clamp(38px,3.9vw,46px);display:grid;place-items:center;color:#fff;flex:none;filter:drop-shadow(0 2px 4px rgba(12,19,75,.35))}
 .startplay .ico{width:100%;height:100%}
 .startplay .ico svg{stroke:none}
@@ -1115,6 +1121,9 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .fxe-sel{appearance:none;-webkit-appearance:none;padding-right:36px;background:#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232835a4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
 @media(max-width:640px){.fxe-pkey{flex-basis:30px;min-height:76px;font-size:13px}}
 
+.startwelcome{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:9px 16px;border:0;border-radius:12px;background:var(--tint);color:var(--g2);font-weight:850;font-size:clamp(14px,1.25vw,16px)}
+.startwelcome .ico{width:19px;height:19px}
+@media(hover:hover){.startwelcome:hover{background:#dfe6ff}}
 /* question editor, layout C (Tim, 14.12.2026): type as a small choice, one card with one bar and the fields as sections */
 .qe-type{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 4px 0 14px;border-radius:999px;background:#eceff6;font-size:13.5px;font-weight:800;color:var(--ink2)}
 .qe-type-sel{appearance:none;-webkit-appearance:none;border:0;min-height:38px;padding:0 32px 0 4px;background:transparent url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232835a4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/15px;font:inherit;font-weight:800;color:var(--g2);cursor:pointer;outline:0}
@@ -1194,12 +1203,11 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
         <header class="qhead">
           <span class="qcatlabel" id="questionCategory"></span>
           <span class="qpts" id="questionValue"></span>
-          <span class="qpu pk-turbo hidden" id="puNotice"></span>
-          <span class="qpu pk-finale hidden" id="finNotice"></span>
           <span class="qturn hidden" id="turnNotice"></span>
           <span class="qclock hidden" id="qclock" role="timer"></span>
           <div class="qtimer hidden" id="qtimer"><i id="qtimerBar"></i></div>
         </header>
+        <div class="qmods hidden" id="qmods"><span class="qpu pk-finale hidden" id="finNotice"></span><span class="qpu pk-turbo hidden" id="puNotice"></span></div>
         <div class="qbody" id="qbodyFront">
           <div class="qcenter">
             <h2 class="qtext" id="questionText"></h2>
@@ -1352,6 +1360,7 @@ de: {
   cancel: "Abbrechen",
   cardDone: "Weiter",
   catTooLong: "Zu lang: Auf diesem Bildschirm wird der Name stark verkleinert. Bitte kürzen.",
+  categoryActions: "Kategorie-Aktionen",
   categoryN: "Kategorie {n}",
   categoryName: "Name der Kategorie",
   catsAndQuestions: "Kategorien & Fragen",
@@ -1408,7 +1417,7 @@ de: {
   fewer: "Weniger",
   finalScore: "Endstand",
   finale: "Endspurt",
-  finaleDesc: "Die letzten {n} Fragen (ein Drittel) zählen für alle doppelt.",
+  finaleDesc: "Die letzten {n} Fragen zählen doppelt.",
   finaleKicker: "Noch {n} Fragen",
   finaleNone: "Endspurt ab 6 Fragen auf dem Brett.",
   finaleShort: "Endspurt ×2",
@@ -1480,15 +1489,31 @@ de: {
   fxUndo: "Rückgängig",
   gameBoard: "Spielbrett",
   gameLanguage: "Spielsprache",
-  gameLanguageHint: "Sprache von Spielbrett, Fragekarte und Siegerehrung. Das Menü bleibt auf Deutsch.",
-  gameMode: "Spielmodus",
+  gameRules: "Spielregeln",
   giveTo: "für {name}",
   giveUp: "Keine Antwort",
+  help: "So geht’s",
+  helpBeamer: "Bei gespiegeltem Bildschirm sieht die Klasse alles. Fragen deshalb vor dem Unterricht bearbeiten. Die Lösungen hast du über „Lehrerschlüssel“ → „Aufs Handy schicken“ in der Hand.",
+  helpBeamerT: "Am Beamer",
+  helpData: "Alles bleibt nur auf diesem Gerät gespeichert, jedes Quiz mit eigenem Spielstand. Unter „Meine Quizze“ → „…“ sicherst du ein Quiz als Datei, als Backup oder für Kolleginnen und Kollegen.",
+  helpDataT: "Deine Quizze",
+  helpEnd: "Sobald ein Team nicht mehr einzuholen ist, meldet das die App. Der Pokal oben rechts zeigt jederzeit den Stand und beendet das Spiel mit Siegerehrung.",
+  helpEndT: "Spielende",
+  helpFix: "Oben erscheint 5 Sekunden lang „Rückgängig“. Später: das gespielte Feld antippen und die Punkte neu vergeben, oder eine Teamkarte antippen und den Punktestand ändern.",
+  helpFixT: "Vertippt?",
+  helpKeysTitle: "Mit Tastatur",
+  helpMoreTitle: "Gut zu wissen",
+  helpRules: "Joker verdoppeln versteckte Felder, im Endspurt zählt das letzte Drittel doppelt, und Teams mit großem Rückstand bekommen Power-Ups. Alles lässt sich unter „Spielregeln“ ein- und ausschalten.",
+  helpRulesT: "Joker, Endspurt und Power-Ups",
+  helpStart: "Auf der Startkarte die Zahl der Teams wählen und „Spiel starten“ tippen. Wer beginnt, wird ausgelost. Teamnamen vorher direkt auf den Teamkarten antippen und ändern.",
+  helpStartT: "Spiel starten",
+  helpTurn: "Das Team, das dran ist, wählt ein Feld. Bei Multiple Choice und Wahr/Falsch tippst du die Option an, die das Team nennt. Sonst „Antwort zeigen“ und das Team antippen, das richtig lag. Falsch geantwortet? „Weitergeben“ lost ein anderes Team aus.",
+  helpTurnT: "Eine Frage spielen",
   imageError: "Das Bild konnte nicht geladen werden. Bitte ein anderes Foto oder eine JPG/PNG-Datei wählen.",
   imageOnly: "(nur Bild)",
   importInvalid: "Diese Datei ist kein gültiges Quiz. Erwartet wird eine .json-Datei aus „Quiz als Datei sichern“ oder eine Tabelle (.csv/.txt).",
   imported: "„{title}“ wurde importiert",
-  jokerDesc: "Punkte für diese Frage · {n} Stück zufällig verteilt",
+  jokerDesc: "{n} versteckte Felder zählen doppelt.",
   jokerKeyInfo: "{n} versteckte Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
   jokerKeyInfo_1: "1 versteckter Joker (×{factor}), bei jedem neuen Spiel neu verteilt.",
   jokerRevealTitle: "Joker!",
@@ -1501,20 +1526,27 @@ de: {
   jokersNoneLeft: "Joker an. In diesem Spiel sind zu wenige Fragen offen, ab dem nächsten Spiel sind sie dabei.",
   jokersRemoved: "Joker entfernt",
   keepPlaying: "Weiterspielen",
+  keyEsc: "Fenster schließen",
+  keyNoAns: "Keine Antwort",
+  keyNone: "Keine Punkte",
+  keyOpt: "Option antippen",
+  keyPass: "Weitergeben",
   keyReveal: "Lösung anzeigen",
   keyRevealAll: "Alle Lösungen zeigen",
   keySaved: "Lösung gespeichert: {name}",
+  keySpace: "Karte umdrehen, nach der Antwort schließen",
+  keySpaceName: "Leertaste / Enter",
+  keyTeam: "Team 1–6 bekommt die Punkte",
+  keyUndo: "Rückgängig",
   langSelf: "Deutsch",
   leader: "{name} führt!",
   makeActive: "Ist jetzt dran",
   markCorrect: "Als richtig markieren",
   menu: "Menü",
-  mirrorHint: "Tipp: Bei gespiegeltem Bildschirm sieht die Klasse die Antworten mit. Am besten vor dem Unterricht bearbeiten.",
-  modeAllDesc: "Das Team, das dran ist, wählt die Frage. Alle Teams schreiben ihre Antwort auf, zum Beispiel auf einen Zettel. Jedes Team mit richtiger Antwort bekommt die Punkte.",
+  modeAllDesc: "Ein Team wählt die Frage, alle Teams schreiben ihre Antwort auf einen Zettel. Jede richtige Antwort bekommt die Punkte.",
   modeAllShort: "Alle Teams",
-  modeDefault: "Standard",
   modeOne: "Ein Team ist dran",
-  modeOneDesc: "Die Teams sind reihum dran. Das Team wählt eine Frage und antwortet. Ist die Antwort richtig, bekommt es die Punkte.",
+  modeOneDesc: "Reihum: Das Team, das dran ist, wählt eine Frage und antwortet.",
   modeOneShort: "Ein Team",
   modeQ: "Wer antwortet?",
   molAllFor: "Alle Stoffe (gesucht: {f})",
@@ -1563,7 +1595,6 @@ de: {
   pointValue: "Punktwert",
   pointsCorrected: "Punkte korrigiert",
   pointsFor: "Punkte für {name}",
-  pointsHint: "Jede Kategorie bekommt zu jedem Punktwert eine Frage.",
   pointsInvalid: "Bitte eine ganze Zahl von 1 bis 99999 eingeben.",
   pointsN: "{n} Punkte",
   pointsN_1: "1 Punkt",
@@ -1586,7 +1617,7 @@ de: {
   puExtraShort: "Extrazug",
   puGotKicker: "{name} holt auf!",
   puLater: "Später",
-  puMenuDesc: "Wer am Ende einer Runde deutlich zurückliegt, bekommt eins, bei großem Rückstand ein stärkeres. Frühestens alle 2 Runden (ab 4 Teams jede Runde), nur ab 2 Teams.",
+  puMenuDesc: "Wer am Rundenende deutlich zurückliegt, bekommt eins, bei großem Rückstand ein stärkeres.",
   puOffToast: "Aufhol-Power-Ups aus",
   puOnToast: "Aufhol-Power-Ups an",
   puRadar: "Joker-Radar",
@@ -1599,7 +1630,6 @@ de: {
   puSecondDescAll: "Ihr dürft zwei Antworten aufschreiben, eine richtige reicht. Der Countdown startet neu.",
   puSecondShort: "2. Chance",
   puSeen: "schon gesehen",
-  puStrongTag: "großer Rückstand",
   puSwap: "Frage tauschen",
   puSwapDesc: "Neue Frage, gleicher Punktwert.",
   puSwapJoker: "Der Joker bleibt auf dieser Frage, die neue zählt {n}.",
@@ -1627,12 +1657,13 @@ de: {
   questionPh: "Frage eingeben",
   questionsN: "{n} Fragen",
   questionsN_1: "1 Frage",
+  quizActions: "Quiz-Aktionen",
   quizDeleted: "Quiz gelöscht",
   quizMeta: "{cats} × {rows} · {filled}/{total} Fragen",
   quizOpened: "„{title}“ geöffnet",
   quizRunning: "Spiel läuft: {n} von {total} gespielt",
   quizSwitchHint: "Zuletzt gespielte zuerst.",
-  quizzesHint: "Jedes Quiz behält seinen eigenen Spielstand. Über das Pfeil-Symbol sicherst du ein Quiz als Datei: als Backup oder zum Teilen mit Kolleginnen und Kollegen.",
+  quizzesHint: "Jedes Quiz behält seinen eigenen Spielstand. Über „…“ sicherst du ein Quiz als Datei, als Backup oder zum Teilen.",
   raceSkip: "Tippen zum Überspringen",
   raceTitle: "Punkte-Rennen",
   removeImage: "Entfernen",
@@ -1641,7 +1672,7 @@ de: {
   replaceImage: "Ändern",
   results: "Ergebnis",
   reveal: "Antwort zeigen",
-  rewardsTitle: "Joker, Endspurt & Power-Ups",
+  rewardsTitle: "Im Spiel",
   save: "Speichern",
   scoreHelp: "Trage den gewünschten Gesamtstand je Team ein. Für Teilpunkte bei einer einzelnen Frage nutze dort „Andere Verteilung“.",
   scoresSaved: "Punktestand gespeichert",
@@ -1716,7 +1747,6 @@ de: {
   tfShort: "W/F",
   tieAll: "Unentschieden!",
   tieTop: "Gleichstand: {names}",
-  topicHint: "Erscheint unter dem Titel und benennt das Quiz in „Meine Quizze“.",
   topicLabel: "Thema (optional)",
   topicPh: "z. B. On the Move, Bruchrechnung, Weihnachten",
   trueWord: "Wahr",
@@ -1729,6 +1759,7 @@ de: {
   typeTF: "Wahr/Falsch",
   undo: "Rückgängig",
   untitledTopic: "Quiz ohne Thema",
+  welcomeLink: "Neu hier? So geht’s",
   whichCorrect: "Richtige Antwort(en)",
   whoStarts: "Wer beginnt?",
   wholeNumbers: "Bitte für jedes Team eine ganze Zahl eingeben.",
@@ -1766,7 +1797,7 @@ en: {
   finaleSub: "Every question now counts double!",
   finaleTitle: "Final sprint!",
   gameBoard: "Game board",
-  gameMode: "Game mode",
+  gameRules: "Game rules",
   giveTo: "to {name}",
   giveUp: "No answer",
   jokerRevealTitle: "Joker!",
@@ -1895,6 +1926,7 @@ en: {
   turnLabel: "Your turn",
   turnOf: "{name}'s turn",
   undo: "Undo",
+  welcomeLink: "New here? How it works",
   whoStarts: "Who goes first?",
   wholeNumbers: "Please enter a whole number for every team.",
   winner: "{name} wins!"
@@ -1931,7 +1963,7 @@ fr: {
   finaleSub: "Chaque question compte maintenant double !",
   finaleTitle: "Sprint final !",
   gameBoard: "Plateau de jeu",
-  gameMode: "Mode de jeu",
+  gameRules: "Règles du jeu",
   giveTo: "pour {name}",
   giveUp: "Pas de réponse",
   jokerRevealTitle: "Joker !",
@@ -2060,6 +2092,7 @@ fr: {
   turnLabel: "À vous",
   turnOf: "Au tour de {name}",
   undo: "Annuler",
+  welcomeLink: "Nouveau ? Mode d’emploi",
   whoStarts: "Qui commence ?",
   wholeNumbers: "Saisissez un nombre entier pour chaque équipe.",
   winner: "{name} gagne !"
@@ -2096,7 +2129,7 @@ es: {
   finaleSub: "¡Ahora cada pregunta vale el doble!",
   finaleTitle: "¡Sprint final!",
   gameBoard: "Tablero",
-  gameMode: "Modo de juego",
+  gameRules: "Reglas del juego",
   giveTo: "para {name}",
   giveUp: "Sin respuesta",
   jokerRevealTitle: "¡Comodín!",
@@ -2225,6 +2258,7 @@ es: {
   turnLabel: "Le toca",
   turnOf: "Le toca a {name}",
   undo: "Deshacer",
+  welcomeLink: "¿Eres nuevo? Así funciona",
   whoStarts: "¿Quién empieza?",
   wholeNumbers: "Introduce un número entero para cada equipo.",
   winner: "¡{name} gana!"
@@ -6400,6 +6434,7 @@ const ICONS = {
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>',
   next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   crown: '<path d="M4 8l4.2 3.6L12 5l3.8 6.6L20 8l-1.6 10H5.6z"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.1-2.5 3.7"/><path d="M12 17.3v.2"/>',
   more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.8M9.5 3h5"/>',
   shrink: '<path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/>',
@@ -6516,7 +6551,6 @@ function fxParse(s) {
   text(s.slice(plain), plain);
   return out;
 }
-function hasFx(s) { return FX_TEST.test(s || '') && fxParse(s).some(p => p.k !== 't'); }
 // Plain text for language guessing and text sizes: formulas without their commands, structures as a short placeholder.
 function fxText(s) {
   return fxParse(s).map(p => p.k === 't' ? p.s : p.k === 'code' ? (p.block && p.lang === 'abc' ? '♪' : p.code) : p.k === 'mol' ? '⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬⌬' : texPlain(p.tex)).join('');
@@ -7931,9 +7965,7 @@ function leaders() { return leadersIn(game); }
 function playedCount() { return playedIn(ruleState()); }
 function isComplete() { return completeIn(ruleState()); }
 function turnsActive() { return turnsOn(game); }
-function advanceTurn() { passTurn(game); }
 function roundsDone(o) { return roundsIn(ruleState(), o); }
-function remainingPoints() { return remainingAt(ruleState()); }
 function decidedWinner() { return decidedIn(ruleState()); }
 function puOf(tm) { return puHeld(ruleState(), tm); }
 function puDescKey(kind) { return puDescFor(settings, kind); }
@@ -8539,14 +8571,34 @@ function uiConfirm(text, o) {
   o = o || {};
   return modal({ title: o.title, text, dismiss: false, actions: [{ label: t('cancel'), value: false }, { label: o.ok || t('ok'), kind: o.danger ? 'danger' : 'primary', value: true }] });
 }
-function uiPrompt(title, value, o) {
-  o = o || {};
-  const inp = h('input', { class: 'inp', value: value || '', maxlength: o.maxlength || 120 });
-  let resolve;
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); resolve && resolve(); } });
-  const p = modal({ title, body: inp, dismiss: null, actions: [{ label: t('cancel'), value: null }, { label: t('ok'), kind: 'primary', value: '__ok' }] });
-  resolve = () => { if (modalClose) modalClose('__ok'); };
-  return p.then(v => (v === '__ok' ? inp.value : null));
+// Small menu of actions under a "…" button (Etappe 9: one button per row instead of a row of symbol buttons). Closes on a
+// tap outside, Escape (LAYERS), scrolling or when the drawer draws a new page. A second tap on the same button closes it.
+/** @type {(() => void) & { anchor?: Element } | null} */ let popClose = null;
+/** @param {HTMLElement} anchor @param {Array<{ icon: string, label: string, onClick: () => void, danger?: boolean, disabled?: boolean } | null>} items */
+function popMenu(anchor, items) {
+  if (popClose) { const same = popClose.anchor === anchor; popClose(); if (same) return; }
+  /** @type {(() => void) & { anchor?: Element }} */ const close = () => {
+    box.remove(); popClose = null; anchor.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true); window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close);
+  };
+  const box = h('div', { class: 'popmenu', role: 'menu' }, items.filter(Boolean).map(it => h('button', { class: 'popitem' + (it.danger ? ' danger' : ''), role: 'menuitem', disabled: !!it.disabled,
+    onclick: e => { e.stopPropagation(); close(); it.onClick(); } }, icon(it.icon), h('span', null, it.label))));
+  /** @param {Event} e */ const outside = e => { const x = /** @type {Node} */ (e.target); if (!box.contains(x) && !anchor.contains(x)) close(); };
+  document.body.append(box);
+  const r = anchor.getBoundingClientRect(), w = box.offsetWidth, bh = box.offsetHeight;
+  const top = r.bottom + 6 + bh > innerHeight - 8 ? Math.max(8, r.top - 6 - bh) : r.bottom + 6;
+  box.style.top = top + 'px'; box.style.left = clamp(r.right - w, 8, innerWidth - w - 8) + 'px';
+  anchor.setAttribute('aria-expanded', 'true');
+  close.anchor = anchor; popClose = close;
+  document.addEventListener('pointerdown', outside, true);
+  setTimeout(() => { if (popClose === close) { window.addEventListener('scroll', close, true); window.addEventListener('resize', close); } }, 0);
+  const first = /** @type {HTMLElement | null} */ (box.querySelector('button:not([disabled])')); if (first) first.focus({ preventScroll: true });
+}
+/** A "…" button that opens popMenu with the items (a function, so they are read when tapped). @param {string} label @param {() => any[]} items */
+function moreButton(label, items, cls) {
+  const b = h('button', { class: 'sbtn more' + (cls ? ' ' + cls : ''), 'aria-label': label, title: label, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, icon('more'));
+  b.onclick = e => { e.stopPropagation(); popMenu(b, items()); };
+  return b;
 }
 let toastTimer = null;
 function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600); }
@@ -8607,13 +8659,14 @@ const Flow = {
 
 // The layers over the board, topmost first: one table for "is it open?", Escape (closes the top one) and "do not
 // interrupt" (a message waits while one of them is open), instead of asking CSS classes all over the code.
-/** @typedef {'modal' | 'lightbox' | 'joker' | 'pu' | 'results' | 'question' | 'teacher' | 'drawer'} LayerId */
+/** @typedef {'popmenu' | 'modal' | 'lightbox' | 'joker' | 'pu' | 'results' | 'question' | 'teacher' | 'drawer'} LayerId */
 /** @param {string} id */
 const elOf = id => /** @type {HTMLElement} */ ($(id));
 /** @param {string} id @param {string} cls */
 const byClass = (id, cls) => () => elOf(id).classList.contains(cls);
 /** @type {{ id: LayerId, open: () => boolean, close: () => void }[]} */
 const LAYERS = [
+  { id: 'popmenu', open: () => !!popClose, close: () => { if (popClose) popClose(); } },
   { id: 'modal', open: () => !!modalClose, close: () => modalCancel() },
   { id: 'lightbox', open: byClass('lightbox', 'active'), close: () => hide(elOf('lightbox')) },
   { id: 'joker', open: byClass('jokerReveal', 'visible'), close: () => finishJokerReveal() },
@@ -8692,10 +8745,11 @@ function renderTeams(opts) {
       sb.append(h('div', { class: 'team', role: 'button', tabindex: '0', 'data-team': id, onclick: tap,
         onkeydown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); const x = game.teams.find(z => z.id === id); if (x) teamActions(x); } } },
         h('span', { class: 'team-turn' }, tg('turnLabel')),
-        h('span', { class: 'team-streak hidden' }, icon('fire'), h('b')),
         h('span', { class: 'team-place' }),
         h('span', { class: 'team-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'team-name-text' }), icon('edit', 'team-name-pen')),
-        h('span', { class: 'team-score' }, String(teamScore(tm)))));
+        h('span', { class: 'team-score' }, String(teamScore(tm))),
+        // Etappe 9 (Tim, 16.12.2026: "an jeder Ecke runde Knöpfe"): streak and power-up sit in one status line inside the card.
+        h('span', { class: 'team-status' }, h('span', { class: 'team-streak hidden' }, icon('fire'), h('b')))));
     });
   }
   sb.classList.toggle('many', game.teams.length > 4);
@@ -8719,7 +8773,7 @@ function renderTeams(opts) {
     } else { el.textContent = String(sc); showStreak(card, n, !!opts.delay); }
     shownScores.set(tm.id, sc);
   });
-  sb.classList.toggle('has-pu', !!sb.querySelector('.pu-badge')); // room above the cards for the badges
+  statusRoom();
   requestAnimationFrame(fitTeamNames);
   updateStartCard();
   // The crown moves only once the numbers have finished counting.
@@ -8727,9 +8781,9 @@ function renderTeams(opts) {
   clearTimeout(renderTeams.crownTm);
   if (opts.delay) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
 }
-// Live streak (C1, Etappe 8): a flame pill on the top left of the card from 3 right answers in a row (own turn), with the count.
+// Live streak (C1, Etappe 8): a flame with the count in the status line of the card from 3 right answers in a row (own turn).
 // It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. Not gold (that is the lead)
-// and not orange-red (the turbo): white with the team colour. animate: the number changed with this answer.
+// and not orange-red (the turbo): the team colour. animate: the number changed with this answer.
 function showStreak(card, n, animate) {
   const el = card.querySelector('.team-streak'); if (!el) return;
   const was = Number(el.dataset.n || 0), on = n >= STREAK_MIN;
@@ -8743,7 +8797,12 @@ function showStreak(card, n, animate) {
     if (animate) { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.add('hidden'); }, 900); }
     else el.classList.add('hidden');
   }
-  const sb = $('scorebar'); sb.classList.toggle('has-streak', !!sb.querySelector('.team-streak:not(.hidden):not(.out)'));
+  statusRoom();
+}
+// All cards get the status line as soon as one card shows something, so the cards keep one height.
+function statusRoom() {
+  const sb = $('scorebar');
+  sb.classList.toggle('has-status', !!sb.querySelector('.pu-badge, .team-streak:not(.hidden)'));
 }
 // Overtaking (C1): the card shows its new place for a moment ("Platz 2 ↑"), together with the banner.
 function showPlace(tm, place) {
@@ -8893,6 +8952,8 @@ const renderBoardSoon = debounce(() => renderBoard(), 180);
 
 // Start card as the start centre (B1, B7, Etappe 5): start, number of teams, mode, change quiz, and a line when the quiz still
 // has gaps. Team names are typed right on the team cards (B13). At most three lines under the button plus the check line.
+// On the very first start of the app on a device (no saved settings yet) a welcome line points to "So geht's" (B12).
+let firstStart = false;
 function startCard() {
   const count = h('div', { class: 'teamcount', role: 'radiogroup', 'aria-label': tg('teamsLabel') }, h('span', { class: 'teamcount-label' }, tg('teamsLabel')),
     [2, 3, 4, 5, 6].map(n => h('button', { class: 'tc-btn', role: 'radio', 'data-n': n, onclick: () => setTeamCount(n) }, String(n))));
@@ -8904,7 +8965,8 @@ function startCard() {
       h('div', { class: 'startmeta' }),
       h('div', { class: 'startlinks' },
         h('button', { class: 'startlink', onclick: openQuizSwitch }, icon('folder'), tg('switchQuiz')),
-        h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameMode'))),
+        h('button', { class: 'startlink', onclick: () => drawer.open('jokers') }, icon('star'), tg('gameRules'))),
+      firstStart ? h('button', { class: 'startwelcome', onclick: () => drawer.open('help') }, icon('help'), tg('welcomeLink')) : null,
       issues.list.length ? h('div', { class: 'startcheck', role: 'note' }, icon('alert'), h('span', { class: 'startcheck-text' }, issues.list.join(' · ')),
         h('button', { class: 'startcheck-go', onclick: () => drawer.open('edit', issues.focus ? { focus: issues.focus } : {}) }, tg('checkShow'))) : null)));
 }
@@ -9539,7 +9601,7 @@ function renderPuBadge(card, tm) {
     const open = e => { e.stopPropagation(); e.preventDefault(); const x = game.teams.find(z => z.id === card.dataset.team); if (x) openPowerUp(x); };
     b.addEventListener('click', open);
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
-    card.append(b);
+    /** @type {HTMLElement} */ (card.querySelector('.team-status')).append(b);
   }
   // The label is in the game language: a language switch mid-game must redraw it.
   const key = gameLang() + ':' + p.kind + (p.armed ? ':on' : '');
@@ -9565,24 +9627,28 @@ function announcePowerUp(gift, next) {
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
   });
 }
-// Question card: turbo and Endspurt notices in the header, swap / second chance as a button next to "Show answer".
+// Question card: Endspurt and turbo notices in a quiet line under the header (Etappe 9: the header itself only has category,
+// points, team and time), swap / second chance as a button next to "Show answer".
 function renderPuCard() {
   const note = $('puNotice'), act = $('puAction');
   note.classList.add('hidden'); $('finNotice').classList.add('hidden'); act.replaceChildren();
+  renderPuCard.line();
   if (!activeItem) return;
   const id = activeItem, e = game.played[id], tb = turboTeams(id);
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
-  // Endspurt: a pill of its own next to the turbo notice (the value in the header is already doubled)
+  // Endspurt: a notice of its own next to the turbo notice (the value in the header is already doubled)
   if (finaleAt(ruleState(), id)) { const fin = $('finNotice'); fin.replaceChildren(puEmblem('finale'), h('span', null, tg('finaleShort'))); fin.classList.remove('hidden'); }
   if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
     const kept = gameMode().turboAnyTurn ? game.turbo : game.turbo.filter(x => x === game.turn);
     if (kept.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
   }
+  renderPuCard.line();
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
     act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
 }
+renderPuCard.line = () => $('qmods').classList.toggle('hidden', $('puNotice').classList.contains('hidden') && $('finNotice').classList.contains('hidden'));
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
   settings.powerUps = !!on; markMeta();
@@ -10857,7 +10923,7 @@ const drawer = {
   isOpen() { return $('drawer').classList.contains('open'); },
   current() { return this.stack[this.stack.length - 1]; },
   render(keepScroll) {
-    onFit = null;
+    onFit = null; if (popClose) popClose();
     const cur = this.current(); const def = PAGES[cur.page](cur.arg || {});
     const body = $('drawerBody'), st = body.scrollTop;
     $('drawerTitle').textContent = def.title;
@@ -10882,7 +10948,6 @@ function counter(el, max) {
   const upd = () => { const n = el.value.length; c.textContent = n + ' / ' + max; c.classList.toggle('near', n >= max * 0.85 && n <= max); c.classList.toggle('over', n > max); };
   el.addEventListener('input', upd); upd(); return c;
 }
-function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
 // Characters left, only shortly before the limit (Tim: "erst kurz vor Schluss ‚Noch … Zeichen'"), pale at the top right of the section
 function rest(el, max) {
   const c = h('small', { class: 'qsec-rest', 'aria-live': 'polite' });
@@ -10920,6 +10985,7 @@ const PAGES = {
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
       mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
+      mitem('help', t('help'), null, () => drawer.push('help')),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
     body.append(h('button', { class: 'reset-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
@@ -10961,9 +11027,11 @@ const PAGES = {
         h('button', { class: 'qz-main', onclick: () => { if (!active) { activate(id); drawer.refresh(); toast(t('quizOpened', { title: quizName(q) })); } } },
           h('div', { class: 'qz-title' + (q.topic.trim() ? '' : ' untitled') }, quizName(q)),
           h('div', { class: 'qz-meta' }, (active ? '● ' + t('active') + ' · ' : '') + t('quizMeta', { cats: q.categories.length, rows: q.points.length, filled: filledCount(q), total: cells }))),
-        h('button', { class: 'sbtn', title: t('exportQuiz'), 'aria-label': t('exportQuiz'), onclick: () => exportQuiz(q) }, icon('download')),
-        h('button', { class: 'sbtn', title: t('duplicate'), 'aria-label': t('duplicate'), onclick: () => duplicateQuiz(id) }, icon('copy')),
-        h('button', { class: 'sbtn danger', title: t('deleteQuiz'), 'aria-label': t('deleteQuiz'), onclick: () => deleteQuiz(id) }, icon('trash'))));
+        // One "…" per row (Etappe 9, Tim: three symbol buttons per row were too much)
+        moreButton(t('quizActions'), () => [
+          { icon: 'download', label: t('exportQuiz'), onClick: () => exportQuiz(q) },
+          { icon: 'copy', label: t('duplicate'), onClick: () => duplicateQuiz(id) },
+          { icon: 'trash', label: t('deleteQuiz'), danger: true, onClick: () => deleteQuiz(id) }])));
     });
     const body = h('div', null, list, createTiles(),
       h('p', { class: 'hint', style: 'margin-top:14px' }, t('quizzesHint')));
@@ -10981,32 +11049,34 @@ const PAGES = {
   jokers() {
     // One card per entry of the mode table (MODES), the standard one tagged.
     const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
-      icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label), m.standard ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
+      icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label)), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
     const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') }, MODE_IDS.map(id => modeCard(MODES[id])));
     // Countdown: just on or off (Tim, 16.12.2026), the time follows the question (timerSecondsAt). Here with the game's rules,
     // not as its own row in the main menu.
     const tsw = h('span', { class: 'switch' + (settings.timer ? ' on' : ''), role: 'switch', 'aria-checked': settings.timer ? 'true' : 'false' });
-    const timer = h('div', { class: 'mlist' }, mitem('timer', t('countdown'), null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }));
+    const timer = h('button', { class: 'mitem pu', onclick: () => setTimer(settings.timer ? 0 : TIMER_DEFAULT) }, h('span', { class: 'pu-ico pu-plain', 'aria-hidden': 'true' }, icon('timer')),
+      h('span', { class: 'mlabel' }, t('countdown')), tsw);   // no explanation (Tim, 16.12.2026: "einfach ja oder nein")
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
     const fsw = h('span', { class: 'switch' + (settings.finale ? ' on' : ''), role: 'switch', 'aria-checked': settings.finale ? 'true' : 'false' });
     const fn = finaleSize(ruleState());
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
-    const list = h('div', { class: 'mlist' },
+    // Etappe 9 (Tim: too much text, labels): one short sentence per row, no ×2 marks and no tags; the power-ups only by name and
+    // what they do (when to use one is said when the badge is tapped). Countdown in the same list, so the page has two groups.
+    const list = h('div', { class: 'mlist' }, timer,
       h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
-          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
+          h('span', { class: 'pu-desc' }, t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setFinale(!settings.finale) }, puEmblem('finale', 'pu-ico'),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('finale')),
-          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x fin' }, '×' + FINALE_FACTOR), ' ' + (fn ? t('finaleDesc', { n: fn }) : t('finaleNone')))), fsw),
+          h('span', { class: 'pu-desc' }, fn ? t('finaleDesc', { n: fn }) : t('finaleNone'))), fsw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
       h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, gameMode().puKinds.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
-        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
-          h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name)), h('span', { class: 'pu-desc' }, t(puDescKey(k))))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
-    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, timer), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
+    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
   }
 };
 
@@ -11257,7 +11327,7 @@ function fxSeg(items, value, onPick) {
 }
 const fxCoarse = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 function fxFocus(el) { if (!fxCoarse()) setTimeout(() => { try { el.focus({ preventScroll: true }); } catch (e) {} }, 80); }
-
+// ------------------------------------------------------------ editor windows for formulas and chemistry (split from 13b-fxedit.js, Etappe 9)
 // ---- Formel: MathLive (visual editing with an on-screen keyboard), source below for the experienced
 const FX_KB_CTRL = ['[left]', '[right]', '[backspace]'];
 const fxk = (latex, label, extra) => Object.assign({ latex, label: label || undefined }, extra || {});
@@ -11423,7 +11493,7 @@ function fxChemEditor(part, ctx) {
     shown() { if (tab === 'eq') fxFocus(inp); }
   };
 }
-
+// ------------------------------------------------------------ editor windows for code and sheet music, pasted code/formulas (split from 13b-fxedit.js, Etappe 9)
 // ---- Code: language and inline/block are worked out (Tim: "Sprache einfach automatisch erkennen, oft Java oder Python";
 // a short one-liner goes into the sentence, several lines or a long line become a block). The window says what it found.
 const FX_CODE_INLINE_MAX = 40;
@@ -11637,7 +11707,7 @@ function fxMusicEditor(part, ctx) {
     shown() { try { src.setSelectionRange(src.value.length, src.value.length); } catch (e) {} }
   };
 }
-
+// ------------------------------------------------------------ text field with finished formulas, structures, code and notes (split from 13b-fxedit.js, Etappe 9)
 // ---- Variant C (Tim, 14.12.2026): formulas, chemistry, structures, code and notes appear finished right in the text field and
 // are tapped there to change them, like in Word, OneNote or Notion. The field stays plain text underneath (`value` is the source,
 // e.g. "Wasser \ce{H2O}"), so the quiz data, the AI import and the counters do not change. Typing goes into text nodes; every
@@ -11953,23 +12023,23 @@ PAGES.edit = function (arg) {
   const wrap = h('div');
   const topic = h('input', { class: 'inp', value: quiz.topic, maxlength: String(LIMITS.topic), placeholder: t('topicPh'), oninput: e => { quiz.topic = e.target.value; markQuiz(); renderHeader(); } });
   if (arg.fresh) wrap.append(h('p', { class: 'hint' }, h('b', null, t('freshHint'))));
-  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), h('div', { class: 'msec-note' }, counter(topic, LIMITS.topic))));
-  wrap.append(h('label', { class: 'field' }, topic, h('small', { class: 'field-hint' }, t('topicHint'))));
+  // Etappe 9 (Tim: hint sentences, counters): no hint under the fields, characters left only shortly before the limit.
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('topicLabel')), rest(topic, LIMITS.topic)));
+  wrap.append(h('label', { class: 'field' }, topic));
   wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('gameLanguage'))));
   wrap.append(h('div', { class: 'field' },
     h('div', { class: 'langrow', role: 'group', 'aria-label': t('gameLanguage') }, LANGS.map(l =>
       h('button', { class: 'langbtn' + (l === quiz.lang ? ' active' : ''), 'aria-pressed': l === quiz.lang ? 'true' : 'false', title: I18N[l].langSelf, onclick: () => setGameLang(l) },
-        flagImg(l), h('span', null, I18N[l].langSelf)))),
-    h('small', { class: 'field-hint' }, t('gameLanguageHint'))));
+        flagImg(l), h('span', null, I18N[l].langSelf))))));
 
-  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions')), h('div', { class: 'msec-note' }, quiz.categories.length + ' / ' + MAX_CATS)));
-  wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
+  wrap.append(h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('catsAndQuestions'))));
   const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
   const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
   // A3: questions whose explanation field was opened with "+ Erklärung hinzufügen" (a filled one is always shown), and the
   // solution of an open question while it is switched to another type (switching back brings it back; not saved).
   const exOpen = new Set(), stash = new Map();
-  const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
+  // Filled questions of a category, only while some are missing (a full category needs no counter)
+  const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('hidden', n === c.items.length); };
   function summary(it, r) {
     const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
     const flags = h('span', { class: 'qflags' }, it.img || it.aimg ? icon('image') : null, isFilled(it) && !answerReady(it) ? h('span', { class: 'warnflag', title: t('answerMissing') }, icon('alert')) : null);
@@ -12111,9 +12181,10 @@ PAGES.edit = function (arg) {
     const name = h('input', { class: 'inp catname', value: c.name, maxlength: String(Math.max(LIMITS.cat, c.name.length)), placeholder: t('categoryN', { n: ci + 1 }), 'aria-label': t('categoryName'), oninput: e => { c.name = e.target.value; markQuiz(); renderBoardSoon(); } });
     const warn = h('div', { class: 'catwarn hidden' }, icon('alert'), t('catTooLong')); warns.set(c.id, warn);
     const box = h('div', { class: 'qbox' }, h('div', { class: 'qcat-head2', style: sliceVars(ci, quiz.categories.length) }, h('span', { class: 'catwrap' }, name, counter(name, LIMITS.cat)), cnt,
-      h('button', { class: 'sbtn sm', disabled: ci === 0, 'aria-label': t('moveUp'), title: t('moveUp'), onclick: () => moveCat(ci, -1) }, icon('up')),
-      h('button', { class: 'sbtn sm', disabled: ci === quiz.categories.length - 1, 'aria-label': t('moveDown'), title: t('moveDown'), onclick: () => moveCat(ci, 1) }, icon('down')),
-      h('button', { class: 'sbtn sm danger', disabled: quiz.categories.length <= 1, 'aria-label': t('deleteCategory'), title: t('deleteCategory'), onclick: () => deleteCat(ci) }, icon('trash'))));
+      moreButton(t('categoryActions'), () => [
+        { icon: 'up', label: t('moveUp'), disabled: ci === 0, onClick: () => moveCat(ci, -1) },
+        { icon: 'down', label: t('moveDown'), disabled: ci === quiz.categories.length - 1, onClick: () => moveCat(ci, 1) },
+        { icon: 'trash', label: t('deleteCategory'), danger: true, disabled: quiz.categories.length <= 1, onClick: () => deleteCat(ci) }], 'sm')));
     box.append(warn);
     c.items.forEach(it => { const host = h('div', { class: 'qitem' }); els.set(it.id, host); box.append(host); });
     wrap.append(h('section', { class: 'qcat' }, box));
@@ -12124,7 +12195,7 @@ PAGES.edit = function (arg) {
   wrap.append(addButton(t('addCategory'), quiz.categories.length >= MAX_CATS, addCat));
 
   // Point values as compact chips
-  wrap.append(h('div', { class: 'gap' }), h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels')), h('div', { class: 'msec-note' }, quiz.points.length + ' / ' + MAX_ROWS)));
+  wrap.append(h('div', { class: 'gap' }), h('div', { class: 'sublabel' }, h('div', { class: 'msec-title' }, t('pointLevels'))));
   const chips = h('div', { class: 'chips' });
   quiz.points.forEach((p, r) => {
     const inp = h('input', { class: 'chip-inp', type: 'number', min: '1', max: String(MAX_POINTS), step: '1', inputmode: 'numeric', value: String(p), 'aria-label': t('pointValue') + ' ' + (r + 1),
@@ -12133,7 +12204,7 @@ PAGES.edit = function (arg) {
     chips.append(h('div', { class: 'chip' }, inp, quiz.points.length > 1 ? h('button', { class: 'chip-x', 'aria-label': t('deletePointLevel'), title: t('deletePointLevel'), onclick: () => deleteRow(r) }, icon('x')) : null));
   });
   if (quiz.points.length < MAX_ROWS) chips.append(h('button', { class: 'chip chip-add', 'aria-label': t('addPointLevel'), title: t('addPointLevel'), onclick: addRow }, icon('plus')));
-  wrap.append(chips, h('p', { class: 'hint', style: 'margin-top:8px' }, t('pointsHint')));
+  wrap.append(chips);
 
   return {
     title: t('editQuiz'), body: wrap, wide: true,
@@ -12255,6 +12326,26 @@ function openAi(kind, prompt) {
   window.open(aiLink(kind, prompt), '_blank', 'noopener');
   toast(t('aiOpened'), 5000);
 }
+// ------------------------------------------------------ menu page "So geht's" (B12, Etappe 9)
+// The whole game on one page for colleagues who open the app for the first time, in short steps; the keyboard shortcuts (B10)
+// are only explained here. Menu texts, German only. The start card links here on the very first start (welcome line).
+PAGES.help = function () {
+  const step = (ic, title, text) => h('div', { class: 'help-step' }, icon(ic), h('div', null, h('div', { class: 'help-title' }, title), h('p', null, text)));
+  const keys = [[t('keySpaceName'), t('keySpace')], ['1 – 6', t('keyTeam')], ['0', t('keyNone')], ['A – F', t('keyOpt')], ['W', t('keyPass')], ['N', t('keyNoAns')], ['Z', t('keyUndo')], ['Esc', t('keyEsc')]];
+  const body = h('div', { class: 'help' },
+    h('div', { class: 'msec' }, h('div', { class: 'mlist help-list' },
+      step('play', t('helpStartT'), t('helpStart')),
+      step('next', t('helpTurnT'), t('helpTurn')),
+      step('undo', t('helpFixT'), t('helpFix')),
+      step('trophy', t('helpEndT'), t('helpEnd')))),
+    h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('helpMoreTitle'))), h('div', { class: 'mlist help-list' },
+      step('star', t('helpRulesT'), t('helpRules')),
+      step('eye', t('helpBeamerT'), t('helpBeamer')),
+      step('folder', t('helpDataT'), t('helpData')))),
+    h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('helpKeysTitle'))),
+      h('div', { class: 'mlist help-keys' }, keys.map(([key, what]) => h('div', { class: 'help-key' }, h('kbd', null, key), h('span', null, what))))));
+  return { title: t('help'), body };
+};
 // ============================================================== BOOT
 function bindStatic() {
   $('menuBtn').onclick = () => drawer.open();
@@ -12338,6 +12429,7 @@ async function boot() {
   let all = {};
   try { all = await Store.getAll(); } catch (e) {}
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
+  firstStart = !all.meta;
   // First start: German, countdown on. Older saved times (15 … 120 s) mean on: the time now follows the question.
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
   settings.timer = meta.timer === 0 ? 0 : TIMER_DEFAULT;

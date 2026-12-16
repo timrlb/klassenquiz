@@ -16,9 +16,7 @@ function leaders() { return leadersIn(game); }
 function playedCount() { return playedIn(ruleState()); }
 function isComplete() { return completeIn(ruleState()); }
 function turnsActive() { return turnsOn(game); }
-function advanceTurn() { passTurn(game); }
 function roundsDone(o) { return roundsIn(ruleState(), o); }
-function remainingPoints() { return remainingAt(ruleState()); }
 function decidedWinner() { return decidedIn(ruleState()); }
 function puOf(tm) { return puHeld(ruleState(), tm); }
 function puDescKey(kind) { return puDescFor(settings, kind); }

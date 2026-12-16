@@ -136,7 +136,7 @@ function renderPuBadge(card, tm) {
     const open = e => { e.stopPropagation(); e.preventDefault(); const x = game.teams.find(z => z.id === card.dataset.team); if (x) openPowerUp(x); };
     b.addEventListener('click', open);
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
-    card.append(b);
+    /** @type {HTMLElement} */ (card.querySelector('.team-status')).append(b);
   }
   // The label is in the game language: a language switch mid-game must redraw it.
   const key = gameLang() + ':' + p.kind + (p.armed ? ':on' : '');
@@ -162,24 +162,28 @@ function announcePowerUp(gift, next) {
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
   });
 }
-// Question card: turbo and Endspurt notices in the header, swap / second chance as a button next to "Show answer".
+// Question card: Endspurt and turbo notices in a quiet line under the header (Etappe 9: the header itself only has category,
+// points, team and time), swap / second chance as a button next to "Show answer".
 function renderPuCard() {
   const note = $('puNotice'), act = $('puAction');
   note.classList.add('hidden'); $('finNotice').classList.add('hidden'); act.replaceChildren();
+  renderPuCard.line();
   if (!activeItem) return;
   const id = activeItem, e = game.played[id], tb = turboTeams(id);
   const names = ids => ids.map(x => game.teams.find(tm => tm.id === x)).filter(Boolean).map(tm => tm.name).join(', ');
-  // Endspurt: a pill of its own next to the turbo notice (the value in the header is already doubled)
+  // Endspurt: a notice of its own next to the turbo notice (the value in the header is already doubled)
   if (finaleAt(ruleState(), id)) { const fin = $('finNotice'); fin.replaceChildren(puEmblem('finale'), h('span', null, tg('finaleShort'))); fin.classList.remove('hidden'); }
   if (tb.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, puName('turbo') + ' · ' + names(tb))); note.classList.remove('hidden'); }
   else if (!e && settings.powerUps && isJoker(id)) {
     const kept = gameMode().turboAnyTurn ? game.turbo : game.turbo.filter(x => x === game.turn);
     if (kept.length) { note.replaceChildren(puEmblem('turbo'), h('span', null, tg('puTurboKept'))); note.classList.remove('hidden'); }
   }
+  renderPuCard.line();
   const tm = game.teams.find(x => x.id === game.turn), p = puOf(tm);
   if (!e && p && !p.armed && (p.kind === 'swap' || p.kind === 'second') && puUsable(tm, p.kind).ok)
     act.append(h('button', { class: 'qpu-act pk-' + p.kind, onclick: () => openPowerUp(tm) }, puEmblem(p.kind), h('span', null, puName(p.kind)), h('small', null, tm.name)));
 }
+renderPuCard.line = () => $('qmods').classList.toggle('hidden', $('puNotice').classList.contains('hidden') && $('finNotice').classList.contains('hidden'));
 // Menu switch (all quizzes). Held power-ups only hide while it is off and come back when it is switched on again.
 function setPowerUps(on) {
   settings.powerUps = !!on; markMeta();

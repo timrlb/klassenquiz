@@ -19,7 +19,7 @@ const drawer = {
   isOpen() { return $('drawer').classList.contains('open'); },
   current() { return this.stack[this.stack.length - 1]; },
   render(keepScroll) {
-    onFit = null;
+    onFit = null; if (popClose) popClose();
     const cur = this.current(); const def = PAGES[cur.page](cur.arg || {});
     const body = $('drawerBody'), st = body.scrollTop;
     $('drawerTitle').textContent = def.title;
@@ -44,7 +44,6 @@ function counter(el, max) {
   const upd = () => { const n = el.value.length; c.textContent = n + ' / ' + max; c.classList.toggle('near', n >= max * 0.85 && n <= max); c.classList.toggle('over', n > max); };
   el.addEventListener('input', upd); upd(); return c;
 }
-function fieldC(label, el, max, hint) { return h('label', { class: 'field' }, h('span', { class: 'field-head' }, h('span', null, label), counter(el, max)), el, hint || null); }
 // Characters left, only shortly before the limit (Tim: "erst kurz vor Schluss ‚Noch … Zeichen'"), pale at the top right of the section
 function rest(el, max) {
   const c = h('small', { class: 'qsec-rest', 'aria-live': 'polite' });
@@ -82,6 +81,7 @@ const PAGES = {
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
     body.append(section(t('secExtras'), null, [
       mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
+      mitem('help', t('help'), null, () => drawer.push('help')),
       mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
     ]));
     body.append(h('button', { class: 'reset-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
@@ -123,9 +123,11 @@ const PAGES = {
         h('button', { class: 'qz-main', onclick: () => { if (!active) { activate(id); drawer.refresh(); toast(t('quizOpened', { title: quizName(q) })); } } },
           h('div', { class: 'qz-title' + (q.topic.trim() ? '' : ' untitled') }, quizName(q)),
           h('div', { class: 'qz-meta' }, (active ? '● ' + t('active') + ' · ' : '') + t('quizMeta', { cats: q.categories.length, rows: q.points.length, filled: filledCount(q), total: cells }))),
-        h('button', { class: 'sbtn', title: t('exportQuiz'), 'aria-label': t('exportQuiz'), onclick: () => exportQuiz(q) }, icon('download')),
-        h('button', { class: 'sbtn', title: t('duplicate'), 'aria-label': t('duplicate'), onclick: () => duplicateQuiz(id) }, icon('copy')),
-        h('button', { class: 'sbtn danger', title: t('deleteQuiz'), 'aria-label': t('deleteQuiz'), onclick: () => deleteQuiz(id) }, icon('trash'))));
+        // One "…" per row (Etappe 9, Tim: three symbol buttons per row were too much)
+        moreButton(t('quizActions'), () => [
+          { icon: 'download', label: t('exportQuiz'), onClick: () => exportQuiz(q) },
+          { icon: 'copy', label: t('duplicate'), onClick: () => duplicateQuiz(id) },
+          { icon: 'trash', label: t('deleteQuiz'), danger: true, onClick: () => deleteQuiz(id) }])));
     });
     const body = h('div', null, list, createTiles(),
       h('p', { class: 'hint', style: 'margin-top:14px' }, t('quizzesHint')));
@@ -143,32 +145,34 @@ const PAGES = {
   jokers() {
     // One card per entry of the mode table (MODES), the standard one tagged.
     const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
-      icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label), m.standard ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
+      icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label)), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
     const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') }, MODE_IDS.map(id => modeCard(MODES[id])));
     // Countdown: just on or off (Tim, 16.12.2026), the time follows the question (timerSecondsAt). Here with the game's rules,
     // not as its own row in the main menu.
     const tsw = h('span', { class: 'switch' + (settings.timer ? ' on' : ''), role: 'switch', 'aria-checked': settings.timer ? 'true' : 'false' });
-    const timer = h('div', { class: 'mlist' }, mitem('timer', t('countdown'), null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }));
+    const timer = h('button', { class: 'mitem pu', onclick: () => setTimer(settings.timer ? 0 : TIMER_DEFAULT) }, h('span', { class: 'pu-ico pu-plain', 'aria-hidden': 'true' }, icon('timer')),
+      h('span', { class: 'mlabel' }, t('countdown')), tsw);   // no explanation (Tim, 16.12.2026: "einfach ja oder nein")
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
     const fsw = h('span', { class: 'switch' + (settings.finale ? ' on' : ''), role: 'switch', 'aria-checked': settings.finale ? 'true' : 'false' });
     const fn = finaleSize(ruleState());
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
     const star = h('span', { class: 'pu-ico pu-gold', 'aria-hidden': 'true' }); star.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg>';
-    const list = h('div', { class: 'mlist' },
+    // Etappe 9 (Tim: too much text, labels): one short sentence per row, no ×2 marks and no tags; the power-ups only by name and
+    // what they do (when to use one is said when the badge is tapped). Countdown in the same list, so the page has two groups.
+    const list = h('div', { class: 'mlist' }, timer,
       h('button', { class: 'mitem pu', onclick: () => setJokers(!settings.jokers) }, star,
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('jokers')),
-          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x' }, '×' + JOKER_FACTOR), ' ' + t('jokerDesc', { n }))), sw),
+          h('span', { class: 'pu-desc' }, t('jokerDesc', { n }))), sw),
       h('button', { class: 'mitem pu', onclick: () => setFinale(!settings.finale) }, puEmblem('finale', 'pu-ico'),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('finale')),
-          h('span', { class: 'pu-desc' }, h('b', { class: 'pu-x fin' }, '×' + FINALE_FACTOR), ' ' + (fn ? t('finaleDesc', { n: fn }) : t('finaleNone')))), fsw),
+          h('span', { class: 'pu-desc' }, fn ? t('finaleDesc', { n: fn }) : t('finaleNone'))), fsw),
       h('button', { class: 'mitem pu', onclick: () => setPowerUps(!settings.powerUps) }, h('span', { class: 'pu-ico pu-grad', 'aria-hidden': 'true' }, icon('bolt')),
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t('powerUps')), h('span', { class: 'pu-desc' }, t('puMenuDesc'))), puSw),
       h('div', { class: 'pu-kinds' + (settings.powerUps ? '' : ' off') }, gameMode().puKinds.map(k => h('div', { class: 'pu-kind' }, puEmblem(k),
-        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
-          h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
+        h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name)), h('span', { class: 'pu-desc' }, t(puDescKey(k))))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
-    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, timer), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
+    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
   }
 };
 

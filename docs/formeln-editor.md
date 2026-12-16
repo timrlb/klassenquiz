@@ -1,6 +1,6 @@
 # Formeln, Strukturformeln, Code, Noten und Editor
 
-Teil der Arbeitsanleitung (Kern: `CLAUDE.md`). Vor Änderungen an `01b-formula.js`, `13b-fxedit.js`, `13c-moledit.js`, `src/vendor/` oder am Fragen-Editor lesen.
+Teil der Arbeitsanleitung (Kern: `CLAUDE.md`). Vor Änderungen an `01b-formula.js`, `13b-fxedit.js` (Leiste, Fenster unter dem Feld; seit Etappe 9 geteilt: `13b2` Formel und Chemie, `13b3` Code, Noten, Einfügen, `13b4` Textfeld mit fertigen Formeln), `13c-moledit.js`, `src/vendor/` oder am Fragen-Editor lesen.
 
 - **Formeln, Strukturformeln und Programmcode** (Tim, 14.12.2026, Anlass: KI-Mathequiz eines Kollegen zeigte `\(\frac{1}{25}\)` als Rohtext). In Frage, Antwort/Erklärung und MC-Optionen (`01b-formula.js`, `fx()`/`setFx()`):
   - `\( … \)` bzw. `$ … $` im Text, `\[ … \]` bzw. `$$ … $$` als eigene Zeile: LaTeX mit **KaTeX** (offline gebündelt, Schriften eingebettet). `$` nur nach der Pandoc-Regel (kein Leerzeichen innen, keine Ziffer nach dem schließenden), damit „5 $“/„$10“ Text bleibt; `\$` = Dollarzeichen.

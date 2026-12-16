@@ -44,7 +44,6 @@
 
 .field{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
 .field>span{font-size:13px;font-weight:800;color:var(--ink2)}
-.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:800;color:var(--ink2)}
 .field-hint{font-size:12.5px;color:var(--muted);line-height:1.4}
 .inp{width:100%;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:17px;font-weight:650;padding:11px 13px;min-height:46px;box-shadow:inset 0 0 0 1px rgba(20,33,61,.12);-webkit-appearance:none;appearance:none}
 textarea.inp{resize:vertical;min-height:70px;line-height:1.42;font-weight:650;display:block}
@@ -53,7 +52,6 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .inp::placeholder{color:var(--muted);font-weight:650}
 .hint{font-size:13.5px;color:var(--ink2);line-height:1.5;margin:0 0 16px}
 .hint b{color:var(--ink)}
-.hint.tight{margin:-2px 4px 10px;font-size:12.5px;color:var(--muted)}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh1)}
 .rowedit{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
 .rowedit:first-child{border-top:0}
@@ -99,9 +97,9 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-gold svg{width:100%;height:100%;fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px rgba(146,64,14,.4))}
 .pu-name{display:block}
 .pu-desc{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:var(--muted);line-height:1.35}
-.pu-x{display:inline-block;padding:1px 7px;border-radius:99px;background:linear-gradient(120deg,var(--goldl),var(--gold));color:var(--goldt);font-weight:900;font-size:12px}
-.pu-x.fin{background:linear-gradient(120deg,var(--g3),var(--g2));color:#fff}
-.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px}
+.pu-plain{background:var(--brand);color:#fff}
+.pu-plain .ico{width:100%;height:100%}
+.mitem.pu>.pu-emb.pu-ico{width:40px;height:40px;padding:0;border-radius:12px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
 .mitem.pu>.pu-emb.pu-ico svg{width:70%;height:70%}
 .pu-grad{background:var(--pug);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .pu-grad .ico{width:100%;height:100%}
@@ -109,24 +107,22 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .pu-kinds{display:grid;gap:14px;padding:6px 16px 18px 70px;transition:opacity .3s}
 .pu-kinds.off{opacity:.5}
 .pu-kind{display:flex;align-items:flex-start;gap:14px;font-size:16px;font-weight:800;color:var(--ink)}
-.pu-kind .pu-emb{width:38px;height:38px;margin-top:1px}
+.pu-kind .pu-emb{width:36px;height:36px;margin-top:1px;border-radius:11px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.15)}
 .pu-kind .pu-desc{font-size:14.5px}
 .mitem.mode{align-items:flex-start;padding:14px 16px}
 .mitem.mode>.ico:first-child{margin-top:2px}
 .mitem.mode.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--g3)}
 .mitem.mode.compact{align-items:center;min-height:54px;padding:10px 16px 10px 20px}
 .mitem.mode.compact .radio{margin-top:0}
-.mode-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;background:#eef0f6;color:var(--muted);font-size:11.5px;font-weight:800;vertical-align:2px}
 .radio{flex:none;width:24px;height:24px;margin-top:6px;border-radius:50%;box-shadow:inset 0 0 0 2px #b5bdcc;display:grid;place-items:center}
 .mitem.mode.on .radio{box-shadow:inset 0 0 0 7px var(--g3);background:#fff}
 
 /* Editor: categories with their questions */
 .qcat{margin:0 0 18px}
 .qcat-count{font-size:12.5px;color:var(--muted);font-weight:800;flex:none}
-.qcat-count.done{color:var(--okd)}
 .qbox{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--sh1)}
 .qcat-head2{display:flex;align-items:center;gap:6px;padding:8px;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
-.qcat-head2 .qcat-count,.qcat-head2 .qcat-count.done{color:#fff;margin:0 4px}
+.qcat-head2 .qcat-count{color:#fff;margin:0 4px}
 .qcat-head2 .sbtn{background:rgba(255,255,255,.18);color:#fff}
 @media(hover:hover){.qcat-head2 .sbtn:hover:not(:disabled){background:rgba(255,255,255,.3);color:#fff}}
 .catwrap{position:relative;flex:1;min-width:0;display:flex}
@@ -193,3 +189,24 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .ai-type .ico{width:20px;height:20px;padding:3px;border-radius:6px;box-shadow:inset 0 0 0 2px #a9afc8;color:transparent;flex:none}
 .ai-type.active .ico{background:var(--g2);box-shadow:none;color:#fff}
 @media(max-width:640px){.seg.ai-types .segbtn{font-size:13.5px;gap:5px;padding:8px 4px}}
+/* "…" menu (Etappe 9): the actions of a row in one small menu */
+.popmenu{position:fixed;z-index:var(--z-toast);min-width:220px;padding:6px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pm-in .16s ease-out}
+@keyframes pm-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.popitem{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border:0;border-radius:11px;background:none;color:var(--ink);font-size:15.5px;font-weight:750;text-align:left}
+.popitem .ico{width:19px;height:19px;color:var(--g2)}
+.popitem.danger,.popitem.danger .ico{color:#b4232a}
+.popitem:disabled{opacity:.4}
+@media(hover:hover){.popitem:hover:not(:disabled){background:var(--surface)}}
+.popitem:focus-visible{outline:2px solid var(--g3);outline-offset:-2px}
+/* "So geht's" (B12): steps with a symbol, then the keyboard shortcuts */
+.help-step{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.help-step:first-child{border-top:0}
+.help-step>.ico{flex:none;width:34px;height:34px;padding:7px;border-radius:11px;background:var(--brand);color:#fff}
+.help-title{font-size:16.5px;font-weight:800;color:var(--ink);margin:5px 0 3px}
+.help-step p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.help-keys{display:grid;grid-template-columns:auto 1fr;padding:6px 0}
+.help-key{display:contents}
+.help-key kbd,.help-key span{padding:8px 16px;border-top:1px solid var(--line)}
+.help-key:first-child kbd,.help-key:first-child span{border-top:0}
+.help-key kbd{font:800 14px/1.3 var(--f);color:var(--g2);white-space:nowrap}
+.help-key span{font-size:14.5px;color:var(--ink2);padding-left:4px}
