@@ -242,13 +242,20 @@ function aiTypesOf(d) {
   const l = Array.isArray(d.types) ? AI_TYPES.filter(k => d.types.includes(k)) : [];
   return l.length ? l : d.mixed === false ? ['open'] : AI_TYPES.slice();
 }
+// Difficulty by value (Tim, 16.12.2026: the top values were a safe source of points, picked from the top down): the second
+// highest clearly harder, the highest expert questions. Fewer than three values: just "higher = harder".
+function aiLevels(pts) {
+  const n = pts.length;
+  return n >= 3 ? t('aiLevelsTop', { hi2: pts[n - 2], hi: pts[n - 1] }) : t('aiLevels');
+}
 function aiPrompt(d) {
   // The notation for formulas, chemistry, structures and code goes in every prompt; the AI uses it only where a question needs it.
   const ty = aiTypesOf(d), has = k => ty.includes(k);
   const NAME = { open: t('aiTypeOpen'), mc: t('aiTypeMc'), tf: t('aiTypeTf') }, ANS = { open: t('aiAnsOpen'), mc: t('aiAnsMc'), tf: t('aiAnsTf') };
   const list = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0];
+  const pts = aiPointList(d.points);
   const vars = { topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
-    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' };
+    n: d.cats, points: pts.join(', '), levels: aiLevels(pts), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' };
   if (ty.length === 1 && has('open')) return t('aiPrompt', vars) + '\n' + t('aiFormatLine');
   return t('aiPromptMixed', Object.assign(vars, {
     types: ty.length > 1 ? t('aiTypesMix', { list: list(ty.map(k => NAME[k])) }) : t('aiTypesOnly', { list: NAME[ty[0]] }),

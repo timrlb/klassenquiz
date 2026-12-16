@@ -75,6 +75,8 @@ async def main():
         p_old = await pg.evaluate('__cq.aiPrompt(Object.assign(%s, { mixed: false }))' % base)
         p_mc = await pg.evaluate('__cq.aiPrompt(Object.assign(%s, { types: ["mc"] }))' % base)
         p_ot = await pg.evaluate('__cq.aiPrompt(Object.assign(%s, { types: ["open", "tf"] }))' % base)
+        check(errors, 'top values: second highest much harder, highest expert questions (3+ values)', '200 erheblich schwerer, 300 Expertenfragen' in prompt)
+        check(errors, 'fewer than three values: only "higher = harder"', 'Höhere Punktwerte bedeuten schwierigere Fragen.' in p_old and 'Expertenfragen' not in p_old)
         check(errors, 'old draft "Nur offene": open questions only, five columns', 'fünf Spalten' in p_old and '„mc“' not in p_old)
         check(errors, 'only multiple choice: one type, distractors, no true/false', 'Verwende nur diesen Fragetyp: Multiple Choice' in p_mc and 'Denkfehler und Fehlvorstellungen' in p_mc and '„wf“' not in p_mc and '„offen“' not in p_mc)
         check(errors, 'open + true/false: both named, misconceptions as statements, no mc', 'offene Fragen (Typ „offen“) und Wahr/Falsch (Typ „wf“)' in p_ot and 'Irrtümer' in p_ot and '„mc“' not in p_ot)

@@ -1163,6 +1163,8 @@ de: {
   aiExplainMistake: "; er darf auch den Denkfehler hinter der häufigsten falschen Antwort nennen",
   aiFormatLine: "Nur falls eine Frage oder Antwort das braucht, diese Schreibweisen verwenden (das Quiz stellt sie richtig dar): Mathematische Formeln in LaTeX zwischen \\( und \\), z. B. \\(\\frac{1}{25}\\) oder \\(x^2\\), längere Formeln in einer eigenen Zeile zwischen \\[ und \\]. Chemische Formeln und Reaktionsgleichungen mit mhchem, z. B. \\ce{2H2 + O2 -> 2H2O}. Strukturformeln als SMILES in \\smiles{…}, z. B. \\smiles{CCO} für Ethanol (sollen alle Wasserstoffatome zu sehen sein, H ausdrücklich angeben, z. B. \\smiles{[H]OC([H])([H])[H]}). Programmcode in Backticks, z. B. `print(x)`, mehrzeiligen Code als Block mit Sprache, z. B. ```python … ```, Zeilenumbrüche darin als <br>, Einrückung mit Leerzeichen. Noten (werden als Notenbild gezeigt, ohne Ton) in ABC-Notenschrift als Block mit Sprache abc, z. B. ```abc<br>M:4/4<br>L:1/4<br>K:C<br>C D E F | G2 G2 |]<br>```. Innerhalb von Formeln kein senkrechter Strich |, Betrag als \\lvert x \\rvert.",
   aiIntro: "In drei Schritten zum fertigen Quiz: Eckdaten eingeben, den Auftrag an ChatGPT, Claude oder eine andere KI geben und deren Antwort hier einfügen.",
+  aiLevels: "Höhere Punktwerte bedeuten schwierigere Fragen.",
+  aiLevelsTop: "Höhere Punktwerte bedeuten schwierigere Fragen: {hi2} erheblich schwerer, {hi} Expertenfragen, die nur die besten Schülerinnen und Schüler lösen (z. B. Rand- oder Sonderfälle).",
   aiNeedData: "Zuerst Thema und Klasse ausfüllen.",
   aiNeedPoints: "Mindestens einen Punktwert angeben.",
   aiNewQuiz: "Neues Quiz mit KI",
@@ -1175,8 +1177,8 @@ de: {
   aiPastePh: "Tabelle aus der Antwort der KI hier einfügen",
   aiPoints: "Punktwerte",
   aiPointsHint: "Mit Komma getrennt, von leicht nach schwer.",
-  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Gib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken).",
-  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}{types}\nAusgabe: ausschließlich eine Tabelle mit genau sechs Spalten: Kategorie | Punkte | Typ | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: {answers}.\n{distractors}Spalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken){mistake}.",
+  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. {levels}\n{notes}Gib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken).",
+  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. {levels}\n{notes}{types}\nAusgabe: ausschließlich eine Tabelle mit genau sechs Spalten: Kategorie | Punkte | Typ | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: {answers}.\n{distractors}Spalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken){mistake}.",
   aiStep1: "Eckdaten",
   aiStep2: "KI beauftragen",
   aiStep3: "Antwort einfügen",
@@ -9632,13 +9634,20 @@ function aiTypesOf(d) {
   const l = Array.isArray(d.types) ? AI_TYPES.filter(k => d.types.includes(k)) : [];
   return l.length ? l : d.mixed === false ? ['open'] : AI_TYPES.slice();
 }
+// Difficulty by value (Tim, 16.12.2026: the top values were a safe source of points, picked from the top down): the second
+// highest clearly harder, the highest expert questions. Fewer than three values: just "higher = harder".
+function aiLevels(pts) {
+  const n = pts.length;
+  return n >= 3 ? t('aiLevelsTop', { hi2: pts[n - 2], hi: pts[n - 1] }) : t('aiLevels');
+}
 function aiPrompt(d) {
   // The notation for formulas, chemistry, structures and code goes in every prompt; the AI uses it only where a question needs it.
   const ty = aiTypesOf(d), has = k => ty.includes(k);
   const NAME = { open: t('aiTypeOpen'), mc: t('aiTypeMc'), tf: t('aiTypeTf') }, ANS = { open: t('aiAnsOpen'), mc: t('aiAnsMc'), tf: t('aiAnsTf') };
   const list = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0];
+  const pts = aiPointList(d.points);
   const vars = { topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
-    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' };
+    n: d.cats, points: pts.join(', '), levels: aiLevels(pts), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' };
   if (ty.length === 1 && has('open')) return t('aiPrompt', vars) + '\n' + t('aiFormatLine');
   return t('aiPromptMixed', Object.assign(vars, {
     types: ty.length > 1 ? t('aiTypesMix', { list: list(ty.map(k => NAME[k])) }) : t('aiTypesOnly', { list: NAME[ty[0]] }),
