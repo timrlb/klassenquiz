@@ -22,7 +22,7 @@ const MODES = {
   all: {
     id: 'all', label: 'allAnswer', short: 'modeAllShort', desc: 'modeAllDesc', icon: 'checks', standard: false,
     pick: true, flagAll: true, countsTurns: false,
-    turboAnyTurn: true,      // on the board at any time, also while another team picks (everyone answers every question)
+    turboAnyTurn: false,     // own turn only, as in "one team" (Tim, 16.12.2026: at any time, the picking team dodged a turbo with a 100 question)
     turboForAll: false,      // doubles only for its own team (no stealing here; doubling for all would not help catching up)
     puKinds: ['swap', 'turbo'],
     puSecond: false,         // the gaps grow much faster when everybody answers: one per round end is enough

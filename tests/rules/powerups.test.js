@@ -102,8 +102,8 @@ test('when a power-up can be used, and why not', () => {
   st.index.get('q0_0').item.type = 'tf';
   assert.equal(R.puUsableAt(st, t0, 'second', { busy: false, board: false, question: 'q0_0' }).why, 'puWhyTf');
   st.settings.allAnswer = true;
-  assert.equal(R.puUsableAt(st, t1, 'turbo', ui).ok, true, '"all answer": turbo for any team on the board');
-  assert.equal(R.puUsableAt(st, t1, 'turbo', { ...ui, board: false }).why, 'puWhyBoard');
+  assert.equal(R.puUsableAt(st, t1, 'turbo', ui).why, 'puWhyTurn', '"all answer": turbo in the own turn only (Tim, 16.12.2026)');
+  assert.deepEqual(R.puUsableAt(st, t0, 'turbo', ui), { ok: true });
   assert.equal(R.puUsableAt(st, t0, 'second', ui).why, 'puWhyMode');
   assert.equal(R.puUsableAt(st, t0, 'extra', ui).why, 'puWhyMode');
 });

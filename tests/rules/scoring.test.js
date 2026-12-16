@@ -100,6 +100,8 @@ test('turbo: doubles like a joker for everyone, in "all answer" only for its tea
   g.turn = 'T1';
   assert.deepEqual(R.turboTeamsAt(st, 'q0_0'), [], 'one team on turn: only in its own turn');
   st.settings.allAnswer = true;
+  assert.deepEqual(R.turboTeamsAt(st, 'q0_0'), [], '"all answer": also only in its own turn (Tim, 16.12.2026)');
+  g.turn = 'T0';
   assert.deepEqual(['T0', 'T1', 'T2'].map(t => R.valueForTeam(st, 'q0_0', t)), [200, 100, 100], '"all answer": only its team');
   assert.equal(R.cardValueAt(st, 'q0_0'), 100);
   book(st, 'q0_0', { T0: 200, T1: 100 });
