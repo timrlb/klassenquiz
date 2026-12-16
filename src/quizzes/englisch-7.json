@@ -65,9 +65,9 @@
      ]
     },
     {
-     "q": "Find and correct the TWO mistakes:\n“The dishes is wash after dinner.”",
-     "a": "The dishes are washed after dinner.",
-     "ex": "dishes = plural → are; the passive needs the past participle → washed"
+     "q": "Make it passive:\n“They sell fresh bread here every morning.”",
+     "a": "Fresh bread is sold here every morning.",
+     "ex": "Traps: bread has no plural → is; sell → sold; no “by them”."
     },
     {
      "q": "Make it passive:\n“They don't usually give homework on Fridays.”",
@@ -198,9 +198,9 @@
      ]
     },
     {
-     "q": "Make both sentences passive. Use a by-agent only if it is important!\n(a) Leonardo da Vinci painted the Mona Lisa.\n(b) Somebody painted our classroom last summer.",
-     "a": "(a) The Mona Lisa was painted by Leonardo da Vinci.\n(b) Our classroom was painted last summer.",
-     "ex": "“by somebody” gives no information."
+     "q": "Make it passive. Use a by-agent only if it is important!\n“Someone stole my bike yesterday.”",
+     "a": "My bike was stolen yesterday.",
+     "ex": "“by someone” gives no information; steal – stole – stolen."
     },
     {
      "q": "Make it passive:\n“She saw us.”",
@@ -263,9 +263,9 @@
      ]
     },
     {
-     "q": "Make one sentence with a relative clause:\n“This is the boy. He won the race.”",
-     "a": "This is the boy who won the race.\n(also: that)",
-     "ex": "NOT: “… the boy who he won …” – “who” replaces “he”."
+     "q": "Make one sentence with a relative clause:\n“That's the man. His dog bit me.”",
+     "a": "That's the man whose dog bit me.",
+     "ex": "“whose” replaces “his”, the dog belongs to the man."
     },
     {
      "q": "Make one sentence:\n“The woman is my aunt. You met her at the party.”",
@@ -330,8 +330,9 @@
      ]
     },
     {
-     "q": "Can you leave out “that”? Say yes or no and explain.\n(a) The song that I like best is old.\n(b) The song that won the contest is new.",
-     "a": "(a) Yes → The song I like best is old. (a subject, “I”, follows)\n(b) No → a verb (“won”) follows; “that” is the subject."
+     "q": "Can you leave out “who” here? Explain.\n“The man who helped me was very kind.”",
+     "a": "No: “who” is the subject of the relative clause, a verb (helped) comes right after it.",
+     "ex": "Leave it out only if a subject follows: The man I helped was very kind."
     },
     {
      "q": "Make ONE sentence with a contact clause:\n“This is the girl. I told you about her.”",
@@ -401,9 +402,9 @@
      "ex": "drink – drank – drunk; no “by people”."
     },
     {
-     "q": "Find and correct THREE mistakes:\n“The house who was build by my grandpa are very old.”",
-     "a": "The house which was built by my grandpa is very old.",
-     "ex": "who → which/that, build → built, are → is"
+     "q": "Make it passive:\n“Someone has eaten my sandwich!”",
+     "a": "My sandwich has been eaten!",
+     "ex": "Present perfect passive: has/have + been + past participle; no “by someone”."
     }
    ]
   }

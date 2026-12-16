@@ -65,9 +65,9 @@
      "tf": true
     },
     {
-     "q": "Completa con ser o estar:\n«La fiesta ___ en casa de Ana. Todos ___ muy contentos.»",
-     "a": "La fiesta es en casa de Ana. Todos están muy contentos.",
-     "ex": "Ort einer Veranstaltung → ser; Gefühl / Zustand → estar."
+     "q": "Completa con ser o estar:\n«La fiesta ___ en casa de Ana.»",
+     "a": "La fiesta es en casa de Ana.",
+     "ex": "Falle: Ortsangaben gehen sonst mit estar. Wo eine Veranstaltung stattfindet → ser."
     },
     {
      "q": "Explica la diferencia:\n«Pablo es aburrido.» – «Pablo está aburrido.»",
@@ -132,14 +132,14 @@
      ]
     },
     {
-     "q": "Pon el texto en pasado (indefinido o imperfecto):\n«Hace sol y los niños juegan en la playa. De repente empieza a llover.»",
-     "a": "Hacía sol y los niños jugaban en la playa. De repente empezó a llover.",
-     "ex": "Beschreibung / Hintergrund → imperfecto; plötzliches Ereignis (de repente) → indefinido."
+     "q": "¿Indefinido o imperfecto?\n«Ayer ___ (llover) todo el día.»",
+     "a": "Ayer llovió todo el día.",
+     "ex": "Falle: Die Handlung dauert, ist aber begrenzt und abgeschlossen (ayer, todo el día) → indefinido."
     },
     {
-     "q": "Conjuga en el indefinido (yo / él):\ntener · hacer · poder",
-     "a": "tener: tuve / tuvo\nhacer: hice / hizo\npoder: pude / pudo",
-     "ex": "unregelmäßig und ohne Akzent"
+     "q": "Conjuga en el indefinido:\n«Ellos ___ (traer) regalos.»",
+     "a": "Ellos trajeron regalos.",
+     "ex": "Nach j fällt das i weg: trajeron (nicht «trajieron»), ebenso dijeron."
     }
    ]
   },
@@ -199,14 +199,14 @@
      "tf": true
     },
     {
-     "q": "Completa con el pretérito perfecto:\n«¿(tú, ver) ___ la nueva película? – No, todavía no la (yo, ver) ___.»",
-     "a": "¿Has visto la nueva película? – No, todavía no la he visto.",
-     "ex": "ver → visto (unregelmäßig); das Pronomen «la» steht vor haber."
+     "q": "Completa con el pretérito perfecto:\n«¿Ya (tú, escribir) ___ el correo?»",
+     "a": "¿Ya has escrito el correo?",
+     "ex": "escribir → escrito (unregelmäßig)."
     },
     {
-     "q": "¿Indefinido o pretérito perfecto? Completa:\n«El año pasado (nosotros, ir) ___ a Sevilla. Este año (nosotros, ir) ___ a Valencia.»",
-     "a": "El año pasado fuimos a Sevilla. Este año hemos ido a Valencia.",
-     "ex": "Abgeschlossener Zeitraum (el año pasado) → indefinido; Zeitraum, der noch andauert (este año) → pretérito perfecto."
+     "q": "¿Indefinido o pretérito perfecto?\n«Esta mañana (yo, levantarse) ___ a las seis.»",
+     "a": "Esta mañana me he levantado a las seis.",
+     "ex": "Zeitraum, der noch nicht vorbei ist (esta mañana) → pretérito perfecto (so in Spanien; in Lateinamerika auch indefinido: me levanté)."
     }
    ]
   },
@@ -271,9 +271,9 @@
      "ex": "Vor lo, la, los, las wird le / les zu se."
     },
     {
-     "q": "Sustituye «el regalo» por un pronombre. Escribe las dos posibilidades:\n«Voy a comprar el regalo mañana.»",
-     "a": "Lo voy a comprar mañana.\nVoy a comprarlo mañana.",
-     "ex": "Mit Infinitiv: vor dem konjugierten Verb oder an den Infinitiv angehängt."
+     "q": "Sustituye «el regalo» y «a mi madre» por pronombres y añádelos al infinitivo:\n«Voy a dar el regalo a mi madre.»",
+     "a": "Voy a dárselo.",
+     "ex": "le wird vor lo zu se; der Akzent hält die Betonung auf dar. (Auch richtig, aber nicht gefragt: Se lo voy a dar.)"
     }
    ]
   },
@@ -333,8 +333,8 @@
      "tf": false
     },
     {
-     "q": "Forma el imperativo (vosotros):\nescuchar · abrir · sentarse",
-     "a": "¡Escuchad! · ¡Abrid! · ¡Sentaos!",
+     "q": "Forma el imperativo (vosotros):\n«sentarse»",
+     "a": "¡Sentaos!",
      "ex": "Bei reflexiven Verben fällt das -d weg: sentad + os → sentaos."
     },
     {
@@ -400,14 +400,14 @@
      "tf": false
     },
     {
-     "q": "¿Por o para? Completa:\n«Gracias ___ tu ayuda. Estudio mucho ___ aprobar el examen.»",
-     "a": "Gracias por tu ayuda. Estudio mucho para aprobar el examen.",
-     "ex": "por = Grund / Dank; para = Ziel / Zweck."
+     "q": "¿Por o para?\n«Te doy 10 euros ___ el libro.»",
+     "a": "Te doy 10 euros por el libro.",
+     "ex": "Tausch und Preis → por; para nennt Ziel oder Zweck."
     },
     {
-     "q": "Corrige los tres errores:\n«Mi hermano es en el jardín. A él le gusta los perros. Ayer él juega al fútbol.»",
-     "a": "Mi hermano está en el jardín. A él le gustan los perros. Ayer él jugó al fútbol.",
-     "ex": "Ort → estar · Plural → gustan · ayer → indefinido"
+     "q": "Corrige el error:\n«Me gustan bailar y cantar.»",
+     "a": "Me gusta bailar y cantar.",
+     "ex": "Falle: Auch mehrere Infinitive stehen mit gusta im Singular."
     }
    ]
   }

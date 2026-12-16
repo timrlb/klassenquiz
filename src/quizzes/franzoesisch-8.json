@@ -65,14 +65,14 @@
      "tf": true
     },
     {
-     "q": "Donne le participe passé :\nfaire · voir · mettre · venir",
-     "a": "fait · vu · mis · venu",
-     "ex": "venir bildet das passé composé mit être: je suis venu(e)."
+     "q": "Mets au passé composé :\n« Les filles se lèvent tôt. »",
+     "a": "Les filles se sont levées tôt.",
+     "ex": "Reflexive Verben bilden das passé composé mit être; Angleichung: -es (feminin Plural)."
     },
     {
-     "q": "Mets au passé composé :\n« Les filles se lèvent tôt et elles partent à 8 heures. »",
-     "a": "Les filles se sont levées tôt et elles sont parties à 8 heures.",
-     "ex": "Reflexive Verben und partir → être; Angleichung: -es (feminin Plural)."
+     "q": "Mets au passé composé :\n« Elle descend l'escalier. »",
+     "a": "Elle a descendu l'escalier.",
+     "ex": "Falle: Mit direktem Objekt (l'escalier) steht descendre mit avoir. Ohne Objekt: Elle est descendue."
     }
    ]
   },
@@ -132,13 +132,14 @@
      ]
     },
     {
-     "q": "Mets à l'imparfait :\nêtre (nous) · avoir (ils) · faire (je)",
-     "a": "nous étions · ils avaient · je faisais"
+     "q": "Mets à l'imparfait :\n« nous commençons »",
+     "a": "nous commencions",
+     "ex": "Stamm der nous-Form (commenç-) + -ions; vor i wird ç wieder zu c."
     },
     {
-     "q": "Imparfait ou passé composé ? Mets le texte au passé :\n« Il fait beau. Nous sommes dans le parc. Tout à coup, il commence à pleuvoir. »",
-     "a": "Il faisait beau. Nous étions dans le parc. Tout à coup, il a commencé à pleuvoir.",
-     "ex": "Beschreibung → imparfait; plötzliches Ereignis (tout à coup) → passé composé."
+     "q": "Imparfait ou passé composé ?\n« Hier, je ___ (regarder) la télé pendant deux heures. »",
+     "a": "Hier, j'ai regardé la télé pendant deux heures.",
+     "ex": "Falle: Die Handlung dauert, ist aber begrenzt und abgeschlossen (pendant deux heures) → passé composé."
     }
    ]
   },
@@ -198,9 +199,9 @@
      "tf": true
     },
     {
-     "q": "Remplace par y ou en :\n(a) Tu vas à la piscine ? – Oui, j'___ vais.\n(b) Tu veux du gâteau ? – Oui, j'___ veux.",
-     "a": "(a) j'y vais\n(b) j'en veux",
-     "ex": "y ersetzt eine Ortsangabe mit à.\nen ersetzt du / de la / des + Nomen."
+     "q": "Réponds avec un pronom :\n« Tu as acheté des pommes ? » – « Oui, … »",
+     "a": "Oui, j'en ai acheté.",
+     "ex": "en ersetzt des + Nomen und steht vor dem Hilfsverb; bei en keine Angleichung des Partizips."
     },
     {
      "q": "Réponds avec deux pronoms :\n« Tu donnes le livre à Paul ? » – « Oui, … »",
@@ -270,9 +271,9 @@
      "ex": "Im passé composé umschließt die Verneinung das Hilfsverb."
     },
     {
-     "q": "Corrige les deux erreurs :\n« Je n'ai pas des frères et je mange jamais de poisson. »",
-     "a": "Je n'ai pas de frères et je ne mange jamais de poisson.",
-     "ex": "pas des → pas de · vor « mange » fehlt ne"
+     "q": "Dis le contraire :\n« Il a encore faim. »",
+     "a": "Il n'a plus faim.",
+     "ex": "Das Gegenteil von encore (noch) ist ne … plus (nicht mehr), nicht ne … pas."
     }
    ]
   },
@@ -332,9 +333,9 @@
      "tf": false
     },
     {
-     "q": "Complète avec l'article :\n« Au petit-déjeuner, je mange ___ pain avec ___ confiture et je bois ___ jus d'orange. »",
-     "a": "du pain · de la confiture · du jus d'orange",
-     "ex": "Teilungsartikel: du (m.), de la (f.), de l' (vor Vokal)."
+     "q": "Complète :\n« Je ne bois jamais ___ café. »",
+     "a": "Je ne bois jamais de café.",
+     "ex": "Nach der Verneinung wird der Teilungsartikel zu de."
     },
     {
      "q": "Explique la différence :\n« J'aime le chocolat. » – « Je mange du chocolat. »",
@@ -399,9 +400,9 @@
      "tf": true
     },
     {
-     "q": "Complète avec beau, nouveau et vieux :\n« un ___ appartement · une ___ maison · un ___ homme »",
-     "a": "un bel appartement · une nouvelle maison · un vieil homme",
-     "ex": "Vor Vokal oder stummem h im Maskulin: bel, nouvel, vieil."
+     "q": "Mets « vieux » à la bonne forme :\n« un ___ arbre »",
+     "a": "un vieil arbre",
+     "ex": "Vor Vokal oder stummem h im Maskulin: vieil (ebenso bel, nouvel)."
     },
     {
      "q": "Relie les phrases avec qui, que ou où :\n« C'est la ville. J'ai passé mes vacances dans cette ville. »",

@@ -65,13 +65,14 @@
      ]
     },
     {
-     "q": "Bestimme die Wortart jedes Wortes:\n„Die Katze schläft auf dem Sofa.“",
-     "a": "Die – Artikel\nKatze – Nomen\nschläft – Verb\nauf – Präposition\ndem – Artikel\nSofa – Nomen"
+     "q": "Welche Wortart ist „Lesen“?\n„Das Lesen macht mir Spaß.“",
+     "a": "Nomen",
+     "ex": "Ein Verb wird zum Nomen, wenn ein Artikel davorsteht (das Lesen): dann schreibt man es groß."
     },
     {
-     "q": "Steigere die Adjektive „gut“ und „viel“.",
-     "a": "gut – besser – am besten\nviel – mehr – am meisten",
-     "ex": "Positiv – Komparativ – Superlativ; beide sind unregelmäßig."
+     "q": "Welche Wortart ist „laut“?\n„Laut Wetterbericht regnet es morgen.“",
+     "a": "Präposition",
+     "ex": "Hier ist „laut“ kein Adjektiv: Es steht vor dem Nomen und bestimmt den Fall (laut dem Bericht), wie „wegen“ oder „trotz“."
     }
    ]
   },
@@ -131,13 +132,14 @@
      ]
     },
     {
-     "q": "Mache die Umstellprobe: Aus wie vielen Satzgliedern besteht der Satz?\n„Am Montag schreibt die 6b einen Test.“",
-     "a": "Aus vier: Am Montag | schreibt | die 6b | einen Test.",
-     "ex": "Zum Beispiel: Die 6b schreibt am Montag einen Test."
+     "q": "Mache die Umstellprobe: Aus wie vielen Satzgliedern besteht der Satz?\n„Der Junge mit der roten Mütze wartet seit einer Stunde auf den Bus.“",
+     "a": "Aus vier: Der Junge mit der roten Mütze | wartet | seit einer Stunde | auf den Bus.",
+     "ex": "„mit der roten Mütze“ gehört zum Subjekt und lässt sich nicht allein verschieben: Seit einer Stunde wartet der Junge mit der roten Mütze auf den Bus."
     },
     {
-     "q": "Bestimme alle Satzglieder:\n„Nach der Schule schenkt Mia ihrer Oma einen Blumenstrauß.“",
-     "a": "Nach der Schule – Adverbiale der Zeit (Wann?)\nschenkt – Prädikat\nMia – Subjekt (Wer?)\nihrer Oma – Dativobjekt (Wem?)\neinen Blumenstrauß – Akkusativobjekt (Wen oder was?)"
+     "q": "Welches Satzglied ist „der Opfer“?\n„Wir gedenken der Opfer.“",
+     "a": "Genitivobjekt (Wessen gedenken wir?)",
+     "ex": "Falle: „der“ klingt nach Dativ. Nur wenige Verben verlangen den Genitiv, z. B. gedenken, sich erinnern, jemanden beschuldigen."
     }
    ]
   },
@@ -179,31 +181,14 @@
      "ex": "Bei Bewegung von einem Ort zum anderen bildet man das Perfekt mit „sein“."
     },
     {
-     "q": "Welche Form ist das Plusquamperfekt von „ich esse“?",
-     "a": "Plusquamperfekt = „hatte“ oder „war“ + Partizip II.\nEs zeigt, was noch vor einer anderen vergangenen Handlung geschah.",
-     "type": "mc",
-     "opts": [
-      {
-       "t": "ich habe gegessen",
-       "ok": false
-      },
-      {
-       "t": "ich aß",
-       "ok": false
-      },
-      {
-       "t": "ich hatte gegessen",
-       "ok": true
-      },
-      {
-       "t": "ich werde essen",
-       "ok": false
-      }
-     ]
+     "q": "Setze ins Präteritum:\n„Sie bringt ihm das Buch.“",
+     "a": "Sie brachte ihm das Buch.",
+     "ex": "„bringen“ ist unregelmäßig: bringen – brachte – gebracht (nicht „bringte“)."
     },
     {
-     "q": "Setze den Satz in alle drei Zeitformen der Vergangenheit:\n„Der Zug kommt an.“",
-     "a": "Präteritum: Der Zug kam an.\nPerfekt: Der Zug ist angekommen.\nPlusquamperfekt: Der Zug war angekommen."
+     "q": "Setze ins Perfekt:\n„Ich hänge das Bild an die Wand.“",
+     "a": "Ich habe das Bild an die Wand gehängt.",
+     "ex": "Wer etwas aufhängt: gehängt. „gehangen“ nur ohne Objekt: Das Bild hat an der Wand gehangen."
     }
    ]
   },
@@ -263,14 +248,14 @@
      ]
     },
     {
-     "q": "Verbinde die beiden Sätze mit „obwohl“:\n„Es ist kalt. Wir gehen baden.“",
-     "a": "Obwohl es kalt ist, gehen wir baden.\n(auch: Wir gehen baden, obwohl es kalt ist.)",
-     "ex": "Im Nebensatz rückt das Verb ans Ende."
+     "q": "Verbinde die Sätze mit „nachdem“:\n„Wir aßen. Wir gingen spazieren.“",
+     "a": "Nachdem wir gegessen hatten, gingen wir spazieren.",
+     "ex": "Was zuerst geschah, steht nach „nachdem“ im Plusquamperfekt; das Verb rückt ans Ende."
     },
     {
-     "q": "Verbinde die Sätze mit einem Relativsatz:\n„Das ist der Hund. Er hat meinen Schuh geklaut.“",
-     "a": "Das ist der Hund, der meinen Schuh geklaut hat.",
-     "ex": "Das Relativpronomen „der“ ersetzt „er“, das gebeugte Verb rückt ans Ende, und vor dem Relativsatz steht ein Komma."
+     "q": "Verbinde die Sätze mit einem Relativsatz:\n„Das ist das Mädchen. Ich habe dir von ihm erzählt.“",
+     "a": "Das ist das Mädchen, von dem ich dir erzählt habe.",
+     "ex": "Die Präposition „von“ wandert vor das Relativpronomen. „das Mädchen“ ist sächlich → von dem (nicht „von der“)."
     }
    ]
   },
@@ -335,9 +320,9 @@
      "ex": "Ein eingeschobener Relativsatz wird vorne und hinten durch Kommata abgetrennt."
     },
     {
-     "q": "Setze die drei fehlenden Kommata:\n„Weil es regnete nahmen wir Schirme Mützen und Jacken mit aber wir wurden trotzdem nass.“",
-     "a": "Weil es regnete, nahmen wir Schirme, Mützen und Jacken mit, aber wir wurden trotzdem nass.",
-     "ex": "Nebensatz · Aufzählung · vor „aber“"
+     "q": "Fehlt hier ein Komma?\n„Ich hoffe, dass du kommst und dass du Kuchen mitbringst.“",
+     "a": "Nein, der Satz ist richtig.",
+     "ex": "Zwei gleichrangige dass-Sätze, mit „und“ verbunden: Vor „und“ steht dann kein Komma."
     }
    ]
   },
@@ -389,13 +374,14 @@
      ]
     },
     {
-     "q": "Setze „das“ oder „dass“ ein:\n„___ Pferd, ___ dort steht, gehört meiner Tante. Ich wusste nicht, ___ sie ein Pferd hat.“",
-     "a": "Das Pferd, das dort steht, gehört meiner Tante. Ich wusste nicht, dass sie ein Pferd hat.",
-     "ex": "Artikel · Relativpronomen · Konjunktion"
+     "q": "Setze „das“ oder „dass“ ein:\n„Er rannte so schnell, ___ er hinfiel.“",
+     "a": "dass",
+     "ex": "„so …, dass“ nennt eine Folge. Die Ersatzprobe mit „dieses“ oder „welches“ klappt nicht → dass."
     },
     {
-     "q": "Bestimme die Wortarten von „dass“ und „das“ und begründe:\n„Ich hoffe, dass das Wetter hält.“",
-     "a": "dass – Konjunktion: leitet den Nebensatz ein und lässt sich nicht ersetzen.\ndas – Artikel: gehört zum Nomen „Wetter“ (dieses Wetter)."
+     "q": "Welche Wortart ist „Das“?\n„Das habe ich nicht gewusst.“",
+     "a": "Pronomen (Demonstrativpronomen)",
+     "ex": "Es steht allein, ohne Nomen, und lässt sich durch „dies“ ersetzen: kein Artikel und keine Konjunktion."
     }
    ]
   }
