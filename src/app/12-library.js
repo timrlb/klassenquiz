@@ -228,18 +228,33 @@ function loadAiDraft() {
   d = d && typeof d === 'object' ? d : {};
   return { topic: str(d.topic, LIMITS.topic), audience: str(d.audience, 80), lang: LANGS.includes(d.lang) ? d.lang : 'de',
     cats: clamp(Math.round(Number(d.cats)) || 6, 1, MAX_CATS), points: str(d.points, 80).trim() ? str(d.points, 80) : AI_POINTS,
-    mixed: d.mixed !== false, notes: str(d.notes, 400), answer: str(d.answer, 200000) };
+    types: aiTypesOf(d), notes: str(d.notes, 400), answer: str(d.answer, 200000) };
 }
 function saveAiDraft(d) { try { localStorage.setItem(AI_DRAFT_KEY, JSON.stringify(d)); } catch (e) {} }
 function aiPointList(s) {
   const nums = (String(s).replace(/(\d)[.'’ ](?=\d{3}\b)/g, '$1').match(/\d+/g) || []).map(Number).filter(n => Number.isSafeInteger(n) && n >= 1 && n <= MAX_POINTS);
   return [...new Set(nums)].sort((x, y) => x - y).slice(0, MAX_ROWS);
 }
+// Question types for the AI (Tim, 16.12.2026: a tick per type instead of "Gemischt / Nur offene"; all three by default).
+// Drafts from before keep their choice: mixed false = only open questions.
+const AI_TYPES = ['open', 'mc', 'tf'];
+function aiTypesOf(d) {
+  const l = Array.isArray(d.types) ? AI_TYPES.filter(k => d.types.includes(k)) : [];
+  return l.length ? l : d.mixed === false ? ['open'] : AI_TYPES.slice();
+}
 function aiPrompt(d) {
   // The notation for formulas, chemistry, structures and code goes in every prompt; the AI uses it only where a question needs it.
-  return t(d.mixed ? 'aiPromptMixed' : 'aiPrompt', {
-    topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
-    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' }) + '\n' + t('aiFormatLine');
+  const ty = aiTypesOf(d), has = k => ty.includes(k);
+  const NAME = { open: t('aiTypeOpen'), mc: t('aiTypeMc'), tf: t('aiTypeTf') }, ANS = { open: t('aiAnsOpen'), mc: t('aiAnsMc'), tf: t('aiAnsTf') };
+  const list = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0];
+  const vars = { topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
+    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' };
+  if (ty.length === 1 && has('open')) return t('aiPrompt', vars) + '\n' + t('aiFormatLine');
+  return t('aiPromptMixed', Object.assign(vars, {
+    types: ty.length > 1 ? t('aiTypesMix', { list: list(ty.map(k => NAME[k])) }) : t('aiTypesOnly', { list: NAME[ty[0]] }),
+    answers: ty.map(k => ANS[k]).join('; '),
+    distractors: (has('mc') ? t('aiDistractMc') + (has('tf') ? ' ' : '\n') : '') + (has('tf') ? t('aiDistractTf') + '\n' : ''),
+    mistake: has('mc') || has('tf') ? t('aiExplainMistake') : '' })) + '\n' + t('aiFormatLine');
 }
 
 // ------------------------------------------------------------ images

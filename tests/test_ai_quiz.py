@@ -46,15 +46,19 @@ async def main():
         check(errors, 'jokers on again', await pg.evaluate('[__cq.settings.jokers, __cq.game.jokers.length]') == [True, 5])
         await pg.click('#drawerBack'); await pg.wait_for_timeout(350)
         # quizzes page
+        await pg.locator('.mitem', has_text='Neues Quiz').click(); await pg.wait_for_timeout(400)
+        check(errors, 'menu row "Neues Quiz" offers the same three ways', await pg.locator('#drawerBody .tilebtn').all_inner_texts() == ['Mit KI erstellen', 'Selbst erstellen', 'Datei öffnen'])
+        await pg.click('#drawerBack'); await pg.wait_for_timeout(350)
         await pg.locator('.mitem', has_text='Meine Quizze').click(); await pg.wait_for_timeout(400)
         await pg.screenshot(path=SH+'04_quizzes.png')
-        await pg.locator('.tilebtn', has_text='Neues Quiz mit KI').click(); await pg.wait_for_timeout(450)
+        check(errors, 'new quiz: "Mit KI erstellen" first, then "Selbst erstellen", "Datei öffnen"', await pg.locator('#drawerBody .tilebtn').all_inner_texts() == ['Mit KI erstellen', 'Selbst erstellen', 'Datei öffnen'])
+        await pg.locator('.tilebtn', has_text='Mit KI erstellen').click(); await pg.wait_for_timeout(450)
         await pg.screenshot(path=SH+'05_ai_empty.png', full_page=True)
         copy = pg.locator('#drawerBody .ai-copy')
         claude, chatgpt = pg.locator('#drawerBody [data-ai="claude"]'), pg.locator('#drawerBody [data-ai="chatgpt"]')
         check(errors, 'copy and AI buttons disabled until topic and class are set', await copy.is_disabled() and await claude.is_disabled() and await chatgpt.is_disabled())
-        check(errors, 'Claude button comes first, both the same size', await pg.evaluate("""(() => { const b = [...document.querySelectorAll('#drawerBody [data-ai]')].map(x => [x.dataset.ai, x.getBoundingClientRect()]);
-          return b.length === 2 && b[0][0] === 'claude' && Math.abs(b[0][1].width - b[1][1].width) < 1 && Math.abs(b[0][1].height - b[1][1].height) < 1; })()"""))
+        check(errors, 'ChatGPT button comes first, both the same size and look', await pg.evaluate("""(() => { const b = [...document.querySelectorAll('#drawerBody [data-ai]')].map(x => [x.dataset.ai, x.getBoundingClientRect()]);
+          return b.length === 2 && b[0][0] === 'chatgpt' && document.querySelectorAll('#drawerBody [data-ai].primary').length === 0 && Math.abs(b[0][1].width - b[1][1].width) < 1 && Math.abs(b[0][1].height - b[1][1].height) < 1; })()"""))
         inputs = pg.locator('#drawerBody input.inp')
         await inputs.nth(0).fill('Animals and food')
         await inputs.nth(1).fill('Klasse 6')
@@ -67,6 +71,18 @@ async def main():
         prompt = await pg.evaluate('navigator.clipboard.readText()')
         print('PROMPT:\n' + prompt)
         check(errors, 'prompt asks for an explanation column and distractors from misconceptions', '| Erklärung' in prompt and 'Denkfehler' in prompt and 'sechs Spalten' in prompt)
+        base = '{ topic: "T", audience: "Klasse 6", lang: "de", cats: 2, points: "100, 200", notes: "" }'
+        p_old = await pg.evaluate('__cq.aiPrompt(Object.assign(%s, { mixed: false }))' % base)
+        p_mc = await pg.evaluate('__cq.aiPrompt(Object.assign(%s, { types: ["mc"] }))' % base)
+        p_ot = await pg.evaluate('__cq.aiPrompt(Object.assign(%s, { types: ["open", "tf"] }))' % base)
+        check(errors, 'old draft "Nur offene": open questions only, five columns', 'fünf Spalten' in p_old and '„mc“' not in p_old)
+        check(errors, 'only multiple choice: one type, distractors, no true/false', 'Verwende nur diesen Fragetyp: Multiple Choice' in p_mc and 'Denkfehler und Fehlvorstellungen' in p_mc and '„wf“' not in p_mc and '„offen“' not in p_mc)
+        check(errors, 'open + true/false: both named, misconceptions as statements, no mc', 'offene Fragen (Typ „offen“) und Wahr/Falsch (Typ „wf“)' in p_ot and 'Irrtümer' in p_ot and '„mc“' not in p_ot)
+        types = pg.locator('#drawerBody .ai-type')
+        check(errors, 'question types: three ticks, all on by default', await types.count() == 3 and await pg.locator('#drawerBody .ai-type.active').count() == 3)
+        await types.nth(1).click(); await types.nth(2).click(); await types.nth(0).click()
+        check(errors, 'the last tick stays on', await pg.evaluate('[...document.querySelectorAll("#drawerBody .ai-type.active")].map(b => b.dataset.type)') == ['open'])
+        await types.nth(1).click(); await types.nth(2).click()
         # B3: the buttons open the AI with the prompt in the link and copy it as well
         await pg.evaluate('window.__opened = []; window.open = (u, n, f) => { window.__opened.push([u, n, f]); return null; }; navigator.clipboard.writeText("")')
         await claude.click(); await chatgpt.click(); await pg.wait_for_timeout(300)
@@ -126,7 +142,7 @@ async def main():
         check(errors, 'export format', data.get('app') == 'classroom-quiz' and data.get('format') == 2 and sorted(data['quiz'].keys()) == ['categories', 'lang', 'points', 'topic'], sorted(data['quiz'].keys()))
         check(errors, 'export file name', d.suggested_filename == 'Klassenquiz - Animals and food.json', d.suggested_filename)
         # AI page again: class kept, topic cleared
-        await pg.locator('.tilebtn', has_text='Neues Quiz mit KI').click(); await pg.wait_for_timeout(400)
+        await pg.locator('.tilebtn', has_text='Mit KI erstellen').click(); await pg.wait_for_timeout(400)
         print('reopen values', await pg.locator('#drawerBody input.inp').evaluate_all('els=>els.map(e=>e.value)'))
         # CSV import path → new quiz
         await pg.evaluate('''(()=>{const f=new File(["Kategorie;Punkte;Frage;Antwort\\nTiere;100;Frage A;Antwort A\\nTiere;200;Frage B;Antwort B"],"Klassenquiz - Mein Test.csv",{type:"text/csv"});const dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById("importInput");inp.files=dt.files;inp.dispatchEvent(new Event("change"));})()''')

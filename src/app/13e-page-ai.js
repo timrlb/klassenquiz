@@ -17,15 +17,20 @@ PAGES.ai = function () {
   const catPlus = h('button', { class: 'sbtn big', 'aria-label': t('more'), onclick: () => setCats(d.cats + 1) }, icon('plus'));
   function setCats(n) { d.cats = clamp(n, 1, MAX_CATS); catVal.textContent = String(d.cats); catMinus.disabled = d.cats <= 1; catPlus.disabled = d.cats >= MAX_CATS; save(); }
   setCats(d.cats);
-  const bMixed = h('button', { class: 'segbtn', onclick: () => setMixed(true) }, t('aiTypesMixed'));
-  const bOpen = h('button', { class: 'segbtn', onclick: () => setMixed(false) }, t('aiTypesOpen'));
-  function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
-  setMixed(d.mixed);
+  // Question types as three ticks, all on by default (Tim, 16.12.2026). The last tick cannot be taken away: it simply stays on,
+  // so there is no "choose at least one" message.
+  const typeBtns = AI_TYPES.map(k => h('button', { class: 'segbtn ai-type', 'data-type': k, onclick: () => {
+    const on = d.types.includes(k); if (on && d.types.length === 1) return;
+    d.types = AI_TYPES.filter(x => x === k ? !on : d.types.includes(x)); drawTypes(); save();
+  } }, icon('check'), { open: t('aiTypeOpenShort'), mc: t('aiTypeMcShort'), tf: t('aiTypeTfShort') }[k]));
+  function drawTypes() { typeBtns.forEach(b => { const on = d.types.includes(b.dataset.type); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  drawTypes();
 
-  // B3 (Tim, 14.12.2026): two equal buttons open the AI with the prompt already typed in, Claude first; the prompt is copied
-  // as well, in case the AI page does not take it over. Other AIs: a plain text link that only copies.
-  const openBtn = (kind, label, primary) => h('button', { class: 'btn' + (primary ? ' primary' : ''), 'data-ai': kind, onclick: () => { if (ready()) openAi(kind, aiPrompt(d)); } }, icon('external'), label);
-  const aiBtns = [openBtn('claude', t('aiOpenClaude'), true), openBtn('chatgpt', t('aiOpenChatGPT'), false)];
+  // B3: two equal buttons open the AI with the prompt already typed in; the prompt is copied as well, in case the AI page does
+  // not take it over. Tim, 16.12.2026: both equally light, ChatGPT first (it sends the prompt at once; Claude asks to sign in
+  // first when not signed in). Other AIs: a plain text link that only copies.
+  const openBtn = (kind, label) => h('button', { class: 'btn', 'data-ai': kind, onclick: () => { if (ready()) openAi(kind, aiPrompt(d)); } }, icon('external'), label);
+  const aiBtns = [openBtn('chatgpt', t('aiOpenChatGPT')), openBtn('claude', t('aiOpenClaude'))];
   const copyBtn = h('button', { class: 'ai-copy', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopyOther'));
   const copyHint = h('p', { class: 'field-hint ai-hint' });
   const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
@@ -86,7 +91,7 @@ PAGES.ai = function () {
     h('div', { class: 'two-col' },
       h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
       field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
-    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg' }, bMixed, bOpen)),
+    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg ai-types', role: 'group', 'aria-label': t('aiTypes') }, ...typeBtns)),
     field(t('aiNotes'), notes),
     h('div', { class: 'gap' }),
     step(2, t('aiStep2')),

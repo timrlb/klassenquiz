@@ -54,6 +54,13 @@ function rest(el, max) {
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
 
+// The three ways to a new quiz, in this order (Tim, 16.12.2026: "Mit KI erstellen" first, then "Selbst erstellen").
+function createTiles() {
+  return h('div', { class: 'btngrid' },
+    h('button', { class: 'tilebtn', onclick: () => drawer.push('ai') }, icon('sparkle'), h('span', null, t('createWithAi'))),
+    h('button', { class: 'tilebtn', onclick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } }, icon('plus'), h('span', null, t('createSelf'))),
+    h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile'))));
+}
 const PAGES = {
   home() {
     const body = h('div');
@@ -61,7 +68,10 @@ const PAGES = {
     else if (Store.fellBack) body.append(h('div', { class: 'warn' }, t('storageFallbackMenu')));
     body.append(section(t('secQuiz'), quizName(quiz), [
       mitem('edit', t('editQuiz'), filledCount(quiz) + '/' + itemIndex.size, () => drawer.push('edit')),
-      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes'))
+      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes')),
+      // Tim, 16.12.2026: creating a quiz is what new colleagues look for first, so it has its own row (same three ways as at the
+      // bottom of "Meine Quizze", so "Datei öffnen" is found in both places)
+      mitem('plus', t('newQuizMenu'), null, () => drawer.push('create'))
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
@@ -116,13 +126,14 @@ const PAGES = {
         h('button', { class: 'sbtn', title: t('duplicate'), 'aria-label': t('duplicate'), onclick: () => duplicateQuiz(id) }, icon('copy')),
         h('button', { class: 'sbtn danger', title: t('deleteQuiz'), 'aria-label': t('deleteQuiz'), onclick: () => deleteQuiz(id) }, icon('trash'))));
     });
-    const body = h('div', null, list,
-      h('div', { class: 'btngrid' },
-        h('button', { class: 'tilebtn', onclick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } }, icon('plus'), h('span', null, t('newQuiz'))),
-        h('button', { class: 'tilebtn', onclick: () => drawer.push('ai') }, icon('sparkle'), h('span', null, t('aiNewQuiz'))),
-        h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile')))),
+    const body = h('div', null, list, createTiles(),
       h('p', { class: 'hint', style: 'margin-top:14px' }, t('quizzesHint')));
     return { title: t('myQuizzes'), body };
+  },
+
+  // "Neues Quiz" (own menu row, Tim 16.12.2026): the same three ways as under "Meine Quizze"
+  create() {
+    return { title: t('newQuizMenu'), body: h('div', null, h('p', { class: 'hint' }, t('createIntro')), createTiles()) };
   },
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,

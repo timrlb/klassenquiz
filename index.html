@@ -810,6 +810,11 @@ textarea.inp.mono.ai-paste{min-height:150px}
 @media(hover:hover){.tilebtn:hover{transform:translateY(-2px)}}
 
 @media(max-width:640px){.ai-open .btn{padding:10px 8px}.ai-open .ico{display:none}}
+/* question types for the AI: three ticks in one row (several may be on), a small check box before each */
+.seg.ai-types .segbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ai-type .ico{width:20px;height:20px;padding:3px;border-radius:6px;box-shadow:inset 0 0 0 2px #a9afc8;color:transparent;flex:none}
+.ai-type.active .ico{background:var(--g2);box-shadow:none;color:#fff}
+@media(max-width:640px){.seg.ai-types .segbtn{font-size:13.5px;gap:5px;padding:8px 4px}}
 /* Modal & toast */
 .modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
 .modal.open{display:flex;animation:fade-in .2s ease-out both}
@@ -1143,6 +1148,9 @@ de: {
   addOption: "Antwort hinzufügen",
   addPointLevel: "Punktwert hinzufügen",
   addTeam: "Team hinzufügen",
+  aiAnsMc: "bei „mc“ vier Antwortmöglichkeiten, getrennt durch Semikolon, die richtige mit * markiert (z. B. *Paris; Rom; Madrid; Berlin)",
+  aiAnsOpen: "bei „offen“ eine kurze, eindeutige Lösung",
+  aiAnsTf: "bei „wf“ nur „wahr“ oder „falsch“",
   aiAudience: "Klasse / Lerngruppe",
   aiAudienceLine: "Zielgruppe: {audience}.",
   aiAudiencePh: "z. B. Klasse 8, Gymnasium",
@@ -1150,8 +1158,11 @@ de: {
   aiCopyHint: "Die KI öffnet sich mit dem Auftrag (er ist auch kopiert). Ihre Tabelle dann unten einfügen.",
   aiCopyOther: "Auftrag kopieren, für eine andere KI",
   aiCreate: "Quiz erstellen",
+  aiDistractMc: "Falsche Antwortmöglichkeiten bei „mc“ greifen typische Denkfehler und Fehlvorstellungen dieser Altersgruppe auf: plausibel, ähnlich lang und ähnlich aufgebaut wie die richtige, nichts offensichtlich Absurdes, kein „alle/keine der genannten“.",
+  aiDistractTf: "Für „wf“ eignen sich verbreitete Irrtümer als Aussage.",
+  aiExplainMistake: "; er darf auch den Denkfehler hinter der häufigsten falschen Antwort nennen",
   aiFormatLine: "Nur falls eine Frage oder Antwort das braucht, diese Schreibweisen verwenden (das Quiz stellt sie richtig dar): Mathematische Formeln in LaTeX zwischen \\( und \\), z. B. \\(\\frac{1}{25}\\) oder \\(x^2\\), längere Formeln in einer eigenen Zeile zwischen \\[ und \\]. Chemische Formeln und Reaktionsgleichungen mit mhchem, z. B. \\ce{2H2 + O2 -> 2H2O}. Strukturformeln als SMILES in \\smiles{…}, z. B. \\smiles{CCO} für Ethanol (sollen alle Wasserstoffatome zu sehen sein, H ausdrücklich angeben, z. B. \\smiles{[H]OC([H])([H])[H]}). Programmcode in Backticks, z. B. `print(x)`, mehrzeiligen Code als Block mit Sprache, z. B. ```python … ```, Zeilenumbrüche darin als <br>, Einrückung mit Leerzeichen. Noten (werden als Notenbild gezeigt, ohne Ton) in ABC-Notenschrift als Block mit Sprache abc, z. B. ```abc<br>M:4/4<br>L:1/4<br>K:C<br>C D E F | G2 G2 |]<br>```. Innerhalb von Formeln kein senkrechter Strich |, Betrag als \\lvert x \\rvert.",
-  aiIntro: "In drei Schritten zum fertigen Quiz: Eckdaten eingeben, den Auftrag an Claude, ChatGPT oder eine andere KI geben und deren Antwort hier einfügen.",
+  aiIntro: "In drei Schritten zum fertigen Quiz: Eckdaten eingeben, den Auftrag an ChatGPT, Claude oder eine andere KI geben und deren Antwort hier einfügen.",
   aiNeedData: "Zuerst Thema und Klasse ausfüllen.",
   aiNeedPoints: "Mindestens einen Punktwert angeben.",
   aiNewQuiz: "Neues Quiz mit KI",
@@ -1165,15 +1176,21 @@ de: {
   aiPoints: "Punktwerte",
   aiPointsHint: "Mit Komma getrennt, von leicht nach schwer.",
   aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Gib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken).",
-  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Mische die Fragetypen: offene Fragen (Typ „offen“), Multiple Choice (Typ „mc“) und Wahr/Falsch (Typ „wf“).\nAusgabe: ausschließlich eine Tabelle mit genau sechs Spalten: Kategorie | Punkte | Typ | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: bei „offen“ eine kurze, eindeutige Lösung; bei „mc“ vier Antwortmöglichkeiten, getrennt durch Semikolon, die richtige mit * markiert (z. B. *Paris; Rom; Madrid; Berlin); bei „wf“ nur „wahr“ oder „falsch“.\nFalsche Antwortmöglichkeiten bei „mc“ greifen typische Denkfehler und Fehlvorstellungen dieser Altersgruppe auf: plausibel, ähnlich lang und ähnlich aufgebaut wie die richtige, nichts offensichtlich Absurdes, kein „alle/keine der genannten“. Für „wf“ eignen sich verbreitete Irrtümer als Aussage.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken); bei „mc“ und „wf“ darf er den Denkfehler hinter der häufigsten falschen Antwort nennen.",
+  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}{types}\nAusgabe: ausschließlich eine Tabelle mit genau sechs Spalten: Kategorie | Punkte | Typ | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: {answers}.\n{distractors}Spalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken){mistake}.",
   aiStep1: "Eckdaten",
   aiStep2: "KI beauftragen",
   aiStep3: "Antwort einfügen",
   aiTopic: "Thema",
   aiTopicPh: "z. B. Bruchrechnung oder die Französische Revolution",
+  aiTypeMc: "Multiple Choice (Typ „mc“)",
+  aiTypeMcShort: "Multiple Choice",
+  aiTypeOpen: "offene Fragen (Typ „offen“)",
+  aiTypeOpenShort: "Offen",
+  aiTypeTf: "Wahr/Falsch (Typ „wf“)",
+  aiTypeTfShort: "Wahr/Falsch",
   aiTypes: "Fragetypen",
-  aiTypesMixed: "Gemischt",
-  aiTypesOpen: "Nur offene",
+  aiTypesMix: "Mische die Fragetypen: {list}.",
+  aiTypesOnly: "Verwende nur diesen Fragetyp: {list}.",
   allAnswer: "Alle Teams antworten",
   allAward: "Punkte vergeben",
   allHint: "Alle Teams antippen, die richtig geantwortet haben",
@@ -1209,6 +1226,9 @@ de: {
   correctShort: "richtig",
   countdown: "Countdown",
   countdownHint: "Eine dünne Linie läuft oben auf der Fragekarte ab. In den letzten 5 Sekunden tickt es leise, am Ende ertönt ein kurzes Signal. Sonst passiert nichts.",
+  createIntro: "Am schnellsten geht es mit einer KI: Du gibst Thema und Klasse ein, die KI schreibt die Fragen. Eine Quiz-Datei, die dir jemand geschickt hat, öffnest du mit „Datei öffnen“.",
+  createSelf: "Selbst erstellen",
+  createWithAi: "Mit KI erstellen",
   customHelp: "Punkte frei verteilen, Teilpunkte vergeben oder Minuspunkte eintragen. Regulärer Wert: {val} Punkte.",
   customTitle: "Punkte frei verteilen",
   decidedText: "{name} kann nicht mehr eingeholt werden. Wollt ihr die restlichen Fragen trotzdem noch spielen?",
@@ -1362,7 +1382,7 @@ de: {
   newGameOk: "Zurücksetzen",
   newGameStarted: "Neues Spiel gestartet",
   newLead: "{name} übernimmt die Führung!",
-  newQuiz: "Neues Quiz",
+  newQuizMenu: "Neues Quiz",
   newTotalFor: "Neuer Punktestand für {name}",
   nextQuestion: "Nächste Frage",
   noAnswer: "Keine Lösung hinterlegt.",
@@ -9586,18 +9606,33 @@ function loadAiDraft() {
   d = d && typeof d === 'object' ? d : {};
   return { topic: str(d.topic, LIMITS.topic), audience: str(d.audience, 80), lang: LANGS.includes(d.lang) ? d.lang : 'de',
     cats: clamp(Math.round(Number(d.cats)) || 6, 1, MAX_CATS), points: str(d.points, 80).trim() ? str(d.points, 80) : AI_POINTS,
-    mixed: d.mixed !== false, notes: str(d.notes, 400), answer: str(d.answer, 200000) };
+    types: aiTypesOf(d), notes: str(d.notes, 400), answer: str(d.answer, 200000) };
 }
 function saveAiDraft(d) { try { localStorage.setItem(AI_DRAFT_KEY, JSON.stringify(d)); } catch (e) {} }
 function aiPointList(s) {
   const nums = (String(s).replace(/(\d)[.'’ ](?=\d{3}\b)/g, '$1').match(/\d+/g) || []).map(Number).filter(n => Number.isSafeInteger(n) && n >= 1 && n <= MAX_POINTS);
   return [...new Set(nums)].sort((x, y) => x - y).slice(0, MAX_ROWS);
 }
+// Question types for the AI (Tim, 16.12.2026: a tick per type instead of "Gemischt / Nur offene"; all three by default).
+// Drafts from before keep their choice: mixed false = only open questions.
+const AI_TYPES = ['open', 'mc', 'tf'];
+function aiTypesOf(d) {
+  const l = Array.isArray(d.types) ? AI_TYPES.filter(k => d.types.includes(k)) : [];
+  return l.length ? l : d.mixed === false ? ['open'] : AI_TYPES.slice();
+}
 function aiPrompt(d) {
   // The notation for formulas, chemistry, structures and code goes in every prompt; the AI uses it only where a question needs it.
-  return t(d.mixed ? 'aiPromptMixed' : 'aiPrompt', {
-    topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
-    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' }) + '\n' + t('aiFormatLine');
+  const ty = aiTypesOf(d), has = k => ty.includes(k);
+  const NAME = { open: t('aiTypeOpen'), mc: t('aiTypeMc'), tf: t('aiTypeTf') }, ANS = { open: t('aiAnsOpen'), mc: t('aiAnsMc'), tf: t('aiAnsTf') };
+  const list = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0];
+  const vars = { topic: d.topic.trim(), audience: t('aiAudienceLine', { audience: d.audience.trim() }) + '\n', lang: LANG_NAMES_DE[d.lang],
+    n: d.cats, points: aiPointList(d.points).join(', '), notes: d.notes.trim() ? t('aiNotesLine', { notes: d.notes.trim().replace(/\s*\n+\s*/g, '; ') }) + '\n' : '' };
+  if (ty.length === 1 && has('open')) return t('aiPrompt', vars) + '\n' + t('aiFormatLine');
+  return t('aiPromptMixed', Object.assign(vars, {
+    types: ty.length > 1 ? t('aiTypesMix', { list: list(ty.map(k => NAME[k])) }) : t('aiTypesOnly', { list: NAME[ty[0]] }),
+    answers: ty.map(k => ANS[k]).join('; '),
+    distractors: (has('mc') ? t('aiDistractMc') + (has('tf') ? ' ' : '\n') : '') + (has('tf') ? t('aiDistractTf') + '\n' : ''),
+    mistake: has('mc') || has('tf') ? t('aiExplainMistake') : '' })) + '\n' + t('aiFormatLine');
 }
 
 // ------------------------------------------------------------ images
@@ -9674,6 +9709,13 @@ function rest(el, max) {
 function field(label, el, extra) { return h('label', { class: 'field' }, h('span', null, label), el, extra || null); }
 function addButton(label, disabled, onClick) { return h('button', { class: 'addbtn', disabled, onclick: onClick }, icon('plus'), label); }
 
+// The three ways to a new quiz, in this order (Tim, 16.12.2026: "Mit KI erstellen" first, then "Selbst erstellen").
+function createTiles() {
+  return h('div', { class: 'btngrid' },
+    h('button', { class: 'tilebtn', onclick: () => drawer.push('ai') }, icon('sparkle'), h('span', null, t('createWithAi'))),
+    h('button', { class: 'tilebtn', onclick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } }, icon('plus'), h('span', null, t('createSelf'))),
+    h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile'))));
+}
 const PAGES = {
   home() {
     const body = h('div');
@@ -9681,7 +9723,10 @@ const PAGES = {
     else if (Store.fellBack) body.append(h('div', { class: 'warn' }, t('storageFallbackMenu')));
     body.append(section(t('secQuiz'), quizName(quiz), [
       mitem('edit', t('editQuiz'), filledCount(quiz) + '/' + itemIndex.size, () => drawer.push('edit')),
-      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes'))
+      mitem('folder', t('myQuizzes'), String(store.order.length), () => drawer.push('quizzes')),
+      // Tim, 16.12.2026: creating a quiz is what new colleagues look for first, so it has its own row (same three ways as at the
+      // bottom of "Meine Quizze", so "Datei öffnen" is found in both places)
+      mitem('plus', t('newQuizMenu'), null, () => drawer.push('create'))
     ]));
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
@@ -9736,13 +9781,14 @@ const PAGES = {
         h('button', { class: 'sbtn', title: t('duplicate'), 'aria-label': t('duplicate'), onclick: () => duplicateQuiz(id) }, icon('copy')),
         h('button', { class: 'sbtn danger', title: t('deleteQuiz'), 'aria-label': t('deleteQuiz'), onclick: () => deleteQuiz(id) }, icon('trash'))));
     });
-    const body = h('div', null, list,
-      h('div', { class: 'btngrid' },
-        h('button', { class: 'tilebtn', onclick: () => { addQuiz(makeQuiz('')); drawer.stack = [{ page: 'home' }, { page: 'edit', arg: { fresh: true } }]; drawer.render(); } }, icon('plus'), h('span', null, t('newQuiz'))),
-        h('button', { class: 'tilebtn', onclick: () => drawer.push('ai') }, icon('sparkle'), h('span', null, t('aiNewQuiz'))),
-        h('button', { class: 'tilebtn', onclick: openImport }, icon('upload'), h('span', null, t('openFile')))),
+    const body = h('div', null, list, createTiles(),
       h('p', { class: 'hint', style: 'margin-top:14px' }, t('quizzesHint')));
     return { title: t('myQuizzes'), body };
+  },
+
+  // "Neues Quiz" (own menu row, Tim 16.12.2026): the same three ways as under "Meine Quizze"
+  create() {
+    return { title: t('newQuizMenu'), body: h('div', null, h('p', { class: 'hint' }, t('createIntro')), createTiles()) };
   },
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
@@ -10929,15 +10975,20 @@ PAGES.ai = function () {
   const catPlus = h('button', { class: 'sbtn big', 'aria-label': t('more'), onclick: () => setCats(d.cats + 1) }, icon('plus'));
   function setCats(n) { d.cats = clamp(n, 1, MAX_CATS); catVal.textContent = String(d.cats); catMinus.disabled = d.cats <= 1; catPlus.disabled = d.cats >= MAX_CATS; save(); }
   setCats(d.cats);
-  const bMixed = h('button', { class: 'segbtn', onclick: () => setMixed(true) }, t('aiTypesMixed'));
-  const bOpen = h('button', { class: 'segbtn', onclick: () => setMixed(false) }, t('aiTypesOpen'));
-  function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
-  setMixed(d.mixed);
+  // Question types as three ticks, all on by default (Tim, 16.12.2026). The last tick cannot be taken away: it simply stays on,
+  // so there is no "choose at least one" message.
+  const typeBtns = AI_TYPES.map(k => h('button', { class: 'segbtn ai-type', 'data-type': k, onclick: () => {
+    const on = d.types.includes(k); if (on && d.types.length === 1) return;
+    d.types = AI_TYPES.filter(x => x === k ? !on : d.types.includes(x)); drawTypes(); save();
+  } }, icon('check'), { open: t('aiTypeOpenShort'), mc: t('aiTypeMcShort'), tf: t('aiTypeTfShort') }[k]));
+  function drawTypes() { typeBtns.forEach(b => { const on = d.types.includes(b.dataset.type); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  drawTypes();
 
-  // B3 (Tim, 14.12.2026): two equal buttons open the AI with the prompt already typed in, Claude first; the prompt is copied
-  // as well, in case the AI page does not take it over. Other AIs: a plain text link that only copies.
-  const openBtn = (kind, label, primary) => h('button', { class: 'btn' + (primary ? ' primary' : ''), 'data-ai': kind, onclick: () => { if (ready()) openAi(kind, aiPrompt(d)); } }, icon('external'), label);
-  const aiBtns = [openBtn('claude', t('aiOpenClaude'), true), openBtn('chatgpt', t('aiOpenChatGPT'), false)];
+  // B3: two equal buttons open the AI with the prompt already typed in; the prompt is copied as well, in case the AI page does
+  // not take it over. Tim, 16.12.2026: both equally light, ChatGPT first (it sends the prompt at once; Claude asks to sign in
+  // first when not signed in). Other AIs: a plain text link that only copies.
+  const openBtn = (kind, label) => h('button', { class: 'btn', 'data-ai': kind, onclick: () => { if (ready()) openAi(kind, aiPrompt(d)); } }, icon('external'), label);
+  const aiBtns = [openBtn('chatgpt', t('aiOpenChatGPT')), openBtn('claude', t('aiOpenClaude'))];
   const copyBtn = h('button', { class: 'ai-copy', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopyOther'));
   const copyHint = h('p', { class: 'field-hint ai-hint' });
   const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
@@ -10998,7 +11049,7 @@ PAGES.ai = function () {
     h('div', { class: 'two-col' },
       h('div', { class: 'field' }, h('span', null, t('aiCats')), h('div', { class: 'stepper-row' }, catMinus, catVal, catPlus)),
       field(t('aiPoints'), points, h('small', { class: 'field-hint' }, t('aiPointsHint')))),
-    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg' }, bMixed, bOpen)),
+    h('div', { class: 'field' }, h('span', null, t('aiTypes')), h('div', { class: 'seg ai-types', role: 'group', 'aria-label': t('aiTypes') }, ...typeBtns)),
     field(t('aiNotes'), notes),
     h('div', { class: 'gap' }),
     step(2, t('aiStep2')),
