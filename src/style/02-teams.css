@@ -1,6 +1,6 @@
 /* ---------- Teams: white cards with a glow in the team colour ---------- */
 .scorebar{flex:none;display:flex;justify-content:center;align-items:stretch;gap:clamp(10px,1.4vw,20px);padding:12px 4px 4px}
-.scorebar.has-pu{padding-top:22px}
+.scorebar.has-pu,.scorebar.has-streak{padding-top:22px}
 .team{position:relative;flex:0 1 280px;min-width:0;border:0;border-radius:22px;background:#fff;padding:10px 16px 12px;transition:transform .5s var(--spring),box-shadow .5s,opacity .4s,filter .4s;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);
   background:linear-gradient(180deg,var(--tc12),#fff 78%);box-shadow:0 0 0 2px var(--tc50),0 8px 22px -12px var(--tc50),var(--sh1)}
 @media(hover:hover){.team:hover{box-shadow:0 0 0 2px var(--tc50),0 10px 26px -10px var(--tc50),var(--sh1)}}
@@ -51,6 +51,29 @@
 .scorebar.many .pu-label{display:none}
 @keyframes pu-glow{0%,100%{box-shadow:0 0 0 2.5px #fff,0 8px 18px -6px var(--kg)}50%{box-shadow:0 0 0 2.5px #fff,0 0 0 8px var(--kgl),0 8px 22px -6px var(--kg)}}
 @keyframes pu-armed{from{box-shadow:0 0 0 2.5px #fff,0 0 0 4px var(--kgl),0 8px 18px -6px var(--kg)}to{box-shadow:0 0 0 2.5px #fff,0 0 0 12px var(--kgl),0 8px 26px -4px var(--kg)}}
+/* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
+   It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
+.team-streak{position:absolute;top:-17px;left:-10px;z-index:3;display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 12px 0 7px;border-radius:999px;background:#fff;color:var(--tcd);
+  box-shadow:0 0 0 2.5px var(--tc),0 6px 14px -6px var(--tc50);pointer-events:none;transform-origin:30% 100%}
+.team-streak .ico{width:21px;height:21px;color:var(--tc);transform-origin:50% 90%;animation:streak-flicker 1.6s ease-in-out infinite}
+.team-streak b{font-family:var(--fnum);font-weight:900;font-size:18px;line-height:1}
+.team-streak.hot{background:linear-gradient(140deg,var(--tc),var(--tcd));color:#fff;box-shadow:0 0 0 2.5px #fff,0 0 0 6px var(--tc30),0 8px 18px -6px var(--tc)}
+.team-streak.hot .ico{color:#fff}
+.team-streak.flare{animation:streak-flare .9s var(--spring)}
+.team-streak.flare .ico{animation:streak-burst .9s ease-out,streak-flicker 1.6s ease-in-out .9s infinite}
+.team-streak.out{animation:streak-out .9s ease-in forwards}
+@keyframes streak-flicker{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(.94,1.07) rotate(-3deg)}60%{transform:scale(1.04,.95) rotate(2deg)}}
+@keyframes streak-flare{0%{transform:scale(.3);opacity:0}45%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
+@keyframes streak-burst{0%{transform:scale(.6) translateY(4px)}40%{transform:scale(1.6,1.9) translateY(-3px);filter:drop-shadow(0 0 6px var(--tc))}100%{transform:none}}
+@keyframes streak-out{0%{transform:scale(1);opacity:1}35%{transform:scale(1.08);filter:grayscale(1)}100%{transform:scale(.4) translateY(6px);opacity:0;filter:grayscale(1)}}
+/* Overtaking (C1): the new place for a moment, at the bottom edge of the card, while the banner says who passed whom. */
+.team-place{position:absolute;bottom:-14px;left:50%;z-index:3;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 12px;border-radius:999px;background:var(--tcd);color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:0 0 0 2.5px #fff,0 6px 14px -6px var(--tc);transform:translate(-50%,8px) scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
+.team-place .ico{width:15px;height:15px;stroke-width:3}
+.team-place.show{transform:translate(-50%,0) scale(1);opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
+.scorebar.many .team-streak{padding:0 9px 0 5px;height:28px;left:-6px}
+.scorebar.many .team-streak .ico{width:18px;height:18px}
+.scorebar.many .team-streak b{font-size:15px}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
 

@@ -282,10 +282,11 @@ function showAnswer(id, alloc, r, from, later) {
     else Sound.play(pts && pts.double ? 'jokerWin' : deltas.some(x => x.d > 0) ? 'award' : 'none');
     showSnack(() => r.prev ? tg('pointsCorrected') : snackText(alloc));
   }
-  const lead = answerEvent(r, 'lead'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
+  const lead = answerEvent(r, 'lead'), ov = answerEvent(r, 'overtake'), extra = answerEvent(r, 'extra'), pu = answerEvent(r, 'powerUps'), decided = answerEvent(r, 'decided');
   const fin = answerEvent(r, 'finale'), gone = answerEvent(r, 'radarGone');
   Flow.chain('answer', moved ? 1300 : 200, [
     () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
+    () => { if (!ov) return 0; banner(ov.tm, overtakeText(ov), 'up'); showPlace(ov.tm, ov.place); Sound.play('turn'); return 2600; },
     () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
     () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('turn'); return 3200; },
     // the Endspurt first, then the new power-ups (both use the full-screen scene, one after the other)
@@ -293,6 +294,11 @@ function showAnswer(id, alloc, r, from, later) {
   ]);
   if (answerEvent(r, 'finished')) Flow.after('answer', moved ? 2000 : 600, showResults);
   else if (decided) Flow.after('answer', moved ? 2600 : 900, () => showDecided(decided.tm));
+}
+// "Team 3 zieht an Team 2 vorbei!" – one or two names, from three teams the count.
+function overtakeText(ov) {
+  return ov.passed.length > 2 ? tg('overtakeMany', { name: ov.tm.name, n: ov.passed.length })
+    : tg('overtake', { name: ov.tm.name, other: ov.passed.map(x => x.name).join(' & ') });
 }
 function snackText(alloc) {
   const won = game.teams.filter(tm => (alloc[tm.id] || 0) !== 0);

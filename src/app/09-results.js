@@ -85,7 +85,7 @@ function podiumOrder(list) {
   return out;
 }
 function showResults() {
-  Flow.cancel('podium');
+  Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null;
   const complete = isComplete() || game.ended;
   const entries = game.teams.map(tm => ({ team: tm, score: teamScore(tm) })).sort((a, b) => b.score - a.score);
   entries.forEach(e => { e.rank = 1 + entries.filter(x => x.score > e.score).length; });
@@ -94,7 +94,8 @@ function showResults() {
   if (top.length === 1) heading = complete ? tg('winner', { name: top[0].team.name }) : tg('leader', { name: top[0].team.name });
   else if (top.length === entries.length) heading = tg('tieAll');
   else heading = tg('tieTop', { names: top.map(e => e.team.name).join(' & ') });
-  $('resultsKicker').textContent = complete ? tg('finalScore') : tg('standings');
+  const kicker = complete ? tg('finalScore') : tg('standings');
+  $('resultsKicker').textContent = kicker;
   $('resultsHeading').textContent = heading;
   let podiumEntries = entries.filter(e => e.rank <= 3);
   if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
@@ -105,89 +106,102 @@ function showResults() {
     return { e, el, se };
   });
   $('podium').replaceChildren(...pods.map(p => p.el));
-  requestAnimationFrame(() => $('podium').querySelectorAll('.pod-name span').forEach(el => shrinkToFit(el, 0.7)));
   const inPodium = new Set(podiumEntries);
   $('resultsRest').replaceChildren(...entries.filter(e => !inPodium.has(e)).map(e => h('li', { style: teamVars(e.team) }, h('span', null, e.rank + '.', h('i', { class: 'dot' }), e.team.name), h('b', null, String(e.score)))));
   $('resultsNewGame').classList.toggle('hidden', !complete);
   $('resultsEnd').classList.toggle('hidden', complete || !game.started);
-  const stats = complete ? highlights(entries) : [];
-  const statEls = stats.map(x => h('div', { class: 'stat', style: x.tm ? teamVars(x.tm) : '' }, h('span', { class: 'sic' + (x.tm ? '' : ' gold') }, icon(x.ic)), h('div', null, h('b', null, x.title), h('span', null, x.text))));
+  // C3 (Etappe 8): after the game every team gets one award, in the order of the final places.
+  const awards = complete && game.teams.length > 1 ? new Map(awardsIn(ruleState()).map(a => [a.tm.id, a])) : new Map();
+  const statEls = entries.filter(e => awards.has(e.team.id)).map(e => awardCard(awards.get(e.team.id)));
   $('resultsStats').replaceChildren(...statEls);
+  $('resultsStats').classList.toggle('awards', statEls.length > 0);
+  $('resultsStats').style.setProperty('--cols', String(statEls.length === 4 ? 2 : Math.min(3, statEls.length || 1)));
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
-  const showStats = delay => statEls.forEach((el, i) => Flow.after('podium', delay + i * 260, () => el.classList.add('in')));
-  if (complete) {
-    // Build the podium from third place up, with a drum roll before the winner.
-    const order = pods.slice().sort((a, b) => b.e.rank - a.e.rank), lastDelay = 400 + (order.length - 1) * 750;
-    Sound.play('drumroll', lastDelay / 1000);
-    order.forEach((p, i) => Flow.after('podium', 400 + i * 750, () => {
-      p.el.classList.add('in'); countUp(p.se, 0, p.e.score, 900);
-      if (i === order.length - 1) { spawnConfetti($('resultsConfetti'), 48); Sound.play('fanfare'); }
-    }));
-    showStats(lastDelay + 1400);
-  } else { pods.forEach(p => { p.el.classList.add('in'); p.se.textContent = String(p.e.score); }); statEls.forEach(el => el.classList.add('in')); }
+  const podium = () => {
+    $('resultsPanel').classList.remove('racing');
+    $('resultsKicker').textContent = kicker;
+    requestAnimationFrame(() => $('podium').querySelectorAll('.pod-name span').forEach(el => shrinkToFit(el, 0.7)));
+    const showStats = delay => statEls.forEach((el, i) => Flow.after('podium', delay + i * 320, () => el.classList.add('in')));
+    if (complete) {
+      // Build the podium from third place up, with a drum roll before the winner.
+      const order = pods.slice().sort((a, b) => b.e.rank - a.e.rank), lastDelay = 400 + (order.length - 1) * 750;
+      Sound.play('drumroll', lastDelay / 1000);
+      order.forEach((p, i) => Flow.after('podium', 400 + i * 750, () => {
+        p.el.classList.add('in'); countUp(p.se, 0, p.e.score, 900);
+        if (i === order.length - 1) { spawnConfetti($('resultsConfetti'), 48); Sound.play('fanfare'); }
+      }));
+      showStats(lastDelay + 1400);
+    } else { pods.forEach(p => { p.el.classList.add('in'); p.se.textContent = String(p.e.score); }); statEls.forEach(el => el.classList.add('in')); }
+  };
+  // The race runs once per final result: reopening the ceremony with the trophy goes straight to the podium.
+  const steps = complete && game.teams.length > 1 ? raceIn(ruleState()) : [];
+  const sig = quiz.id + '|' + JSON.stringify(steps[steps.length - 1] || {}) + '|' + steps.length;
+  if (steps.length > 2 && sig !== raceSeen) { raceSeen = sig; runRace(steps, podium); } else { $('race').replaceChildren(); podium(); }
 }
-// Fun facts for the award ceremony: everything that applies is collected, up to three are shown at random.
-function highlights(entries) {
-  const byId = new Map(game.teams.map(tm => [tm.id, tm])), out = [];
-  const plays = []; itemIndex.forEach((pos, id) => { const e = game.played[id]; if (e) plays.push({ id, pos, e }); });
-  plays.sort((a, b) => (a.e.at || 0) - (b.e.at || 0));
-  const soleWinner = e => { const w = game.teams.filter(tm => allocOf(e, tm.id) > 0); return w.length === 1 ? w[0] : null; };
-  // Per mode of the answer (MODES): with "all answer" every team with points answered correctly; otherwise only a sole winner
-  // counts as having won the question. Answers without turns do not count for "fast answer" and "steal".
-  const modeAt = e => entryMode(e, settings);
-  const winnersOf = e => modeAt(e).winners === 'all' ? game.teams.filter(tm => allocOf(e, tm.id) > 0) : soleWinner(e) ? [soleWinner(e)] : [];
-  const strictStreak = plays.some(p => !modeAt(p.e).sharedStreak);
-  const winnerTeam = entries.length > 1 && entries[0].score > entries[1].score ? entries[0].team : null;
-  // Fastest answer (question opened -> answer shown)
-  // (a question passed on to another team does not count: Etappe 7)
-  const fast = plays.filter(p => modeAt(p.e).countsTurns && !p.e.ps && p.e.rt >= 2000 && p.e.rt < 600000 && soleWinner(p.e)).sort((a, b) => a.e.rt - b.e.rt)[0];
-  if (fast) out.push({ ic: 'bolt', tm: soleWinner(fast.e), title: tg('statFastT'), text: tg('statFastX', { name: soleWinner(fast.e).name, n: Math.round(fast.e.rt / 1000) }) });
-  // Biggest single catch
-  const big = plays.filter(p => soleWinner(p.e)).map(p => ({ p, v: allocOf(p.e, soleWinner(p.e).id) })).sort((a, b) => b.v - a.v)[0];
-  if (big && big.v >= Math.max(...quiz.points)) out.push({ ic: 'gem', tm: soleWinner(big.p.e), title: tg('statBigT'), text: tg('statBigX', { name: soleWinner(big.p.e).name, n: big.v, cat: catLabel(big.p.pos.c) }) });
-  // Joker luck
-  const jk = new Map(); plays.forEach(p => { const w = soleWinner(p.e); if (p.e.jk && w) jk.set(w.id, (jk.get(w.id) || 0) + 1); });
-  const jBest = [...jk.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (jBest && (jk.size === 1 || jBest[1] > [...jk.values()].sort((a, b) => b - a)[1])) out.push({ ic: 'star', tm: byId.get(jBest[0]), title: tg('statJokerT'), text: tng('statJokerX', jBest[1], { name: byId.get(jBest[0]).name }) });
-  // Winning streak (with "all answer": correct answers in a row, only if no other team was as good)
-  const runs = new Map(), longest = new Map(); let best = { n: 0, tm: null };
-  plays.forEach(p => { const ws = winnersOf(p.e); game.teams.forEach(tm => { const n = ws.includes(tm) ? (runs.get(tm.id) || 0) + 1 : 0; runs.set(tm.id, n); longest.set(tm.id, Math.max(n, longest.get(tm.id) || 0)); if (n > best.n) best = { n, tm }; }); });
-  const streakShared = strictStreak && [...longest.values()].filter(n => n === best.n).length > 1;
-  if (best.n >= 3 && !streakShared) out.push({ ic: 'fire', tm: best.tm, title: tg('statStreakT'), text: tg('statStreakX', { name: best.tm.name, n: best.n }) });
-  // Category expert
-  let cat = null;
-  quiz.categories.forEach((c, ci) => {
-    const counts = new Map(); let total = 0;
-    c.items.forEach(it => { const e = game.played[it.id]; if (!e) return; total++; winnersOf(e).forEach(w => counts.set(w.id, (counts.get(w.id) || 0) + 1)); });
-    const top = [...counts.entries()].filter(([, n]) => n >= 3 && n / c.items.length > 0.5);
-    if (top.length !== 1) return; // with "all answer" several teams can be strong in one category: then nobody is singled out
-    const [tid, n] = top[0];
-    if (!cat || n / c.items.length > cat.share) cat = { tm: byId.get(tid), n, total: c.items.length, ci, share: n / c.items.length };
-  });
-  if (cat) out.push({ ic: 'target', tm: cat.tm, title: tg('statCatT'), text: tg(cat.n === cat.total ? 'statCatAllX' : 'statCatX', { name: cat.tm.name, n: cat.n, total: cat.total, cat: catLabel(cat.ci) }) });
-  // Points "stolen" on another team's turn
-  const steal = new Map(); plays.forEach(p => { if (!p.e.turn || !modeAt(p.e).countsTurns) return; game.teams.forEach(tm => { if (tm.id !== p.e.turn && allocOf(p.e, tm.id) > 0) steal.set(tm.id, (steal.get(tm.id) || 0) + 1); }); });
-  const sBest = [...steal.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (sBest && sBest[1] >= 2) out.push({ ic: 'swap', tm: byId.get(sBest[0]), title: tg('statStealT'), text: tng('statStealX', sBest[1], { name: byId.get(sBest[0]).name }) });
-  // Comeback and lead changes (replaying the awarded points in order)
-  const run2 = new Map(game.teams.map(tm => [tm.id, 0])); let leader = null, changes = 0, deficit = 0;
-  plays.forEach(p => {
-    game.teams.forEach(tm => run2.set(tm.id, run2.get(tm.id) + allocOf(p.e, tm.id)));
-    const vals = [...run2.entries()].sort((a, b) => b[1] - a[1]);
-    if (vals[0][1] > vals[1][1] && vals[0][0] !== leader) { if (leader) changes++; leader = vals[0][0]; }
-    if (winnerTeam) deficit = Math.max(deficit, vals[0][1] - run2.get(winnerTeam.id));
-  });
-  if (winnerTeam && deficit >= Math.max(...quiz.points)) out.push({ ic: 'up', tm: winnerTeam, title: tg('statComebackT'), text: tg('statComebackX', { name: winnerTeam.name, n: deficit }) });
-  if (changes >= 3) out.push({ ic: 'bolt', tm: null, title: tg('statLeadT'), text: tg('statLeadX', { n: changes }) });
-  // Spread the glory: prefer facts about teams that have not been mentioned yet.
-  const pick = [], seen = new Set();
-  shuffle(out).forEach(x => { if (pick.length < 3 && (!x.tm || !seen.has(x.tm.id))) { pick.push(x); if (x.tm) seen.add(x.tm.id); } });
-  out.forEach(x => { if (pick.length < 3 && !pick.includes(x)) pick.push(x); });
-  // Playing time as a calm fallback
-  const times = plays.map(p => p.e.at).filter(Boolean);
-  if (pick.length < 3 && times.length >= 3) { const min = Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60000)); pick.push({ ic: 'clock', tm: null, title: tg('statTimeT'), text: tg('statTimeX', { n: plays.length, m: min }) }); }
-  return pick;
+let raceSeen = '';
+// Points race (C3, Etappe 8): before the podium the scores grow answer by answer in fast motion, the bars change places when a
+// team overtakes, the leader wears the crown. About 9 s in all (0.18–0.6 s per answer); a tap skips to the end.
+let raceTimer = null, raceSkip = null;
+function runRace(steps, then) {
+  const panel = $('resultsPanel'), box = $('race'), n = steps.length - 1, ms = clamp(Math.round(9000 / n), 180, 600);
+  const max = Math.max(1, ...steps.map(s => Math.max(...Object.values(s))));
+  panel.classList.add('racing');
+  $('resultsKicker').textContent = tg('raceTitle');
+  const rows = new Map(game.teams.map(tm => {
+    const bar = h('i', { class: 'race-bar' }), num = h('b', { class: 'race-num' }, '0');
+    const el = h('div', { class: 'race-row', style: teamVars(tm) }, h('span', { class: 'race-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', null, tm.name)), h('span', { class: 'race-track' }, bar, num));
+    return [tm.id, { el, bar, num }];
+  }));
+  box.style.setProperty('--rows', String(game.teams.length));
+  box.style.setProperty('--step', ms + 'ms');
+  box.replaceChildren(...[...rows.values()].map(r => r.el), h('div', { class: 'race-skip' }, tg('raceSkip')));
+  let lead = null;
+  const show = (s, i) => {
+    const order = game.teams.slice().sort((a, b) => s[b.id] - s[a.id] || game.teams.indexOf(a) - game.teams.indexOf(b));
+    const best = s[order[0].id], alone = order.length > 1 && best > 0 && s[order[1].id] < best ? order[0].id : null;
+    order.forEach((tm, k) => {
+      const r = rows.get(tm.id);
+      r.el.style.setProperty('--y', String(k));
+      r.bar.style.width = (Math.max(0, s[tm.id]) / max * 100) + '%';
+      r.num.textContent = String(s[tm.id]);
+      r.el.classList.toggle('lead', tm.id === alone);
+    });
+    if (alone && alone !== lead && i > 0) { Sound.play('roll'); const r = rows.get(alone); r.el.classList.remove('flash'); void r.el.offsetWidth; r.el.classList.add('flash'); }
+    if (alone) lead = alone;
+  };
+  let i = 0;
+  const done = () => {
+    Flow.clear(raceTimer); raceTimer = null; panel.removeEventListener('click', raceSkip); raceSkip = null;
+    show(steps[n], n);
+    Flow.after('podium', 900, () => { box.classList.add('gone'); Flow.after('podium', 450, () => { box.replaceChildren(); box.classList.remove('gone'); then(); }); });
+  };
+  const next = () => { i++; show(steps[i], i); if (i >= n) done(); else raceTimer = Flow.after('podium', ms, next); };
+  show(steps[0], 0);
+  Sound.play('tease');
+  raceTimer = Flow.after('podium', 700, next);
+  raceSkip = e => { if (e.target instanceof Element && e.target.closest('button')) return; if (raceTimer != null) { box.classList.add('skip'); done(); } };
+  panel.addEventListener('click', raceSkip);
 }
-function hideResults() { Flow.cancel('podium'); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+// One award card per team (C3): icon in the team colour, title and one sentence.
+const AWARD_VIEW = {
+  fast: { ic: 'bolt', t: () => tg('statFastT'), x: a => tg('statFastX', { name: a.tm.name, n: a.n }) },
+  big: { ic: 'gem', t: () => tg('statBigT'), x: a => tg('statBigX', { name: a.tm.name, n: a.n, cat: catLabel(a.x.cat) }) },
+  joker: { ic: 'star', t: () => tg('statJokerT'), x: a => tng('statJokerX', a.n, { name: a.tm.name }) },
+  streak: { ic: 'fire', t: () => tg('statStreakT'), x: a => tg('statStreakX', { name: a.tm.name, n: a.n }) },
+  cat: { ic: 'book', t: () => tg('statCatT'), x: a => tg(a.n === a.x.total ? 'statCatAllX' : 'statCatX', { name: a.tm.name, n: a.n, total: a.x.total, cat: catLabel(a.x.cat) }) },
+  steal: { ic: 'swap', t: () => tg('statStealT'), x: a => tng('statStealX', a.n, { name: a.tm.name }) },
+  rescue: { ic: 'handshake', t: () => tg('statRescueT'), x: a => tng('statRescueX', a.n, { name: a.tm.name }) },
+  brave: { ic: 'target', t: () => tg('statBraveT'), x: a => tg('statBraveX', { name: a.tm.name, n: a.n, v: Math.max(...quiz.points) }) },
+  accurate: { ic: 'checks', t: () => tg('statAccurateT'), x: a => tg('statAccurateX', { name: a.tm.name, n: a.n, total: a.x.total }) },
+  comeback: { ic: 'up', t: () => tg('statComebackT'), x: a => a.x.won ? tg('statComebackX', { name: a.tm.name, n: a.x.gap }) : tg('statClimbX', { name: a.tm.name, n: a.n }) },
+  finish: { ic: 'flag', t: () => tg('statFinishT'), x: a => tg('statFinishX', { name: a.tm.name, n: a.n }) },
+  moment: { ic: 'sparkle', t: () => tg('statMomentT'), x: a => tg('statMomentX', { name: a.tm.name, n: a.n, cat: catLabel(a.x.cat) }) },
+  spirit: { ic: 'heart', t: () => tg('statSpiritT'), x: a => tg('statSpiritX', { name: a.tm.name }) }
+};
+function awardCard(a) {
+  const v = AWARD_VIEW[a.kind];
+  return h('div', { class: 'stat', style: teamVars(a.tm), 'data-kind': a.kind }, h('span', { class: 'sic' }, icon(v.ic)), h('div', null, h('b', null, v.t()), h('span', null, v.x(a))));
+}
+function hideResults() { Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 

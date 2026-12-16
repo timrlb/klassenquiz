@@ -42,6 +42,8 @@ function renderTeams(opts) {
       sb.append(h('div', { class: 'team', role: 'button', tabindex: '0', 'data-team': id, onclick: tap,
         onkeydown: e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); const x = game.teams.find(z => z.id === id); if (x) teamActions(x); } } },
         h('span', { class: 'team-turn' }, tg('turnLabel')),
+        h('span', { class: 'team-streak hidden' }, icon('fire'), h('b')),
+        h('span', { class: 'team-place' }),
         h('span', { class: 'team-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'team-name-text' }), icon('edit', 'team-name-pen')),
         h('span', { class: 'team-score' }, String(teamScore(tm)))));
     });
@@ -49,6 +51,7 @@ function renderTeams(opts) {
   sb.classList.toggle('many', game.teams.length > 4);
   sb.classList.toggle('naming', !game.started);   // before the game: names editable on the card, with a pencil
   const turnOn = turnsActive(); sb.classList.toggle('turns', turnOn);
+  const streaks = game.started ? streaksIn(ruleState()) : {};
   game.teams.forEach(tm => {
     const card = sb.querySelector('[data-team="' + tm.id + '"]'); if (!card) return;
     card.setAttribute('style', teamVars(tm));
@@ -59,10 +62,11 @@ function renderTeams(opts) {
     renderPuBadge(card, tm);
     const sc = teamScore(tm), el = card.querySelector('.team-score'), prev = shownScores.has(tm.id) ? shownScores.get(tm.id) : sc;
     card.setAttribute('aria-label', tm.name + ': ' + sc + ' ' + tg('pointsWord') + (turnOn && game.turn === tm.id ? ', ' + tg('turnLabel') : ''));
+    const n = streaks[tm.id] || 0;
     if (sc !== prev) {
-      const run = () => { countUp(el, prev, sc, 800); if (sc > prev) bump(card); };
+      const run = () => { countUp(el, prev, sc, 800); if (sc > prev) bump(card); showStreak(card, n, true); };
       if (opts.delay) { el.textContent = String(prev); setTimeout(run, opts.delay); } else run();
-    } else el.textContent = String(sc);
+    } else { el.textContent = String(sc); showStreak(card, n, !!opts.delay); }
     shownScores.set(tm.id, sc);
   });
   sb.classList.toggle('has-pu', !!sb.querySelector('.pu-badge')); // room above the cards for the badges
@@ -73,6 +77,33 @@ function renderTeams(opts) {
   clearTimeout(renderTeams.crownTm);
   if (opts.delay) renderTeams.crownTm = setTimeout(crown, opts.delay + 760); else crown();
 }
+// Live streak (C1, Etappe 8): a flame pill on the top left of the card from 3 right answers in a row (own turn), with the count.
+// It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. Not gold (that is the lead)
+// and not orange-red (the turbo): white with the team colour. animate: the number changed with this answer.
+function showStreak(card, n, animate) {
+  const el = card.querySelector('.team-streak'); if (!el) return;
+  const was = Number(el.dataset.n || 0), on = n >= STREAK_MIN;
+  el.dataset.n = String(n);
+  el.title = on ? tg('streakLabel', { n }) : '';
+  if (on) {
+    /** @type {HTMLElement} */ (el.querySelector('b')).textContent = String(n);
+    el.classList.remove('hidden', 'out'); el.classList.toggle('hot', n >= 5);
+    if (animate && n > was) { el.classList.remove('flare'); void el.offsetWidth; el.classList.add('flare'); }
+  } else if (!el.classList.contains('hidden') && !el.classList.contains('out')) {
+    if (animate) { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.add('hidden'); }, 900); }
+    else el.classList.add('hidden');
+  }
+  const sb = $('scorebar'); sb.classList.toggle('has-streak', !!sb.querySelector('.team-streak:not(.hidden):not(.out)'));
+}
+// Overtaking (C1): the card shows its new place for a moment ("Platz 2 ↑"), together with the banner.
+function showPlace(tm, place) {
+  const card = $('scorebar').querySelector('[data-team="' + tm.id + '"]'); if (!card) return;
+  const el = /** @type {HTMLElement} */ (card.querySelector('.team-place'));
+  el.replaceChildren(h('span', null, tg('placeLabel', { n: place })), icon('up'));
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(showPlace.tm.get(tm.id)); showPlace.tm.set(tm.id, setTimeout(() => el.classList.remove('show'), 2600));
+}
+showPlace.tm = new Map();
 // Long team names shrink a little (down to 72 %) before they are cut off with "…".
 function shrinkToFit(el, min) {
   el.style.fontSize = '';

@@ -9,7 +9,7 @@ const MODES = {
     id: 'one', label: 'modeOne', short: 'modeOneShort', desc: 'modeOneDesc', icon: 'next', standard: true,
     pick: false,             // award: one team gets the points (or steals them); not "tick every team that was right"
     flagAll: false,          // answers are recorded without `all`
-    countsTurns: true,       // answers count as turns: power-ups are fair by turns, highlights "fast answer" and "steal" count
+    countsTurns: true,       // answers count as turns: power-ups are fair by turns, streaks and awards ("fast answer", "steal") go by turns
     passOn: true,            // a wrong answer may be passed on to a team drawn at random; options are answered by tapping them (Etappe 7)
     turboAnyTurn: false,     // a turbo is switched on in the team's own turn only
     turboForAll: true,       // ... and doubles the question for every team that answers it, stealing ones too (like a joker)
@@ -17,8 +17,7 @@ const MODES = {
     puSecond: true,          // 4–6 teams: a second power-up at the same round end for the next team up, if it trails far
     puDesc: {},              // texts of the power-ups as in the PU table
     puReplace: {},           // nothing to convert when switching to this mode
-    winners: 'sole',         // highlights: a question counts as won by the only team that got points on it
-    sharedStreak: true       // highlights: a streak counts even when another team had one just as long
+    winners: 'sole'          // awards: a question counts as won by the only team that got points on it
   },
   all: {
     id: 'all', label: 'allAnswer', short: 'modeAllShort', desc: 'modeAllDesc', icon: 'checks', standard: false,
@@ -32,8 +31,7 @@ const MODES = {
     puSecond: false,         // the gaps grow much faster when everybody answers: one per round end is enough
     puDesc: { turbo: 'puTurboDescAll', second: 'puSecondDescAll' },
     puReplace: { swap: 'second', extra: 'turbo', radar: 'turbo' },   // held kinds this mode does not have become the kind of the same strength
-    winners: 'all',          // every team with points answered correctly
-    sharedStreak: false      // a streak only counts for a clear front-runner
+    winners: 'all'           // every team with points answered correctly
   }
 };
 const MODE_IDS = /** @type {ModeId[]} */ (Object.keys(MODES));

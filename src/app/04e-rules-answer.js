@@ -4,7 +4,7 @@
 // ask the rules what happened, in the order the screen shows it. record() in 08-question.js calls this and then only shows
 // the events (animations, sounds, messages); tests/rules/_game.js plays whole games with the very same step.
 // Events, in order: points (who got how much, doubled by joker/turbo?), lead (a new team alone in the lead), extra (the team
-// stays on turn), powerUps (catch-up power-ups given, already stored), finale (the Endspurt starts), radarGone (held joker radars
+// stays on turn), overtake (a team passed others, only without a new leader), powerUps (catch-up power-ups given, already stored), finale (the Endspurt starts), radarGone (held joker radars
 // became turbos: no joker left), then finished (last question) or decided (no one can catch up any more; shown once, by the
 // screen, which sets decidedShown when it really shows it).
 
@@ -18,6 +18,7 @@
  */
 function settleAnswer(st, id, alloc, o) {
   const g = st.game;
+  /** @type {Record<string, number>} */ const before = {}; g.teams.forEach(tm => { before[tm.id] = scoreOf(g, tm); });
   const { prev, keepTurn } = bookAnswer(st, id, alloc, o);
   const completed = completeIn(st) && !g.finishedShown;
   if (completed) g.finishedShown = true;
@@ -33,6 +34,8 @@ function settleAnswer(st, id, alloc, o) {
   const leader = lead.length ? (lead.length === 1 ? lead[0].id : null) : last;
   /** @type {AnswerEvent[]} */ const events = [{ type: 'points', deltas, double }];
   if (lead.length === 1 && lead[0].id !== last) events.push({ type: 'lead', tm: lead[0] });
+  // Overtaking (C1, Etappe 8): only when there is no new leader (that message comes first, one banner per answer), not on a correction.
+  else if (!prev) { const ov = overtakeIn(g, before); if (ov) events.push(Object.assign({ type: /** @type {'overtake'} */ ('overtake') }, ov)); }
   const keeper = keepTurn ? g.teams.find(tm => tm.id === g.turn) : null;
   if (keeper) events.push({ type: 'extra', tm: keeper });
   if (gifts) events.push({ type: 'powerUps', gifts });

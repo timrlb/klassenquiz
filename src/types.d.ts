@@ -71,12 +71,13 @@ interface Mode {
   turboAnyTurn: boolean; turboForAll: boolean;
   puKinds: PuKind[]; puSecond: boolean;
   puDesc: Partial<Record<PuKind, string>>; puReplace: Partial<Record<PuKind, PuKind>>;
-  winners: 'sole' | 'all'; sharedStreak: boolean;
+  winners: 'sole' | 'all';
 }
 /** What settling an answer brings, in the order the screen shows it (04e-rules-answer.js). */
 type AnswerEvent =
   | { type: 'points'; deltas: { tm: Team; d: number }[]; double: boolean }
   | { type: 'lead'; tm: Team }
+  | { type: 'overtake'; tm: Team; passed: Team[]; place: number }
   | { type: 'extra'; tm: Team }
   | { type: 'powerUps'; gifts: { tm: Team; kind: PuKind }[] }
   | { type: 'finale'; n: number }
