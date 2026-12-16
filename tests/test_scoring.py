@@ -135,6 +135,15 @@ async def main():
         check(errors, 'scorebar after reload', await shown() == [str(x) for x in s4], await shown())
         check(errors, 'question types survive a reload', await pg.evaluate('[__cq.quiz.categories[5].items[2].type, __cq.quiz.categories[5].items[3].tf]') == ['mc', False])
         await pg.screenshot(path=SH+'25_board_done.png')
+        # podium with a tie for third (Tim, 16.12.2026: 1, 2, 3, 3 in a row; highest in the middle, lower places outwards)
+        order = await pg.evaluate('''() => { const g = __cq.game;
+          while (g.teams.length < 4) g.teams.push({ id: 'tz' + g.teams.length, name: 'Team ' + (g.teams.length + 1), adjust: 0 });
+          const want = [900, 700, 500, 500]; g.teams.forEach((t, i) => { t.adjust += want[i] - __cq.teamScore(t); }); __cq.render();
+          document.getElementById('resultsBtn').click();
+          return [...document.querySelectorAll('#podium .pod-block')].map(e => e.textContent); }''')
+        check(errors, 'podium 1, 2, 3, 3 stands as 3, 1, 2, 3', order == ['3', '1', '2', '3'], order)
+        check(errors, 'podium order: 3 places 2-1-3, 5 places 3-2-1-3-3', await pg.evaluate('[__cq.podiumOrder([1,2,3]), __cq.podiumOrder([1,2,3,3,3]), __cq.podiumOrder([1,1])]') == [[2, 1, 3], [3, 2, 1, 3, 3], [1, 1]])
+        await settle(pg, 3500); await pg.screenshot(path=SH+'26_podium_tie.png')
         print('errors', errors)
         await b.close()
 asyncio.run(main())

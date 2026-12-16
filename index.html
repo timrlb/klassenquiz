@@ -458,10 +458,8 @@ body.ready .app{opacity:1}
 .pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
 @keyframes fn-pole{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
 .pur-part .g-flag,.pu-emb .g-flag,.pur-flyer .g-flag{transform-box:view-box;transform-origin:6px 8px}
-.pk-finale .p2 .g-flag{animation:fn-unfurl .7s var(--spring) .55s both,fn-wave .9s ease-in-out 1.4s infinite}
+.pk-finale .p2 .g-flag{animation:fn-unfurl .7s var(--spring) .55s both}
 @keyframes fn-unfurl{0%{opacity:0;transform:scaleX(0) skewY(20deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes fn-wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.94)}}
-.pu-emb.idle .g-flag{animation:fn-wave .9s ease-in-out infinite}
 .pk-finale .pur-fx{transform:scaleX(-1)}
 /* the flight to the team */
 .pur-flyer{position:fixed;z-index:var(--z-fx);pointer-events:none}
@@ -9023,6 +9021,23 @@ function endGame() { hideSnack(); game.ended = true; markGame(); flush(); hideRe
 // 08c-pu-reveal.js. Here: emblem, badge on the team card, the window behind it and the buttons on the question card.
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
 // Filled emblem glyphs (24 grid, white on the coloured coin), split into the parts that move on their own in the big moment.
+// The Endspurt flag (frame and checker squares as one even-odd path) with every edge bent by a travelling wave that grows away
+// from the pole. flagWave() makes it flutter (Tim, 16.12.2026: "nicht steif rechteckig, sondern ein wenig wehen"): a SMIL morph
+// between the phases, so it also runs inside the pictures that are set as HTML (the big scene and the flight).
+function flagPath(phase, amp) {
+  const x0 = 6.2, w = 13.8, dy = x => amp * ((x - x0) / w) * Math.sin(2 * Math.PI * (x - x0) / 11 - phase);
+  const n = v => v.toFixed(2);
+  const rect = (a, b, y0, y1) => {
+    const k = Math.max(2, Math.round((b - a) / 0.5)), top = [], bot = [];
+    for (let i = 0; i <= k; i++) { const x = a + (b - a) * i / k; top.push(n(x) + ' ' + n(y0 + dy(x))); bot.unshift(n(x) + ' ' + n(y1 + dy(x))); }
+    return 'M' + top.join('L') + 'L' + bot.join('L') + 'Z';
+  };
+  return rect(6.2, 20, 3.5, 13.5) + rect(7.1, 19.1, 4.4, 12.6) + rect(7.1, 11.1, 4.4, 8.5) + rect(15.1, 19.1, 4.4, 8.5) + rect(11.1, 15.1, 8.5, 12.6);
+}
+const FLAG_WAVE = '<animate attributeName="d" dur="1.2s" repeatCount="indefinite" values="' +
+  Array.from({ length: 13 }, (_, i) => flagPath(2 * Math.PI * i / 12, 1.3)).join(';') + '"/>';
+/** Lets the Endspurt flag inside el flutter. @param {Element} el */
+function flagWave(el) { el.querySelectorAll('.g-flag path').forEach(p => p.insertAdjacentHTML('beforeend', FLAG_WAVE)); }
 const PU_PARTS = {
   swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
   second: ['<path fill-rule="evenodd" d="M12 20.6c-.5 0-8.6-5-8.6-11 0-3 2.2-5.1 4.9-5.1 1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.7 0 4.9 2.1 4.9 5.1 0 6-8.1 11-8.6 11zM11 8.4h2v2.3h2.3v2H13V15h-2v-2.3H8.7v-2H11z"/>'],
@@ -9031,7 +9046,7 @@ const PU_PARTS = {
   // joker radar: the scope with its sweeping beam, the joker star in the middle
   radar: ['<g class="g-scan"><circle class="g-ring" cx="12" cy="12" r="8.8"/><path class="g-sweep" d="M12 12V3.2A8.8 8.8 0 0 1 19.62 7.6z"/></g>', '<path class="g-star" d="M12 7.4 13.18 10.38 16.37 10.58 13.9 12.62 14.7 15.72 12 14 9.3 15.72 10.1 12.62 7.63 10.58 10.82 10.38z"/>'],
   // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
-  finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="M6.2 3.5h13.8v10H6.2zM7.1 4.4h12v8.2h-12z"/><path d="M7.1 4.4h4v4.1h-4zM15.1 4.4h4v4.1h-4zM11.1 8.5h4v4.1h-4z"/></g>']
+  finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="' + flagPath(0, 0) + '"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });
@@ -9220,6 +9235,7 @@ function puStage(kind) {
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
   const parts = el('pur-parts');
   PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
+  if (kind === 'finale') flagWave(parts);
   out.push(parts);
   for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
@@ -9249,7 +9265,7 @@ function puRevealFly(quick) {
   // the symbol itself flies (no coin) and shrinks to the symbol size of the badge (64 % of its coin) or of a question tile
   const t = tgt.getBoundingClientRect(), z = tgt.classList.contains('pu-emb') ? t.width * 0.64 : Math.min(t.width, t.height) * 0.5;
   const b = { left: t.left + (t.width - z) / 2, top: t.top + (t.height - z) / 2, width: z, height: z };
-  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>';
+  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>'; if (r.kind === 'finale') flagWave(fly);
   Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   document.body.append(fly); st.style.visibility = 'hidden'; r.flyer = fly;
   // quadratic curve, bulging downwards, so the way to the team is easy to follow
@@ -9545,6 +9561,18 @@ function finishJokerReveal() {
   ov.classList.remove('visible'); $('jokerRevealConfetti').replaceChildren();
   const n = revealNext; revealNext = null; if (n) n();
 }
+// Highest in the middle, lower places outwards (Tim, 16.12.2026: 1, 2, 3, 3 in a row looked wrong, expected 3, 1, 2, 3).
+// Odd number: the familiar 2-1-3 (first in the middle, then left, right, …); even number: first and second in the two middle
+// places (first left of the middle), then outwards (left, right). Entries come sorted, best first.
+/** @template T @param {T[]} list @returns {T[]} */
+function podiumOrder(list) {
+  const n = list.length, out = new Array(n); if (!n) return out;
+  let l = Math.floor((n - 1) / 2), r = l + 1, i = 0;
+  out[l--] = list[i++];
+  if (n % 2 === 0) out[r++] = list[i++];
+  while (i < n) { out[l--] = list[i++]; if (i < n) out[r++] = list[i++]; }
+  return out;
+}
 function showResults() {
   Flow.cancel('podium');
   const complete = isComplete() || game.ended;
@@ -9559,8 +9587,7 @@ function showResults() {
   $('resultsHeading').textContent = heading;
   let podiumEntries = entries.filter(e => e.rank <= 3);
   if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
-  // Exactly three places: the familiar 2-1-3 podium. Otherwise the better places stand further left.
-  const arranged = podiumEntries.length === 3 ? [podiumEntries[1], podiumEntries[0], podiumEntries[2]] : podiumEntries.slice();
+  const arranged = podiumOrder(podiumEntries);
   const pods = arranged.map(e => {
     const se = h('div', { class: 'pod-score' }, complete ? '0' : String(e.score));
     const el = h('div', { class: 'pod r' + e.rank, style: teamVars(e.team) }, h('div', { class: 'pod-name' }, h('i', { class: 'dot' }), h('span', null, e.team.name)), se, h('div', { class: 'pod-block' }, String(e.rank)));
@@ -11847,7 +11874,7 @@ async function boot() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-  window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
+  window.__cq = { podiumOrder, get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
     sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, timerSeconds, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }

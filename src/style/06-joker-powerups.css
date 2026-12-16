@@ -109,10 +109,8 @@
 .pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
 @keyframes fn-pole{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
 .pur-part .g-flag,.pu-emb .g-flag,.pur-flyer .g-flag{transform-box:view-box;transform-origin:6px 8px}
-.pk-finale .p2 .g-flag{animation:fn-unfurl .7s var(--spring) .55s both,fn-wave .9s ease-in-out 1.4s infinite}
+.pk-finale .p2 .g-flag{animation:fn-unfurl .7s var(--spring) .55s both}
 @keyframes fn-unfurl{0%{opacity:0;transform:scaleX(0) skewY(20deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes fn-wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-6deg) scaleX(.94)}}
-.pu-emb.idle .g-flag{animation:fn-wave .9s ease-in-out infinite}
 .pk-finale .pur-fx{transform:scaleX(-1)}
 /* the flight to the team */
 .pur-flyer{position:fixed;z-index:var(--z-fx);pointer-events:none}

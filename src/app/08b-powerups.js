@@ -3,6 +3,23 @@
 // 08c-pu-reveal.js. Here: emblem, badge on the team card, the window behind it and the buttons on the question card.
 // Each kind has its own colours (CSS class pk-<kind>), emblem, animation and sound.
 // Filled emblem glyphs (24 grid, white on the coloured coin), split into the parts that move on their own in the big moment.
+// The Endspurt flag (frame and checker squares as one even-odd path) with every edge bent by a travelling wave that grows away
+// from the pole. flagWave() makes it flutter (Tim, 16.12.2026: "nicht steif rechteckig, sondern ein wenig wehen"): a SMIL morph
+// between the phases, so it also runs inside the pictures that are set as HTML (the big scene and the flight).
+function flagPath(phase, amp) {
+  const x0 = 6.2, w = 13.8, dy = x => amp * ((x - x0) / w) * Math.sin(2 * Math.PI * (x - x0) / 11 - phase);
+  const n = v => v.toFixed(2);
+  const rect = (a, b, y0, y1) => {
+    const k = Math.max(2, Math.round((b - a) / 0.5)), top = [], bot = [];
+    for (let i = 0; i <= k; i++) { const x = a + (b - a) * i / k; top.push(n(x) + ' ' + n(y0 + dy(x))); bot.unshift(n(x) + ' ' + n(y1 + dy(x))); }
+    return 'M' + top.join('L') + 'L' + bot.join('L') + 'Z';
+  };
+  return rect(6.2, 20, 3.5, 13.5) + rect(7.1, 19.1, 4.4, 12.6) + rect(7.1, 11.1, 4.4, 8.5) + rect(15.1, 19.1, 4.4, 8.5) + rect(11.1, 15.1, 8.5, 12.6);
+}
+const FLAG_WAVE = '<animate attributeName="d" dur="1.2s" repeatCount="indefinite" values="' +
+  Array.from({ length: 13 }, (_, i) => flagPath(2 * Math.PI * i / 12, 1.3)).join(';') + '"/>';
+/** Lets the Endspurt flag inside el flutter. @param {Element} el */
+function flagWave(el) { el.querySelectorAll('.g-flag path').forEach(p => p.insertAdjacentHTML('beforeend', FLAG_WAVE)); }
 const PU_PARTS = {
   swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
   second: ['<path fill-rule="evenodd" d="M12 20.6c-.5 0-8.6-5-8.6-11 0-3 2.2-5.1 4.9-5.1 1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.7 0 4.9 2.1 4.9 5.1 0 6-8.1 11-8.6 11zM11 8.4h2v2.3h2.3v2H13V15h-2v-2.3H8.7v-2H11z"/>'],
@@ -11,7 +28,7 @@ const PU_PARTS = {
   // joker radar: the scope with its sweeping beam, the joker star in the middle
   radar: ['<g class="g-scan"><circle class="g-ring" cx="12" cy="12" r="8.8"/><path class="g-sweep" d="M12 12V3.2A8.8 8.8 0 0 1 19.62 7.6z"/></g>', '<path class="g-star" d="M12 7.4 13.18 10.38 16.37 10.58 13.9 12.62 14.7 15.72 12 14 9.3 15.72 10.1 12.62 7.63 10.58 10.82 10.38z"/>'],
   // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
-  finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="M6.2 3.5h13.8v10H6.2zM7.1 4.4h12v8.2h-12z"/><path d="M7.1 4.4h4v4.1h-4zM15.1 4.4h4v4.1h-4zM11.1 8.5h4v4.1h-4z"/></g>']
+  finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="' + flagPath(0, 0) + '"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });

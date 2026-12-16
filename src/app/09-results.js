@@ -72,6 +72,18 @@ function finishJokerReveal() {
   ov.classList.remove('visible'); $('jokerRevealConfetti').replaceChildren();
   const n = revealNext; revealNext = null; if (n) n();
 }
+// Highest in the middle, lower places outwards (Tim, 16.12.2026: 1, 2, 3, 3 in a row looked wrong, expected 3, 1, 2, 3).
+// Odd number: the familiar 2-1-3 (first in the middle, then left, right, …); even number: first and second in the two middle
+// places (first left of the middle), then outwards (left, right). Entries come sorted, best first.
+/** @template T @param {T[]} list @returns {T[]} */
+function podiumOrder(list) {
+  const n = list.length, out = new Array(n); if (!n) return out;
+  let l = Math.floor((n - 1) / 2), r = l + 1, i = 0;
+  out[l--] = list[i++];
+  if (n % 2 === 0) out[r++] = list[i++];
+  while (i < n) { out[l--] = list[i++]; if (i < n) out[r++] = list[i++]; }
+  return out;
+}
 function showResults() {
   Flow.cancel('podium');
   const complete = isComplete() || game.ended;
@@ -86,8 +98,7 @@ function showResults() {
   $('resultsHeading').textContent = heading;
   let podiumEntries = entries.filter(e => e.rank <= 3);
   if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
-  // Exactly three places: the familiar 2-1-3 podium. Otherwise the better places stand further left.
-  const arranged = podiumEntries.length === 3 ? [podiumEntries[1], podiumEntries[0], podiumEntries[2]] : podiumEntries.slice();
+  const arranged = podiumOrder(podiumEntries);
   const pods = arranged.map(e => {
     const se = h('div', { class: 'pod-score' }, complete ? '0' : String(e.score));
     const el = h('div', { class: 'pod r' + e.rank, style: teamVars(e.team) }, h('div', { class: 'pod-name' }, h('i', { class: 'dot' }), h('span', null, e.team.name)), se, h('div', { class: 'pod-block' }, String(e.rank)));
