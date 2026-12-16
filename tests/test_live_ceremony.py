@@ -65,24 +65,28 @@ async def main():
           g.played[it.id] = { alloc: (ci + r) % 3 ? { [g.teams[(ci + r) % 3].id]: __cq.quiz.points[r] } : {}, at: Date.now() + ci * 10 + r, turn: g.teams[(ci + r) % 3].id }; }));
           g.finishedShown = true; __cq.render(); }''')
         await pg.click('#resultsBtn')
-        await pg.wait_for_function("document.querySelectorAll('#race .race-row').length === 3", timeout=5000)
-        check(errors, 'points race first: one bar per team, podium hidden', await pg.locator('#podium').is_hidden() and (await pg.inner_text('#resultsKicker')).upper() == 'PUNKTE-RENNEN')
+        await pg.wait_for_function("document.querySelectorAll('#race .rl-label').length === 3 && document.querySelectorAll('#race .rl-line').length === 3", timeout=5000)
+        check(errors, 'points race first: one line and name tag per team, podium hidden', await pg.locator('#podium').is_hidden() and (await pg.inner_text('#resultsKicker')).upper() == 'PUNKTE-RENNEN')
         await pg.wait_for_timeout(1500); await pg.screenshot(path=SH + '03_race.png')
+        check(errors, 'race still running: not idle', not await pg.evaluate('__cq.idle()'))
         await pg.click('#race')                               # a tap skips to the end
+        await pg.wait_for_timeout(300)
+        tags = await pg.evaluate("[...document.querySelectorAll('#race .rl-label b')].map(b => +b.textContent)")
+        check(errors, 'after the skip the name tags show the final scores', tags == await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))'), tags)
         await pg.wait_for_function("!document.getElementById('resultsPanel').classList.contains('racing')", timeout=5000)
         await idle(pg, 20000)
         final = await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))')
         stats = [await x.inner_text() for x in await pg.locator('#resultsStats .stat').all()]
         names = ['Team 1', 'Team 2', 'Team 3']
         check(errors, 'one award per team', len(stats) == 3 and all(sum(1 for s in stats if n in s) >= 1 for n in names), stats)
-        check(errors, 'podium visible after the race', await pg.locator('#podium .pod.in').count() == 3 and await pg.locator('#race .race-row').count() == 0)
+        check(errors, 'podium visible after the race', await pg.locator('#podium .pod.in').count() == 3 and await pg.locator('#race .rl-label').count() == 0)
         check(errors, 'awards in the order of the places', names[final.index(max(final))] in stats[0], final, stats)
         await pg.screenshot(path=SH + '04_ceremony.png')
         # standings during the game: no race, no awards
         await pg.click('#resultsBack'); await idle(pg)
         await pg.evaluate('''() => { const g = __cq.game, id = Object.keys(g.played)[0]; delete g.played[id]; g.finishedShown = false; __cq.render(); }''')
         await pg.click('#resultsBtn'); await pg.wait_for_timeout(600)
-        check(errors, 'standings mid-game: no race, no awards', await pg.locator('#race .race-row').count() == 0 and await pg.locator('#resultsStats .stat').count() == 0)
+        check(errors, 'standings mid-game: no race, no awards', await pg.locator('#race .rl-label').count() == 0 and await pg.locator('#resultsStats .stat').count() == 0)
         print('errors', errors)
         await b.close()
 

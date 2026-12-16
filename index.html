@@ -556,23 +556,27 @@ body.ready .app{opacity:1}
 .results-actions .btn{border-radius:18px;padding:14px 26px;min-height:56px;font-size:clamp(17px,1.6vw,22px)}
 
 
-/* ---------- Points race (C3, Etappe 8): bars grow answer by answer and change places; then the podium ---------- */
+/* ---------- Points race (C3, Etappe 8): one line per team, drawn left to right, name tag at the tip; then the podium ---------- */
 .race:empty{display:none}
-.race{--rh:clamp(40px,5.4vh,54px);position:relative;height:calc(var(--rows) * var(--rh) + 34px);margin:4px auto 8px;max-width:720px;text-align:left;transition:opacity .4s,transform .45s}
+.race{position:relative;margin:4px auto 8px;max-width:760px;text-align:left;transition:opacity .4s,transform .45s}
 .race.gone{opacity:0;transform:scale(.96)}
-.race-row{position:absolute;left:0;right:0;top:0;height:calc(var(--rh) - 8px);display:flex;align-items:center;gap:12px;transform:translateY(calc(var(--y) * var(--rh)));transition:transform .5s var(--spring)}
-.race-name{flex:0 0 clamp(110px,22%,170px);display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;font-weight:850;font-size:clamp(15px,1.6vw,20px);color:var(--ink2)}
-.race-name span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.race-name .crown{color:var(--goldd)}
-.race-row.lead .crown{display:inline-flex}
-.race-track{flex:1;display:flex;align-items:center;gap:10px;min-width:0;height:100%}
-.race-bar{display:block;flex:none;height:100%;min-width:8px;max-width:calc(100% - 78px);border-radius:12px;background:linear-gradient(90deg,var(--tc),var(--tcd));box-shadow:0 6px 14px -8px var(--tc);transition:width var(--step) linear}
-.race-row.lead .race-bar{box-shadow:0 0 0 3px var(--goldl),0 6px 16px -6px var(--gold)}
-.race-num{font-family:var(--fnum);font-weight:900;font-size:clamp(20px,2.2vw,28px);color:var(--tcd);white-space:nowrap}
-.race-row.flash .race-bar{animation:race-flash .7s ease-out}
-@keyframes race-flash{0%{filter:brightness(1.6)}100%{filter:none}}
-.race.skip .race-bar{transition:none}
-.race-skip{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:14px;font-weight:700;color:var(--muted)}
+.race-skip{margin-top:8px;text-align:center;font-size:14px;font-weight:700;color:var(--muted)}
+.rl-stage{position:relative;width:100%;aspect-ratio:720/330}
+.rl-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rl-grid line{stroke:var(--line);stroke-width:1}
+.rl-grid .rl-zero{stroke:#c9cde0;stroke-width:1.5}
+.rl-grid text{font:700 12px var(--fnum);fill:var(--muted)}
+.rl-line{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(15,23,42,.12))}
+.rl-dot{stroke:#fff;stroke-width:3}
+.rl-star{fill:var(--gold);stroke:#fff;stroke-width:2;animation:rl-pop .7s var(--spring)}
+@keyframes rl-pop{0%{opacity:0;scale:.2}60%{opacity:1;scale:1.5}100%{scale:1}}
+.rl-label{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--tc);color:#fff;font-weight:850;font-size:clamp(12px,1.25vw,15px);white-space:nowrap;box-shadow:0 4px 10px -4px var(--tc)}
+.rl-label b{font-family:var(--fnum);font-weight:900}
+.rl-label .crown{display:none;color:#fff}
+.rl-label .crown .ico{width:15px;height:15px}
+.rl-label.lead{box-shadow:0 0 0 3px var(--goldl),0 4px 12px -4px var(--gold)}
+.rl-label.lead .crown{display:inline-flex}
+.rl-name{max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .results-panel.racing .results-heading{visibility:hidden;height:0;margin:4px 0 14px}
 .results-panel.racing .podium,.results-panel.racing .results-rest,.results-panel.racing .stats{display:none}
 .results-panel.racing{cursor:pointer}
@@ -8614,7 +8618,7 @@ function stopShows() {
 // (endless ones such as a pulsing badge do not count, nor the undo bar's countdown line). The animations themselves always
 // run in full.
 function screenIdle() {
-  if (Flow.pending() || pur || rolling || passRolling || layerOpen('joker', 'pu')) return false;
+  if (Flow.pending() || raceFrame || pur || rolling || passRolling || layerOpen('joker', 'pu')) return false;
   if (elOf('fxLayer').childElementCount || document.querySelector('.pur-flyer, .pur-trail, .pur-land')) return false;
   return !document.getAnimations || document.getAnimations().every(a => {
     const fx = /** @type {KeyframeEffect | null} */ (a.effect), t = fx && fx.getComputedTiming(), el = fx && fx.target;
@@ -9943,7 +9947,7 @@ function podiumOrder(list) {
   return out;
 }
 function showResults() {
-  Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null;
+  Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; cancelAnimationFrame(raceFrame); raceFrame = 0;
   const complete = isComplete() || game.ended;
   const entries = game.teams.map(tm => ({ team: tm, score: teamScore(tm) })).sort((a, b) => b.score - a.score);
   entries.forEach(e => { e.rank = 1 + entries.filter(x => x.score > e.score).length; });
@@ -9998,49 +10002,114 @@ function showResults() {
   if (steps.length > 2 && sig !== raceSeen) { raceSeen = sig; runRace(steps, podium); } else { $('race').replaceChildren(); podium(); }
 }
 let raceSeen = '';
-// Points race (C3, Etappe 8): before the podium the scores grow answer by answer in fast motion, the bars change places when a
-// team overtakes, the leader wears the crown. About 9 s in all (0.18–0.6 s per answer); a tap skips to the end.
-let raceTimer = null, raceSkip = null;
+// Points race (C3, Etappe 8; lines chosen by Tim, 16.12.2026, over bars): before the podium every team's line is drawn from left
+// to right, answer by answer, the team name with its score rides at the tip. Calm on purpose, so the class can follow it: each
+// new score is reached in a calm rise over up to one round (raceCurve), about 0.45 s per answer (7–14 s), the y axis starts at
+// the first round's scale and grows a little ahead of the lines, the name tags glide when they make room for each other. A
+// small gold star pops up where a team won a joker. A tap skips to the end.
+let raceFrame = 0, raceTimer = null, raceSkip = null;
+// Monotone cubic interpolation (Fritsch–Carlson) through the points (xs, ys): passes through every point and never swings
+// above or below its neighbours, so a line never shows a score the team didn't have.
+function monotone(xs, ys) {
+  const n = xs.length - 1, w = xs.slice(1).map((x, k) => x - xs[k]), d = ys.slice(1).map((y, k) => (y - ys[k]) / w[k]);
+  const m = ys.map((_, k) => k === 0 ? d[0] || 0 : k === n ? d[n - 1] : d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2);
+  for (let k = 0; k < n; k++) {
+    if (!d[k]) { m[k] = m[k + 1] = 0; continue; }
+    const a = m[k] / d[k], b = m[k + 1] / d[k], q = a * a + b * b;
+    if (q > 9) { const t = 3 / Math.sqrt(q); m[k] = t * a * d[k]; m[k + 1] = t * b * d[k]; }
+  }
+  return x => {
+    if (x <= xs[0]) return ys[0]; if (x >= xs[n]) return ys[n];
+    let k = 0; while (xs[k + 1] < x) k++;
+    const u = (x - xs[k]) / w[k], u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[k] + (u3 - 2 * u2 + u) * w[k] * m[k] + (-2 * u3 + 3 * u2) * ys[k + 1] + (u3 - u2) * w[k] * m[k + 1];
+  };
+}
+// One team's line through the race: it reaches each new score exactly at the answer that brought it, but starts to climb up to
+// one round earlier (or right after its previous change), so the class sees a calm rise instead of a jump.
+function raceCurve(steps, t, ramp) {
+  const xs = [0], ys = [steps[0][t]], n = steps.length - 1;
+  for (let k = 1; k <= n; k++) if (steps[k][t] !== steps[k - 1][t]) {
+    const from = Math.max(xs[xs.length - 1], k - ramp);
+    if (from > xs[xs.length - 1]) { xs.push(from); ys.push(steps[k - 1][t]); }
+    xs.push(k); ys.push(steps[k][t]);
+  }
+  if (xs[xs.length - 1] < n) { xs.push(n); ys.push(steps[n][t]); }
+  return xs.length > 1 ? monotone(xs, ys) : () => ys[0];
+}
 function runRace(steps, then) {
-  const panel = $('resultsPanel'), box = $('race'), n = steps.length - 1, ms = clamp(Math.round(9000 / n), 180, 600);
-  const max = Math.max(1, ...steps.map(s => Math.max(...Object.values(s))));
+  const panel = $('resultsPanel'), box = $('race'), n = steps.length - 1, dur = clamp(n * 450, 7000, 14000);
+  const plays = playsIn(ruleState()), ids = game.teams.map(tm => tm.id);
   panel.classList.add('racing');
   $('resultsKicker').textContent = tg('raceTitle');
-  const rows = new Map(game.teams.map(tm => {
-    const bar = h('i', { class: 'race-bar' }), num = h('b', { class: 'race-num' }, '0');
-    const el = h('div', { class: 'race-row', style: teamVars(tm) }, h('span', { class: 'race-name' }, h('span', { class: 'crown' }, icon('crown')), h('span', null, tm.name)), h('span', { class: 'race-track' }, bar, num));
-    return [tm.id, { el, bar, num }];
+  const W = 720, H = 330, L = 50, R = 160, T = 18, B = 16, NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
+  const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'rl-svg' });
+  const grid = svgEl('g', { class: 'rl-grid' }), lines = svgEl('g', {}), stars = svgEl('g', {});
+  svg.append(grid, lines, stars);
+  const ramp = clamp(ids.length, 2, 4), curve = new Map(ids.map(t => [t, raceCurve(steps, t, ramp)]));
+  const teams = new Map(game.teams.map(tm => {
+    const line = svgEl('path', { class: 'rl-line', stroke: teamColor(tm) }), dot = svgEl('circle', { r: 7, class: 'rl-dot', fill: teamColor(tm) });
+    const num = h('b', null, '0'), el = h('div', { class: 'rl-label', style: teamVars(tm) }, h('span', { class: 'crown' }, icon('crown')), h('span', { class: 'rl-name' }, tm.name), num);
+    lines.append(line, dot);
+    return [tm.id, { line, dot, num, el, ly: NaN }];
   }));
-  box.style.setProperty('--rows', String(game.teams.length));
-  box.style.setProperty('--step', ms + 'ms');
-  box.replaceChildren(...[...rows.values()].map(r => r.el), h('div', { class: 'race-skip' }, tg('raceSkip')));
-  let lead = null;
-  const show = (s, i) => {
-    const order = game.teams.slice().sort((a, b) => s[b.id] - s[a.id] || game.teams.indexOf(a) - game.teams.indexOf(b));
-    const best = s[order[0].id], alone = order.length > 1 && best > 0 && s[order[1].id] < best ? order[0].id : null;
-    order.forEach((tm, k) => {
-      const r = rows.get(tm.id);
-      r.el.style.setProperty('--y', String(k));
-      r.bar.style.width = (Math.max(0, s[tm.id]) / max * 100) + '%';
-      r.num.textContent = String(s[tm.id]);
-      r.el.classList.toggle('lead', tm.id === alone);
+  // joker moments: the answer and each team that won points on the joker
+  const jokers = []; plays.forEach((p, i) => { if (p.e.jk) ids.forEach(t => { if (allocOf(p.e, t) > 0) jokers.push({ i: i + 1, t, el: null }); }); });
+  const stage = h('div', { class: 'rl-stage' }, svg, ...[...teams.values()].map(o => o.el)), tagH = () => teams.values().next().value.el.offsetHeight;   // gap in chart units: narrow screens draw the chart smaller
+  box.replaceChildren(stage, h('div', { class: 'race-skip' }, tg('raceSkip')));
+  const lo = Math.min(0, ...steps.map(s => Math.min(...ids.map(t => s[t])))), top = Math.max(100, ...steps.map(s => Math.max(...ids.map(t => s[t]))));
+  const gridStep = niceStep((top - lo) / 4);   // fixed for the whole race: the lines move, the numbers on the axis don't change
+  const first = Math.max(100, ...steps.slice(0, ids.length + 1).map(s => Math.max(...ids.map(t => s[t]))));
+  let yMax = first * 1.1, lead = null, t0 = performance.now() + 500, last = t0 - 500, finished = false;
+  const X = x => L + (W - L - R) * x / n, Y = v => T + (H - T - B) * (1 - (v - lo) / (yMax - lo || 1));
+  const frame = now => {
+    const dt = Math.min(100, now - last); last = now;
+    const x = clamp((now - t0) / dur, 0, 1) * n, ease = k => 1 - Math.exp(-dt / k);
+    // the axis grows a little ahead of the lines (the next answer and a half), smoothly and never back down
+    const ahead = Math.min(n, x + 1.5), target = Math.max(100, ...ids.map(t => Math.max(...steps.slice(0, Math.floor(ahead) + 1).map(s => s[t]))));
+    yMax = Math.max(yMax, yMax + (target * 1.1 - yMax) * ease(500));
+    grid.replaceChildren();
+    for (let v = gridStep; v < yMax; v += gridStep) { const y = Y(v); grid.append(svgEl('line', { x1: L, x2: W - R + 10, y1: y, y2: y }), Object.assign(svgEl('text', { x: L - 8, y: y + 4, 'text-anchor': 'end' }), { textContent: String(v) })); }
+    grid.append(svgEl('line', { x1: L, x2: W - R + 10, y1: Y(0), y2: Y(0), class: 'rl-zero' }));
+    const cur = t => /** @type {(x: number) => number} */ (curve.get(t))(x);
+    ids.forEach(t => {
+      const f = /** @type {(x: number) => number} */ (curve.get(t)), o = teams.get(t);
+      let d = 'M' + X(0) + ' ' + Y(f(0));
+      for (let q = 0.25; q < x; q += 0.25) d += 'L' + X(q).toFixed(1) + ' ' + Y(f(q)).toFixed(1);
+      d += 'L' + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1);
+      o.line.setAttribute('d', d); o.dot.setAttribute('cx', X(x).toFixed(1)); o.dot.setAttribute('cy', Y(f(x)).toFixed(1));
+      o.num.textContent = String(Math.round(cur(t) / 10) * 10);
     });
-    if (alone && alone !== lead && i > 0) { Sound.play('roll'); const r = rows.get(alone); r.el.classList.remove('flash'); void r.el.offsetWidth; r.el.classList.add('flash'); }
-    if (alone) lead = alone;
+    // name tags beside the tips: wanted heights pushed apart so they never cover each other, then glided there
+    const order = ids.map(t => ({ t, y: Y(cur(t)) })).sort((a, b) => a.y - b.y), gap = Math.max(27, (tagH() + 5) * H / (stage.clientHeight || H));
+    for (let k = 1; k < order.length; k++) if (order[k].y - order[k - 1].y < gap) order[k].y = order[k - 1].y + gap;
+    const over = order.length ? order[order.length - 1].y - (H - 6) : 0; if (over > 0) order.forEach(o => { o.y -= over; });
+    order.forEach((o, k) => {
+      const tm = teams.get(o.t); tm.el.style.zIndex = String(order.length - k);   // a team that overtakes glides past in front tm.ly = isNaN(tm.ly) ? o.y : tm.ly + (o.y - tm.ly) * ease(120);
+      tm.el.style.left = (X(x) + 14) / W * 100 + '%'; tm.el.style.top = tm.ly / H * 100 + '%';
+    });
+    // the crown goes with the numbers on the tags
+    const sc = new Map(ids.map(t => [t, Math.round(cur(t) / 10)])), best = ids.slice().sort((a, b) => sc.get(b) - sc.get(a));
+    const alone = best.length > 1 && sc.get(best[0]) > 0 && sc.get(best[1]) < sc.get(best[0]) ? best[0] : null;
+    ids.forEach(t => teams.get(t).el.classList.toggle('lead', t === alone));
+    if (alone && alone !== lead && lead) Sound.play('roll'); if (alone) lead = alone;
+    jokers.forEach(j => {
+      if (!j.el && x >= j.i - 0.3) { j.el = svgEl('g', { class: 'rl-star' }); j.el.innerHTML = '<path d="M0 -11 3.2 -3.6 11 -3.4 4.8 1.6 6.8 9.4 0 5 -6.8 9.4 -4.8 1.6 -11 -3.4 -3.2 -3.6Z"/>'; stars.append(j.el); Sound.play('tick'); }
+      if (j.el) j.el.setAttribute('transform', 'translate(' + X(j.i).toFixed(1) + ' ' + Y(steps[j.i][j.t]).toFixed(1) + ')');
+    });
+    if (x >= n && !finished) {
+      finished = true; panel.removeEventListener('click', raceSkip); raceSkip = null;
+      raceTimer = Flow.after('podium', 1600, () => { cancelAnimationFrame(raceFrame); raceFrame = 0; box.classList.add('gone'); Flow.after('podium', 450, () => { box.replaceChildren(); box.classList.remove('gone'); then(); }); });
+    }
+    raceFrame = requestAnimationFrame(frame);
   };
-  let i = 0;
-  const done = () => {
-    Flow.clear(raceTimer); raceTimer = null; panel.removeEventListener('click', raceSkip); raceSkip = null;
-    show(steps[n], n);
-    Flow.after('podium', 900, () => { box.classList.add('gone'); Flow.after('podium', 450, () => { box.replaceChildren(); box.classList.remove('gone'); then(); }); });
-  };
-  const next = () => { i++; show(steps[i], i); if (i >= n) done(); else raceTimer = Flow.after('podium', ms, next); };
-  show(steps[0], 0);
   Sound.play('tease');
-  raceTimer = Flow.after('podium', 700, next);
-  raceSkip = e => { if (e.target instanceof Element && e.target.closest('button')) return; if (raceTimer != null) { box.classList.add('skip'); done(); } };
+  raceFrame = requestAnimationFrame(frame);
+  raceSkip = e => { if (e.target instanceof Element && e.target.closest('button')) return; t0 = -1e9; };
   panel.addEventListener('click', raceSkip);
 }
+function niceStep(v) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), m = v / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
 // One award card per team (C3): icon in the team colour, title and one sentence.
 const AWARD_VIEW = {
   fast: { ic: 'bolt', t: () => tg('statFastT'), x: a => tg('statFastX', { name: a.tm.name, n: a.n }) },
@@ -10061,7 +10130,7 @@ function awardCard(a) {
   const v = AWARD_VIEW[a.kind];
   return h('div', { class: 'stat', style: teamVars(a.tm), 'data-kind': a.kind }, h('span', { class: 'sic' }, icon(v.ic)), h('div', null, h('b', null, v.t()), h('span', null, v.x(a))));
 }
-function hideResults() { Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+function hideResults() { cancelAnimationFrame(raceFrame); raceFrame = 0; Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 
 // ------------------------------------------------------------ game flow
 // "Spiel zurücksetzen": back to the start screen, after the question. No undo bar afterwards (Tim, 15.12.2026: not needed).

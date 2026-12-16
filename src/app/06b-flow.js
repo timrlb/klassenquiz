@@ -64,7 +64,7 @@ function stopShows() {
 // (endless ones such as a pulsing badge do not count, nor the undo bar's countdown line). The animations themselves always
 // run in full.
 function screenIdle() {
-  if (Flow.pending() || pur || rolling || passRolling || layerOpen('joker', 'pu')) return false;
+  if (Flow.pending() || raceFrame || pur || rolling || passRolling || layerOpen('joker', 'pu')) return false;
   if (elOf('fxLayer').childElementCount || document.querySelector('.pur-flyer, .pur-trail, .pur-land')) return false;
   return !document.getAnimations || document.getAnimations().every(a => {
     const fx = /** @type {KeyframeEffect | null} */ (a.effect), t = fx && fx.getComputedTiming(), el = fx && fx.target;
