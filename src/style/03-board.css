@@ -25,6 +25,15 @@
 .tile.seen{box-shadow:var(--sh1),inset 0 0 0 3px rgba(124,58,237,.4)}
 .tile-seen{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--k1),var(--k2));color:#fff;box-shadow:0 4px 10px -4px var(--kg)}
 .tile-seen .ico{width:62%;height:62%}
+/* Joker found with the joker radar (Tim, 16.12.2026): the field shows its joker in gold (a reward) until it is answered:
+   light gold, gold frame, the doubled value in dark gold, a gold star coin in the corner like the eye of a swapped question. */
+.tile.found{background:linear-gradient(160deg,#fffbeb,var(--goldl));box-shadow:var(--sh1),inset 0 0 0 4px var(--gold)}
+.tile.found .tile-num{background:none;color:var(--goldt);-webkit-text-fill-color:var(--goldt)}
+.tile-joker{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--gold),var(--goldd));color:#fff;box-shadow:0 4px 10px -4px rgba(183,121,4,.7)}
+.tile-joker .ico{width:64%;height:64%}
+.tile-joker svg{fill:currentColor;stroke:none}
+.tile.found-in{animation:found-in 1.2s var(--spring)}
+@keyframes found-in{0%{transform:scale(1);box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 0 rgba(245,179,1,.7)}35%{transform:scale(1.12)}100%{transform:none;box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 26px rgba(245,179,1,0)}}
 .board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
 .board.intro .category{animation-delay:0s}
 @keyframes tile-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}

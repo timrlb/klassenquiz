@@ -347,7 +347,7 @@
    "id": "iB3",
    "team": "t1"
   },
-  "radar": null,
+  "radar": [],
   "pass": null,
   "started": true,
   "turn": "t1",

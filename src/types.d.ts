@@ -50,7 +50,7 @@ interface Game {
   seen: string[];                       // swapped away, open and known
   swap: Swap | null;                    // swapped-in question until the next answer
   second: { id: string; team: string } | null;   // second chance until the next answer
-  radar: { id: string; team: string } | null;    // question found by the joker radar until the next answer
+  radar: { id: string; team: string }[];        // jokers found by the joker radar, shown on the board until answered (one object or null until 16.12.2026)
   pass: Pass | null;                    // passing on and tapped options until the next answer (Etappe 7; missing in older data)
   started: boolean; turnSet?: boolean; turn: string | null;
   finishedShown: boolean; decidedShown: boolean; ended: boolean;

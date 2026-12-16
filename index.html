@@ -197,6 +197,15 @@ body.ready .app{opacity:1}
 .tile.seen{box-shadow:var(--sh1),inset 0 0 0 3px rgba(124,58,237,.4)}
 .tile-seen{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--k1),var(--k2));color:#fff;box-shadow:0 4px 10px -4px var(--kg)}
 .tile-seen .ico{width:62%;height:62%}
+/* Joker found with the joker radar (Tim, 16.12.2026): the field shows its joker in gold (a reward) until it is answered:
+   light gold, gold frame, the doubled value in dark gold, a gold star coin in the corner like the eye of a swapped question. */
+.tile.found{background:linear-gradient(160deg,#fffbeb,var(--goldl));box-shadow:var(--sh1),inset 0 0 0 4px var(--gold)}
+.tile.found .tile-num{background:none;color:var(--goldt);-webkit-text-fill-color:var(--goldt)}
+.tile-joker{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:clamp(22px,2.4vw,32px);height:clamp(22px,2.4vw,32px);border-radius:50%;background:linear-gradient(150deg,var(--gold),var(--goldd));color:#fff;box-shadow:0 4px 10px -4px rgba(183,121,4,.7)}
+.tile-joker .ico{width:64%;height:64%}
+.tile-joker svg{fill:currentColor;stroke:none}
+.tile.found-in{animation:found-in 1.2s var(--spring)}
+@keyframes found-in{0%{transform:scale(1);box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 0 rgba(245,179,1,.7)}35%{transform:scale(1.12)}100%{transform:none;box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 26px rgba(245,179,1,0)}}
 .board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
 .board.intro .category{animation-delay:0s}
 @keyframes tile-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
@@ -469,10 +478,9 @@ body.ready .app{opacity:1}
 .pk-radar .pur-rays,.pk-radar .pur-spark,.pk-radar .pur-burst{display:none}
 .pk-radar .p1{animation:rd-in .45s var(--spring) .05s both}
 @keyframes rd-in{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
-.pur-part .g-sweep,.pur-flyer .g-sweep,.pu-emb .g-sweep{transform-box:view-box;transform-origin:12px 12px}
+.pur-part .g-sweep{transform-box:view-box;transform-origin:12px 12px}
 .pk-radar .p2 .g-sweep{animation:rd-scan 1.2s linear .3s both}
 @keyframes rd-scan{0%{transform:rotate(0);opacity:0}5%{opacity:1}90%{opacity:1}100%{transform:rotate(360deg);opacity:0}}
-@keyframes rd-idle{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .pur-part .g-blip,.pu-emb .g-blip{transform-box:view-box;transform-origin:7.32px 14.7px}
 .pk-radar .p3 .g-blip{animation:rd-blip .5s ease-out 1.1s both,rd-beat 1.1s ease-in-out 1.7s infinite}
 @keyframes rd-blip{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.7)}100%{opacity:1;transform:none}}
@@ -484,7 +492,7 @@ body.ready .app{opacity:1}
   filter:drop-shadow(0 0 8px var(--k1));animation:rd-lock .45s cubic-bezier(.2,.8,.3,1) var(--d) both,rd-turn 2.4s linear calc(var(--d) + .45s) infinite}
 @keyframes rd-lock{from{opacity:0;transform:scale(2.6) rotate(-90deg)}to{opacity:1;transform:none}}
 @keyframes rd-turn{to{transform:rotate(360deg)}}
-.pu-emb.idle .g-sweep{animation:rd-idle 2.2s linear infinite}
+.pu-emb.idle .g-blip{animation:rd-beat 1.1s ease-in-out infinite}
 /* Endspurt: the pole shoots up, the chequered flag unfurls from it and keeps waving; speed streaks run across */
 .pk-finale .p1{animation:fn-pole .55s cubic-bezier(.2,.9,.3,1.2) .1s both}
 @keyframes fn-pole{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}
@@ -1576,10 +1584,10 @@ de: {
   puOffToast: "Aufhol-Power-Ups aus",
   puOnToast: "Aufhol-Power-Ups an",
   puRadar: "Joker-Radar",
-  puRadarDesc: "Findet einen versteckten Joker. Ihr nehmt diese Frage sofort.",
+  puRadarDesc: "Zeigt, wo ein Joker versteckt ist. Ihr wählt danach ganz normal.",
   puRadarOn: "Joker gefunden!",
   puRadarShort: "Radar",
-  puRadarToTurbo: "Kein Joker mehr offen: {name} bekommt einen Turbo statt des Radars.",
+  puRadarToTurbo: "Keine Joker mehr versteckt: {name} bekommt Turbo ×2 statt des Radars.",
   puSecond: "Zweite Chance",
   puSecondDesc: "Falsch geantwortet? Noch ein Versuch!",
   puSecondDescAll: "Ihr dürft zwei Antworten aufschreiben, eine richtige reicht. Der Countdown startet neu.",
@@ -1788,10 +1796,10 @@ en: {
   puGotKicker: "{name} is catching up!",
   puLater: "Later",
   puRadar: "Joker radar",
-  puRadarDesc: "Finds a hidden joker. You take that question right away.",
+  puRadarDesc: "Shows where a joker is hidden. Then you pick as usual.",
   puRadarOn: "Joker found!",
   puRadarShort: "Radar",
-  puRadarToTurbo: "No joker left: {name} gets a turbo instead of the radar.",
+  puRadarToTurbo: "No hidden jokers left: {name} gets Turbo ×2 instead of the radar.",
   puSecond: "Second chance",
   puSecondDesc: "Wrong answer? Try again!",
   puSecondDescAll: "You may write down two answers, one right one is enough. The countdown starts again.",
@@ -1953,10 +1961,10 @@ fr: {
   puGotKicker: "{name} remonte !",
   puLater: "Plus tard",
   puRadar: "Radar à joker",
-  puRadarDesc: "Trouve un joker caché. Vous prenez cette question tout de suite.",
+  puRadarDesc: "Montre où se cache un joker. Ensuite, vous choisissez normalement.",
   puRadarOn: "Joker trouvé !",
   puRadarShort: "Radar",
-  puRadarToTurbo: "Plus de joker : {name} reçoit un turbo à la place du radar.",
+  puRadarToTurbo: "Plus aucun joker caché : {name} reçoit Turbo ×2 à la place du radar.",
   puSecond: "Seconde chance",
   puSecondDesc: "Mauvaise réponse ? Encore un essai !",
   puSecondDescAll: "Vous pouvez écrire deux réponses, une bonne suffit. Le compte à rebours recommence.",
@@ -2118,10 +2126,10 @@ es: {
   puGotKicker: "¡{name} remonta!",
   puLater: "Más tarde",
   puRadar: "Radar de comodín",
-  puRadarDesc: "Encuentra un comodín escondido. Os quedáis esa pregunta al momento.",
+  puRadarDesc: "Muestra dónde se esconde un comodín. Luego elegís como siempre.",
   puRadarOn: "¡Comodín encontrado!",
   puRadarShort: "Radar",
-  puRadarToTurbo: "No quedan comodines: {name} recibe un turbo en lugar del radar.",
+  puRadarToTurbo: "No quedan comodines escondidos: {name} recibe Turbo ×2 en lugar del radar.",
   puSecond: "Segunda oportunidad",
   puSecondDesc: "¿Respuesta incorrecta? ¡Otro intento!",
   puSecondDescAll: "Podéis escribir dos respuestas, basta con una correcta. La cuenta atrás vuelve a empezar.",
@@ -7352,7 +7360,7 @@ function randomTeam(g) { return g.teams.length ? g.teams[Math.floor(Math.random(
 function newGame(q, teams) { const g = blankGame(teams || defaultTeams(q && q.lang)); g.turn = randomTeam(g); ensureJokers(q, g); return g; }
 /** An empty game with these teams: nothing played, no jokers, no power-ups, not started. @param {Team[]} teams @returns {Game} */
 function blankGame(teams) {
-  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null, radar: null, pass: null,
+  return { teams, played: {}, jokers: [], pu: {}, puDone: 0, puLast: 0, turbo: [], extra: null, seen: [], swap: null, second: null, radar: [], pass: null,
     started: false, turn: null, finishedShown: false, decidedShown: false, ended: false };
 }
 // Open jokers of the game in which they were just switched off (not saved): switching on again restores them.
@@ -7657,7 +7665,7 @@ const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
 
 /** @param {Game} g */
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; g.radar = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; g.radar = []; }
 // Saved games without power-ups (older versions) simply start without any.
 /** @param {any} raw saved game @param {Game} g */
 function readPowerUps(raw, g) {
@@ -7674,9 +7682,10 @@ function readPowerUps(raw, g) {
   // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
   const sc = raw.second;
   if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
-  // joker radar used, its question not answered yet (Dec 2026)
-  const rd = raw.radar;
-  if (rd && typeof rd.id === 'string' && typeof rd.team === 'string') g.radar = { id: rd.id, team: rd.team };
+  // jokers found by the radar, shown on the board until their question is answered (Dec 2026; a single object until 16.12.2026)
+  const rd = Array.isArray(raw.radar) ? raw.radar : raw.radar ? [raw.radar] : [];
+  g.radar = rd.filter(/** @param {any} x */ x => x && typeof x.id === 'string' && typeof x.team === 'string')
+    .map(/** @param {any} x */ x => ({ id: x.id, team: x.team })).filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
   cleanPowerUps(g);
 }
 // Power-ups of teams that no longer exist are dropped.
@@ -7687,7 +7696,7 @@ function cleanPowerUps(g) {
   g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
   if (g.extra && !ids.has(g.extra)) g.extra = null;
   if (g.second && !ids.has(g.second.team)) g.second = null;
-  if (g.radar && !ids.has(g.radar.team)) g.radar = null;
+  g.radar = g.radar.filter(x => ids.has(x.team));
 }
 /** Text key of what a power-up does in the current mode (the turbo with all teams answering counts for its team only). @param {Settings} s @param {PuKind} kind */
 function puDescFor(s, kind) { return modeOf(s).puDesc[kind] || PU[kind].desc; }
@@ -7771,7 +7780,7 @@ function pickKind(st, pool, tm) {
   g.turbo.forEach(t => add('turbo', t)); if (g.extra) add('extra', g.extra);
   if (g.swap) add('swap', g.swap.team);
   if (g.second) add('second', g.second.team);
-  if (g.radar) add('radar', g.radar.team);
+  g.radar.forEach(x => add('radar', x.team));
   Object.keys(g.played).forEach(id => {
     const e = g.played[id]; if (!e) return;
     (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn); if (e.rd) add('radar', e.rd);
@@ -7780,11 +7789,12 @@ function pickKind(st, pool, tm) {
   const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
   return c[Math.floor(Math.random() * c.length)];
 }
-// Open questions with a joker the radar may find (empty while jokers are off). Empty fields only when nothing else is left.
+// Open questions with a joker the radar may find: not found before (empty while jokers are off). Empty fields only when
+// nothing else is left. Empty: no radar is given out (Tim, 16.12.2026) and a held one becomes a turbo.
 /** @param {RuleState} st @returns {string[]} */
 function radarPool(st) {
   /** @type {string[]} */ const all = [], filled = [];
-  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
+  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id) && !radarFoundAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
   return filled.length ? filled : all;
 }
 // No joker open any more while jokers are on: a held radar becomes a turbo. Returns the teams whose radar changed.
@@ -7843,13 +7853,16 @@ function puUsableAt(st, tm, kind, ui) {
   if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
   return { ok: true };
 }
-/** Joker radar: one of the open jokers (at random), which the team takes at once. @param {RuleState} st @param {Team} tm @returns {string | null} */
+/** Joker radar: finds one of the hidden jokers (at random); it shows on the board from then on, and the team picks freely
+ *  (Tim, 16.12.2026: the category may not suit them, so the question does not open by itself). @param {RuleState} st @param {Team} tm @returns {string | null} */
 function radarFind(st, tm) {
   const c = radarPool(st); if (!c.length) return null;
   const id = c[Math.floor(Math.random() * c.length)];
-  st.game.radar = { id, team: tm.id };
+  st.game.radar.push({ id, team: tm.id });
   return id;
 }
+/** A joker the radar found, still open: shown on the board. @param {RuleState} st @param {string} id */
+function radarFoundAt(st, id) { return !st.game.played[id] && jokerAt(st, id) && st.game.radar.some(x => x.id === id); }
 /** Swap: the first question stays open and is marked as seen; the drawn one counts the first one's value.
  *  @param {RuleState} st @param {Team} tm @param {string} from @param {string} to */
 function swapIn(st, tm, from, to) {
@@ -7868,8 +7881,8 @@ function recordPowerUps(st, id, e) {
   g.seen = g.seen.filter(x => x !== id);
   if (g.second && g.second.id === id) e.sc = g.second.team;
   g.second = null;
-  if (g.radar && g.radar.id === id) e.rd = g.radar.team;
-  g.radar = null;
+  const rd = g.radar.find(x => x.id === id); if (rd) e.rd = rd.team;
+  g.radar = g.radar.filter(x => x.id !== id);
 }
 // Extra turn: the team that switched it on stays on turn once.
 /** @param {RuleState} st @param {Played} e */
@@ -8323,7 +8336,7 @@ const Sound = (() => {
   // Kicks and deep bass stay low: those speakers can't play them, they would only eat up the headroom.
   // tests/test_sound.py measures every sound and keeps the peaks below the limiter (a new sound needs an entry here).
   const LEVEL = {
-    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, pu_radar: 15.8, pu_finale: 15.4, lead: 15,
+    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, pu_radar: 15.8, radarLost: 16, pu_finale: 15.4, lead: 15,
     flip: 17.5, timeup: 14, none: 14.5, soft: 16.5, undo: 20.5, turn: 20, open: 24.5, drumroll: 19.5, tick: 27, roll: 23
   };
   const buses = {};
@@ -8404,8 +8417,14 @@ const Sound = (() => {
       tone(1480, 0.3, 1.7, { g: 0.055, a: 0.004, echo: 0.33 }); tone(1480, 0.3, 1.2, { g: 0.022, det: 7 });
       noise(0.25, 1.4, 0.012, 'bandpass', 700, 1300);
       tone(1480, 1.12, 0.7, { g: 0.02, a: 0.02, echo: 0.2 });
-      [1.1, 1.2].forEach(t => tone(1975.5, t, 0.09, { g: 0.04, a: 0.003 }));
+      // the beam passes the joker at 1.1 s: a clear little "pling" (Tim, 16.12.2026)
+      tone(2637, 1.1, 0.3, { g: 0.05, a: 0.002, echo: 0.11 }); tone(3951, 1.1, 0.12, { g: 0.018, a: 0.002 });
       kick(1.4, 0.07); [987.77, 1480].forEach(f => tone(f, 1.4, 0.55, { type: 'triangle', g: 0.028, echo: 0.14 }));
+    },
+    // Joker radar without any hidden joker left (it becomes a turbo): two sonar pings going down, no echo comes back.
+    radarLost() {
+      tone(1480, 0, 0.6, { g: 0.05, a: 0.004, echo: 0.26 }); tone(1108.73, 0.42, 0.8, { g: 0.05, a: 0.004, echo: 0.26 });
+      tone(392, 0.9, 0.3, { type: 'triangle', g: 0.06, lp: 1800 }); tone(293.66, 1.04, 0.45, { type: 'triangle', g: 0.06, lp: 1400 });
     },
     // Endspurt: a rising rush while the flag goes up, then a short bright call (no victory fanfare: the game goes on).
     pu_finale() {
@@ -8815,18 +8834,23 @@ function renderBoard(intro) {
   // Endspurt: the open fields show their doubled value, the board gets a frame in the Endspurt's indigo
   const fin = game.started && inFinale(ruleState());
   b.classList.toggle('finale', fin);
-  if (fin) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * FINALE_FACTOR).length)));
+  // the doubled values of the Endspurt and of jokers found by the radar need room for one more digit
+  const big = (fin ? FINALE_FACTOR : 1) * (game.radar.some(x => radarFoundAt(ruleState(), x.id)) ? JOKER_FACTOR : 1);
+  if (big > 1) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * big).length)));
   quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
     const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
     const seen = !done && settings.powerUps && game.seen.includes(it.id);
+    // Found with the joker radar: shows as a joker (gold, star, doubled value) until it is answered (Tim, 16.12.2026)
+    const found = !done && radarFoundAt(ruleState(), it.id), shown = found ? p * JOKER_FACTOR : p;
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
-      class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
+      class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : '') + (found ? ' found' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols),
-      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
+      'aria-label': (c.name || '—') + ', ' + shown + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : '') + (found ? ', ' + tg('jokerX2') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
-    }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null);
+    }, h('span', { class: 'tile-num' }, String(shown)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null,
+      found ? h('span', { class: 'tile-joker', title: tg('jokerX2') }, icon('star')) : null);
     if (it.id === justPlayed) flipEl = btn;
     b.append(btn);
   }));
@@ -8994,7 +9018,8 @@ let qTiming = null;
 function openQuestion(id, fromEl, skipReveal, backSide) {
   const pos = itemIndex.get(id); if (!pos) return;
   hideSnack(); stopPassRoll();
-  if (isJoker(id) && !game.played[id] && !skipReveal) {
+  // a joker the radar found is known already: no surprise reveal (Tim, 16.12.2026), the card shows the doubled value
+  if (isJoker(id) && !game.played[id] && !skipReveal && !radarFoundAt(ruleState(), id)) {
     if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
     Flow.after('open', 420, () => showJokerReveal(() => openQuestion(id, null, true)));
     return;
@@ -9267,7 +9292,7 @@ function showAnswer(id, alloc, r, from, later) {
     () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
     () => { if (!ov) return 0; banner(ov.tm, overtakeText(ov), 'up'); showPlace(ov.tm, ov.place); Sound.play('turn'); return 2600; },
     () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
-    () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('turn'); return 3200; },
+    () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('radarLost'); return 3200; },
     // the Endspurt first, then the new power-ups (both use the full-screen scene, one after the other)
     () => { const go = () => { if (pu) announcePowerUps(pu.gifts); }; if (fin) showFinale(fin.n, go); else go(); return 0; }
   ]);
@@ -9377,12 +9402,16 @@ const PU_PARTS = {
   turbo: ['<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/><path class="g-flame" d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/></g>'],
   extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>'],
   // joker radar: a radar scope (rings, crosshair), its beam with a fading trail, the joker found as a blip off-centre
-  radar: ['<g class="g-scope"><circle cx="12" cy="12" r="9.6" fill-opacity=".1"/><path fill-rule="evenodd" d="M12 1.6a10.4 10.4 0 1 0 0 20.8a10.4 10.4 0 1 0 0-20.8zM12 2.4a9.6 9.6 0 1 1 0 19.2a9.6 9.6 0 1 1 0-19.2z"/><g fill="none" stroke="#fff" stroke-opacity=".5"><circle cx="12" cy="12" r="6.4" stroke-width=".7"/><circle cx="12" cy="12" r="3.2" stroke-width=".6"/><path d="M12 2.4v19.2M2.4 12h19.2" stroke-width=".5"/></g></g>', '<g class="g-sweep" transform="rotate(40 12 12)"><path d="M12 12L2.73 9.52A9.6 9.6 0 0 1 5.83 4.65Z" fill-opacity=".12"/><path d="M12 12L5.83 4.65A9.6 9.6 0 0 1 9.52 2.73Z" fill-opacity=".25"/><path d="M12 12L9.52 2.73A9.6 9.6 0 0 1 12.00 2.40Z" fill-opacity=".45"/><path d="M11.6 12V2.4h.8V12z"/></g>', '<g class="g-blip"><path d="M7.32 11.60L8.09 13.65L10.27 13.74L8.56 15.10L9.15 17.21L7.32 16.00L5.50 17.21L6.09 15.10L4.38 13.74L6.56 13.65Z"/></g>'],
+  radar: ['<g class="g-scope"><circle cx="12" cy="12" r="9.6" fill-opacity=".1"/><path fill-rule="evenodd" d="M12 1.6a10.4 10.4 0 1 0 0 20.8a10.4 10.4 0 1 0 0-20.8zM12 2.4a9.6 9.6 0 1 1 0 19.2a9.6 9.6 0 1 1 0-19.2z"/><g fill="none" stroke="#fff" stroke-opacity=".5"><circle cx="12" cy="12" r="6.4" stroke-width=".7"/><circle cx="12" cy="12" r="3.2" stroke-width=".6"/><path d="M12 2.4v19.2M2.4 12h19.2" stroke-width=".5"/></g></g>', '<g class="g-sweep" transform="rotate(40 12 12)"><path d="M12 12L2.73 9.52A9.6 9.6 0 0 1 5.83 4.65Z" fill-opacity=".12"/><path d="M12 12L5.83 4.65A9.6 9.6 0 0 1 9.52 2.73Z" fill-opacity=".25"/><path d="M12 12L9.52 2.73A9.6 9.6 0 0 1 12.00 2.40Z" fill-opacity=".45"/><path d="M11.6 12V2.4h.8V12z"/></g>', '<g class="g-blip"><path d="M7.32 12.50L7.88 13.93L9.41 14.02L8.22 14.99L8.61 16.48L7.32 15.65L6.03 16.48L6.42 14.99L5.23 14.02L6.76 13.93Z"/></g>'],
   // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
   finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="' + flagPath(0, 0) + '"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });
+// The radar's emblem (badge, button, flight): the scope drawn bolder, so it reads small, and no beam (Tim, 16.12.2026: the
+// beam stuck out at the top right like a stray line); the beam only sweeps in the big scene.
+PU_GLYPH.radar = '<circle cx="12" cy="12" r="9.4" fill-opacity=".18"/><path fill-rule="evenodd" d="M12 1.2a10.8 10.8 0 1 0 0 21.6a10.8 10.8 0 1 0 0-21.6zM12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z"/>' +
+  '<g fill="none" stroke="#fff" stroke-linecap="round"><circle cx="12" cy="12" r="3.6" stroke-width="1.4"/><path d="M12 4.6v14.8M4.6 12h14.8" stroke-width="1.2" stroke-opacity=".75"/></g>' + PU_PARTS.radar[2];
 function puEmblem(kind, cls) {
   const s = h('span', { class: 'pu-emb pk-' + kind + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
   s.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[kind] + '</svg>';
@@ -9456,13 +9485,15 @@ function doSwap(tm) {
   // the coin flies to the new question, which then opens from there
   showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
 }
-// Joker radar: the beam finds one of the hidden jokers, the symbol flies to that field and the team takes the question at once
+// Joker radar: the beam finds one of the hidden jokers, the symbol flies to that field, which shows the joker from then on
+// (gold with a star). The team then picks freely (Tim, 16.12.2026: the category may not suit them).
 // (it opens from there, with the usual joker moment).
 function doRadar(tm) {
   const id = radarFind(ruleState(), tm); if (!id) return;
   markGame(); flush(); renderTeams();
   const tile = $('board').querySelector('.tile[data-id="' + id + '"]');
-  showPuReveal('radar', tm.name, tg('puRadarOn'), { read: 2400, fly: () => tile, next: () => { if (!activeItem && !game.played[id]) openQuestion(id, tile); } });
+  showPuReveal('radar', tm.name, tg('puRadarOn'), { read: 2400, fly: () => tile,
+    arrive: () => { renderBoard(); const t = $('board').querySelector('.tile[data-id="' + id + '"]'); if (t) { t.classList.add('found-in'); Flow.after('pu', 1300, () => t.classList.remove('found-in')); } Sound.play('soft'); } });
 }
 // Endspurt: the same kind of big moment as a power-up (flag in indigo), then the open fields show their doubled values.
 function showFinale(n, next) {
@@ -12224,7 +12255,7 @@ async function boot() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
-  window.__cq = { podiumOrder, get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
+  window.__cq = { podiumOrder, Sound, get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
     sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, timerSeconds, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent, resetLead };
 }

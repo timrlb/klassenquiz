@@ -393,7 +393,7 @@
    "id": "iB3",
    "team": "t1"
   },
-  "radar": null,
+  "radar": [],
   "pass": {
    "id": "iB3",
    "teams": [

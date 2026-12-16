@@ -18,7 +18,7 @@ for (const all of [false, true]) {
       }
       assert.equal(answers, cats * 5, 'every question answered once');
       assert.ok(R.completeIn(st));
-      assert.equal(st.game.swap, null); assert.equal(st.game.second, null); assert.equal(st.game.radar, null);
+      assert.equal(st.game.swap, null); assert.equal(st.game.second, null); assert.deepEqual(st.game.radar, []);
       if (!st.settings.powerUps) assert.deepEqual(st.game.pu, {}, 'power-ups off: none given');
     }
   });

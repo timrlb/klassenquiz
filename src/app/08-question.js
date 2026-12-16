@@ -15,7 +15,8 @@ let qTiming = null;
 function openQuestion(id, fromEl, skipReveal, backSide) {
   const pos = itemIndex.get(id); if (!pos) return;
   hideSnack(); stopPassRoll();
-  if (isJoker(id) && !game.played[id] && !skipReveal) {
+  // a joker the radar found is known already: no surprise reveal (Tim, 16.12.2026), the card shows the doubled value
+  if (isJoker(id) && !game.played[id] && !skipReveal && !radarFoundAt(ruleState(), id)) {
     if (fromEl) { fromEl.classList.add('wiggle'); setTimeout(() => fromEl.classList.remove('wiggle'), 520); }
     Flow.after('open', 420, () => showJokerReveal(() => openQuestion(id, null, true)));
     return;
@@ -288,7 +289,7 @@ function showAnswer(id, alloc, r, from, later) {
     () => { lastLeaderId = r.leader; if (!lead) return 0; banner(lead.tm, tg('newLead', { name: lead.tm.name }), 'crown'); Sound.play('lead'); return 2600; },
     () => { if (!ov) return 0; banner(ov.tm, overtakeText(ov), 'up'); showPlace(ov.tm, ov.place); Sound.play('turn'); return 2600; },
     () => { if (!extra) return 0; puBanner(extra.tm, tg('puExtraNow', { name: extra.tm.name }), 'extra', 2600); Sound.play('turn'); return 2600; },
-    () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('turn'); return 3200; },
+    () => { if (!gone) return 0; puBanner(gone.teams[0], tg('puRadarToTurbo', { name: gone.teams.map(x => x.name).join(', ') }), 'turbo', 3200); Sound.play('radarLost'); return 3200; },
     // the Endspurt first, then the new power-ups (both use the full-screen scene, one after the other)
     () => { const go = () => { if (pu) announcePowerUps(pu.gifts); }; if (fin) showFinale(fin.n, go); else go(); return 0; }
   ]);

@@ -26,12 +26,16 @@ const PU_PARTS = {
   turbo: ['<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/><path class="g-flame" d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/></g>'],
   extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>'],
   // joker radar: a radar scope (rings, crosshair), its beam with a fading trail, the joker found as a blip off-centre
-  radar: ['<g class="g-scope"><circle cx="12" cy="12" r="9.6" fill-opacity=".1"/><path fill-rule="evenodd" d="M12 1.6a10.4 10.4 0 1 0 0 20.8a10.4 10.4 0 1 0 0-20.8zM12 2.4a9.6 9.6 0 1 1 0 19.2a9.6 9.6 0 1 1 0-19.2z"/><g fill="none" stroke="#fff" stroke-opacity=".5"><circle cx="12" cy="12" r="6.4" stroke-width=".7"/><circle cx="12" cy="12" r="3.2" stroke-width=".6"/><path d="M12 2.4v19.2M2.4 12h19.2" stroke-width=".5"/></g></g>', '<g class="g-sweep" transform="rotate(40 12 12)"><path d="M12 12L2.73 9.52A9.6 9.6 0 0 1 5.83 4.65Z" fill-opacity=".12"/><path d="M12 12L5.83 4.65A9.6 9.6 0 0 1 9.52 2.73Z" fill-opacity=".25"/><path d="M12 12L9.52 2.73A9.6 9.6 0 0 1 12.00 2.40Z" fill-opacity=".45"/><path d="M11.6 12V2.4h.8V12z"/></g>', '<g class="g-blip"><path d="M7.32 11.60L8.09 13.65L10.27 13.74L8.56 15.10L9.15 17.21L7.32 16.00L5.50 17.21L6.09 15.10L4.38 13.74L6.56 13.65Z"/></g>'],
+  radar: ['<g class="g-scope"><circle cx="12" cy="12" r="9.6" fill-opacity=".1"/><path fill-rule="evenodd" d="M12 1.6a10.4 10.4 0 1 0 0 20.8a10.4 10.4 0 1 0 0-20.8zM12 2.4a9.6 9.6 0 1 1 0 19.2a9.6 9.6 0 1 1 0-19.2z"/><g fill="none" stroke="#fff" stroke-opacity=".5"><circle cx="12" cy="12" r="6.4" stroke-width=".7"/><circle cx="12" cy="12" r="3.2" stroke-width=".6"/><path d="M12 2.4v19.2M2.4 12h19.2" stroke-width=".5"/></g></g>', '<g class="g-sweep" transform="rotate(40 12 12)"><path d="M12 12L2.73 9.52A9.6 9.6 0 0 1 5.83 4.65Z" fill-opacity=".12"/><path d="M12 12L5.83 4.65A9.6 9.6 0 0 1 9.52 2.73Z" fill-opacity=".25"/><path d="M12 12L9.52 2.73A9.6 9.6 0 0 1 12.00 2.40Z" fill-opacity=".45"/><path d="M11.6 12V2.4h.8V12z"/></g>', '<g class="g-blip"><path d="M7.32 12.50L7.88 13.93L9.41 14.02L8.22 14.99L8.61 16.48L7.32 15.65L6.03 16.48L6.42 14.99L5.23 14.02L6.76 13.93Z"/></g>'],
   // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
   finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="' + flagPath(0, 0) + '"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });
+// The radar's emblem (badge, button, flight): the scope drawn bolder, so it reads small, and no beam (Tim, 16.12.2026: the
+// beam stuck out at the top right like a stray line); the beam only sweeps in the big scene.
+PU_GLYPH.radar = '<circle cx="12" cy="12" r="9.4" fill-opacity=".18"/><path fill-rule="evenodd" d="M12 1.2a10.8 10.8 0 1 0 0 21.6a10.8 10.8 0 1 0 0-21.6zM12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z"/>' +
+  '<g fill="none" stroke="#fff" stroke-linecap="round"><circle cx="12" cy="12" r="3.6" stroke-width="1.4"/><path d="M12 4.6v14.8M4.6 12h14.8" stroke-width="1.2" stroke-opacity=".75"/></g>' + PU_PARTS.radar[2];
 function puEmblem(kind, cls) {
   const s = h('span', { class: 'pu-emb pk-' + kind + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
   s.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[kind] + '</svg>';
@@ -105,13 +109,15 @@ function doSwap(tm) {
   // the coin flies to the new question, which then opens from there
   showPuReveal('swap', tm.name, tg('puSwapOn', { n: base }), { read: 2400, fly: () => tile, next: () => openQuestion(to, tile) });
 }
-// Joker radar: the beam finds one of the hidden jokers, the symbol flies to that field and the team takes the question at once
+// Joker radar: the beam finds one of the hidden jokers, the symbol flies to that field, which shows the joker from then on
+// (gold with a star). The team then picks freely (Tim, 16.12.2026: the category may not suit them).
 // (it opens from there, with the usual joker moment).
 function doRadar(tm) {
   const id = radarFind(ruleState(), tm); if (!id) return;
   markGame(); flush(); renderTeams();
   const tile = $('board').querySelector('.tile[data-id="' + id + '"]');
-  showPuReveal('radar', tm.name, tg('puRadarOn'), { read: 2400, fly: () => tile, next: () => { if (!activeItem && !game.played[id]) openQuestion(id, tile); } });
+  showPuReveal('radar', tm.name, tg('puRadarOn'), { read: 2400, fly: () => tile,
+    arrive: () => { renderBoard(); const t = $('board').querySelector('.tile[data-id="' + id + '"]'); if (t) { t.classList.add('found-in'); Flow.after('pu', 1300, () => t.classList.remove('found-in')); } Sound.play('soft'); } });
 }
 // Endspurt: the same kind of big moment as a power-up (flag in indigo), then the open fields show their doubled values.
 function showFinale(n, next) {

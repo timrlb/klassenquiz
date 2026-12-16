@@ -54,7 +54,7 @@ const Sound = (() => {
   // Kicks and deep bass stay low: those speakers can't play them, they would only eat up the headroom.
   // tests/test_sound.py measures every sound and keeps the peaks below the limiter (a new sound needs an entry here).
   const LEVEL = {
-    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, pu_radar: 15.8, pu_finale: 15.4, lead: 15,
+    fanfare: 9.5, jokerWin: 11.5, tease: 9, award: 15.5, pu_turbo: 15.5, pu_extra: 17.5, pu_second: 14.5, pu_swap: 20, pu_radar: 15.8, radarLost: 16, pu_finale: 15.4, lead: 15,
     flip: 17.5, timeup: 14, none: 14.5, soft: 16.5, undo: 20.5, turn: 20, open: 24.5, drumroll: 19.5, tick: 27, roll: 23
   };
   const buses = {};
@@ -135,8 +135,14 @@ const Sound = (() => {
       tone(1480, 0.3, 1.7, { g: 0.055, a: 0.004, echo: 0.33 }); tone(1480, 0.3, 1.2, { g: 0.022, det: 7 });
       noise(0.25, 1.4, 0.012, 'bandpass', 700, 1300);
       tone(1480, 1.12, 0.7, { g: 0.02, a: 0.02, echo: 0.2 });
-      [1.1, 1.2].forEach(t => tone(1975.5, t, 0.09, { g: 0.04, a: 0.003 }));
+      // the beam passes the joker at 1.1 s: a clear little "pling" (Tim, 16.12.2026)
+      tone(2637, 1.1, 0.3, { g: 0.05, a: 0.002, echo: 0.11 }); tone(3951, 1.1, 0.12, { g: 0.018, a: 0.002 });
       kick(1.4, 0.07); [987.77, 1480].forEach(f => tone(f, 1.4, 0.55, { type: 'triangle', g: 0.028, echo: 0.14 }));
+    },
+    // Joker radar without any hidden joker left (it becomes a turbo): two sonar pings going down, no echo comes back.
+    radarLost() {
+      tone(1480, 0, 0.6, { g: 0.05, a: 0.004, echo: 0.26 }); tone(1108.73, 0.42, 0.8, { g: 0.05, a: 0.004, echo: 0.26 });
+      tone(392, 0.9, 0.3, { type: 'triangle', g: 0.06, lp: 1800 }); tone(293.66, 1.04, 0.45, { type: 'triangle', g: 0.06, lp: 1400 });
     },
     // Endspurt: a rising rush while the flag goes up, then a short bright call (no victory fanfare: the game goes on).
     pu_finale() {

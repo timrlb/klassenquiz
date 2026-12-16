@@ -197,7 +197,7 @@
    "team": "tX"
   },
   "second": null,
-  "radar": null,
+  "radar": [],
   "pass": null,
   "started": true,
   "turn": "tY",

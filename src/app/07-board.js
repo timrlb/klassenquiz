@@ -209,18 +209,23 @@ function renderBoard(intro) {
   // Endspurt: the open fields show their doubled value, the board gets a frame in the Endspurt's indigo
   const fin = game.started && inFinale(ruleState());
   b.classList.toggle('finale', fin);
-  if (fin) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * FINALE_FACTOR).length)));
+  // the doubled values of the Endspurt and of jokers found by the radar need room for one more digit
+  const big = (fin ? FINALE_FACTOR : 1) * (game.radar.some(x => radarFoundAt(ruleState(), x.id)) ? JOKER_FACTOR : 1);
+  if (big > 1) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * big).length)));
   quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
     const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
     const seen = !done && settings.powerUps && game.seen.includes(it.id);
+    // Found with the joker radar: shows as a joker (gold, star, doubled value) until it is answered (Tim, 16.12.2026)
+    const found = !done && radarFoundAt(ruleState(), it.id), shown = found ? p * JOKER_FACTOR : p;
     const winners = done ? game.teams.filter(tm => allocOf(entry, tm.id) > 0) : [];
     const btn = h('button', {
-      class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : ''), 'data-id': it.id,
+      class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : '') + (found ? ' found' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols),
-      'aria-label': (c.name || '—') + ', ' + p + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : ''),
+      'aria-label': (c.name || '—') + ', ' + shown + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : '') + (found ? ', ' + tg('jokerX2') : ''),
       disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
-    }, h('span', { class: 'tile-num' }, String(p)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null);
+    }, h('span', { class: 'tile-num' }, String(shown)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null,
+      found ? h('span', { class: 'tile-joker', title: tg('jokerX2') }, icon('star')) : null);
     if (it.id === justPlayed) flipEl = btn;
     b.append(btn);
   }));

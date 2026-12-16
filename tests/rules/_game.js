@@ -70,7 +70,7 @@ function playGame(R, o) {
     g.teams.forEach(x => { const k = g.pu[x.id]; if (k && (k === 'turbo' || k === 'extra') && R.puUsableAt(st, x, k, { busy: false, board: true, question: null }).ok) { delete g.pu[x.id]; if (k === 'turbo') g.turbo.push(x.id); else g.extra = x.id; } });
     let id = order.find(x => !g.played[x]);
     let boost = null;
-    // the joker radar: on the board in the team's own turn, the team takes the joker it finds at once
+    // the joker radar: on the board in the team's own turn; the team then takes the joker it found (it may pick another one)
     if (g.pu[tm.id] === 'radar' && R.puUsableAt(st, tm, 'radar', { busy: false, board: true, question: null }).ok) { delete g.pu[tm.id]; id = R.radarFind(st, tm); boost = 'radar'; }
     const k = g.pu[tm.id];
     if (k === 'swap' || k === 'second') {

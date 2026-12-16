@@ -26,7 +26,7 @@ const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
 
 /** @param {Game} g */
-function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; g.radar = null; }
+function clearPowerUps(g) { g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.swap = null; g.second = null; g.radar = []; }
 // Saved games without power-ups (older versions) simply start without any.
 /** @param {any} raw saved game @param {Game} g */
 function readPowerUps(raw, g) {
@@ -43,9 +43,10 @@ function readPowerUps(raw, g) {
   // second chance used on a question that is not answered yet (saved in the game since Dec 2026, before only in memory)
   const sc = raw.second;
   if (sc && typeof sc.id === 'string' && typeof sc.team === 'string') g.second = { id: sc.id, team: sc.team };
-  // joker radar used, its question not answered yet (Dec 2026)
-  const rd = raw.radar;
-  if (rd && typeof rd.id === 'string' && typeof rd.team === 'string') g.radar = { id: rd.id, team: rd.team };
+  // jokers found by the radar, shown on the board until their question is answered (Dec 2026; a single object until 16.12.2026)
+  const rd = Array.isArray(raw.radar) ? raw.radar : raw.radar ? [raw.radar] : [];
+  g.radar = rd.filter(/** @param {any} x */ x => x && typeof x.id === 'string' && typeof x.team === 'string')
+    .map(/** @param {any} x */ x => ({ id: x.id, team: x.team })).filter((x, i, a) => a.findIndex(y => y.id === x.id) === i);
   cleanPowerUps(g);
 }
 // Power-ups of teams that no longer exist are dropped.
@@ -56,7 +57,7 @@ function cleanPowerUps(g) {
   g.turbo = g.turbo.filter((x, i, a) => ids.has(x) && a.indexOf(x) === i);
   if (g.extra && !ids.has(g.extra)) g.extra = null;
   if (g.second && !ids.has(g.second.team)) g.second = null;
-  if (g.radar && !ids.has(g.radar.team)) g.radar = null;
+  g.radar = g.radar.filter(x => ids.has(x.team));
 }
 /** Text key of what a power-up does in the current mode (the turbo with all teams answering counts for its team only). @param {Settings} s @param {PuKind} kind */
 function puDescFor(s, kind) { return modeOf(s).puDesc[kind] || PU[kind].desc; }
@@ -140,7 +141,7 @@ function pickKind(st, pool, tm) {
   g.turbo.forEach(t => add('turbo', t)); if (g.extra) add('extra', g.extra);
   if (g.swap) add('swap', g.swap.team);
   if (g.second) add('second', g.second.team);
-  if (g.radar) add('radar', g.radar.team);
+  g.radar.forEach(x => add('radar', x.team));
   Object.keys(g.played).forEach(id => {
     const e = g.played[id]; if (!e) return;
     (e.tb || []).forEach(t => add('turbo', t)); if (e.sw) add('swap', e.turn); if (e.sc) add('second', e.sc); if (e.xt) add('extra', e.turn); if (e.rd) add('radar', e.rd);
@@ -149,11 +150,12 @@ function pickKind(st, pool, tm) {
   const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
   return c[Math.floor(Math.random() * c.length)];
 }
-// Open questions with a joker the radar may find (empty while jokers are off). Empty fields only when nothing else is left.
+// Open questions with a joker the radar may find: not found before (empty while jokers are off). Empty fields only when
+// nothing else is left. Empty: no radar is given out (Tim, 16.12.2026) and a held one becomes a turbo.
 /** @param {RuleState} st @returns {string[]} */
 function radarPool(st) {
   /** @type {string[]} */ const all = [], filled = [];
-  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
+  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id) && !radarFoundAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
   return filled.length ? filled : all;
 }
 // No joker open any more while jokers are on: a held radar becomes a turbo. Returns the teams whose radar changed.
@@ -212,13 +214,16 @@ function puUsableAt(st, tm, kind, ui) {
   if (kind === 'swap' && !swapPool(st, id).length) return { ok: false, why: 'puWhyNone' };
   return { ok: true };
 }
-/** Joker radar: one of the open jokers (at random), which the team takes at once. @param {RuleState} st @param {Team} tm @returns {string | null} */
+/** Joker radar: finds one of the hidden jokers (at random); it shows on the board from then on, and the team picks freely
+ *  (Tim, 16.12.2026: the category may not suit them, so the question does not open by itself). @param {RuleState} st @param {Team} tm @returns {string | null} */
 function radarFind(st, tm) {
   const c = radarPool(st); if (!c.length) return null;
   const id = c[Math.floor(Math.random() * c.length)];
-  st.game.radar = { id, team: tm.id };
+  st.game.radar.push({ id, team: tm.id });
   return id;
 }
+/** A joker the radar found, still open: shown on the board. @param {RuleState} st @param {string} id */
+function radarFoundAt(st, id) { return !st.game.played[id] && jokerAt(st, id) && st.game.radar.some(x => x.id === id); }
 /** Swap: the first question stays open and is marked as seen; the drawn one counts the first one's value.
  *  @param {RuleState} st @param {Team} tm @param {string} from @param {string} to */
 function swapIn(st, tm, from, to) {
@@ -237,8 +242,8 @@ function recordPowerUps(st, id, e) {
   g.seen = g.seen.filter(x => x !== id);
   if (g.second && g.second.id === id) e.sc = g.second.team;
   g.second = null;
-  if (g.radar && g.radar.id === id) e.rd = g.radar.team;
-  g.radar = null;
+  const rd = g.radar.find(x => x.id === id); if (rd) e.rd = rd.team;
+  g.radar = g.radar.filter(x => x.id !== id);
 }
 // Extra turn: the team that switched it on stays on turn once.
 /** @param {RuleState} st @param {Played} e */

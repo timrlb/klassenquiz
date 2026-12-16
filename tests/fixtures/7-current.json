@@ -1,8 +1,8 @@
 {
- "about": "Stand 16.12.2026: Endspurt (fn im gespielten Eintrag), Joker-Radar (rd im gespielten Eintrag, radar bis zur nächsten Antwort), dazu Weitergabe (ps, pass) aus Etappe 7.",
+ "about": "Stand 16.12.2026 abends: Joker-Radar als Liste gefundener Joker (radar: [{id, team}], bleiben auf dem Brett sichtbar bis zur Antwort); davor ein einzelnes Objekt.",
  "quiz": {
-  "id": "qFin",
-  "topic": "Formeln (Physik 9) (Endspurt)",
+  "id": "qRad",
+  "topic": "Formeln (Physik 9) (Radar-Liste)",
   "lang": "de",
   "points": [
    100,
@@ -162,7 +162,9 @@
    }
   },
   "jokers": [
-   "iA1"
+   "iA1",
+   "iB3",
+   "iA3"
   ],
   "pu": {
    "t2": "radar"
@@ -180,10 +182,16 @@
   "finishedShown": false,
   "decidedShown": true,
   "ended": true,
-  "radar": {
-   "id": "iB3",
-   "team": "t3"
-  },
+  "radar": [
+   {
+    "id": "iB3",
+    "team": "t3"
+   },
+   {
+    "id": "iA3",
+    "team": "t1"
+   }
+  ],
   "pass": {
    "id": "iB3",
    "teams": [
@@ -194,8 +202,8 @@
   }
  },
  "expect_quiz": {
-  "id": "qFin",
-  "topic": "Formeln (Physik 9) (Endspurt)",
+  "id": "qRad",
+  "topic": "Formeln (Physik 9) (Radar-Liste)",
   "points": [
    100,
    200,
@@ -369,10 +377,16 @@
   "seen": [],
   "swap": null,
   "second": null,
-  "radar": {
-   "id": "iB3",
-   "team": "t3"
-  },
+  "radar": [
+   {
+    "id": "iB3",
+    "team": "t3"
+   },
+   {
+    "id": "iA3",
+    "team": "t1"
+   }
+  ],
   "pass": {
    "id": "iB3",
    "teams": [

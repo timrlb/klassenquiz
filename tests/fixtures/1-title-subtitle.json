@@ -206,7 +206,7 @@
   "seen": [],
   "swap": null,
   "second": null,
-  "radar": null,
+  "radar": [],
   "pass": null,
   "started": true,
   "turn": "tA",

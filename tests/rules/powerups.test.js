@@ -152,15 +152,30 @@ test('joker radar: given only while a joker is open, finds one, recorded, become
   assert.deepEqual(R.puUsableAt(st, t0, 'radar', ui), { ok: true });
   assert.equal(R.puUsableAt(st, t1, 'radar', ui).why, 'puWhyTurn', 'own turn only');
   assert.equal(R.puUsableAt(st, t0, 'radar', { busy: false, board: false, question: 'q0_0' }).why, 'puWhyTurn', 'on the board only');
-  const id = R.radarFind(st, t0); assert.ok(g.jokers.includes(id)); assert.deepEqual(g.radar, { id, team: 'T0' });
-  book(st, id, { T0: 2 * R.valueAt(st, id) / 2 });
-  assert.equal(g.played[id].rd, 'T0'); assert.equal(g.played[id].jk, true); assert.equal(g.radar, null);
+  const id = R.radarFind(st, t0); assert.ok(g.jokers.includes(id)); assert.deepEqual(g.radar, [{ id, team: 'T0' }]);
+  assert.ok(R.radarFoundAt(st, id), 'shown on the board');
+  assert.deepEqual(R.radarPool(st), g.jokers.filter(x => x !== id), 'a found joker is not found again');
+  book(st, 'q0_0', { T0: 100 });
+  assert.deepEqual(g.radar, [{ id, team: 'T0' }], 'the team chose another question: the found joker stays shown (Tim, 16.12.2026)');
+  book(st, id, { T1: R.valueAt(st, id) });
+  assert.equal(g.played[id].rd, 'T0'); assert.equal(g.played[id].jk, true); assert.deepEqual(g.radar, []); assert.ok(!R.radarFoundAt(st, id));
   g.pu.T1 = 'radar';
   assert.deepEqual(R.radarToTurbo(st), [], 'one joker still open');
   book(st, g.jokers.find(x => x !== id), {});
   assert.deepEqual(R.radarToTurbo(st).map(tm => tm.id), ['T1']); assert.equal(g.pu.T1, 'turbo');
   st.settings.jokers = false; g.pu.T1 = 'radar';
   assert.deepEqual(R.radarToTurbo(st), [], 'jokers switched off: the radar only waits');
+});
+
+test('joker radar: two found jokers stay shown; when every open joker is found, no radar is given and a held one becomes a turbo', () => {
+  const st = state(R, makeQuiz(3), makeGame(R, 2), settings()), g = st.game, [t0, t1] = g.teams;
+  g.jokers = ['q1_3', 'q2_4'];
+  const a = R.radarFind(st, t0), b = R.radarFind(st, t1);
+  assert.deepEqual([a, b].sort(), ['q1_3', 'q2_4']); assert.equal(g.radar.length, 2);
+  assert.deepEqual(R.radarPool(st), []);
+  g.pu.T0 = 'radar'; assert.deepEqual(R.radarToTurbo(st).map(tm => tm.id), ['T0']);
+  for (let i = 0; i < 30; i++) { const s2 = behindGame(2, 4); s2.game.jokers = ['q5_4']; s2.game.radar = [{ id: 'q5_4', team: 'T1' }];
+    (R.givePowerUps(s2) || []).forEach(x => assert.notEqual(x.kind, 'radar')); }
 });
 
 test('joker radar is only given while a joker is open', () => {

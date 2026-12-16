@@ -70,7 +70,7 @@ async def main():
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await idle(pg)
         check(errors, 'off is saved', await pg.evaluate('__cq.settings.finale') is False)
         await pg.evaluate('() => { __cq.settings.finale = true; __cq.render(); }')
-        # ------------------------------------------------------------ joker radar: on the board in the own turn, finds a joker, the question opens
+        # ------------------------------------------------------------ joker radar: on the board in the own turn, finds a joker and shows it
         await pg.evaluate('''() => { const g = __cq.game; g.played = {}; g.jokers = []; __cq.settings.powerUps = true; __cq.settings.jokers = true; __cq.ensureJokers(__cq.quiz, g, true);
           g.pu = {}; g.pu[g.teams[0].id] = 'radar'; g.turn = g.teams[0].id; g.decidedShown = false; g.finishedShown = false; __cq.render(); }''')
         await idle(pg)
@@ -85,14 +85,29 @@ async def main():
         await pg.wait_for_function("document.getElementById('puReveal').classList.contains('pk-radar')", timeout=6000)
         await wait(1000); await pg.screenshot(path=SH + '06_radar_sweep.png')
         await wait(1600); await pg.screenshot(path=SH + '07_radar_found.png')
-        await pg.wait_for_function("document.getElementById('quizOverlay').classList.contains('active')", timeout=15000); await idle(pg)
+        await idle(pg)
         found = await pg.evaluate('__cq.game.radar')
-        check(errors, 'a joker was found and its question is open', found and found['id'] in jokers and await pg.locator('#puAction .qpu-act').count() == 0, found)
-        await pg.screenshot(path=SH + '08_radar_card.png')
+        fid = found[0]['id'] if found else None
+        t = tile(fid) if fid else None
+        check(errors, 'a joker was found; the question does not open by itself (Tim, 16.12.2026: the team picks freely)', len(found) == 1 and fid in jokers
+              and not await pg.evaluate("document.getElementById('quizOverlay').classList.contains('active')"), found)
+        check(errors, 'the found field shows the joker: gold with a star and the doubled value', t is not None and 'found' in (await t.get_attribute('class'))
+              and await t.locator('.tile-joker').count() == 1 and int(await t.locator('.tile-num').inner_text()) == await pg.evaluate('(id) => __cq.valueFor(id, __cq.game.teams[0].id)', fid), fid)
+        await pg.screenshot(path=SH + '08_radar_board.png')
+        # another question first: the found joker stays shown
+        other = await pg.evaluate("(id) => __cq.quiz.categories.flatMap(c => c.items.map(i => i.id)).find(x => x !== id && !__cq.game.jokers.includes(x) && !__cq.game.played[x])", fid)
+        await open_tile(pg, tile(other)); await reveal(pg); await wait(500)
+        await pg.locator('#awardBar .award-btn').first.click(); await wait(1500); await idle(pg)
+        check(errors, 'another question answered: the found joker is still shown', 'found' in (await tile(fid).get_attribute('class')))
+        await pg.evaluate("window.__jr = 0; new MutationObserver(() => { if (document.getElementById('jokerReveal').classList.contains('visible')) window.__jr++; }).observe(document.getElementById('jokerReveal'), { attributes: true })")
+        await open_tile(pg, tile(fid)); await wait(600)
+        check(errors, 'opening it: no joker surprise (everybody knows), the card shows the joker', await pg.evaluate('window.__jr') == 0 and await pg.locator('#quizOverlay.active').count() == 1)
+        await pg.screenshot(path=SH + '08b_radar_card.png')
         await reveal(pg); await wait(700)
         await pg.locator('#awardBar .award-btn').first.click(); await wait(1500)
-        e = await pg.evaluate('(id) => __cq.game.played[id]', found['id'])
-        check(errors, 'recorded: joker and who found it', e.get('jk') is True and e.get('rd') == await pg.evaluate('__cq.game.teams[0].id'), e)
+        e = await pg.evaluate('(id) => __cq.game.played[id]', fid)
+        check(errors, 'recorded: joker and who found it; no longer shown', e.get('jk') is True and e.get('rd') == await pg.evaluate('__cq.game.teams[0].id')
+              and await pg.evaluate('__cq.game.radar') == [], e)
         # ------------------------------------------------------------ all teams answer: second chance = two answers, countdown again
         await pg.evaluate('''() => { const g = __cq.game; __cq.settings.allAnswer = true; __cq.settings.timer = 30; g.pu = {}; g.pu[g.teams[1].id] = 'second'; g.turn = g.teams[1].id; __cq.render(); }''')
         await idle(pg)
