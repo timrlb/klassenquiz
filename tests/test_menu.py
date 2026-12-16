@@ -1,4 +1,4 @@
-"""Menu settings in the side panel: the countdown is a page like every other setting (no pop-up over the board), the choice is
+"""Menu settings in the side panel: the countdown is one switch (time per question automatic), the choice is
 saved, and on a touch screen (iPad) a tapped row does not stay grey (hover effects only with a real mouse or trackpad)."""
 import asyncio
 from playwright.async_api import async_playwright
@@ -16,25 +16,26 @@ async def main():
         wait = pg.wait_for_timeout
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(400)
         await pg.click('#menuBtn'); await wait(400)
+        # Countdown: one switch (Tim, 16.12.2026), the time follows the question (tf 15, mc 20, open 30 s, top two values +50 %)
         row = pg.locator('.mitem', has_text='Countdown')
-        check(errors, 'menu row shows the countdown and opens a page', '30 s' in await row.inner_text() and await row.locator('.chev').count() == 1)
-        await row.click(); await wait(450)
-        opts = pg.locator('#drawerBody .mitem.mode')
-        check(errors, 'countdown page in the side panel, no pop-up', await pg.inner_text('#drawerTitle') == 'Countdown' and await opts.count() == 7
-              and not await pg.locator('#modal.open').count() and await pg.locator('#drawer.open').count() == 1)
-        check(errors, '30 seconds chosen and marked as default', await opts.nth(2).get_attribute('aria-checked') == 'true' and 'Standard' in await opts.nth(2).inner_text())
-        check(errors, 'explanation below the choices', 'Linie' in await pg.inner_text('#drawerBody .hint'))
-        await opts.nth(3).click(); await wait(400)
+        check(errors, 'countdown is a switch row (on, "automatisch", no arrow, no page)', await row.locator('.switch.on').count() == 1
+              and 'automatisch' in await row.inner_text() and await row.locator('.chev').count() == 0)
         await pg.screenshot(path=SH + '01_countdown.png')
-        check(errors, 'choosing 45 s sets it and the page stays open', await pg.evaluate('__cq.settings.timer') == 45 and await opts.nth(3).get_attribute('aria-checked') == 'true'
-              and await opts.nth(2).get_attribute('aria-checked') == 'false' and await pg.inner_text('#drawerTitle') == 'Countdown')
-        await opts.nth(0).click(); await wait(300)
-        check(errors, '"Aus" switches it off', await pg.evaluate('__cq.settings.timer') == 0)
-        await opts.nth(4).click(); await wait(300)
-        await pg.click('#drawerBack'); await wait(400)
-        check(errors, 'main menu shows the new value', '60 s' in await pg.locator('.mitem', has_text='Countdown').inner_text())
+        await row.click(); await wait(300)
+        row = pg.locator('.mitem', has_text='Countdown')
+        check(errors, 'tap switches it off and the menu stays', await pg.evaluate('__cq.settings.timer') == 0 and await row.locator('.switch.on').count() == 0
+              and 'automatisch' not in await row.inner_text() and await pg.inner_text('#drawerTitle') == 'Menü')
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(300)
-        check(errors, 'countdown saved', await pg.evaluate('__cq.settings.timer') == 60)
+        check(errors, 'off is saved', await pg.evaluate('__cq.settings.timer') == 0)
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Countdown').click(); await wait(300)
+        await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(300)
+        check(errors, 'on again is saved as 30 (an older app reads 30 s)', await pg.evaluate('__cq.settings.timer') == 30)
+        # seconds per question on the sample quiz: by type and value
+        secs = await pg.evaluate("""(() => { const q = __cq.quiz, out = {};
+          q.categories.forEach(c => c.items.forEach((it, r) => { const k = it.type + ':' + (r >= q.points.length - 2 ? 'hi' : 'lo'); out[k] = __cq.timerSeconds(it.id); }));
+          return out; })()""")
+        exp = {'open:lo': 30, 'open:hi': 45, 'mc:lo': 20, 'mc:hi': 30, 'tf:lo': 15, 'tf:hi': 25}
+        check(errors, 'seconds per question by type and value', all(exp[k] == v for k, v in secs.items()) and len(secs) >= 2, secs)
         await ctx.close()
 
         # iPad: no hover. The row that lands under the finger after a tap must not stay grey.

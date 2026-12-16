@@ -83,6 +83,18 @@ function baseValueAt(st, id) {
 }
 /** Value of the question with its joker (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
 function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1); }
+// Countdown per question (Tim, 16.12.2026: one switch instead of a choice of seconds, the time follows the question):
+// true/false 15 s, multiple choice 20 s, open 30 s; the two highest point values (only the highest with fewer than four
+// values) get half as much again, rounded to 5 s: 25, 30, 45 s. A swapped-in question goes by the value it counts.
+const TIMER_BASE = { tf: 15, mc: 20, open: 30 }, TIMER_HARD = 1.5;
+/** Seconds for this question (0 for an unknown id). @param {RuleState} st @param {string} id */
+function timerSecondsAt(st, id) {
+  const p = st.index.get(id); if (!p) return 0;
+  const base = TIMER_BASE[p.item.type] || TIMER_BASE.open;
+  const pts = [...new Set(st.quiz.points)].sort((a, b) => b - a);
+  const hard = pts.length >= 2 && baseValueAt(st, id) >= pts[pts.length >= 4 ? 1 : 0];
+  return hard ? Math.round(base * TIMER_HARD / 5) * 5 : base;
+}
 /** @param {Played | null | undefined} entry @param {string} tid */
 function allocOf(entry, tid) { return entry && entry.alloc && Number.isSafeInteger(entry.alloc[tid]) ? entry.alloc[tid] : 0; }
 /** Points a team got from questions (all recorded answers). @param {Game} g @param {string} tid */

@@ -68,7 +68,7 @@ async def main():
         await pg.screenshot(path=SH + '01_old_install.png')
         check(errors, 'storage mode is IndexedDB', await pg.evaluate('__cq.mode') == 'idb')
         check(errors, 'quiz order kept, no samples added (seed is current)', await pg.evaluate('__cq.store.order') == ['qOld', 'qNew'])
-        check(errors, 'settings kept, "all answer" off and power-ups on for old installs', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers, __cq.settings.allAnswer, __cq.settings.powerUps]') == [False, 45, True, False, True])
+        check(errors, 'settings kept (an old countdown time means on), "all answer" off and power-ups on for old installs', await pg.evaluate('[__cq.settings.sound, __cq.settings.timer, __cq.settings.jokers, __cq.settings.allAnswer, __cq.settings.powerUps]') == [False, 30, True, False, True])
         q = await pg.evaluate('__cq.quizzes.qOld')
         check(errors, 'old title/subtitle becomes the topic', q['topic'] == 'Bruchrechnung 5b', q['topic'])
         check(errors, 'old quiz: points and texts kept', q['points'] == [100, 200, 300] and q['categories'][0]['items'][0]['q'] == '1/2 + 1/4?' and q['categories'][1]['items'][0]['a'] == '1/2')

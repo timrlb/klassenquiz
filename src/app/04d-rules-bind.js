@@ -25,6 +25,7 @@ function puDescKey(kind) { return puDescFor(settings, kind); }
 function turboTeams(id) { return turboTeamsAt(ruleState(), id); }
 function turboDoubles(id, tid) { return turboDoublesFor(ruleState(), id, tid); }
 function valueFor(id, tid) { return valueForTeam(ruleState(), id, tid); }
+function timerSeconds(id) { return timerSecondsAt(ruleState(), id); }
 function cardValue(id) { return cardValueAt(ruleState(), id); }
 function puCheck() { return givePowerUps(ruleState()); }
 function swapCandidates(from) { return swapPool(ruleState(), from); }

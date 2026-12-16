@@ -117,3 +117,20 @@ test('jokers held on the turbo team stay for later', () => {
   book(st, 'q0_0', { T0: 200 });
   assert.equal(g.played.q0_0.tb, undefined); assert.deepEqual(g.turbo, ['T0']);
 });
+
+test('countdown: time per question from its type and value (Tim, 16.12.2026)', () => {
+  const st = fresh(), q = st.quiz;
+  q.categories[1].items.forEach(it => { it.type = 'mc'; });
+  q.categories[2].items.forEach(it => { it.type = 'tf'; });
+  st.index = R.indexQuiz(q);
+  assert.deepEqual([0, 1, 2, 3, 4].map(r => R.timerSecondsAt(st, 'q0_' + r)), [30, 30, 30, 45, 45], 'open: top two values longer');
+  assert.deepEqual([0, 3, 4].map(r => R.timerSecondsAt(st, 'q1_' + r)), [20, 30, 30], 'multiple choice');
+  assert.deepEqual([0, 3, 4].map(r => R.timerSecondsAt(st, 'q2_' + r)), [15, 25, 25], 'true/false');
+  st.game.jokers = ['q0_0'];
+  assert.equal(R.timerSecondsAt(st, 'q0_0'), 30, 'a joker does not change the time');
+  st.game.swap = { from: 'q0_4', to: 'q0_1', base: 500, team: 'T0' };
+  assert.equal(R.timerSecondsAt(st, 'q0_1'), 45, 'a swapped-in question goes by the value it counts');
+  q.points = [100, 200, 300]; st.game.swap = null;
+  assert.deepEqual([0, 1, 2].map(r => R.timerSecondsAt(st, 'q0_' + r)), [30, 30, 45], 'fewer than four values: only the highest');
+  assert.equal(R.timerSecondsAt(st, 'nope'), 0);
+});

@@ -75,9 +75,9 @@ async function boot() {
   let all = {};
   try { all = await Store.getAll(); } catch (e) {}
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
-  // First start: German, 30-second countdown.
+  // First start: German, countdown on. Older saved times (15 … 120 s) mean on: the time now follows the question.
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
-  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : TIMER_DEFAULT;
+  settings.timer = meta.timer === 0 ? 0 : TIMER_DEFAULT;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
   settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;
@@ -111,7 +111,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, timerSeconds, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();

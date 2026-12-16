@@ -13,7 +13,9 @@ const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
 const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
 const ANSWER_COLORS = ['#394de7', '#394de7', '#394de7', '#394de7'];
-const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120], TIMER_DEFAULT = 30;
+// Countdown setting: 0 = off, TIMER_DEFAULT = on (time per question: timerSecondsAt). Saved as a number, so an older app
+// reading the same storage still sees off or 30 s.
+const TIMER_DEFAULT = 30;
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
 const FALSE_WORDS = ['falsch', 'false', 'faux', 'falso', 'nein', 'no', 'non', 'f'];
 const LANGS = ['de', 'en', 'fr', 'es'];

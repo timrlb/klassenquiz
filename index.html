@@ -1225,7 +1225,7 @@ de: {
   copySuffix: "(Kopie)",
   correctShort: "richtig",
   countdown: "Countdown",
-  countdownHint: "Eine dünne Linie läuft oben auf der Fragekarte ab. In den letzten 5 Sekunden tickt es leise, am Ende ertönt ein kurzes Signal. Sonst passiert nichts.",
+  countdownAuto: "automatisch",
   createIntro: "Am schnellsten geht es mit einer KI: Du gibst Thema und Klasse ein, die KI schreibt die Fragen. Eine Quiz-Datei, die dir jemand geschickt hat, öffnest du mit „Datei öffnen“.",
   createSelf: "Selbst erstellen",
   createWithAi: "Mit KI erstellen",
@@ -1389,7 +1389,6 @@ de: {
   noJokers: "Joker ausgeschaltet",
   noPoints: "Keine Punkte",
   noStorage: "Dieser Browser erlaubt kein dauerhaftes Speichern. Änderungen gehen beim Schließen verloren. Bitte das Quiz als Datei sichern.",
-  off: "Aus",
   ok: "OK",
   openFile: "Datei öffnen",
   optionPh: "Antwort {l}",
@@ -1480,8 +1479,6 @@ de: {
   secExtras: "Extras",
   secGame: "Spiel",
   secQuiz: "Aktuelles Quiz",
-  seconds: "{n} s",
-  secondsLong: "{n} Sekunden",
   shareKey: "Aufs Handy schicken",
   snackAward: "{n} für {name}",
   snackMany: "{n} für {count} Teams",
@@ -1536,7 +1533,6 @@ de: {
   tfShort: "W/F",
   tieAll: "Unentschieden!",
   tieTop: "Gleichstand: {names}",
-  timePerQuestion: "Zeit pro Frage",
   topicHint: "Erscheint unter dem Titel und benennt das Quiz in „Meine Quizze“.",
   topicLabel: "Thema (optional)",
   topicPh: "z. B. On the Move, Bruchrechnung, Weihnachten",
@@ -6039,7 +6035,9 @@ const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
 const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
 const ANSWER_COLORS = ['#394de7', '#394de7', '#394de7', '#394de7'];
-const TIMER_STEPS = [0, 15, 30, 45, 60, 90, 120], TIMER_DEFAULT = 30;
+// Countdown setting: 0 = off, TIMER_DEFAULT = on (time per question: timerSecondsAt). Saved as a number, so an older app
+// reading the same storage still sees off or 30 s.
+const TIMER_DEFAULT = 30;
 const TRUE_WORDS = ['wahr', 'richtig', 'true', 'vrai', 'verdadero', 'cierto', 'ja', 'yes', 'oui', 'sí', 'si', 'w', 't', 'v'];
 const FALSE_WORDS = ['falsch', 'false', 'faux', 'falso', 'nein', 'no', 'non', 'f'];
 const LANGS = ['de', 'en', 'fr', 'es'];
@@ -7219,6 +7217,18 @@ function baseValueAt(st, id) {
 }
 /** Value of the question with its joker (not the turbo: see valueForTeam). @param {RuleState} st @param {string} id */
 function valueAt(st, id) { return baseValueAt(st, id) * (jokerAt(st, id) ? JOKER_FACTOR : 1); }
+// Countdown per question (Tim, 16.12.2026: one switch instead of a choice of seconds, the time follows the question):
+// true/false 15 s, multiple choice 20 s, open 30 s; the two highest point values (only the highest with fewer than four
+// values) get half as much again, rounded to 5 s: 25, 30, 45 s. A swapped-in question goes by the value it counts.
+const TIMER_BASE = { tf: 15, mc: 20, open: 30 }, TIMER_HARD = 1.5;
+/** Seconds for this question (0 for an unknown id). @param {RuleState} st @param {string} id */
+function timerSecondsAt(st, id) {
+  const p = st.index.get(id); if (!p) return 0;
+  const base = TIMER_BASE[p.item.type] || TIMER_BASE.open;
+  const pts = [...new Set(st.quiz.points)].sort((a, b) => b - a);
+  const hard = pts.length >= 2 && baseValueAt(st, id) >= pts[pts.length >= 4 ? 1 : 0];
+  return hard ? Math.round(base * TIMER_HARD / 5) * 5 : base;
+}
 /** @param {Played | null | undefined} entry @param {string} tid */
 function allocOf(entry, tid) { return entry && entry.alloc && Number.isSafeInteger(entry.alloc[tid]) ? entry.alloc[tid] : 0; }
 /** Points a team got from questions (all recorded answers). @param {Game} g @param {string} tid */
@@ -7551,6 +7561,7 @@ function puDescKey(kind) { return puDescFor(settings, kind); }
 function turboTeams(id) { return turboTeamsAt(ruleState(), id); }
 function turboDoubles(id, tid) { return turboDoublesFor(ruleState(), id, tid); }
 function valueFor(id, tid) { return valueForTeam(ruleState(), id, tid); }
+function timerSeconds(id) { return timerSecondsAt(ruleState(), id); }
 function cardValue(id) { return cardValueAt(ruleState(), id); }
 function puCheck() { return givePowerUps(ruleState()); }
 function swapCandidates(from) { return swapPool(ruleState(), from); }
@@ -8338,13 +8349,14 @@ function flipCard(toBack) {
   renderPuCard();
   Sound.play('flip');
 }
-// Countdown (optional): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
+// Countdown (one switch, the seconds per question from timerSecondsAt): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
 // text beside "Team 2 ist dran"; the last 5 seconds show as a big number above the card (B9, Etappe 5). Turning the card stops
 // it; back on the question it waits with the time that was left. Pause and "+15 s" were dropped (Tim, 16.12.2026: "zu selten
 // genutzt"; more time is only needed when a question is passed on, which gets its own countdown in Etappe 7).
 let timerRAF = null, clock = null;
 function startTimer(ms) {
-  stopTimer(); const secs = settings.timer;
+  // Other values than 0 and TIMER_DEFAULT only come from tests (a short fixed countdown).
+  stopTimer(); const secs = !settings.timer ? 0 : settings.timer === TIMER_DEFAULT ? timerSeconds(activeItem) : settings.timer;
   $('qtimer').classList.toggle('hidden', !secs); $('qclock').classList.toggle('hidden', !secs);
   if (!secs) { clock = null; return; }
   const total = ms || secs * 1000;
@@ -9728,9 +9740,10 @@ const PAGES = {
       // bottom of "Meine Quizze", so "Datei öffnen" is found in both places)
       mitem('plus', t('newQuizMenu'), null, () => drawer.push('create'))
     ]));
+    const tsw = h('span', { class: 'switch' + (settings.timer ? ' on' : ''), role: 'switch', 'aria-checked': settings.timer ? 'true' : 'false' });
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), () => drawer.push('countdown')),
+      mitem('timer', t('countdown'), settings.timer ? t('countdownAuto') : null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }),
       mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
@@ -9793,15 +9806,6 @@ const PAGES = {
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
   // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
-  // Countdown per question: a page like every other setting (a pop-up would cover the board). Stays open after a choice.
-  countdown() {
-    const row = n => h('button', { class: 'mitem mode compact' + (settings.timer === n ? ' on' : ''), role: 'radio', 'aria-checked': settings.timer === n ? 'true' : 'false', onclick: () => setTimer(n) },
-      h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, n ? t('secondsLong', { n }) : t('off'), n === TIMER_DEFAULT ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null)),
-      h('span', { class: 'radio', 'aria-hidden': 'true' }));
-    const list = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('timePerQuestion') }, TIMER_STEPS.map(row));
-    return { title: t('countdown'), body: h('div', null, h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('timePerQuestion'))), list),
-      h('p', { class: 'hint' }, t('countdownHint'))) };
-  },
   jokers() {
     // One card per entry of the mode table (MODES), the standard one tagged.
     const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
@@ -9841,6 +9845,7 @@ function setJokers(on) {
   toast(!on ? t('jokersRemoved') : open ? tn('jokersAdded', open) : t('jokersNoneLeft'), on && !open ? 4200 : 0);
 }
 
+// Countdown on/off (the time per question comes from timerSecondsAt).
 function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
 // Game mode (MODES), one setting for all quizzes. "All answer": every team writes its answer down, the teacher taps all teams
@@ -11144,9 +11149,9 @@ async function boot() {
   let all = {};
   try { all = await Store.getAll(); } catch (e) {}
   const meta = all.meta && typeof all.meta === 'object' ? all.meta : {};
-  // First start: German, 30-second countdown.
+  // First start: German, countdown on. Older saved times (15 … 120 s) mean on: the time now follows the question.
   settings.sound = typeof meta.sound === 'boolean' ? meta.sound : true;
-  settings.timer = TIMER_STEPS.includes(meta.timer) ? meta.timer : TIMER_DEFAULT;
+  settings.timer = meta.timer === 0 ? 0 : TIMER_DEFAULT;
   settings.jokers = typeof meta.jokers === 'boolean' ? meta.jokers : true;
   settings.allAnswer = meta.allAnswer === true;
   settings.powerUps = typeof meta.powerUps === 'boolean' ? meta.powerUps : true;
@@ -11180,7 +11185,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, timerSeconds, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();

@@ -73,9 +73,10 @@ const PAGES = {
       // bottom of "Meine Quizze", so "Datei öffnen" is found in both places)
       mitem('plus', t('newQuizMenu'), null, () => drawer.push('create'))
     ]));
+    const tsw = h('span', { class: 'switch' + (settings.timer ? ' on' : ''), role: 'switch', 'aria-checked': settings.timer ? 'true' : 'false' });
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('seconds', { n: settings.timer }) : t('off'), () => drawer.push('countdown')),
+      mitem('timer', t('countdown'), settings.timer ? t('countdownAuto') : null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }),
       mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
@@ -138,15 +139,6 @@ const PAGES = {
 
   // Game mode (who answers) as two explained choices, then jokers and catch-up power-ups: one compact row each, in their game colour,
   // with a switch. The four power-ups are listed below their switch, explained, for reading only (one switch keeps it simple).
-  // Countdown per question: a page like every other setting (a pop-up would cover the board). Stays open after a choice.
-  countdown() {
-    const row = n => h('button', { class: 'mitem mode compact' + (settings.timer === n ? ' on' : ''), role: 'radio', 'aria-checked': settings.timer === n ? 'true' : 'false', onclick: () => setTimer(n) },
-      h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, n ? t('secondsLong', { n }) : t('off'), n === TIMER_DEFAULT ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null)),
-      h('span', { class: 'radio', 'aria-hidden': 'true' }));
-    const list = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('timePerQuestion') }, TIMER_STEPS.map(row));
-    return { title: t('countdown'), body: h('div', null, h('div', { class: 'msec' }, h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, t('timePerQuestion'))), list),
-      h('p', { class: 'hint' }, t('countdownHint'))) };
-  },
   jokers() {
     // One card per entry of the mode table (MODES), the standard one tagged.
     const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
@@ -186,6 +178,7 @@ function setJokers(on) {
   toast(!on ? t('jokersRemoved') : open ? tn('jokersAdded', open) : t('jokersNoneLeft'), on && !open ? 4200 : 0);
 }
 
+// Countdown on/off (the time per question comes from timerSecondsAt).
 function setTimer(n) { if (settings.timer === n) return; settings.timer = n; markMeta(); flush(); drawer.refresh(); }
 
 // Game mode (MODES), one setting for all quizzes. "All answer": every team writes its answer down, the teacher taps all teams

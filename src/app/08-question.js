@@ -103,13 +103,14 @@ function flipCard(toBack) {
   renderPuCard();
   Sound.play('flip');
 }
-// Countdown (optional): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
+// Countdown (one switch, the seconds per question from timerSecondsAt): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
 // text beside "Team 2 ist dran"; the last 5 seconds show as a big number above the card (B9, Etappe 5). Turning the card stops
 // it; back on the question it waits with the time that was left. Pause and "+15 s" were dropped (Tim, 16.12.2026: "zu selten
 // genutzt"; more time is only needed when a question is passed on, which gets its own countdown in Etappe 7).
 let timerRAF = null, clock = null;
 function startTimer(ms) {
-  stopTimer(); const secs = settings.timer;
+  // Other values than 0 and TIMER_DEFAULT only come from tests (a short fixed countdown).
+  stopTimer(); const secs = !settings.timer ? 0 : settings.timer === TIMER_DEFAULT ? timerSeconds(activeItem) : settings.timer;
   $('qtimer').classList.toggle('hidden', !secs); $('qclock').classList.toggle('hidden', !secs);
   if (!secs) { clock = null; return; }
   const total = ms || secs * 1000;
