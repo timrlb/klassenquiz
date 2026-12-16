@@ -83,7 +83,6 @@ de: {
   copySuffix: "(Kopie)",
   correctShort: "richtig",
   countdown: "Countdown",
-  countdownAuto: "automatisch",
   createIntro: "Am schnellsten geht es mit einer KI: Du gibst Thema und Klasse ein, die KI schreibt die Fragen. Eine Quiz-Datei, die dir jemand geschickt hat, öffnest du mit „Datei öffnen“.",
   createSelf: "Selbst erstellen",
   createWithAi: "Mit KI erstellen",

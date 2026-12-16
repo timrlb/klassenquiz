@@ -1,4 +1,4 @@
-"""Menu settings in the side panel: the countdown is one switch (time per question automatic), the choice is
+"""Menu settings in the side panel: the countdown is one switch on the game mode page (time per question automatic), the choice is
 saved, and on a touch screen (iPad) a tapped row does not stay grey (hover effects only with a real mouse or trackpad)."""
 import asyncio
 from playwright.async_api import async_playwright
@@ -16,18 +16,21 @@ async def main():
         wait = pg.wait_for_timeout
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(400)
         await pg.click('#menuBtn'); await wait(400)
-        # Countdown: one switch (Tim, 16.12.2026), the time follows the question (tf 15, mc 20, open 30 s, top two values +50 %)
-        row = pg.locator('.mitem', has_text='Countdown')
-        check(errors, 'countdown is a switch row (on, "automatisch", no arrow, no page)', await row.locator('.switch.on').count() == 1
-              and 'automatisch' in await row.inner_text() and await row.locator('.chev').count() == 0)
+        # Countdown: just on/off on the page "Spielmodus & Joker" (Tim, 16.12.2026), the time follows the question
+        check(errors, 'no countdown row in the main menu', await pg.locator('#drawerBody .mitem', has_text='Countdown').count() == 0)
+        await pg.locator('.mitem', has_text='Spielmodus').click(); await wait(450)
+        row = pg.locator('#drawerBody .mitem', has_text='Countdown')
+        check(errors, 'countdown is a plain switch on the game mode page (on, no extra word, no arrow)', await row.locator('.switch.on').count() == 1
+              and (await row.inner_text()).strip() == 'Countdown' and await row.locator('.chev').count() == 0)
         await pg.screenshot(path=SH + '01_countdown.png')
         await row.click(); await wait(300)
-        row = pg.locator('.mitem', has_text='Countdown')
-        check(errors, 'tap switches it off and the menu stays', await pg.evaluate('__cq.settings.timer') == 0 and await row.locator('.switch.on').count() == 0
-              and 'automatisch' not in await row.inner_text() and await pg.inner_text('#drawerTitle') == 'Menü')
+        row = pg.locator('#drawerBody .mitem', has_text='Countdown')
+        check(errors, 'tap switches it off and the page stays', await pg.evaluate('__cq.settings.timer') == 0 and await row.locator('.switch.on').count() == 0
+              and await pg.inner_text('#drawerTitle') == 'Spielmodus & Joker')
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(300)
         check(errors, 'off is saved', await pg.evaluate('__cq.settings.timer') == 0)
-        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Countdown').click(); await wait(300)
+        await pg.click('#menuBtn'); await wait(400); await pg.locator('.mitem', has_text='Spielmodus').click(); await wait(450)
+        await pg.locator('#drawerBody .mitem', has_text='Countdown').click(); await wait(300)
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(300)
         check(errors, 'on again is saved as 30 (an older app reads 30 s)', await pg.evaluate('__cq.settings.timer') == 30)
         # seconds per question on the sample quiz: by type and value

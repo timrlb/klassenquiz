@@ -1225,7 +1225,6 @@ de: {
   copySuffix: "(Kopie)",
   correctShort: "richtig",
   countdown: "Countdown",
-  countdownAuto: "automatisch",
   createIntro: "Am schnellsten geht es mit einer KI: Du gibst Thema und Klasse ein, die KI schreibt die Fragen. Eine Quiz-Datei, die dir jemand geschickt hat, öffnest du mit „Datei öffnen“.",
   createSelf: "Selbst erstellen",
   createWithAi: "Mit KI erstellen",
@@ -9740,10 +9739,8 @@ const PAGES = {
       // bottom of "Meine Quizze", so "Datei öffnen" is found in both places)
       mitem('plus', t('newQuizMenu'), null, () => drawer.push('create'))
     ]));
-    const tsw = h('span', { class: 'switch' + (settings.timer ? ' on' : ''), role: 'switch', 'aria-checked': settings.timer ? 'true' : 'false' });
     body.append(section(t('secGame'), null, [
       mitem('users', t('teamsScores'), String(game.teams.length), () => drawer.push('teams')),
-      mitem('timer', t('countdown'), settings.timer ? t('countdownAuto') : null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }),
       mitem('star', t('jokersMenu'), [t(gameMode().short), settings.jokers ? t('jokerOnShort') : t('jokerOffShort'), settings.powerUps ? t('puOnShort') : t('puOffShort')].join(' · '), () => drawer.push('jokers'))
     ]));
     const sw = h('span', { class: 'switch' + (settings.sound ? ' on' : ''), role: 'switch', 'aria-checked': settings.sound ? 'true' : 'false' });
@@ -9811,6 +9808,10 @@ const PAGES = {
     const modeCard = m => h('button', { class: 'mitem mode' + (gameMode() === m ? ' on' : ''), role: 'radio', 'aria-checked': gameMode() === m ? 'true' : 'false', onclick: () => setMode(m.id) },
       icon(m.icon), h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(m.label), m.standard ? h('span', { class: 'mode-tag' }, t('modeDefault')) : null), h('span', { class: 'pu-desc' }, t(m.desc))), h('span', { class: 'radio', 'aria-hidden': 'true' }));
     const modes = h('div', { class: 'mlist', role: 'radiogroup', 'aria-label': t('modeQ') }, MODE_IDS.map(id => modeCard(MODES[id])));
+    // Countdown: just on or off (Tim, 16.12.2026), the time follows the question (timerSecondsAt). Here with the game's rules,
+    // not as its own row in the main menu.
+    const tsw = h('span', { class: 'switch' + (settings.timer ? ' on' : ''), role: 'switch', 'aria-checked': settings.timer ? 'true' : 'false' });
+    const timer = h('div', { class: 'mlist' }, mitem('timer', t('countdown'), null, () => setTimer(settings.timer ? 0 : TIMER_DEFAULT), { trail: tsw }));
     const on = settings.jokers, n = Math.min(jokerCount(itemIndex.size), itemIndex.size);
     const sw = h('span', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false' });
     const puSw = h('span', { class: 'switch' + (settings.powerUps ? ' on' : ''), role: 'switch', 'aria-checked': settings.powerUps ? 'true' : 'false' });
@@ -9825,7 +9826,7 @@ const PAGES = {
         h('span', { class: 'mlabel' }, h('span', { class: 'pu-name' }, t(PU[k].name), PU[k].strong ? h('span', { class: 'mode-tag' }, t('puStrongTag')) : null),
           h('span', { class: 'pu-desc' }, t(puDescKey(k)) + ' ' + t(PU[k].when)))))));
     const head = txt => h('div', { class: 'msec-head' }, h('div', { class: 'msec-title' }, txt));
-    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
+    return { title: t('jokersMenu'), body: h('div', null, h('div', { class: 'msec' }, head(t('modeQ')), modes), h('div', { class: 'msec' }, timer), h('div', { class: 'msec' }, head(t('rewardsTitle')), list)) };
   }
 };
 
