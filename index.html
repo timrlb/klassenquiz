@@ -919,7 +919,8 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .okbtn .ico{width:18px;height:18px}
 .okbtn.on{background:#d1fae5;color:var(--okd)}
 /* not ticked: an empty box, so it reads as a checkbox and not as "already right" */
-.okbtn:not(.on) .ico{width:16px;height:16px;margin:1px;border:2px solid currentColor;border-radius:5px;stroke:transparent}
+.okbtn:not(.on) .ico{width:16px;height:16px;margin:1px;border:2px solid currentColor;border-radius:5px}
+.okbtn:not(.on) .ico svg{opacity:0}
 .qedit-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .qedit-actions .btn{min-height:42px;font-size:15px;padding:9px 14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
