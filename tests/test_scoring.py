@@ -83,7 +83,7 @@ async def main():
         await pg.locator('.qedit .qe-type-sel').select_option('tf'); await settle(pg, 300)
         await pg.locator('.qedit .fx-rich').first.fill('Louise Banks ist Physikerin.')
         await pg.locator('.qedit .seg .segbtn', has_text='Falsch').click(); await settle(pg, 200)
-        await pg.locator('.qedit .qe-addex').click()  # A3: the explanation opens with "+ Erklärung hinzufügen"
+        if await pg.locator('.qedit .qe-addex').count(): await pg.locator('.qedit .qe-addex').click()  # A3: an empty explanation opens with "+ Erklärung hinzufügen"
         await pg.locator('.qedit .fx-rich').nth(1).fill('Sie ist Linguistin; Ian Donnelly ist Physiker.')
         await pg.screenshot(path=SH+'13_editor_tf.png')
         await pg.click('#drawerClose'); await settle(pg, 500)
