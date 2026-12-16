@@ -9,7 +9,6 @@ function bindStatic() {
   // B16: in the Home Screen app the page is full screen already, the button would do nothing.
   $('fullBtn').classList.toggle('hidden', isAppMode());
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, updateFullIcon));
-  $('timerBtn').onclick = toggleTimer; $('qtimer').onclick = toggleTimer; $('timerPlus').onclick = addTime;
   $('revealBtn').onclick = () => flipCard(true);
   $('flipBackBtn').onclick = () => flipCard(false);
   $('closeQuestion').onclick = closeQuestion;

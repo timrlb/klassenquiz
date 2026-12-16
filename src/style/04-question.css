@@ -22,18 +22,10 @@
 /* B16: whose turn as plain text in the header, like the category (Tim, 15.12.2026: no tab, no extra pills); the time line under it takes the team colour */
 .qturn{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px)}
 /* B9: countdown as a small control (pause / go on, +15 s); the last 5 s as a big number above the card */
-.qclock{flex:none;display:inline-flex;align-items:center;gap:2px;padding-left:12px;margin-left:4px;border-left:1px solid rgba(255,255,255,.25)}
-.qclock button{height:34px;border:0;border-radius:10px;display:inline-flex;align-items:center;gap:7px;padding:0 8px;background:none;color:#fff;font-weight:900;font-size:14px;transition:transform .2s var(--spring),background .2s,color .2s}
-.qclock button:active{transform:scale(.94)}
-@media(hover:hover){.qclock button:hover{background:rgba(255,255,255,.14)}}
-.qclock-plus{font-size:13px!important;letter-spacing:.04em;opacity:.8}
-.qclock-btn .ico{width:15px;height:15px}
-.qclock-btn .ico svg{stroke-width:2.8}
-.qclock-btn[data-state="play"] .ico svg{stroke-width:1.2;stroke-linejoin:round}
-.qclock-num{font-family:var(--fnum);font-size:19px;min-width:1.5em;text-align:right}
-.qclock.c-warn .qclock-btn{color:#fde047}
-.qclock.c-paused .qclock-btn{background:rgba(255,255,255,.16)}
-.qclock.c-over .qclock-btn{color:#fca5a5}
+.qclock{flex:none;min-width:2ch;text-align:right;letter-spacing:.06em;font-size:clamp(12px,1.15vw,16px);font-variant-numeric:tabular-nums;transition:color .2s}
+.qturn:not(.hidden) + .qclock::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
+.qclock.c-warn{color:#fde047}
+.qclock.c-over{color:#fca5a5}
 .qcount{--qc:clamp(84px,8.4vw,112px);position:absolute;left:50%;top:0;z-index:5;width:var(--qc);height:var(--qc);margin:calc(14px - var(--qc)) 0 0 calc(var(--qc) / -2);border-radius:50%;display:grid;place-items:center;
   background:#fff;color:#b91c1c;font-family:var(--fnum);font-weight:900;font-size:calc(var(--qc) * .58);line-height:1;box-shadow:0 0 0 6px #ef4444,0 0 0 14px rgba(239,68,68,.25),0 18px 36px -12px rgba(0,0,0,.55);
   opacity:0;transform:scale(.5);transition:opacity .2s,transform .35s var(--spring);pointer-events:none}
@@ -41,8 +33,6 @@
 .qcount.tick{animation:qcount-pop .55s var(--spring)}
 .qcount.paused{color:var(--ink2);box-shadow:0 0 0 6px #fff,0 0 0 14px rgba(255,255,255,.3),0 18px 36px -12px rgba(0,0,0,.55)}
 @keyframes qcount-pop{from{transform:scale(1.4)}to{transform:scale(1)}}
-.qtimer{cursor:pointer}
-.qtimer.t-paused i{background:rgba(255,255,255,.5)}
 .qtimer{position:absolute;left:28px;right:28px;bottom:7px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
 .qtimer i{display:block;height:100%;border-radius:4px;background:var(--tc,rgba(255,255,255,.9));transform-origin:left center;transform:scaleX(1)}
 .qtimer.t-warn i{background:#fde047;animation:tpulse .5s ease-in-out infinite alternate}

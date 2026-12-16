@@ -96,9 +96,10 @@ function flipCard(toBack) {
   renderPuCard();
   Sound.play('flip');
 }
-// Countdown (optional): a thin line along the card header, very quiet until the last 5 s. B9 (Etappe 5): it can be paused
-// (tap the time or the line) and given 15 more seconds, also after it ran out; the last 5 seconds show as a big number above
-// the card. Turning the card stops it; back on the question it waits, paused, with the time that was left.
+// Countdown (optional): a thin line along the card header in the colour of the team whose turn it is, the seconds as plain
+// text beside "Team 2 ist dran"; the last 5 seconds show as a big number above the card (B9, Etappe 5). Turning the card stops
+// it; back on the question it waits with the time that was left. Pause and "+15 s" were dropped (Tim, 16.12.2026: "zu selten
+// genutzt"; more time is only needed when a question is passed on, which gets its own countdown in Etappe 7).
 let timerRAF = null, clock = null;
 function startTimer(ms) {
   stopTimer(); const secs = settings.timer;
@@ -130,31 +131,12 @@ function drawClock() {
   $('qtimerBar').style.transform = 'scaleX(' + (c.left / c.total) + ')';
   bar.classList.toggle('t-warn', warn && !c.paused); bar.classList.toggle('t-over', c.over); bar.classList.toggle('t-paused', c.paused);
   $('qclock').classList.toggle('c-paused', c.paused); $('qclock').classList.toggle('c-over', c.over); $('qclock').classList.toggle('c-warn', warn);
-  const btn = $('timerBtn'), state = c.paused || c.over ? 'play' : 'pause', label = (state === 'play' ? tg('timerResume') : tg('timerPause')) + ' (' + s + ' s)';
-  if (btn.dataset.state !== state) { btn.dataset.state = state; btn.replaceChildren(icon(state), h('span', { class: 'qclock-num' })); }
-  /** @type {HTMLElement} */ (btn.lastChild).textContent = String(s);
-  if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+  const num = $('qclock'); if (num.textContent !== String(s)) num.textContent = String(s);
   // The big number: last 5 seconds, also while paused there; a fresh pop each second.
   const show = warn && $('quizOverlay').classList.contains('active') && !$('qcard').classList.contains('flipped');
   big.classList.toggle('show', show); big.classList.toggle('paused', c.paused);
   if (show && big.textContent !== String(s)) { big.textContent = String(s); big.classList.remove('tick'); void big.offsetWidth; big.classList.add('tick'); }
   if (!show) big.textContent = '';
-}
-function toggleTimer() {
-  const c = clock; if (!c) return;
-  if (c.over) { addTime(); return; }
-  if (c.paused) runClock(0);
-  else { if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null; c.paused = true; drawClock(); }
-  Sound.play('soft');
-}
-// +15 s: on top of the time left; after time ran out it runs again with 15 s. A paused countdown stays paused.
-function addTime() {
-  const c = clock; if (!c) return;
-  const wasPaused = c.paused && !c.over;
-  if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null;
-  c.left = (c.over ? 0 : c.left) + 15000; c.total = Math.max(c.total, c.left);
-  if (wasPaused) drawClock(); else runClock(0);
-  Sound.play('soft');
 }
 // keepVisible: the card is turned (the line stays as it was); the countdown then waits paused.
 function stopTimer(keepVisible) {
