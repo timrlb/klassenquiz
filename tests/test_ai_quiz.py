@@ -4,14 +4,14 @@ from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle
 SH = SHOTS + 'ai_quiz_'
 errors = []
 async def _started(pg): await start_game(pg)
-ANSWER = """| Kategorie | Punkte | Typ | Frage | Antwort |
-|---|---|---|---|---|
-| Animals | 100 | open | What do bees make? | Honey |
-| Animals | 200 | mc | Largest mammal? | *Blue whale; Elephant; Giraffe; Hippo |
-| Animals | 300 | wf | Spiders are insects. | falsch |
-| Food | 100 | open | Main ingredient of guacamole? | Avocado |
-| Food | 200 | open | Country of origin of pizza? | Italy |
-| Food | 300 | mc | Which is a fruit? | *Tomato; Carrot; Potato; Onion |
+ANSWER = """| Kategorie | Punkte | Typ | Frage | Antwort | Erklärung |
+|---|---|---|---|---|---|
+| Animals | 100 | open | What do bees make? | Honey | Bees turn nectar into honey. |
+| Animals | 200 | mc | Largest mammal? | *Blue whale; Elephant; Giraffe; Hippo | Blue whales weigh up to 150 t. |
+| Animals | 300 | wf | Spiders are insects. | falsch | Spiders have eight legs, insects six. |
+| Food | 100 | open | Main ingredient of guacamole? | Avocado | |
+| Food | 200 | open | Country of origin of pizza? | Italy | Naples. |
+| Food | 300 | mc | Which is a fruit? | *Tomato; Carrot; Potato; Onion | |
 """
 async def main():
     async with async_playwright() as p:
@@ -50,8 +50,11 @@ async def main():
         await pg.screenshot(path=SH+'04_quizzes.png')
         await pg.locator('.tilebtn', has_text='Neues Quiz mit KI').click(); await pg.wait_for_timeout(450)
         await pg.screenshot(path=SH+'05_ai_empty.png', full_page=True)
-        copy = pg.locator('#drawerBody .btn', has_text='KI-Auftrag kopieren')
-        check(errors, 'copy disabled until topic and class are set', await copy.is_disabled())
+        copy = pg.locator('#drawerBody .ai-copy')
+        claude, chatgpt = pg.locator('#drawerBody [data-ai="claude"]'), pg.locator('#drawerBody [data-ai="chatgpt"]')
+        check(errors, 'copy and AI buttons disabled until topic and class are set', await copy.is_disabled() and await claude.is_disabled() and await chatgpt.is_disabled())
+        check(errors, 'Claude button comes first, both the same size', await pg.evaluate("""(() => { const b = [...document.querySelectorAll('#drawerBody [data-ai]')].map(x => [x.dataset.ai, x.getBoundingClientRect()]);
+          return b.length === 2 && b[0][0] === 'claude' && Math.abs(b[0][1].width - b[1][1].width) < 1 && Math.abs(b[0][1].height - b[1][1].height) < 1; })()"""))
         inputs = pg.locator('#drawerBody input.inp')
         await inputs.nth(0).fill('Animals and food')
         await inputs.nth(1).fill('Klasse 6')
@@ -61,7 +64,17 @@ async def main():
         await pg.locator('#drawerBody textarea').first.fill('Bezug zu Unit 3\nkeine Jahreszahlen')
         check(errors, 'copy enabled after filling in', not await copy.is_disabled())
         await copy.click(); await pg.wait_for_timeout(400)
-        print('PROMPT:\n' + await pg.evaluate('navigator.clipboard.readText()'))
+        prompt = await pg.evaluate('navigator.clipboard.readText()')
+        print('PROMPT:\n' + prompt)
+        check(errors, 'prompt asks for an explanation column and distractors from misconceptions', '| Erklärung' in prompt and 'Denkfehler' in prompt and 'sechs Spalten' in prompt)
+        # B3: the buttons open the AI with the prompt in the link and copy it as well
+        await pg.evaluate('window.__opened = []; window.open = (u, n, f) => { window.__opened.push([u, n, f]); return null; }; navigator.clipboard.writeText("")')
+        await claude.click(); await chatgpt.click(); await pg.wait_for_timeout(300)
+        opened = await pg.evaluate('window.__opened')
+        from urllib.parse import unquote
+        check(errors, 'Claude and ChatGPT open with the prompt', len(opened) == 2 and opened[0][0].startswith('https://claude.ai/new?q=') and opened[1][0].startswith('https://chatgpt.com/?q=')
+              and unquote(opened[0][0].split('?q=', 1)[1]) == prompt and unquote(opened[1][0].split('?q=', 1)[1]) == prompt and opened[0][1] == '_blank', [o[0][:40] for o in opened], len(opened[0][0]) if opened else 0)
+        check(errors, 'opening also copies the prompt', await pg.evaluate('navigator.clipboard.readText()') == prompt)
         await pg.screenshot(path=SH+'06_ai_filled.png')
         before = await pg.evaluate('__cq.store.order.length')
         await pg.locator('#drawerBody textarea.ai-paste').fill(ANSWER); await pg.wait_for_timeout(200)
@@ -73,6 +86,8 @@ async def main():
         print('new quiz', q, 'before', before)
         check(errors, 'pasted table becomes a new quiz', q['n'] == before + 1 and q['topic'] == 'Animals and food' and q['lang'] == 'en' and q['points'] == [100, 200, 300] and q['cats'] == ['Animals', 'Food'])
         check(errors, 'question types recognised', q['types'] == ['open', 'mc', 'tf', 'open', 'open', 'mc'], q['types'])
+        ex = await pg.evaluate('__cq.quiz.categories.flatMap(c => c.items.map(i => [i.a, i.ex]))')
+        check(errors, 'explanation column: open -> ex next to the solution, mc/tf -> a', ex == [['Honey', 'Bees turn nectar into honey.'], ['Blue whales weigh up to 150 t.', ''], ['Spiders have eight legs, insects six.', ''], ['Avocado', ''], ['Italy', 'Naples.'], ['', '']], ex)
         check(errors, 'no per-quiz joker field, 1 joker for 6 questions', not q['jokersKey'] and q['gameJokers'] == 1)
         print('drawer title', await pg.locator('.drawer-head h2').inner_text(), '| joker section in edit:', await pg.locator('#drawerBody', has_text='Anzahl').count())
         await pg.screenshot(path=SH+'08_edit.png')
@@ -92,6 +107,7 @@ async def main():
         check(errors, 'key file name', d.suggested_filename == 'Klassenquiz - Lösung - Animals and food.html', d.suggested_filename)
         answers = await pg.evaluate('__cq.quiz.categories.flatMap(c=>c.items.filter(i=>i.type==="open").map(i=>i.a))')
         check(errors, 'key file: topic and every open answer, no script', 'Animals and food' in html and all(a in html for a in answers) and '<script' not in html.lower(), answers)
+        check(errors, 'key file: explanations of open and mc/tf questions', all(x in html for x in ('Bees turn nectar into honey.', 'Blue whales weigh up to 150 t.', 'Spiders have eight legs, insects six.', 'Naples.')))
         ph = await (await b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, java_script_enabled=False)).new_page()
         await ph.set_content(html); await ph.wait_for_timeout(300); await ph.screenshot(path=SH+'11_key_phone.png', full_page=True)
         check(errors, 'key file fits a phone (no sideways scrolling)', await ph.evaluate('document.documentElement.scrollWidth') <= 390, await ph.evaluate('document.documentElement.scrollWidth'))

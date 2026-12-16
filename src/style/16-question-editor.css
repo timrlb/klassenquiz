@@ -16,6 +16,11 @@
 .qsec>.fx-rich:focus{box-shadow:none}
 .qsec .fx-img{padding:0 0 10px}
 .qsec .seg{margin:4px 0 10px}
+/* A3: the explanation, quieter than the solution; until it has content only the link "+ Erklärung hinzufügen" */
+.qsec-ex>.fx-rich{font-size:.94em;font-weight:400;color:var(--ink2)}
+.qe-addex{display:flex;border-radius:0 0 17px 17px;align-items:center;gap:7px;width:100%;min-height:44px;padding:8px 16px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--g2);font-size:14.5px;font-weight:700;text-align:left}
+.qe-addex .ico{width:17px;height:17px}
+@media(hover:hover){.qe-addex:hover{background:rgba(57,77,231,.05)}}
 .mclist{padding:4px 0 6px}
 .mclist .addbtn{margin:0 0 4px}
 .mcopt .fx-rich{background:var(--surface);box-shadow:none;border-radius:11px}

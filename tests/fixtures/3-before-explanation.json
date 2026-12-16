@@ -1,0 +1,357 @@
+{
+ "about": "Stand Etappe 2–5 (14.–16.12.2026), vor dem Erklärfeld: Formeln und Code im Text, Bild als data-URL, Joker, Rundenregel (puLast), eingesetzte Zweite Chance im Spielstand (second), beendetes Spiel mit gezeigten Meldungen. Fragen ohne ex.",
+ "quiz": {
+  "id": "qCur",
+  "topic": "Formeln (Physik 9)",
+  "lang": "de",
+  "points": [
+   100,
+   200,
+   300
+  ],
+  "updated": 1765700000000,
+  "categories": [
+   {
+    "id": "cA",
+    "name": "Mechanik",
+    "items": [
+     {
+      "id": "iA1",
+      "q": "Wie lautet \\(F = m \\cdot a\\) für \\(m = 2\\,\\mathrm{kg}\\)?",
+      "a": "\\(F = 2a\\)",
+      "img": "data:image/png;base64,iVBORw0KGgo=",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "iA2",
+      "q": "Ergebnis von ```python\nprint(2**3)\n```",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "mc",
+      "opts": [
+       {
+        "t": "6",
+        "ok": false
+       },
+       {
+        "t": "8",
+        "ok": true
+       },
+       {
+        "t": "9",
+        "ok": false
+       }
+      ],
+      "tf": null
+     },
+     {
+      "id": "iA3",
+      "q": "\\ce{H2O} ist Wasser.",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "tf",
+      "opts": [],
+      "tf": true
+     }
+    ]
+   },
+   {
+    "id": "cB",
+    "name": "Optik",
+    "items": [
+     {
+      "id": "iB1",
+      "q": "Licht?",
+      "a": "Welle",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "iB2",
+      "q": "",
+      "a": "",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "iB3",
+      "q": "Brennweite?",
+      "a": "f",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     }
+    ]
+   }
+  ]
+ },
+ "game": {
+  "teams": [
+   {
+    "id": "t1",
+    "name": "Team 1",
+    "adjust": -100
+   },
+   {
+    "id": "t2",
+    "name": "Die Füchse",
+    "adjust": 0
+   },
+   {
+    "id": "t3",
+    "name": "Team 3",
+    "adjust": 0
+   }
+  ],
+  "played": {
+   "iA1": {
+    "alloc": {
+     "t1": 200,
+     "t2": 0,
+     "t3": 0
+    },
+    "at": 1765700100000,
+    "rt": 8200,
+    "jk": true,
+    "turn": "t1"
+   },
+   "iB1": {
+    "alloc": {
+     "t1": 0,
+     "t2": 100,
+     "t3": 0
+    },
+    "at": 1765700200000,
+    "turn": "t2",
+    "sc": "t2"
+   },
+   "iA2": {
+    "alloc": {
+     "t1": 0,
+     "t2": 0,
+     "t3": 400
+    },
+    "at": 1765700300000,
+    "turn": "t3",
+    "tb": [
+     "t3"
+    ]
+   }
+  },
+  "jokers": [
+   "iA1"
+  ],
+  "pu": {
+   "t2": "swap"
+  },
+  "puDone": 1,
+  "puLast": 1,
+  "turbo": [],
+  "extra": null,
+  "seen": [],
+  "swap": null,
+  "second": {
+   "id": "iB3",
+   "team": "t1"
+  },
+  "started": true,
+  "turnSet": false,
+  "turn": "t1",
+  "finishedShown": false,
+  "decidedShown": true,
+  "ended": true
+ },
+ "expect_quiz": {
+  "id": "qCur",
+  "topic": "Formeln (Physik 9)",
+  "points": [
+   100,
+   200,
+   300
+  ],
+  "categories": [
+   {
+    "id": "cA",
+    "name": "Mechanik",
+    "items": [
+     {
+      "id": "iA1",
+      "q": "Wie lautet \\(F = m \\cdot a\\) für \\(m = 2\\,\\mathrm{kg}\\)?",
+      "a": "\\(F = 2a\\)",
+      "ex": "",
+      "img": "data:image/png;base64,iVBORw0KGgo=",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "iA2",
+      "q": "Ergebnis von ```python\nprint(2**3)\n```",
+      "a": "",
+      "ex": "",
+      "img": "",
+      "aimg": "",
+      "type": "mc",
+      "opts": [
+       {
+        "t": "6",
+        "ok": false
+       },
+       {
+        "t": "8",
+        "ok": true
+       },
+       {
+        "t": "9",
+        "ok": false
+       }
+      ],
+      "tf": null
+     },
+     {
+      "id": "iA3",
+      "q": "\\ce{H2O} ist Wasser.",
+      "a": "",
+      "ex": "",
+      "img": "",
+      "aimg": "",
+      "type": "tf",
+      "opts": [],
+      "tf": true
+     }
+    ]
+   },
+   {
+    "id": "cB",
+    "name": "Optik",
+    "items": [
+     {
+      "id": "iB1",
+      "q": "Licht?",
+      "a": "Welle",
+      "ex": "",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "iB2",
+      "q": "",
+      "a": "",
+      "ex": "",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     },
+     {
+      "id": "iB3",
+      "q": "Brennweite?",
+      "a": "f",
+      "ex": "",
+      "img": "",
+      "aimg": "",
+      "type": "open",
+      "opts": [],
+      "tf": null
+     }
+    ]
+   }
+  ],
+  "updated": 1765700000000,
+  "lang": "de"
+ },
+ "expect_game": {
+  "teams": [
+   {
+    "id": "t1",
+    "name": "Team 1",
+    "adjust": -100
+   },
+   {
+    "id": "t2",
+    "name": "Die Füchse",
+    "adjust": 0
+   },
+   {
+    "id": "t3",
+    "name": "Team 3",
+    "adjust": 0
+   }
+  ],
+  "played": {
+   "iA1": {
+    "alloc": {
+     "t1": 200,
+     "t2": 0,
+     "t3": 0
+    },
+    "at": 1765700100000,
+    "rt": 8200,
+    "jk": true,
+    "turn": "t1"
+   },
+   "iB1": {
+    "alloc": {
+     "t1": 0,
+     "t2": 100,
+     "t3": 0
+    },
+    "at": 1765700200000,
+    "turn": "t2",
+    "sc": "t2"
+   },
+   "iA2": {
+    "alloc": {
+     "t1": 0,
+     "t2": 0,
+     "t3": 400
+    },
+    "at": 1765700300000,
+    "turn": "t3",
+    "tb": [
+     "t3"
+    ]
+   }
+  },
+  "jokers": [
+   "iA1"
+  ],
+  "pu": {
+   "t2": "swap"
+  },
+  "puDone": 1,
+  "puLast": 1,
+  "turbo": [],
+  "extra": null,
+  "seen": [],
+  "swap": null,
+  "second": {
+   "id": "iB3",
+   "team": "t1"
+  },
+  "started": true,
+  "turn": "t1",
+  "finishedShown": false,
+  "decidedShown": true,
+  "ended": true,
+  "turnSet": false
+ }
+}

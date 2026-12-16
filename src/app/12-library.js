@@ -62,7 +62,7 @@ function safeFileName(s) {
 function isAppMode() { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
 function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function exportQuiz(q) {
-  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
+  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, ex: it.ex || undefined, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
   const json = JSON.stringify(data, null, 1);
   const name = safeFileName('Klassenquiz - ' + quizName(q)) + '.json';
   shareFile(json, name, 'application/json', t('exported', { name }));
@@ -139,7 +139,8 @@ const HEADER_WORDS = {
   pts: ['punkte', 'punktzahl', 'punktwert', 'wert', 'points', 'point', 'pts', 'value', 'score', 'puntos', 'puntuación', 'puntuacion', 'valor', 'valeur'],
   q: ['frage', 'fragen', 'question', 'questions', 'pregunta', 'preguntas', 'aufgabe'],
   a: ['antwort', 'antworten', 'musterantwort', 'lösung', 'loesung', 'answer', 'answers', 'solution', 'réponse', 'reponse', 'respuesta', 'solución', 'solucion'],
-  type: ['typ', 'type', 'tipo', 'fragetyp', 'art']
+  type: ['typ', 'type', 'tipo', 'fragetyp', 'art'],
+  ex: ['erklärung', 'erklaerung', 'erläuterung', 'begründung', 'warum', 'explanation', 'why', 'explication', 'pourquoi', 'explicación', 'explicacion', 'por qué', 'porqué']
 };
 const TYPE_WORDS = {
   open: ['offen', 'open', 'ouverte', 'ouvert', 'abierta', 'abierto', 'frei', 'text'],
@@ -147,7 +148,14 @@ const TYPE_WORDS = {
   tf: ['wf', 'tf', 'vf', 'rf', 'w/f', 't/f', 'v/f', 'r/f', 'wahr/falsch', 'wahr-falsch', 'richtig/falsch', 'true/false', 'true-false', 'vrai/faux', 'vrai-faux', 'verdadero/falso', 'verdadero-falso']
 };
 function normType(tok) { const x = String(tok || '').trim().toLowerCase(); for (const k in TYPE_WORDS) if (TYPE_WORDS[k].includes(x)) return k; return null; }
-function parseAnswer(tok, q, a) {
+// The explanation column (A3) goes to `ex` of an open question and to `a` of the other types (see itemExpl).
+function parseAnswer(tok, q, a, ex) {
+  const it = parseAnswerOnly(tok, q, a); ex = ex || '';
+  if (it.type === 'open') it.ex = ex;
+  else if (ex) it.a = it.a ? it.a + '\n' + ex : ex;
+  return it;
+}
+function parseAnswerOnly(tok, q, a) {
   let type = normType(tok);
   // Options are split at ";", but not inside formulas or code (\; is a LaTeX space, code ends lines with ;).
   const parts = fxProtect(a.replace(/\\;/g, '\u0003'), /;/g, '\u0002').split(/\s*;\s*/).map(p => p.replace(/\u0002/g, ';').replace(/\u0003/g, '\\;')).filter(Boolean), marked = parts.some(p => /^\*/.test(p));
@@ -168,14 +176,14 @@ function parseTable(text) {
   else rows = parseDelimited(text, ',');
   rows = rows.filter(r => r.some(c => String(c).trim()));
   if (!rows.length) return null;
-  let map = { cat: 0, pts: 1, q: 2, a: 3, type: -1 }, start = 0;
+  let map = { cat: 0, pts: 1, q: 2, a: 3, type: -1, ex: 4 }, start = 0;
   const head = rows[0].map(c => String(c).trim().toLowerCase().replace(/[*_:]/g, ''));
   const found = {};
   Object.keys(HEADER_WORDS).forEach(k => { const i = head.findIndex(c => HEADER_WORDS[k].includes(c)); if (i >= 0) found[k] = i; });
-  if (Object.keys(found).length >= 2) { map = Object.assign(map, found); start = 1; }
+  if (Object.keys(found).length >= 2) { map = Object.assign(map, { ex: -1 }, found); start = 1; }
   else {
     const typed = rows.filter(r => r.length >= 5 && normType(r[2])).length;
-    if (typed >= Math.max(1, rows.length * 0.5)) map = { cat: 0, pts: 1, type: 2, q: 3, a: 4 };
+    if (typed >= Math.max(1, rows.length * 0.5)) map = { cat: 0, pts: 1, type: 2, q: 3, a: 4, ex: 5 };
   }
   const cats = [], catByName = new Map(); let skipped = 0, dupes = 0;
   for (let i = start; i < rows.length; i++) {
@@ -184,7 +192,7 @@ function parseTable(text) {
     if (!cat || !Number.isSafeInteger(pts) || pts <= 0 || pts > MAX_POINTS) { skipped++; continue; }
     let c = catByName.get(cat); if (!c) { c = { name: cat.slice(0, 120), byPts: new Map() }; catByName.set(cat, c); cats.push(c); }
     if (c.byPts.has(pts)) dupes++;
-    c.byPts.set(pts, parseAnswer(map.type >= 0 ? r[map.type] : '', String(r[map.q] || '').trim(), String(r[map.a] || '').trim()));
+    c.byPts.set(pts, parseAnswer(map.type >= 0 ? r[map.type] : '', String(r[map.q] || '').trim(), String(r[map.a] || '').trim(), map.ex >= 0 ? String(r[map.ex] || '').trim() : ''));
   }
   let points = [...new Set(cats.flatMap(c => [...c.byPts.keys()]))].sort((a, b) => a - b);
   const truncCats = Math.max(0, cats.length - MAX_CATS), truncRows = Math.max(0, points.length - MAX_ROWS);

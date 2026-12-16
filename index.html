@@ -236,7 +236,9 @@ body.ready .app{opacity:1}
 .atext{font-weight:800;font-size:clamp(26px,3.3vw,52px);line-height:1.18;letter-spacing:-.012em;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin-top:-8px;text-wrap:pretty}
 .atext.long{font-size:clamp(22px,2.6vw,40px)}
 .atext.xlong{font-size:clamp(19px,2.1vw,32px);line-height:1.28}
-.anote{font-size:clamp(18px,1.8vw,26px);line-height:1.42;color:var(--ink2);white-space:pre-line;background:rgba(255,255,255,.8);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 1px var(--line)}
+/* A3: the explanation under the solution, smaller, not bold, no box; a thin line separates it */
+.anote{font-size:clamp(18px,1.75vw,26px);font-weight:400;line-height:1.45;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty;padding-top:clamp(12px,1.6vh,18px);border-top:1.5px solid var(--line);--code:.8em}
+.anote .fx-s{--mol:1.5em}
 .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.2vw,14px)}
 .qopt{display:flex;align-items:center;gap:14px;min-width:0;padding:clamp(10px,1.3vw,16px) clamp(12px,1.5vw,18px);border-radius:20px;background:#fff;box-shadow:0 0 0 2px var(--line),var(--sh1);font-weight:800;font-size:clamp(17px,1.9vw,28px);color:var(--ink);transition:opacity .4s,transform .4s var(--spring)}
 .qopt-key{width:clamp(36px,3.4vw,48px);height:clamp(36px,3.4vw,48px);border-radius:14px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:clamp(16px,1.6vw,22px);font-weight:900;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
@@ -494,6 +496,7 @@ body.ready .app{opacity:1}
 .fx-code{display:block;font-family:var(--fmono);font-size:clamp(10px,calc(100cqw / (var(--cols) * .6 + .4)),var(--code,.92em));line-height:1.42;white-space:pre-wrap;tab-size:4;font-variant-ligatures:none;overflow-wrap:anywhere}
 .qtext,.atext{--code:.62em}
 .qtext .fx-s,.atext .fx-s{--mol:1.9em}
+.atext.from-opts .fx-s{--mol:1.3em}
 .k-body .fx-s{--mol:2.1em}
 .fx-abc{--abc:1.3em}
 .fx-rich .fx-abc{--abc:1.7em}
@@ -707,6 +710,12 @@ textarea.inp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospa
 .stepno{display:inline-grid;place-items:center;width:21px;height:21px;margin-right:9px;border-radius:50%;background:var(--brand);color:#fff;font-size:11.5px;letter-spacing:0;vertical-align:1px}
 .btn.wide{width:100%}
 .ai-hint{margin:9px 6px 0;text-align:center}
+/* B3: two equal buttons that open the AI with the prompt, a plain text link to copy it for any other AI */
+.ai-open{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ai-copy-row{text-align:center;margin-top:2px}
+.ai-copy{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px;border:0;background:none;color:var(--g2);font-size:14px;font-weight:700;text-decoration:underline;text-decoration-color:rgba(40,53,164,.35);text-underline-offset:3px}
+.ai-copy .ico{width:16px;height:16px}
+.ai-copy:disabled{color:var(--muted);text-decoration:none;opacity:.6}
 textarea.inp.mono.ai-paste{min-height:150px}
 /* Joker & Power-Ups */
 .mitem.pu{padding:12px 16px}
@@ -800,6 +809,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .tilebtn .ico{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--brand);color:#fff}
 @media(hover:hover){.tilebtn:hover{transform:translateY(-2px)}}
 
+@media(max-width:640px){.ai-open .btn{padding:10px 8px}.ai-open .ico{display:none}}
 /* Modal & toast */
 .modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
 .modal.open{display:flex;animation:fade-in .2s ease-out both}
@@ -976,6 +986,11 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .qsec>.fx-rich:focus{box-shadow:none}
 .qsec .fx-img{padding:0 0 10px}
 .qsec .seg{margin:4px 0 10px}
+/* A3: the explanation, quieter than the solution; until it has content only the link "+ Erklärung hinzufügen" */
+.qsec-ex>.fx-rich{font-size:.94em;font-weight:400;color:var(--ink2)}
+.qe-addex{display:flex;border-radius:0 0 17px 17px;align-items:center;gap:7px;width:100%;min-height:44px;padding:8px 16px 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--g2);font-size:14.5px;font-weight:700;text-align:left}
+.qe-addex .ico{width:17px;height:17px}
+@media(hover:hover){.qe-addex:hover{background:rgba(57,77,231,.05)}}
 .mclist{padding:4px 0 6px}
 .mclist .addbtn{margin:0 0 4px}
 .mcopt .fx-rich{background:var(--surface);box-shadow:none;border-radius:11px}
@@ -1124,6 +1139,7 @@ const I18N = {
 de: {
   active: "aktiv",
   addCategory: "Kategorie hinzufügen",
+  addExplanation: "Erklärung hinzufügen",
   addOption: "Antwort hinzufügen",
   addPointLevel: "Punktwert hinzufügen",
   addTeam: "Team hinzufügen",
@@ -1131,22 +1147,25 @@ de: {
   aiAudienceLine: "Zielgruppe: {audience}.",
   aiAudiencePh: "z. B. Klasse 8, Gymnasium",
   aiCats: "Kategorien",
-  aiCopy: "KI-Auftrag kopieren",
-  aiCopyHint: "In ChatGPT, Claude o. Ä. einfügen. Die Tabelle aus der Antwort dann unten einfügen.",
+  aiCopyHint: "Die KI öffnet sich mit dem Auftrag (er ist auch kopiert). Ihre Tabelle dann unten einfügen.",
+  aiCopyOther: "Auftrag kopieren, für eine andere KI",
   aiCreate: "Quiz erstellen",
   aiFormatLine: "Nur falls eine Frage oder Antwort das braucht, diese Schreibweisen verwenden (das Quiz stellt sie richtig dar): Mathematische Formeln in LaTeX zwischen \\( und \\), z. B. \\(\\frac{1}{25}\\) oder \\(x^2\\), längere Formeln in einer eigenen Zeile zwischen \\[ und \\]. Chemische Formeln und Reaktionsgleichungen mit mhchem, z. B. \\ce{2H2 + O2 -> 2H2O}. Strukturformeln als SMILES in \\smiles{…}, z. B. \\smiles{CCO} für Ethanol (sollen alle Wasserstoffatome zu sehen sein, H ausdrücklich angeben, z. B. \\smiles{[H]OC([H])([H])[H]}). Programmcode in Backticks, z. B. `print(x)`, mehrzeiligen Code als Block mit Sprache, z. B. ```python … ```, Zeilenumbrüche darin als <br>, Einrückung mit Leerzeichen. Noten (werden als Notenbild gezeigt, ohne Ton) in ABC-Notenschrift als Block mit Sprache abc, z. B. ```abc<br>M:4/4<br>L:1/4<br>K:C<br>C D E F | G2 G2 |]<br>```. Innerhalb von Formeln kein senkrechter Strich |, Betrag als \\lvert x \\rvert.",
-  aiIntro: "In drei Schritten zum fertigen Quiz: Eckdaten eingeben, den Auftrag an eine KI wie ChatGPT oder Claude geben und deren Antwort hier einfügen.",
+  aiIntro: "In drei Schritten zum fertigen Quiz: Eckdaten eingeben, den Auftrag an Claude, ChatGPT oder eine andere KI geben und deren Antwort hier einfügen.",
   aiNeedData: "Zuerst Thema und Klasse ausfüllen.",
   aiNeedPoints: "Mindestens einen Punktwert angeben.",
   aiNewQuiz: "Neues Quiz mit KI",
   aiNotes: "Hinweise für die KI (optional)",
   aiNotesLine: "Weitere Vorgaben: {notes}",
   aiNotesPh: "z. B. Bezug zu Unit 3, keine Jahreszahlen",
+  aiOpenChatGPT: "In ChatGPT öffnen",
+  aiOpenClaude: "In Claude öffnen",
+  aiOpened: "Auftrag ist auch kopiert: Steht er nicht schon im Eingabefeld, dort einfügen.",
   aiPastePh: "Tabelle aus der Antwort der KI hier einfügen",
   aiPoints: "Punktwerte",
   aiPointsHint: "Mit Komma getrennt, von leicht nach schwer.",
-  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Gib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau vier Spalten: Kategorie | Punkte | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.",
-  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen und Antworten: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Mische die Fragetypen: offene Fragen (Typ „offen“), Multiple Choice (Typ „mc“) und Wahr/Falsch (Typ „wf“).\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Typ | Frage | Antwort. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: bei „offen“ eine kurze, eindeutige Lösung; bei „mc“ vier Antwortmöglichkeiten, getrennt durch Semikolon, die richtige mit * markiert (z. B. *Paris; Rom; Madrid; Berlin); bei „wf“ nur „wahr“ oder „falsch“.",
+  aiPrompt: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Gib zu jeder Frage eine kurze, eindeutige Lösung an.\nAusgabe: ausschließlich eine Tabelle mit genau fünf Spalten: Kategorie | Punkte | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken).",
+  aiPromptMixed: "Erstelle ein Quiz im Stil von „Jeopardy“ zum Thema: {topic}.\n{audience}Sprache der Fragen, Antworten und Erklärungen: {lang}.\n{n} Kategorien mit je einer Frage pro Punktwert: {points}. Höhere Punktwerte bedeuten schwierigere Fragen.\n{notes}Mische die Fragetypen: offene Fragen (Typ „offen“), Multiple Choice (Typ „mc“) und Wahr/Falsch (Typ „wf“).\nAusgabe: ausschließlich eine Tabelle mit genau sechs Spalten: Kategorie | Punkte | Typ | Frage | Antwort | Erklärung. Eine Zeile pro Frage, ohne weiteren Text.\nSpalte Antwort: bei „offen“ eine kurze, eindeutige Lösung; bei „mc“ vier Antwortmöglichkeiten, getrennt durch Semikolon, die richtige mit * markiert (z. B. *Paris; Rom; Madrid; Berlin); bei „wf“ nur „wahr“ oder „falsch“.\nFalsche Antwortmöglichkeiten bei „mc“ greifen typische Denkfehler und Fehlvorstellungen dieser Altersgruppe auf: plausibel, ähnlich lang und ähnlich aufgebaut wie die richtige, nichts offensichtlich Absurdes, kein „alle/keine der genannten“. Für „wf“ eignen sich verbreitete Irrtümer als Aussage.\nSpalte Erklärung: ein kurzer Satz, warum die Lösung stimmt (die Klasse sieht ihn nach dem Aufdecken); bei „mc“ und „wf“ darf er den Denkfehler hinter der häufigsten falschen Antwort nennen.",
   aiStep1: "Eckdaten",
   aiStep2: "KI beauftragen",
   aiStep3: "Antwort einfügen",
@@ -1214,8 +1233,8 @@ de: {
   emptyQuestion: "Für dieses Feld wurde noch keine Frage eingegeben.",
   endGame: "Spiel beenden",
   enterQuestion: "Frage eingeben …",
-  explanation: "Erklärung (optional)",
-  explanationPh: "Kurze Erklärung, erscheint nach dem Umdrehen (optional)",
+  explanation: "Erklärung",
+  explanationPh: "Warum? Steht nach dem Umdrehen klein unter der Lösung",
   exportQuiz: "Als Datei sichern",
   exported: "Gespeichert als „{name}“",
   falseWord: "Falsch",
@@ -5994,7 +6013,7 @@ Object.assign(exports, MathLive); Object.defineProperty(exports, '__esModule', {
 
 const MAX_CATS = 8, MAX_ROWS = 8, MAX_TEAMS = 6, MAX_POINTS = 99999;
 // Input limits shown as counters in the editor (stored data may be longer, e.g. from imports).
-const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, team: 20, opt: 120 };
+const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120 };
 // Vivid, clearly distinct team colours: glow on the scoreboard, pale tints on won tiles.
 // Team colours are deliberately far from the indigo structure colour and from the gold reward colour.
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
@@ -6062,6 +6081,7 @@ const ICONS = {
   flask: '<path d="M9 3h6"/><path d="M10 3v6l-5.2 9.1A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.9L14 9V3"/><path d="M7 15h10"/>',
   code: '<path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 4l-3 16"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   sparkle: '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   shuffle: '<path d="M4 7h3c4.5 0 5.5 10 10 10h3M17 14l3 3-3 3M4 17h3c1.6 0 2.6-1.3 3.5-3M13.5 10c.9-1.7 1.9-3 3.5-3h3M17 4l3 3-3 3"/>',
@@ -6920,13 +6940,13 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // @ts-check
 // ---------------------------------------------------------------- model
 /** @returns {Item} */
-function blankItem() { return { id: uid('i'), q: '', a: '', img: '', aimg: '', type: 'open', opts: [], tf: null }; }
+function blankItem() { return { id: uid('i'), q: '', a: '', ex: '', img: '', aimg: '', type: 'open', opts: [], tf: null }; }
 const isImgData = x => (typeof x === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(x) ? x : '');
 function sanitizeItem(it, fresh) {
   it = it && typeof it === 'object' ? it : {};
   const type = ['open', 'mc', 'tf'].includes(it.type) ? it.type : 'open';
   const opts = Array.isArray(it.opts) ? it.opts.slice(0, 4).map(o => ({ t: str(o && o.t, 240), ok: !!(o && o.ok) })) : [];
-  return { id: fresh(it.id, 'i'), q: str(it.q), a: str(it.a), img: isImgData(it.img), aimg: isImgData(it.aimg), type, opts, tf: typeof it.tf === 'boolean' ? it.tf : null };
+  return { id: fresh(it.id, 'i'), q: str(it.q), a: str(it.a), ex: str(it.ex), img: isImgData(it.img), aimg: isImgData(it.aimg), type, opts, tf: typeof it.tf === 'boolean' ? it.tf : null };
 }
 function str(x, max) { return (typeof x === 'string' ? x : x == null ? '' : String(x)).slice(0, max || 6000); }
 function sanitizeQuiz(raw, opts) {
@@ -7038,7 +7058,11 @@ function blankGame(teams) {
 /** @type {{ game: Game, ids: string[] } | null} */ let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
-function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
+function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.ex.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
+// The explanation ("Warum?", Etappe 6): open questions keep it in `ex` next to their solution `a`; multiple choice and
+// true/false have always used `a` for it, so their saved data stays as it was (also readable by older versions).
+/** @param {Item} it */
+function itemExpl(it) { return it.type === 'open' ? it.ex : it.a; }
 function mcOptions(it) { return it.opts.filter(o => o.t.trim()); }
 function answerReady(it) {
   if (it.type === 'mc') { const o = mcOptions(it); return o.length >= 2 && o.some(x => x.ok); }
@@ -8233,15 +8257,22 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   if (item.type === 'open') {
     if (item.a.trim()) setFx(at, item.a); else at.textContent = item.aimg ? '' : tg('noAnswer');
     at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
-    sizeClass(at, fxText(item.a).length); note.classList.add('hidden');
+    sizeClass(at, fxText(item.a).length);
   } else {
     const right = item.type === 'tf' ? (item.tf === null ? '' : tg(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
     if (right) setFx(at, right); else at.textContent = tg('noAnswer');
     at.classList.remove('hidden'); sizeClass(at, fxText(right).length);
-    setFx(note, item.a); note.classList.toggle('hidden', !item.a.trim());
   }
+  // the right option is also marked in the list below: structures in it stay moderate, so the explanation still fits
+  at.classList.toggle('from-opts', item.type === 'mc');
+  // The explanation (A3) under the solution, smaller and not bold. The answer picture belongs to the solution of an open
+  // question (before the explanation) and to the explanation of the other types (after it), as in the editor.
+  const ex = itemExpl(item), aimg = $('answerImage');
+  if (ex.trim()) setFx(note, ex); else note.replaceChildren();
+  note.classList.toggle('hidden', !ex.trim());
+  if (item.type === 'open') note.before(aimg); else note.after(aimg);
   renderOptions($('answerOpts'), item, true);
-  setImg($('answerImage'), item.aimg);
+  setImg(aimg, item.aimg);
   $('customAward').classList.add('hidden');
   renderAwards(); show($('quizOverlay')); renderPuCard();
   fitCardFx();
@@ -9012,12 +9043,14 @@ function keyEntry(it, r, veil) {
     const opts = mcOptions(it);
     sol.append(h('ol', { class: 'k-opts' }, opts.map((o, i) => h('li', { class: o.ok ? 'ok' : '' }, h('span', { class: 'k-letter' }, 'ABCD'[i]), h('span', null, fx(o.t))))));
     if (!opts.some(o => o.ok)) sol.append(h('div', { class: 'k-ans' }, '—'));
-    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, fx(it.a)));
   } else if (it.type === 'tf') {
     sol.append(h('div', { class: 'k-ans' }, it.tf === null ? '—' : t(it.tf ? 'trueWord' : 'falseWord')));
-    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, fx(it.a)));
   } else sol.append(h('div', { class: 'k-ans' }, it.a.trim() ? fx(it.a) : '—'));
-  if (it.aimg) sol.append(h('img', { src: it.aimg, alt: '' }));
+  // explanation (A3) under the solution, the answer picture where it is on the card
+  const ex = itemExpl(it), pic = it.aimg ? h('img', { src: it.aimg, alt: '' }) : null;
+  if (it.type === 'open' && pic) sol.append(pic);
+  if (ex.trim()) sol.append(h('div', { class: 'k-note' }, fx(ex)));
+  if (it.type !== 'open' && pic) sol.append(pic);
   return h('article', { class: 'k-q' + (game.played[it.id] ? ' played' : '') },
     h('div', { class: 'k-pts' }, String(quiz.points[r])),
     h('div', { class: 'k-body' },
@@ -9387,7 +9420,7 @@ function safeFileName(s) {
 function isAppMode() { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } }
 function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function exportQuiz(q) {
-  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
+  const data = { app: 'classroom-quiz', format: 2, exported: new Date().toISOString(), quiz: { topic: q.topic, lang: q.lang, points: q.points, categories: q.categories.map(c => ({ name: c.name, items: c.items.map(it => ({ q: it.q, a: it.a, ex: it.ex || undefined, img: it.img || undefined, aimg: it.aimg || undefined, type: it.type !== 'open' ? it.type : undefined, opts: it.type === 'mc' ? it.opts : undefined, tf: it.type === 'tf' ? it.tf : undefined })) })) } };
   const json = JSON.stringify(data, null, 1);
   const name = safeFileName('Klassenquiz - ' + quizName(q)) + '.json';
   shareFile(json, name, 'application/json', t('exported', { name }));
@@ -9464,7 +9497,8 @@ const HEADER_WORDS = {
   pts: ['punkte', 'punktzahl', 'punktwert', 'wert', 'points', 'point', 'pts', 'value', 'score', 'puntos', 'puntuación', 'puntuacion', 'valor', 'valeur'],
   q: ['frage', 'fragen', 'question', 'questions', 'pregunta', 'preguntas', 'aufgabe'],
   a: ['antwort', 'antworten', 'musterantwort', 'lösung', 'loesung', 'answer', 'answers', 'solution', 'réponse', 'reponse', 'respuesta', 'solución', 'solucion'],
-  type: ['typ', 'type', 'tipo', 'fragetyp', 'art']
+  type: ['typ', 'type', 'tipo', 'fragetyp', 'art'],
+  ex: ['erklärung', 'erklaerung', 'erläuterung', 'begründung', 'warum', 'explanation', 'why', 'explication', 'pourquoi', 'explicación', 'explicacion', 'por qué', 'porqué']
 };
 const TYPE_WORDS = {
   open: ['offen', 'open', 'ouverte', 'ouvert', 'abierta', 'abierto', 'frei', 'text'],
@@ -9472,7 +9506,14 @@ const TYPE_WORDS = {
   tf: ['wf', 'tf', 'vf', 'rf', 'w/f', 't/f', 'v/f', 'r/f', 'wahr/falsch', 'wahr-falsch', 'richtig/falsch', 'true/false', 'true-false', 'vrai/faux', 'vrai-faux', 'verdadero/falso', 'verdadero-falso']
 };
 function normType(tok) { const x = String(tok || '').trim().toLowerCase(); for (const k in TYPE_WORDS) if (TYPE_WORDS[k].includes(x)) return k; return null; }
-function parseAnswer(tok, q, a) {
+// The explanation column (A3) goes to `ex` of an open question and to `a` of the other types (see itemExpl).
+function parseAnswer(tok, q, a, ex) {
+  const it = parseAnswerOnly(tok, q, a); ex = ex || '';
+  if (it.type === 'open') it.ex = ex;
+  else if (ex) it.a = it.a ? it.a + '\n' + ex : ex;
+  return it;
+}
+function parseAnswerOnly(tok, q, a) {
   let type = normType(tok);
   // Options are split at ";", but not inside formulas or code (\; is a LaTeX space, code ends lines with ;).
   const parts = fxProtect(a.replace(/\\;/g, '\u0003'), /;/g, '\u0002').split(/\s*;\s*/).map(p => p.replace(/\u0002/g, ';').replace(/\u0003/g, '\\;')).filter(Boolean), marked = parts.some(p => /^\*/.test(p));
@@ -9493,14 +9534,14 @@ function parseTable(text) {
   else rows = parseDelimited(text, ',');
   rows = rows.filter(r => r.some(c => String(c).trim()));
   if (!rows.length) return null;
-  let map = { cat: 0, pts: 1, q: 2, a: 3, type: -1 }, start = 0;
+  let map = { cat: 0, pts: 1, q: 2, a: 3, type: -1, ex: 4 }, start = 0;
   const head = rows[0].map(c => String(c).trim().toLowerCase().replace(/[*_:]/g, ''));
   const found = {};
   Object.keys(HEADER_WORDS).forEach(k => { const i = head.findIndex(c => HEADER_WORDS[k].includes(c)); if (i >= 0) found[k] = i; });
-  if (Object.keys(found).length >= 2) { map = Object.assign(map, found); start = 1; }
+  if (Object.keys(found).length >= 2) { map = Object.assign(map, { ex: -1 }, found); start = 1; }
   else {
     const typed = rows.filter(r => r.length >= 5 && normType(r[2])).length;
-    if (typed >= Math.max(1, rows.length * 0.5)) map = { cat: 0, pts: 1, type: 2, q: 3, a: 4 };
+    if (typed >= Math.max(1, rows.length * 0.5)) map = { cat: 0, pts: 1, type: 2, q: 3, a: 4, ex: 5 };
   }
   const cats = [], catByName = new Map(); let skipped = 0, dupes = 0;
   for (let i = start; i < rows.length; i++) {
@@ -9509,7 +9550,7 @@ function parseTable(text) {
     if (!cat || !Number.isSafeInteger(pts) || pts <= 0 || pts > MAX_POINTS) { skipped++; continue; }
     let c = catByName.get(cat); if (!c) { c = { name: cat.slice(0, 120), byPts: new Map() }; catByName.set(cat, c); cats.push(c); }
     if (c.byPts.has(pts)) dupes++;
-    c.byPts.set(pts, parseAnswer(map.type >= 0 ? r[map.type] : '', String(r[map.q] || '').trim(), String(r[map.a] || '').trim()));
+    c.byPts.set(pts, parseAnswer(map.type >= 0 ? r[map.type] : '', String(r[map.q] || '').trim(), String(r[map.a] || '').trim(), map.ex >= 0 ? String(r[map.ex] || '').trim() : ''));
   }
   let points = [...new Set(cats.flatMap(c => [...c.byPts.keys()]))].sort((a, b) => a - b);
   const truncCats = Math.max(0, cats.length - MAX_CATS), truncRows = Math.max(0, points.length - MAX_ROWS);
@@ -10691,6 +10732,9 @@ PAGES.edit = function (arg) {
   wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
   const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
   const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
+  // A3: questions whose explanation field was opened with "+ Erklärung hinzufügen" (a filled one is always shown), and the
+  // solution of an open question while it is switched to another type (switching back brings it back; not saved).
+  const exOpen = new Set(), stash = new Map();
   const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
   function summary(it, r) {
     const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
@@ -10738,6 +10782,8 @@ PAGES.edit = function (arg) {
       onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) }));
     const a = own(fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
       onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) }));
+    // The explanation of an open question has its own field (`ex`); multiple choice and true/false use `a` for it (itemExpl).
+    const ex = it.type === 'open' ? own(fxRich({ value: it.ex, placeholder: t('explanationPh'), oninput: v => { it.ex = v; markQuiz(); refreshSum(it); prevSoon(); } })) : a;
     picture('img', () => q); picture('aimg', () => a);
     const cur = () => active && active.isConnected ? active : q;
     const bar = fxBar(cur, { imageFor: f => f === q ? pics.img : f === a ? pics.aimg : null });
@@ -10745,14 +10791,27 @@ PAGES.edit = function (arg) {
     const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
     const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
     function drawPrev() {
-      const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
+      const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, it.type === 'open' ? it.ex : '', ...opts.map(o => o.t)];
       const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : e.notes ? t('fxErrNotes', { err: e.err }) : t('fxErrFormula', { src: e.src, err: e.err })))];
       prev.classList.toggle('hidden', !errs.length);
       prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
     }
     const sec = (label, extra, ...body) => h('div', { class: 'qsec' }, h('div', { class: 'qsec-head' }, h('span', { class: 'qsec-lbl' }, label), ...extra), ...body);
+    // A3 (Tim, 14.12.2026): the explanation is its own, quieter section for every type, hidden behind "+ Erklärung hinzufügen"
+    // until it has content (for multiple choice and true/false also when the explanation field holds the answer picture).
+    function exSection() {
+      const body = [ex]; if (it.type !== 'open') body.push(pics.aimg.view);
+      const box = sec(t('explanation'), [rest(ex, it.type === 'open' ? LIMITS.ex : LIMITS.a)], ...body); box.classList.add('qsec-ex');
+      if (itemExpl(it).trim() || (it.type !== 'open' && it.aimg) || exOpen.has(it.id)) return box;
+      const add = h('button', { type: 'button', class: 'qe-addex', onclick: () => { exOpen.add(it.id); add.replaceWith(box); try { ex.focus({ preventScroll: true }); } catch (e) { ex.focus(); } } }, icon('plus'), t('addExplanation'));
+      return add;
+    }
     const typeSel = h('select', { class: 'qe-type-sel', 'aria-label': t('typeLabel'), onchange: e => {
-      const k = e.target.value; if (it.type === k) return; it.type = k;
+      const k = e.target.value; if (it.type === k) return;
+      // The explanation stays the explanation: from an open question into `a` of the new type and back into `ex`.
+      if (it.type === 'open') { stash.set(it.id, it.a); it.a = it.ex; it.ex = ''; }
+      else if (k === 'open') { it.ex = it.a; it.a = stash.get(it.id) || ''; stash.delete(it.id); }
+      it.type = k;
       if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
       markQuiz(); rebuild(it.id); renderBoardSoon();
     } }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) => h('option', { value: k }, t(key))));
@@ -10772,13 +10831,13 @@ PAGES.edit = function (arg) {
         if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
       };
       draw();
-      ansSecs.push(sec(t('whichCorrect'), [], list), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      ansSecs.push(sec(t('whichCorrect'), [], list), exSection());
     } else if (it.type === 'tf') {
       const seg = h('div', { class: 'seg seg-sm' });
       const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
       drawTf();
-      ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
-    } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      ansSecs.push(sec(t('whichCorrect'), [], seg), exSection());
+    } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view), exSection());
     // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
     let ans = ansSecs;
     if (veilId === it.id) {
@@ -10792,7 +10851,7 @@ PAGES.edit = function (arg) {
       ...ans, prev);
     // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
     card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
-    card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
+    card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : cur() === q ? pics.img : null; if (f && p) { e.preventDefault(); p.put(f); } });
     const idx = order.indexOf(it.id);
     const box = h('div', { class: 'qedit' }, h('label', { class: 'qe-type' }, h('span', null, t('typeLabel')), typeSel), card,
       h('div', { class: 'qedit-actions' },
@@ -10875,11 +10934,15 @@ PAGES.ai = function () {
   function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
   setMixed(d.mixed);
 
-  const copyBtn = h('button', { class: 'btn primary wide', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopy'));
+  // B3 (Tim, 14.12.2026): two equal buttons open the AI with the prompt already typed in, Claude first; the prompt is copied
+  // as well, in case the AI page does not take it over. Other AIs: a plain text link that only copies.
+  const openBtn = (kind, label, primary) => h('button', { class: 'btn' + (primary ? ' primary' : ''), 'data-ai': kind, onclick: () => { if (ready()) openAi(kind, aiPrompt(d)); } }, icon('external'), label);
+  const aiBtns = [openBtn('claude', t('aiOpenClaude'), true), openBtn('chatgpt', t('aiOpenChatGPT'), false)];
+  const copyBtn = h('button', { class: 'ai-copy', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopyOther'));
   const copyHint = h('p', { class: 'field-hint ai-hint' });
   const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
   function check() {
-    const ok = ready(); copyBtn.disabled = !ok;
+    const ok = ready(); copyBtn.disabled = !ok; aiBtns.forEach(b => { b.disabled = !ok; });
     copyHint.textContent = ok ? t('aiCopyHint') : !aiPointList(d.points).length && d.topic.trim() && d.audience.trim() ? t('aiNeedPoints') : t('aiNeedData');
   }
   topic.addEventListener('input', () => { d.topic = topic.value; save(); check(); });
@@ -10939,12 +11002,20 @@ PAGES.ai = function () {
     field(t('aiNotes'), notes),
     h('div', { class: 'gap' }),
     step(2, t('aiStep2')),
-    copyBtn, copyHint,
+    h('div', { class: 'ai-open' }, ...aiBtns), copyHint, h('div', { class: 'ai-copy-row' }, copyBtn),
     h('div', { class: 'gap' }),
     step(3, t('aiStep3')),
     ta, status, create);
   return { title: t('aiNewQuiz'), body, wide: true };
 };
+// Prompt links (B3): both pages put the text of `q` into a new chat. Long URLs are fine for both (the prompt is about 3 KB).
+const AI_LINKS = { claude: 'https://claude.ai/new?q=', chatgpt: 'https://chatgpt.com/?q=' };
+function aiLink(kind, prompt) { return AI_LINKS[kind] + encodeURIComponent(prompt); }
+function openAi(kind, prompt) {
+  copyText(prompt);
+  window.open(aiLink(kind, prompt), '_blank', 'noopener');
+  toast(t('aiOpened'), 5000);
+}
 // ============================================================== BOOT
 function bindStatic() {
   $('menuBtn').onclick = () => drawer.open();
@@ -11058,7 +11129,7 @@ async function boot() {
   // Offline start (home screen app, bad school Wi-Fi): sw.js keeps a copy of the app files. Not for a copy opened from disk.
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
-    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
+    sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
     idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent };
 }
 boot();

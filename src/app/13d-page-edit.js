@@ -18,6 +18,9 @@ PAGES.edit = function (arg) {
   wrap.append(h('p', { class: 'hint tight' }, t('mirrorHint')));
   const order = []; quiz.categories.forEach(c => c.items.forEach(it => order.push(it.id)));
   const els = new Map(), counters = new Map(); let openId = null, veilId = arg.veil ? arg.focus : null;
+  // A3: questions whose explanation field was opened with "+ Erklärung hinzufügen" (a filled one is always shown), and the
+  // solution of an open question while it is switched to another type (switching back brings it back; not saved).
+  const exOpen = new Set(), stash = new Map();
   const updateCounter = c => { const el = counters.get(c.id); if (!el) return; const n = c.items.filter(isFilled).length; el.textContent = n + '/' + c.items.length; el.classList.toggle('done', n === c.items.length); };
   function summary(it, r) {
     const txt = it.q.trim() ? fxText(it.q).replace(/⌬+/g, '⌬').replace(/\s+/g, ' ') : it.img ? t('imageOnly') : t('enterQuestion'); // formulas readable, not as source
@@ -65,6 +68,8 @@ PAGES.edit = function (arg) {
       onimage: f => pics.img.put(f), getExtra: () => it.img || '', setExtra: v => pics.img.set(v) }));
     const a = own(fxRich({ value: it.a, placeholder: it.type === 'open' ? t('answerPh') : t('explanationPh'), oninput: v => { it.a = v; markQuiz(); refreshSum(it); prevSoon(); },
       onimage: f => pics.aimg.put(f), getExtra: () => it.aimg || '', setExtra: v => pics.aimg.set(v) }));
+    // The explanation of an open question has its own field (`ex`); multiple choice and true/false use `a` for it (itemExpl).
+    const ex = it.type === 'open' ? own(fxRich({ value: it.ex, placeholder: t('explanationPh'), oninput: v => { it.ex = v; markQuiz(); refreshSum(it); prevSoon(); } })) : a;
     picture('img', () => q); picture('aimg', () => a);
     const cur = () => active && active.isConnected ? active : q;
     const bar = fxBar(cur, { imageFor: f => f === q ? pics.img : f === a ? pics.aimg : null });
@@ -72,14 +77,27 @@ PAGES.edit = function (arg) {
     const prev = h('div', { class: 'fx-prev hidden', 'aria-live': 'polite' }); let prevTimer = 0;
     const prevSoon = () => { clearTimeout(prevTimer); prevTimer = setTimeout(drawPrev, 250); };
     function drawPrev() {
-      const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, ...opts.map(o => o.t)];
+      const opts = it.type === 'mc' ? it.opts.filter(o => o.t.trim()) : [], texts = [it.q, it.a, it.type === 'open' ? it.ex : '', ...opts.map(o => o.t)];
       const errs = [...new Set(texts.flatMap(x => fxErrors(x)).map(e => e.mol ? t('fxErrMol', { src: e.src }) : e.notes ? t('fxErrNotes', { err: e.err }) : t('fxErrFormula', { src: e.src, err: e.err })))];
       prev.classList.toggle('hidden', !errs.length);
       prev.replaceChildren(...(errs.length ? [h('ul', { class: 'fx-prev-errs' }, errs.map(e => h('li', null, e))), h('div', { class: 'fx-prev-errs fx-prev-fix' }, t('fxTapToRepair'))] : []));
     }
     const sec = (label, extra, ...body) => h('div', { class: 'qsec' }, h('div', { class: 'qsec-head' }, h('span', { class: 'qsec-lbl' }, label), ...extra), ...body);
+    // A3 (Tim, 14.12.2026): the explanation is its own, quieter section for every type, hidden behind "+ Erklärung hinzufügen"
+    // until it has content (for multiple choice and true/false also when the explanation field holds the answer picture).
+    function exSection() {
+      const body = [ex]; if (it.type !== 'open') body.push(pics.aimg.view);
+      const box = sec(t('explanation'), [rest(ex, it.type === 'open' ? LIMITS.ex : LIMITS.a)], ...body); box.classList.add('qsec-ex');
+      if (itemExpl(it).trim() || (it.type !== 'open' && it.aimg) || exOpen.has(it.id)) return box;
+      const add = h('button', { type: 'button', class: 'qe-addex', onclick: () => { exOpen.add(it.id); add.replaceWith(box); try { ex.focus({ preventScroll: true }); } catch (e) { ex.focus(); } } }, icon('plus'), t('addExplanation'));
+      return add;
+    }
     const typeSel = h('select', { class: 'qe-type-sel', 'aria-label': t('typeLabel'), onchange: e => {
-      const k = e.target.value; if (it.type === k) return; it.type = k;
+      const k = e.target.value; if (it.type === k) return;
+      // The explanation stays the explanation: from an open question into `a` of the new type and back into `ex`.
+      if (it.type === 'open') { stash.set(it.id, it.a); it.a = it.ex; it.ex = ''; }
+      else if (k === 'open') { it.ex = it.a; it.a = stash.get(it.id) || ''; stash.delete(it.id); }
+      it.type = k;
       if (k === 'mc') { while (it.opts.length < 4) it.opts.push({ t: '', ok: false }); }
       markQuiz(); rebuild(it.id); renderBoardSoon();
     } }, [['open', 'typeOpen'], ['mc', 'typeMC'], ['tf', 'typeTF']].map(([k, key]) => h('option', { value: k }, t(key))));
@@ -99,13 +117,13 @@ PAGES.edit = function (arg) {
         if (it.opts.length < 4) list.append(h('button', { class: 'addbtn', onclick: () => { it.opts.push({ t: '', ok: false }); markQuiz(); draw(); } }, icon('plus'), t('addOption')));
       };
       draw();
-      ansSecs.push(sec(t('whichCorrect'), [], list), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      ansSecs.push(sec(t('whichCorrect'), [], list), exSection());
     } else if (it.type === 'tf') {
       const seg = h('div', { class: 'seg seg-sm' });
       const drawTf = () => { seg.replaceChildren(...[true, false].map(v => h('button', { class: 'segbtn' + (it.tf === v ? ' active' : ''), onclick: () => { it.tf = v; markQuiz(); drawTf(); refreshSum(it); } }, t(v ? 'trueWord' : 'falseWord')))); };
       drawTf();
-      ansSecs.push(sec(t('whichCorrect'), [], seg), sec(t('explanation'), [rest(a, LIMITS.a)], a, pics.aimg.view));
-    } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view));
+      ansSecs.push(sec(t('whichCorrect'), [], seg), exSection());
+    } else ansSecs.push(sec(t('answerLabel'), [rest(a, LIMITS.a)], a, pics.aimg.view), exSection());
     // B2: opened with the pencil from a question in a running game: the solution stays covered until tapped.
     let ans = ansSecs;
     if (veilId === it.id) {
@@ -119,7 +137,7 @@ PAGES.edit = function (arg) {
       ...ans, prev);
     // a picture dragged onto the card (computer) goes to the field with the cursor, like a pasted one
     card.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); });
-    card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : pics.img; if (f) { e.preventDefault(); p.put(f); } });
+    card.addEventListener('drop', e => { const f = e.dataTransfer && [...(e.dataTransfer.files || [])].find(x => /^image\//.test(x.type)); const p = cur() === a ? pics.aimg : cur() === q ? pics.img : null; if (f && p) { e.preventDefault(); p.put(f); } });
     const idx = order.indexOf(it.id);
     const box = h('div', { class: 'qedit' }, h('label', { class: 'qe-type' }, h('span', null, t('typeLabel')), typeSel), card,
       h('div', { class: 'qedit-actions' },

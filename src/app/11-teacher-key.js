@@ -13,12 +13,14 @@ function keyEntry(it, r, veil) {
     const opts = mcOptions(it);
     sol.append(h('ol', { class: 'k-opts' }, opts.map((o, i) => h('li', { class: o.ok ? 'ok' : '' }, h('span', { class: 'k-letter' }, 'ABCD'[i]), h('span', null, fx(o.t))))));
     if (!opts.some(o => o.ok)) sol.append(h('div', { class: 'k-ans' }, '—'));
-    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, fx(it.a)));
   } else if (it.type === 'tf') {
     sol.append(h('div', { class: 'k-ans' }, it.tf === null ? '—' : t(it.tf ? 'trueWord' : 'falseWord')));
-    if (it.a.trim()) sol.append(h('div', { class: 'k-note' }, fx(it.a)));
   } else sol.append(h('div', { class: 'k-ans' }, it.a.trim() ? fx(it.a) : '—'));
-  if (it.aimg) sol.append(h('img', { src: it.aimg, alt: '' }));
+  // explanation (A3) under the solution, the answer picture where it is on the card
+  const ex = itemExpl(it), pic = it.aimg ? h('img', { src: it.aimg, alt: '' }) : null;
+  if (it.type === 'open' && pic) sol.append(pic);
+  if (ex.trim()) sol.append(h('div', { class: 'k-note' }, fx(ex)));
+  if (it.type !== 'open' && pic) sol.append(pic);
   return h('article', { class: 'k-q' + (game.played[it.id] ? ' played' : '') },
     h('div', { class: 'k-pts' }, String(quiz.points[r])),
     h('div', { class: 'k-body' },

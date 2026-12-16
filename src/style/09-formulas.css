@@ -12,6 +12,7 @@
 .fx-code{display:block;font-family:var(--fmono);font-size:clamp(10px,calc(100cqw / (var(--cols) * .6 + .4)),var(--code,.92em));line-height:1.42;white-space:pre-wrap;tab-size:4;font-variant-ligatures:none;overflow-wrap:anywhere}
 .qtext,.atext{--code:.62em}
 .qtext .fx-s,.atext .fx-s{--mol:1.9em}
+.atext.from-opts .fx-s{--mol:1.3em}
 .k-body .fx-s{--mol:2.1em}
 .fx-abc{--abc:1.3em}
 .fx-rich .fx-abc{--abc:1.7em}

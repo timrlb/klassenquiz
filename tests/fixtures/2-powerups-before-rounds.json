@@ -114,6 +114,7 @@
       "id": "i9",
       "q": "Le ciel est…",
       "a": "",
+      "ex": "",
       "img": "",
       "aimg": "",
       "type": "mc",
@@ -133,6 +134,7 @@
       "id": "i10",
       "q": "La neige est noire.",
       "a": "Elle est blanche.",
+      "ex": "",
       "img": "",
       "aimg": "",
       "type": "tf",
@@ -176,9 +178,6 @@
    }
   },
   "jokers": [],
-  "finishedShown": false,
-  "decidedShown": false,
-  "ended": false,
   "pu": {
    "tY": "turbo"
   },
@@ -199,7 +198,10 @@
   },
   "second": null,
   "started": true,
-  "turnSet": false,
-  "turn": "tY"
+  "turn": "tY",
+  "finishedShown": false,
+  "decidedShown": false,
+  "ended": false,
+  "turnSet": false
  }
 }

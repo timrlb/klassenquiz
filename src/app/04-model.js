@@ -1,13 +1,13 @@
 // @ts-check
 // ---------------------------------------------------------------- model
 /** @returns {Item} */
-function blankItem() { return { id: uid('i'), q: '', a: '', img: '', aimg: '', type: 'open', opts: [], tf: null }; }
+function blankItem() { return { id: uid('i'), q: '', a: '', ex: '', img: '', aimg: '', type: 'open', opts: [], tf: null }; }
 const isImgData = x => (typeof x === 'string' && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(x) ? x : '');
 function sanitizeItem(it, fresh) {
   it = it && typeof it === 'object' ? it : {};
   const type = ['open', 'mc', 'tf'].includes(it.type) ? it.type : 'open';
   const opts = Array.isArray(it.opts) ? it.opts.slice(0, 4).map(o => ({ t: str(o && o.t, 240), ok: !!(o && o.ok) })) : [];
-  return { id: fresh(it.id, 'i'), q: str(it.q), a: str(it.a), img: isImgData(it.img), aimg: isImgData(it.aimg), type, opts, tf: typeof it.tf === 'boolean' ? it.tf : null };
+  return { id: fresh(it.id, 'i'), q: str(it.q), a: str(it.a), ex: str(it.ex), img: isImgData(it.img), aimg: isImgData(it.aimg), type, opts, tf: typeof it.tf === 'boolean' ? it.tf : null };
 }
 function str(x, max) { return (typeof x === 'string' ? x : x == null ? '' : String(x)).slice(0, max || 6000); }
 function sanitizeQuiz(raw, opts) {
@@ -119,7 +119,11 @@ function blankGame(teams) {
 /** @type {{ game: Game, ids: string[] } | null} */ let parkedJokers = null;
 // Same game object, fresh round: scores, flags and jokers reset; a random team starts.
 function resetGame(g) { g.played = {}; g.teams.forEach(tm => { tm.adjust = 0; }); g.finishedShown = false; g.decidedShown = false; g.ended = false; g.started = false; g.turnSet = false; g.jokers = []; clearPowerUps(g); g.turn = randomTeam(g); if (parkedJokers && parkedJokers.game === g) parkedJokers = null; }
-function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
+function hasContent(it) { return !!(it.q.trim() || it.a.trim() || it.ex.trim() || it.img || it.aimg || it.opts.some(o => o.t.trim())); }
+// The explanation ("Warum?", Etappe 6): open questions keep it in `ex` next to their solution `a`; multiple choice and
+// true/false have always used `a` for it, so their saved data stays as it was (also readable by older versions).
+/** @param {Item} it */
+function itemExpl(it) { return it.type === 'open' ? it.ex : it.a; }
 function mcOptions(it) { return it.opts.filter(o => o.t.trim()); }
 function answerReady(it) {
   if (it.type === 'mc') { const o = mcOptions(it); return o.length >= 2 && o.some(x => x.ok); }

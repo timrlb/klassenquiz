@@ -1,7 +1,7 @@
 {
- "about": "Stand Etappe 2 (14.12.2026): Formeln und Code im Text, Bild als data-URL, Joker, Rundenregel (puLast), eingesetzte Zweite Chance im Spielstand (second), beendetes Spiel mit gezeigten Meldungen.",
+ "about": "Stand Etappe 6 (16.12.2026): Erklärfeld ex bei offenen Fragen (Lösung a bleibt), Erklärung von MC/Wahr-Falsch weiter in a; ein ex an einer MC-Frage (z. B. aus einer Datei) bleibt erhalten.",
  "quiz": {
-  "id": "qCur",
+  "id": "qEx",
   "topic": "Formeln (Physik 9)",
   "lang": "de",
   "points": [
@@ -23,12 +23,13 @@
       "aimg": "",
       "type": "open",
       "opts": [],
-      "tf": null
+      "tf": null,
+      "ex": "Kraft = Masse mal Beschleunigung, \\(m\\) eingesetzt."
      },
      {
       "id": "iA2",
       "q": "Ergebnis von ```python\nprint(2**3)\n```",
-      "a": "",
+      "a": "\\(2^3 = 2 \\cdot 2 \\cdot 2\\)",
       "img": "",
       "aimg": "",
       "type": "mc",
@@ -46,12 +47,13 @@
         "ok": false
        }
       ],
-      "tf": null
+      "tf": null,
+      "ex": "bleibt erhalten"
      },
      {
       "id": "iA3",
       "q": "\\ce{H2O} ist Wasser.",
-      "a": "",
+      "a": "Wasser besteht aus \\ce{H2O}-Molekülen.",
       "img": "",
       "aimg": "",
       "type": "tf",
@@ -72,7 +74,8 @@
       "aimg": "",
       "type": "open",
       "opts": [],
-      "tf": null
+      "tf": null,
+      "ex": "Interferenz und Beugung zeigen den Wellencharakter."
      },
      {
       "id": "iB2",
@@ -92,7 +95,8 @@
       "aimg": "",
       "type": "open",
       "opts": [],
-      "tf": null
+      "tf": null,
+      "ex": "Steht oft so in Formelsammlungen."
      }
     ]
    }
@@ -175,7 +179,7 @@
   "ended": true
  },
  "expect_quiz": {
-  "id": "qCur",
+  "id": "qEx",
   "topic": "Formeln (Physik 9)",
   "points": [
    100,
@@ -191,6 +195,7 @@
       "id": "iA1",
       "q": "Wie lautet \\(F = m \\cdot a\\) für \\(m = 2\\,\\mathrm{kg}\\)?",
       "a": "\\(F = 2a\\)",
+      "ex": "Kraft = Masse mal Beschleunigung, \\(m\\) eingesetzt.",
       "img": "data:image/png;base64,iVBORw0KGgo=",
       "aimg": "",
       "type": "open",
@@ -200,7 +205,8 @@
      {
       "id": "iA2",
       "q": "Ergebnis von ```python\nprint(2**3)\n```",
-      "a": "",
+      "a": "\\(2^3 = 2 \\cdot 2 \\cdot 2\\)",
+      "ex": "bleibt erhalten",
       "img": "",
       "aimg": "",
       "type": "mc",
@@ -223,7 +229,8 @@
      {
       "id": "iA3",
       "q": "\\ce{H2O} ist Wasser.",
-      "a": "",
+      "a": "Wasser besteht aus \\ce{H2O}-Molekülen.",
+      "ex": "",
       "img": "",
       "aimg": "",
       "type": "tf",
@@ -240,6 +247,7 @@
       "id": "iB1",
       "q": "Licht?",
       "a": "Welle",
+      "ex": "Interferenz und Beugung zeigen den Wellencharakter.",
       "img": "",
       "aimg": "",
       "type": "open",
@@ -250,6 +258,7 @@
       "id": "iB2",
       "q": "",
       "a": "",
+      "ex": "",
       "img": "",
       "aimg": "",
       "type": "open",
@@ -260,6 +269,7 @@
       "id": "iB3",
       "q": "Brennweite?",
       "a": "f",
+      "ex": "Steht oft so in Formelsammlungen.",
       "img": "",
       "aimg": "",
       "type": "open",
@@ -328,9 +338,6 @@
   "jokers": [
    "iA1"
   ],
-  "finishedShown": false,
-  "decidedShown": true,
-  "ended": true,
   "pu": {
    "t2": "swap"
   },
@@ -345,7 +352,10 @@
    "team": "t1"
   },
   "started": true,
-  "turnSet": false,
-  "turn": "t1"
+  "turn": "t1",
+  "finishedShown": false,
+  "decidedShown": true,
+  "ended": true,
+  "turnSet": false
  }
 }

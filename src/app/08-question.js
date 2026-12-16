@@ -42,15 +42,22 @@ function openQuestion(id, fromEl, skipReveal, backSide) {
   if (item.type === 'open') {
     if (item.a.trim()) setFx(at, item.a); else at.textContent = item.aimg ? '' : tg('noAnswer');
     at.classList.toggle('hidden', !item.a.trim() && !!item.aimg);
-    sizeClass(at, fxText(item.a).length); note.classList.add('hidden');
+    sizeClass(at, fxText(item.a).length);
   } else {
     const right = item.type === 'tf' ? (item.tf === null ? '' : tg(item.tf ? 'trueWord' : 'falseWord')) : mcOptions(item).filter(o => o.ok).map(o => o.t).join(' · ');
     if (right) setFx(at, right); else at.textContent = tg('noAnswer');
     at.classList.remove('hidden'); sizeClass(at, fxText(right).length);
-    setFx(note, item.a); note.classList.toggle('hidden', !item.a.trim());
   }
+  // the right option is also marked in the list below: structures in it stay moderate, so the explanation still fits
+  at.classList.toggle('from-opts', item.type === 'mc');
+  // The explanation (A3) under the solution, smaller and not bold. The answer picture belongs to the solution of an open
+  // question (before the explanation) and to the explanation of the other types (after it), as in the editor.
+  const ex = itemExpl(item), aimg = $('answerImage');
+  if (ex.trim()) setFx(note, ex); else note.replaceChildren();
+  note.classList.toggle('hidden', !ex.trim());
+  if (item.type === 'open') note.before(aimg); else note.after(aimg);
   renderOptions($('answerOpts'), item, true);
-  setImg($('answerImage'), item.aimg);
+  setImg(aimg, item.aimg);
   $('customAward').classList.add('hidden');
   renderAwards(); show($('quizOverlay')); renderPuCard();
   fitCardFx();

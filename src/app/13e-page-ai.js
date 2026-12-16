@@ -22,11 +22,15 @@ PAGES.ai = function () {
   function setMixed(m) { d.mixed = m; bMixed.classList.toggle('active', m); bOpen.classList.toggle('active', !m); save(); }
   setMixed(d.mixed);
 
-  const copyBtn = h('button', { class: 'btn primary wide', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopy'));
+  // B3 (Tim, 14.12.2026): two equal buttons open the AI with the prompt already typed in, Claude first; the prompt is copied
+  // as well, in case the AI page does not take it over. Other AIs: a plain text link that only copies.
+  const openBtn = (kind, label, primary) => h('button', { class: 'btn' + (primary ? ' primary' : ''), 'data-ai': kind, onclick: () => { if (ready()) openAi(kind, aiPrompt(d)); } }, icon('external'), label);
+  const aiBtns = [openBtn('claude', t('aiOpenClaude'), true), openBtn('chatgpt', t('aiOpenChatGPT'), false)];
+  const copyBtn = h('button', { class: 'ai-copy', onclick: () => { if (ready()) copyWithFeedback(aiPrompt(d), t('promptCopied')); } }, icon('copy'), t('aiCopyOther'));
   const copyHint = h('p', { class: 'field-hint ai-hint' });
   const ready = () => !!(d.topic.trim() && d.audience.trim() && aiPointList(d.points).length);
   function check() {
-    const ok = ready(); copyBtn.disabled = !ok;
+    const ok = ready(); copyBtn.disabled = !ok; aiBtns.forEach(b => { b.disabled = !ok; });
     copyHint.textContent = ok ? t('aiCopyHint') : !aiPointList(d.points).length && d.topic.trim() && d.audience.trim() ? t('aiNeedPoints') : t('aiNeedData');
   }
   topic.addEventListener('input', () => { d.topic = topic.value; save(); check(); });
@@ -86,9 +90,17 @@ PAGES.ai = function () {
     field(t('aiNotes'), notes),
     h('div', { class: 'gap' }),
     step(2, t('aiStep2')),
-    copyBtn, copyHint,
+    h('div', { class: 'ai-open' }, ...aiBtns), copyHint, h('div', { class: 'ai-copy-row' }, copyBtn),
     h('div', { class: 'gap' }),
     step(3, t('aiStep3')),
     ta, status, create);
   return { title: t('aiNewQuiz'), body, wide: true };
 };
+// Prompt links (B3): both pages put the text of `q` into a new chat. Long URLs are fine for both (the prompt is about 3 KB).
+const AI_LINKS = { claude: 'https://claude.ai/new?q=', chatgpt: 'https://chatgpt.com/?q=' };
+function aiLink(kind, prompt) { return AI_LINKS[kind] + encodeURIComponent(prompt); }
+function openAi(kind, prompt) {
+  copyText(prompt);
+  window.open(aiLink(kind, prompt), '_blank', 'noopener');
+  toast(t('aiOpened'), 5000);
+}

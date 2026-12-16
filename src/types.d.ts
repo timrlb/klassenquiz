@@ -10,7 +10,9 @@ type ModeId = 'one' | 'all';
 
 interface McOption { t: string; ok: boolean }
 interface Item {
-  id: string; q: string; a: string;
+  id: string; q: string;
+  a: string;                            // open: the solution; mc/tf: the explanation (as before Etappe 6)
+  ex: string;                           // open: the explanation (Etappe 6, Dec 2026; '' in older data); see itemExpl()
   img: string; aimg: string;            // data:image/… or ''
   type: ItemType; opts: McOption[]; tf: boolean | null;
 }
