@@ -67,15 +67,16 @@ test('true/false and two options: a wrong tap ends the question; a right tap nam
 });
 
 test('"Keine Antwort" with options: nothing struck, no more taps, then it may go on; with one team it ends', () => {
-  const st = fresh(3, 'tf'), id = 'q0_0';
+  for (const kind of ['tf', 'mc2']) assert.equal(R.noAnswerAt(fresh(3, kind), 'q0_0'), null, kind + ': not with two options, teams guess');
+  const st = fresh(3, 'mc3'), id = 'q0_0';
   assert.deepEqual(R.noAnswerAt(st, id), { end: false, team: 'T0' });
   assert.deepEqual(st.game.pass.struck, [], 'nothing struck');
   assert.equal(R.canTapAt(st, id, 0), false, 'the team gave no answer: no tap afterwards');
   assert.equal(R.noAnswerAt(st, id), null, 'only once per team');
-  assert.equal(R.canPassAt(st, id), true, 'true/false: both answers still open, so it can go on');
+  assert.equal(R.canPassAt(st, id), true, 'all options still open, so it can go on');
   const a = R.passOnAt(st, id);
   assert.equal(R.canTapAt(st, id, 0), true, 'the next team taps');
-  assert.deepEqual(R.tapOptionAt(st, id, 0), { right: true, end: false, team: a });
+  assert.deepEqual(R.tapOptionAt(st, id, 1), { right: true, end: false, team: a });
   const one = fresh(1, 'mc4');
   assert.deepEqual(R.noAnswerAt(one, id), { end: true, team: 'T0' }, 'one team: nobody to pass to, over');
   const open = fresh(3, 'open');

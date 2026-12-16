@@ -22,7 +22,7 @@ function renderCardState() {
   // answer is tapped; "Weitergeben" and "Antwort zeigen" come after a wrong tap or no answer.
   const p = passOf(st, id), tapping = !seen && tapsOptionsAt(st, id) && !(p && p.miss);
   $('passBtn').classList.toggle('hidden', !can);
-  $('noAnsBtn').classList.toggle('hidden', !tapping || passRolling);
+  $('noAnsBtn').classList.toggle('hidden', !tapping || passRolling || !canNoAnswerAt(st, id));
   $('revealBtn').classList.toggle('hidden', tapping);
   $('revealBtn').disabled = passRolling;
   renderAwards();

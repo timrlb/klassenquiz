@@ -90,6 +90,7 @@ async def main():
 
         # --- true/false: one wrong tap ends it with no points
         await open_tile(pg, tile(tf))
+        check(errors, 'true/false: no "Keine Antwort" (teams guess)', await pg.locator('#noAnsBtn.hidden').count() == 1)
         await pg.keyboard.press('a')   # "wahr" is wrong
         await pg.wait_for_function('document.querySelector("#qcard").classList.contains("flipped")'); await idle(pg)
         check(errors, 'true/false: wrong tap turns the card with "Keine Punkte"', 'Keine Punkte' in await pg.inner_text('#awardBar'))

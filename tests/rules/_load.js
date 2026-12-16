@@ -13,7 +13,7 @@ const NAMES = ['clone', 'shuffle', 'uid', 'MAX_TEAMS', 'JOKER_FACTOR', 'TURBO_FA
   'puGapFor', 'givePowerUps', 'pickKind', 'swapPool', 'radarPool', 'radarToTurbo', 'radarFind', 'puUsableAt', 'swapIn', 'recordPowerUps', 'keepsTurn', 'fitPowerUps',
   'settleAnswer', 'answerEvent',
   'optionsOk', 'passOf', 'answeringAt', 'triedAt', 'onTurnAt', 'tapsOptionsAt', 'optionsLeftAt', 'canTapAt', 'passPoolAt', 'canPassAt',
-  'tapOptionAt', 'noAnswerAt', 'secondLeftAt', 'passOnAt', 'triedYetAt', 'retryAt', 'passSeconds', 'recordPass', 'readPass'];
+  'tapOptionAt', 'noAnswerAt', 'canNoAnswerAt', 'secondLeftAt', 'passOnAt', 'triedYetAt', 'retryAt', 'passSeconds', 'recordPass', 'readPass'];
 // Small, fast random numbers with a seed (mulberry32).
 function seeded(seed) {
   let a = seed >>> 0;
