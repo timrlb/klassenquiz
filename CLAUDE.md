@@ -88,6 +88,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - **Look:** moderner Game-App-Look, überall einheitlich. **Indigo** für Struktur, **Gold nur für Belohnungen** (Joker, Führung, Sieg), Power-Ups eigene Farben, nie Gold. Teamfarben fest nach Position.
 - **Immer hell**, keine `prefers-color-scheme`-Regeln; **keine `prefers-reduced-motion`-Regeln** (Animationen laufen immer voll); Hover nur in `@media(hover:hover)`.
 - **Kontrast:** Text ≥ 4,5 : 1, Symbole ≥ 3 : 1, grauer Text immer `--muted`.
+- **Animationen sprechen für sich:** Power-Up-Auftritte zeigen unter dem Namen nur einen kurzen Satz ohne Sonderregeln; Erklärungen stehen im Badge-Fenster (Tim, 17.12.2026, siehe `docs/power-ups.md`).
 - **Keine Hintergrundmusik.** Einstellungen als Seiten in der Seitenleiste; Pop-ups nur für Rückfragen, Team-Aktionen und Power-Ups.
 - Die Lehrkräfte der Schule sollen die App **ohne Erklärung** bedienen können: nichts Verstecktes, nicht überladen.
 

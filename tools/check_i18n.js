@@ -15,7 +15,7 @@ for (const m of src.matchAll(/\btng\('([A-Za-z0-9_]+)'/g)) { game.add(m[1]); gam
 for (const m of src.matchAll(/\btrn?\([^,()]+(?:\([^()]*\))?, '([A-Za-z0-9_]+)'/g)) game.add(m[1]);
 for (const m of src.matchAll(/\bI18N\[\w+\]\.([A-Za-z0-9_]+)/g)) game.add(m[1]);
 for (const m of src.matchAll(/(?:name|short|desc|when|why): '(pu[A-Z][A-Za-z0-9_]*)'/g)) game.add(m[1]);   // why: reasons of puUsableAt
-['trueWord', 'falseWord', 'statCatX', 'statCatAllX'].forEach(k => game.add(k));
+['trueWord', 'falseWord', 'statCatX', 'statCatAllX', 'puTurboShow', 'puExtraShow', 'puSecondShowAll'].forEach(k => game.add(k));   // PU_SHOW in 08b-powerups.js
 // Mode table (04a-modes.js): the name is shown on the start card (game), short name and explanation in the menu only;
 // the mode's own power-up texts (puDesc) on the game screen.
 const modes = fs.readFileSync(path.join(dir, 'app', '04a-modes.js'), 'utf8');

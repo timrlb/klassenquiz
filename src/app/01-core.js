@@ -11,7 +11,7 @@ const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120
 // Vivid, clearly distinct team colours: glow on the scoreboard, pale tints on won tiles.
 // Team colours are deliberately far from the indigo structure colour and from the gold reward colour.
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
-const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
+const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#00b2d0', '#b851c9'];
 const ANSWER_COLORS = ['#1b53e7', '#1b53e7', '#1b53e7', '#1b53e7'];
 // Countdown setting: 0 = off, TIMER_DEFAULT = on (time per question: timerSecondsAt). Saved as a number, so an older app
 // reading the same storage still sees off or 30 s.

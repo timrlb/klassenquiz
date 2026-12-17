@@ -56,6 +56,8 @@ async def main():
         await pg.wait_for_function('!!window.__rvt.leave', timeout=10000)
         sub = await pg.evaluate("() => [Math.round(window.__rvt.leave - window.__rvt.show), window.__rvt.op, document.getElementById('puRevealSub').textContent]")
         check(errors, 'after 3 s the effect is still there to read', sub[0] >= 1450 + 2900 and sub[1] == '1' and len(sub[2]) > 10, sub)
+        short = {'turbo': 'Die nächste Frage zählt doppelt.', 'extra': 'Zwei Fragen hintereinander!', 'radar': 'Zeigt einen versteckten Joker.'}[got]
+        check(errors, 'only a short line under the name, no special rules (Tim, 17.12.2026)', sub[2] == short, sub[2])
         check(errors, 'announced with the big animation', any(x.startswith('pk-' + got + '|') and 'holt auf' in x.lower() for x in await pg.evaluate('window.__rv.splice(0)')))
         # the flight is noted when it starts (catching the 1.2 s flight live failed on a busy machine)
         await pg.wait_for_function('window.__fl.length > 0', timeout=10000)

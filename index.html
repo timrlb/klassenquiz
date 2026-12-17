@@ -1633,6 +1633,7 @@ de: {
   puExtraDesc: "Nach der nächsten Frage gleich noch mal dran.",
   puExtraNow: "{name} ist noch einmal dran!",
   puExtraShort: "Extrazug",
+  puExtraShow: "Zwei Fragen hintereinander!",
   puGotKicker: "{name} holt auf!",
   puLater: "Später",
   puMenuDesc: "Wer am Rundenende deutlich zurückliegt, bekommt eins, bei großem Rückstand ein stärkeres.",
@@ -1647,6 +1648,7 @@ de: {
   puSecondDesc: "Falsch geantwortet? Noch ein Versuch!",
   puSecondDescAll: "Ihr dürft zwei Antworten aufschreiben, eine richtige reicht. Der Countdown startet neu.",
   puSecondShort: "2. Chance",
+  puSecondShowAll: "Zwei Antworten erlaubt!",
   puSeen: "schon gesehen",
   puSwap: "Frage tauschen",
   puSwapDesc: "Neue Frage, gleicher Punktwert.",
@@ -1658,6 +1660,7 @@ de: {
   puTurboDesc: "Die nächste Frage zählt doppelt, auch beim Abstauben.",
   puTurboDescAll: "Die nächste Frage zählt für dieses Team doppelt.",
   puTurboKept: "Turbo bleibt für später",
+  puTurboShow: "Die nächste Frage zählt doppelt.",
   puUseNow: "Jetzt einsetzen",
   puWhenBoard: "Vor der Fragenwahl einsetzen.",
   puWhenCard: "Auf der Fragekarte einsetzen, vor der Lösung.",
@@ -1847,6 +1850,7 @@ en: {
   puExtraDesc: "Go again right after the next question.",
   puExtraNow: "{name} goes again!",
   puExtraShort: "Extra turn",
+  puExtraShow: "Two questions in a row!",
   puGotKicker: "{name} is catching up!",
   puLater: "Later",
   puRadar: "Joker radar",
@@ -1858,6 +1862,7 @@ en: {
   puSecondDesc: "Wrong answer? Try again!",
   puSecondDescAll: "You may write down two answers, one right one is enough. The countdown starts again.",
   puSecondShort: "2nd chance",
+  puSecondShowAll: "Two answers allowed!",
   puSeen: "already seen",
   puSwap: "Swap question",
   puSwapDesc: "New question, same points.",
@@ -1869,6 +1874,7 @@ en: {
   puTurboDesc: "The next question counts double, also when another team steals it.",
   puTurboDescAll: "The next question counts double for this team.",
   puTurboKept: "Turbo kept for later",
+  puTurboShow: "The next question counts double.",
   puUseNow: "Use now",
   puWhenBoard: "Use before choosing a question.",
   puWhenCard: "Use on the question card, before the answer.",
@@ -2013,6 +2019,7 @@ fr: {
   puExtraDesc: "Rejouez juste après la prochaine question.",
   puExtraNow: "{name} rejoue !",
   puExtraShort: "Tour bonus",
+  puExtraShow: "Deux questions d’affilée !",
   puGotKicker: "{name} remonte !",
   puLater: "Plus tard",
   puRadar: "Radar à joker",
@@ -2024,6 +2031,7 @@ fr: {
   puSecondDesc: "Mauvaise réponse ? Encore un essai !",
   puSecondDescAll: "Vous pouvez écrire deux réponses, une bonne suffit. Le compte à rebours recommence.",
   puSecondShort: "2e chance",
+  puSecondShowAll: "Deux réponses permises !",
   puSeen: "déjà vue",
   puSwap: "Changer de question",
   puSwapDesc: "Nouvelle question, mêmes points.",
@@ -2035,6 +2043,7 @@ fr: {
   puTurboDesc: "La prochaine question compte double, même si une autre équipe répond.",
   puTurboDescAll: "La prochaine question compte double pour cette équipe.",
   puTurboKept: "Turbo gardé pour plus tard",
+  puTurboShow: "La prochaine question compte double.",
   puUseNow: "Utiliser maintenant",
   puWhenBoard: "À utiliser avant de choisir une question.",
   puWhenCard: "À utiliser sur la carte, avant la réponse.",
@@ -2179,6 +2188,7 @@ es: {
   puExtraDesc: "Vuelve a jugar justo después de la próxima pregunta.",
   puExtraNow: "¡{name} vuelve a jugar!",
   puExtraShort: "Turno extra",
+  puExtraShow: "¡Dos preguntas seguidas!",
   puGotKicker: "¡{name} remonta!",
   puLater: "Más tarde",
   puRadar: "Radar de comodín",
@@ -2190,6 +2200,7 @@ es: {
   puSecondDesc: "¿Respuesta incorrecta? ¡Otro intento!",
   puSecondDescAll: "Podéis escribir dos respuestas, basta con una correcta. La cuenta atrás vuelve a empezar.",
   puSecondShort: "Otro intento",
+  puSecondShowAll: "¡Se permiten dos respuestas!",
   puSeen: "ya vista",
   puSwap: "Cambiar pregunta",
   puSwapDesc: "Nueva pregunta, mismos puntos.",
@@ -2201,6 +2212,7 @@ es: {
   puTurboDesc: "La próxima pregunta vale el doble, también si responde otro equipo.",
   puTurboDescAll: "La próxima pregunta vale el doble para este equipo.",
   puTurboKept: "Turbo guardado para después",
+  puTurboShow: "La próxima pregunta vale el doble.",
   puUseNow: "Usar ahora",
   puWhenBoard: "Úsalo antes de elegir una pregunta.",
   puWhenCard: "Úsalo en la tarjeta, antes de la respuesta.",
@@ -6375,7 +6387,7 @@ const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120
 // Vivid, clearly distinct team colours: glow on the scoreboard, pale tints on won tiles.
 // Team colours are deliberately far from the indigo structure colour and from the gold reward colour.
 // Fixed order: team 1 coral, 2 sky blue, 3 green, 4 orange, 5 teal, 6 violet.
-const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#14a8b8', '#b851c9'];
+const TEAM_COLORS = ['#f25c54', '#3b9bf5', '#4cb944', '#f7902a', '#00b2d0', '#b851c9'];
 const ANSWER_COLORS = ['#1b53e7', '#1b53e7', '#1b53e7', '#1b53e7'];
 // Countdown setting: 0 = off, TIMER_DEFAULT = on (time per question: timerSecondsAt). Saved as a number, so an older app
 // reading the same storage still sees off or 30 s.
@@ -9579,7 +9591,7 @@ function usePowerUp(tm, kind) {
   markGame(); flush(); renderTeams(); renderCardState();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
-  showPuReveal(kind, tm.name, tg(puDescKey(kind)), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
+  showPuReveal(kind, tm.name, puShowText(kind), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
 }
 function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
@@ -9635,11 +9647,16 @@ function announcePowerUps(gifts) {
   const go = i => { if (i < gifts.length) announcePowerUp(gifts[i], () => go(i + 1)); };
   go(0);
 }
+// Line under the big moment: only what the power-up does, no special rules (Tim, 17.12.2026: the animation should stand out, not a
+// long text); the window behind the badge keeps the full explanation (puDescKey).
+const PU_SHOW = { puTurboDesc: 'puTurboShow', puTurboDescAll: 'puTurboShow', puExtraDesc: 'puExtraShow', puSecondDescAll: 'puSecondShowAll' };
+/** @param {PuKind} kind */
+function puShowText(kind) { const d = puDescKey(kind); return tg(PU_SHOW[d] || d); }
 function announcePowerUp(gift, next) {
   if (!game.teams.includes(gift.tm) || !puHidden.includes(gift.tm.id)) { if (next) next(); return; }
   const badge = () => $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
   const place = () => { if (!puHidden.includes(gift.tm.id)) return; puHidden = puHidden.filter(x => x !== gift.tm.id); renderTeams(); };
-  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(puDescKey(gift.kind)), {
+  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), puShowText(gift.kind), {
     read: 3000, next,
     fly: () => { place(); const b = badge(); if (!b) return null; b.classList.add('incoming'); return b.querySelector('.pu-emb'); },
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
@@ -9984,7 +10001,7 @@ function passKey(e) {
 // ------------------------------------------------- effects & results
 function spawnConfetti(box, n) {
   box.replaceChildren();
-  const colors = ['#f5b301', '#fde68a', '#3b71f3', '#94bafd', '#f25c54', '#14a8b8', '#e5508f'];
+  const colors = ['#f5b301', '#fde68a', '#3b71f3', '#94bafd', '#f25c54', '#00b2d0', '#e5508f'];
   for (let i = 0; i < n; i++) {
     const p = h('span', { class: 'confetti-piece' });
     const angle = (i / n) * Math.PI * 2, dist = 190 + Math.random() * 330;

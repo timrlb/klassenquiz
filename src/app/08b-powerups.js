@@ -96,7 +96,7 @@ function usePowerUp(tm, kind) {
   markGame(); flush(); renderTeams(); renderCardState();
   // Turbo and extra turn fly to the team's badge (now "active"); the second chance dissolves over the question.
   const badge = () => { const x = $('scorebar').querySelector('[data-team="' + tm.id + '"] .pu-badge'); return x && x.querySelector('.pu-emb'); };
-  showPuReveal(kind, tm.name, tg(puDescKey(kind)), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
+  showPuReveal(kind, tm.name, puShowText(kind), { read: 2400, fly: kind === 'second' ? null : badge, arrive: on => { if (on) puBounce(badge()); }, next });
 }
 function puBounce(el) { if (el && el.animate) el.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.35)', offset: 0.55 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }); }
 // The first question stays open (everybody should get to it) and is marked as seen; the new one counts the first one's value.
@@ -152,11 +152,16 @@ function announcePowerUps(gifts) {
   const go = i => { if (i < gifts.length) announcePowerUp(gifts[i], () => go(i + 1)); };
   go(0);
 }
+// Line under the big moment: only what the power-up does, no special rules (Tim, 17.12.2026: the animation should stand out, not a
+// long text); the window behind the badge keeps the full explanation (puDescKey).
+const PU_SHOW = { puTurboDesc: 'puTurboShow', puTurboDescAll: 'puTurboShow', puExtraDesc: 'puExtraShow', puSecondDescAll: 'puSecondShowAll' };
+/** @param {PuKind} kind */
+function puShowText(kind) { const d = puDescKey(kind); return tg(PU_SHOW[d] || d); }
 function announcePowerUp(gift, next) {
   if (!game.teams.includes(gift.tm) || !puHidden.includes(gift.tm.id)) { if (next) next(); return; }
   const badge = () => $('scorebar').querySelector('[data-team="' + gift.tm.id + '"] .pu-badge');
   const place = () => { if (!puHidden.includes(gift.tm.id)) return; puHidden = puHidden.filter(x => x !== gift.tm.id); renderTeams(); };
-  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), tg(puDescKey(gift.kind)), {
+  showPuReveal(gift.kind, tg('puGotKicker', { name: gift.tm.name }), puShowText(gift.kind), {
     read: 3000, next,
     fly: () => { place(); const b = badge(); if (!b) return null; b.classList.add('incoming'); return b.querySelector('.pu-emb'); },
     arrive: on => { place(); const b = badge(); if (!b) return; b.classList.remove('incoming'); if (on) puBounce(b); }
