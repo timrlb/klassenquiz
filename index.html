@@ -12429,11 +12429,14 @@ function gameKey(e) {
   if (e.metaKey || e.ctrlKey || !activeItem) return;
   const top = topLayer(); if (!top || top.id !== 'question') return;
   const back = $('qcard').classList.contains('flipped');
-  if (e.key === 'Enter' && $('quizOverlay').contains(el) && el !== document.body) return;   // a focused button does its own thing
-  if (e.key === 'Enter' && back && gameMode().pick) {
+  // "All answer": Enter gives the points to the ticked teams, also when a click left the focus on a team toggle or on "Antwort
+  // zeigen" (Windows, Mac: Enter then ticked that team off again or turned the card back; found by tests/test_fuzz_games.py,
+  // 17.12.2026). Only the buttons under the toggles and the free points keep their own Enter.
+  if (e.key === 'Enter' && back && gameMode().pick && !el.closest('#awardBar .award-rest, #customAward')) {
     const ok = /** @type {HTMLButtonElement | null} */ ($('awardBar').querySelector('.achip.primary'));
     e.preventDefault(); if (ok && !ok.disabled) ok.click(); return;
   }
+  if (e.key === 'Enter' && $('quizOverlay').contains(el) && el !== document.body) return;   // a focused button does its own thing
   // after a tapped answer (Etappe 7) the back only says who got what: Space/Enter closes the card
   if (back && pendingShow && pendingShow.id === activeItem) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); closeQuestion(); } return; }
   if (!back && passKey(e)) return;
@@ -12499,7 +12502,7 @@ async function boot() {
   try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   window.__cq = { podiumOrder, Sound, get quiz() { return quiz; }, get game() { return game; }, get settings() { return settings; }, parseTable, ensureJokers, jokerCount, flush, store, quizzes, games, teamScore, isComplete, startGame, keyPages, get mode() { return Store.mode; },
     sanitizeQuiz, sanitizeGame, puCheck, roundsDone, valueFor, swapCandidates, decidedWinner, showPuReveal, quizGrade, sortedQuizIds, frameLayout, fxParse, fxText, fx, fitFx, htmlTableToTsv, aiPrompt, aiLink, timerSeconds, MOL_LIST, smilesFormula, valenceMarkup, smilesGraph, fxCodeGuess, fxPasteKind, fxErrors, render() { renderTeams(); renderBoard(); },
-    idle: screenIdle, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent, resetLead };
+    idle: screenIdle, markGame, get flowPending() { return Flow.pending(); }, keyPdfReady: () => !!(keyPdf && (keyPdf.file || keyPdf.error)), layerOpen, settleAnswer, answerEvent, resetLead };
 }
 boot();
 })();

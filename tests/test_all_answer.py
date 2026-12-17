@@ -146,6 +146,23 @@ async def main():
         await reveal(ph); await ph.wait_for_timeout(900); await ph.locator('#awardBar .award-btn').first.click(); await ph.wait_for_timeout(300)
         await ph.screenshot(path=SH + '05_phone.png')
         check(errors, 'phone: no sideways scrolling', await ph.evaluate('document.documentElement.scrollWidth') <= 390)
+        # Keyboard after a click (Windows, Mac: a click focuses the button): Enter gives the points, it does not tick the
+        # last clicked team off again or turn the card back (found by test_fuzz_games, 17.12.2026)
+        kb = await (await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')).new_page()
+        await kb.goto(URL); await kb.wait_for_function('document.body.classList.contains("ready")')
+        await kb.evaluate('__cq.settings.timer=0; __cq.settings.allAnswer=true; __cq.startGame()'); await kb.wait_for_function('!document.querySelector("#board .startcard")'); await idle(kb)
+        for k, how in enumerate(['click', 'reveal-click']):
+            tile = kb.locator('.tile').nth(normal[k + 1]['i']); qid = await tile.get_attribute('data-id')   # ids differ on every device
+            x = {'id': qid, 'pts': await kb.evaluate('(id) => __cq.valueFor(id, __cq.game.teams[1].id)', qid)}
+            await open_tile(kb, tile)
+            await kb.click('#revealBtn') if how == 'reveal-click' else await reveal(kb)
+            await kb.wait_for_timeout(700)
+            if how == 'click': await kb.locator('#awardBar .award-btn').nth(1).click()
+            else: await kb.keyboard.press('2')
+            await kb.keyboard.press('Enter'); await kb.wait_for_timeout(400)
+            got = await kb.evaluate('(id) => __cq.game.played[id] && Object.values(__cq.game.played[id].alloc)', x['id'])
+            check(errors, 'Enter after %s gives the points to the ticked team' % ('a click on a team' if how == 'click' else 'a click on "Antwort zeigen"'), got == [0, x['pts']], got)
+            await idle(kb)
         print('errors', errors)
         await b.close()
 asyncio.run(main())
