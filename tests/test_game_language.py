@@ -10,7 +10,8 @@ NAMES = {'de': 'Deutsch', 'en': 'English', 'fr': 'Français', 'es': 'Español'}
 # Everything that must survive a language switch.
 STATE = '''(() => { const g = __cq.game; return JSON.stringify({ scores: g.teams.map(t => __cq.teamScore(t)), played: g.played, jokers: g.jokers,
   pu: g.pu, turbo: g.turbo, extra: g.extra, turn: g.turn, started: g.started, ids: g.teams.map(t => t.id) }); })()'''
-BADGES = '''[...document.querySelectorAll('#scorebar .team')].map(c => { const b = c.querySelector('.pu-label'); return b ? b.textContent : null; })'''
+# The badge has no text since 17.12.2026: its name (in the game language) is in the aria-label, after the team name.
+BADGES = '''[...document.querySelectorAll('#scorebar .team')].map(c => { const b = c.querySelector('.pu-badge'); return b ? b.getAttribute('aria-label').replace(/^.*?: /, '') : null; })'''
 TEAMS = '''[...document.querySelectorAll('#scorebar .team-name-text')].map(e => e.textContent)'''
 # An open question that is no joker (a joker plays its animation first), in board order.
 FREE = '''(n) => { const g = __cq.game; return __cq.quiz.points.flatMap((p, r) => __cq.quiz.categories.map(c => c.items[r]))
@@ -59,12 +60,12 @@ async def main():
         await wait(1200)
         before = await pg.evaluate(STATE)
         check(errors, 'game in progress has points', sum(await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))')) > 0)
-        check(errors, 'German badges before the switch', await pg.evaluate(BADGES) == ['Tauschen', 'Turbo ×2 · aktiv', None], await pg.evaluate(BADGES))
+        check(errors, 'German badges before the switch', await pg.evaluate(BADGES) == ['Frage tauschen', 'Turbo ×2 (aktiv)', None], await pg.evaluate(BADGES))
 
         active, title = await switch('es')
         check(errors, 'menu stays German, Spanish is marked', title == 'Quiz bearbeiten' and active == 'Español', title, active)
         await pg.screenshot(path=SH + '01_board_es.png')
-        check(errors, 'Spanish power-up badges at once', await pg.evaluate(BADGES) == ['Cambio', 'Turbo ×2 · activado', None], await pg.evaluate(BADGES))
+        check(errors, 'Spanish power-up badges at once', await pg.evaluate(BADGES) == ['Cambiar pregunta', 'Turbo ×2 (activado)', None], await pg.evaluate(BADGES))
         check(errors, 'default team names in Spanish, own name kept', await pg.evaluate(TEAMS) == ['Equipo 1', 'Equipo 2', 'Löwen'], await pg.evaluate(TEAMS))
         check(errors, 'game screen marked as Spanish', await pg.evaluate("['scorebar', 'board', 'quizOverlay', 'resultsOverlay'].map(id => document.getElementById(id).lang)") == ['es'] * 4)
         check(errors, 'scores, played fields, jokers, power-ups and turn unchanged', await pg.evaluate(STATE) == before)
@@ -79,7 +80,7 @@ async def main():
 
         # Another switch right after: English
         await switch('en')
-        check(errors, 'English badges', await pg.evaluate(BADGES) == ['Swap', 'Turbo ×2 · active', None], await pg.evaluate(BADGES))
+        check(errors, 'English badges', await pg.evaluate(BADGES) == ['Swap question', 'Turbo ×2 (active)', None], await pg.evaluate(BADGES))
         check(errors, 'English default team names', await pg.evaluate(TEAMS) == ['Team 1', 'Team 2', 'Löwen'], await pg.evaluate(TEAMS))
         check(errors, 'still nothing lost', await pg.evaluate(STATE) == before)
 
@@ -87,7 +88,7 @@ async def main():
         await pg.evaluate('__cq.flush()'); await wait(400)
         await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(1200)
         check(errors, 'after a reload: English, same game', await pg.evaluate('__cq.quiz.lang') == 'en' and await pg.evaluate(STATE) == before)
-        check(errors, 'after a reload: English badges', await pg.evaluate(BADGES) == ['Swap', 'Turbo ×2 · active', None], await pg.evaluate(BADGES))
+        check(errors, 'after a reload: English badges', await pg.evaluate(BADGES) == ['Swap question', 'Turbo ×2 (active)', None], await pg.evaluate(BADGES))
 
         # Switch while the undo bar of the last answer is still showing: its text follows too, undo still works
         await open_free(1)

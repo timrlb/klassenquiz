@@ -14,13 +14,13 @@
 // Pure rules only; the big moment, badges and buttons are in 08b-powerups.js.
 /** @type {Record<PuKind, PuInfo>} */
 const PU = {
-  swap: { strong: false, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
-  second: { strong: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
-  turbo: { strong: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
-  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' },
+  swap: { strong: false, name: 'puSwap', desc: 'puSwapDesc', when: 'puWhenCard' },
+  second: { strong: false, name: 'puSecond', desc: 'puSecondDesc', when: 'puWhenCard' },
+  turbo: { strong: true, name: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
+  extra: { strong: true, name: 'puExtra', desc: 'puExtraDesc', when: 'puWhenBoard' },
   // Joker radar (Tim, 16.12.2026): on the board in the team's own turn, it finds one of the hidden jokers and the team takes
   // that question at once. Only while a joker is open; one team on turn only (when all answer, everybody would get the double).
-  radar: { strong: true, name: 'puRadar', short: 'puRadarShort', desc: 'puRadarDesc', when: 'puWhenBoard' }
+  radar: { strong: true, name: 'puRadar', desc: 'puRadarDesc', when: 'puWhenBoard' }
 };
 const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)

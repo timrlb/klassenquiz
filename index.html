@@ -119,7 +119,7 @@ body.ready .app{opacity:1}
 .scorebar.many .team{padding:8px 8px 10px}
 /* Status line (Etappe 9): streak and power-up as flat chips inside the card, under the score. Every card gets the line as soon
    as one card shows something (has-status), so the cards keep one height. */
-.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:34px;max-width:100%;margin-top:3px}
+.team-status{display:none;align-items:center;justify-content:center;gap:8px;min-height:48px;max-width:100%;margin-top:3px}
 .scorebar.has-status .team-status{display:flex}
 .pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
@@ -135,21 +135,22 @@ body.ready .app{opacity:1}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", it must say "use me"): a full colour field with white symbol and
-   name, a light sweeps over it every 4 s. Switched on (armed): no sweep, it pulses and says "aktiv". */
-.pu-badge{position:relative;display:inline-flex;align-items:center;gap:7px;min-width:0;height:34px;padding:0 12px 0 9px;border-radius:10px;color:#fff;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", then "immer ohne Text", it must say "use me, tap me"): a colour
+   button with the white symbol, a light sweeps over it every 4 s and a ring ripples out from it like a notification.
+   Switched on (armed): no ripple, it glows and pulses until it takes effect. */
+.pu-badge{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:14px;color:#fff;cursor:pointer;
   background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) no-repeat,linear-gradient(120deg,var(--kp1),var(--kp2));background-size:300% 100%,100% 100%;background-position:120% 0,0 0;
   box-shadow:0 6px 14px -6px var(--kg);animation:pu-shine 4s ease-in-out 1s infinite}
 @keyframes pu-shine{0%,72%{background-position:120% 0,0 0}100%{background-position:-20% 0,0 0}}
-.pu-badge .pu-emb{width:22px;height:22px;background:none;box-shadow:none}
+.pu-badge::before{content:'';position:absolute;inset:0;border-radius:inherit;border:3px solid var(--kp1);pointer-events:none;animation:pu-ripple 1.8s ease-out infinite}
+@keyframes pu-ripple{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(1.55);opacity:0}}
+.pu-badge .pu-emb{width:30px;height:30px;background:none;box-shadow:none}
 .pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
 .pu-badge .pu-emb .g-ring{stroke:currentColor}
-.pu-label{overflow:hidden;text-overflow:ellipsis}
-.pu-badge::after{content:'';position:absolute;inset:-8px -4px}
+.pu-badge::after{content:'';position:absolute;inset:-6px}
 .pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
 .pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));animation:pu-armed 1.2s ease-in-out infinite alternate}
-.pu-badge.tight{padding:0 9px}
-.pu-badge.tight .pu-label{display:none}   /* only when the name does not fit the card (fitPuBadges) */
+.pu-badge.armed::before{display:none}
 @keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
@@ -233,8 +234,8 @@ body.ready .app{opacity:1}
 .qback{transform:rotateY(180deg);background:linear-gradient(180deg,#f0f4fe 0,#fff 46%)}
 .qhead{position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:18px clamp(20px,3vw,34px) 20px;min-height:70px;color:#fff;font-weight:850;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
-.qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
+.qcatlabel{text-transform:uppercase;letter-spacing:.08em;font-size:clamp(15px,1.65vw,22px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(15px,1.65vw,22px);opacity:.72}
 .qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
 .qmods{flex:none;display:flex;align-items:center;justify-content:center;gap:10px 26px;flex-wrap:wrap;padding:10px clamp(20px,3vw,34px);background:var(--surface2);border-bottom:1px solid var(--line)}
 .qpu{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--kp2);font-size:clamp(13px,1.15vw,16px);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
@@ -246,9 +247,9 @@ body.ready .app{opacity:1}
 .qstar svg{fill:currentColor;stroke:none}
 /* B16: whose turn it is, as a tab on the top edge of the card in the team's colour (like "Ist dran" on the team cards) */
 /* B16: whose turn as plain text in the header, like the category (Tim, 15.12.2026: no tab, no extra pills); the time line under it takes the team colour */
-.qturn{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px)}
+.qturn{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(15px,1.65vw,22px)}
 /* B9: countdown as a small control (pause / go on, +15 s); the last 5 s as a big number above the card */
-.qclock{flex:none;min-width:2ch;text-align:right;letter-spacing:.06em;font-size:clamp(12px,1.15vw,16px);font-variant-numeric:tabular-nums;transition:color .2s}
+.qclock{flex:none;min-width:2ch;text-align:right;letter-spacing:.06em;font-size:clamp(15px,1.65vw,22px);font-variant-numeric:tabular-nums;transition:color .2s}
 .qturn:not(.hidden) + .qclock::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
 .qclock.c-warn{color:#fde047}
 .qclock.c-over{color:#fca5a5}
@@ -1018,7 +1019,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.pu-badge{padding:0 6px}.pu-label{display:none}.team-status{min-height:24px;margin-top:2px}.team-streak,.pu-badge{height:24px}}
+@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.team-status{min-height:30px;margin-top:2px}.team-streak{height:24px}.pu-badge{width:30px;height:30px;border-radius:10px}.pu-badge .pu-emb{width:20px;height:20px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 /* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
@@ -1645,7 +1646,6 @@ de: {
   puExtra: "Extrazug",
   puExtraDesc: "Nach der nächsten Frage gleich noch mal dran.",
   puExtraNow: "{name} ist noch einmal dran!",
-  puExtraShort: "Extrazug",
   puExtraShow: "Zwei Fragen hintereinander!",
   puGotKicker: "{name} holt auf!",
   puLater: "Später",
@@ -1655,19 +1655,16 @@ de: {
   puRadar: "Joker-Radar",
   puRadarDesc: "Zeigt einen versteckten Joker.",
   puRadarOn: "Joker gefunden!",
-  puRadarShort: "Radar",
   puRadarToTurbo: "Keine Joker mehr versteckt: {name} bekommt Turbo ×2 statt des Radars.",
   puSecond: "Zweite Chance",
   puSecondDesc: "Falsch geantwortet? Noch ein Versuch!",
   puSecondDescAll: "Ihr dürft zwei Antworten aufschreiben, eine richtige reicht. Der Countdown startet neu.",
-  puSecondShort: "2. Chance",
   puSecondShowAll: "Zwei Antworten erlaubt!",
   puSeen: "schon gesehen",
   puSwap: "Frage tauschen",
   puSwapDesc: "Neue Frage, gleicher Punktwert.",
   puSwapJoker: "Der Joker bleibt auf dieser Frage, die neue zählt {n}.",
   puSwapOn: "Neue Frage für {n} Punkte!",
-  puSwapShort: "Tauschen",
   puTakeBack: "Zurücknehmen",
   puTurbo: "Turbo ×2",
   puTurboDesc: "Die nächste Frage zählt doppelt, auch beim Abstauben.",
@@ -1863,26 +1860,22 @@ en: {
   puExtra: "Extra turn",
   puExtraDesc: "Go again right after the next question.",
   puExtraNow: "{name} goes again!",
-  puExtraShort: "Extra turn",
   puExtraShow: "Two questions in a row!",
   puGotKicker: "{name} is catching up!",
   puLater: "Later",
   puRadar: "Joker radar",
   puRadarDesc: "Reveals a hidden joker.",
   puRadarOn: "Joker found!",
-  puRadarShort: "Radar",
   puRadarToTurbo: "No hidden jokers left: {name} gets Turbo ×2 instead of the radar.",
   puSecond: "Second chance",
   puSecondDesc: "Wrong answer? Try again!",
   puSecondDescAll: "You may write down two answers, one right one is enough. The countdown starts again.",
-  puSecondShort: "2nd chance",
   puSecondShowAll: "Two answers allowed!",
   puSeen: "already seen",
   puSwap: "Swap question",
   puSwapDesc: "New question, same points.",
   puSwapJoker: "The joker stays on this question; the new one counts {n}.",
   puSwapOn: "New question for {n} points!",
-  puSwapShort: "Swap",
   puTakeBack: "Take back",
   puTurbo: "Turbo ×2",
   puTurboDesc: "The next question counts double, also when another team steals it.",
@@ -2033,26 +2026,22 @@ fr: {
   puExtra: "Tour bonus",
   puExtraDesc: "Rejouez juste après la prochaine question.",
   puExtraNow: "{name} rejoue !",
-  puExtraShort: "Tour bonus",
   puExtraShow: "Deux questions d’affilée !",
   puGotKicker: "{name} remonte !",
   puLater: "Plus tard",
   puRadar: "Radar à joker",
   puRadarDesc: "Révèle un joker caché.",
   puRadarOn: "Joker trouvé !",
-  puRadarShort: "Radar",
   puRadarToTurbo: "Plus aucun joker caché : {name} reçoit Turbo ×2 à la place du radar.",
   puSecond: "Seconde chance",
   puSecondDesc: "Mauvaise réponse ? Encore un essai !",
   puSecondDescAll: "Vous pouvez écrire deux réponses, une bonne suffit. Le compte à rebours recommence.",
-  puSecondShort: "2e chance",
   puSecondShowAll: "Deux réponses permises !",
   puSeen: "déjà vue",
   puSwap: "Changer de question",
   puSwapDesc: "Nouvelle question, mêmes points.",
   puSwapJoker: "Le joker reste sur cette question ; la nouvelle compte {n} points.",
   puSwapOn: "Nouvelle question pour {n} points !",
-  puSwapShort: "Échange",
   puTakeBack: "Annuler",
   puTurbo: "Turbo ×2",
   puTurboDesc: "La prochaine question compte double, même si une autre équipe répond.",
@@ -2203,26 +2192,22 @@ es: {
   puExtra: "Turno extra",
   puExtraDesc: "Vuelve a jugar justo después de la próxima pregunta.",
   puExtraNow: "¡{name} vuelve a jugar!",
-  puExtraShort: "Turno extra",
   puExtraShow: "¡Dos preguntas seguidas!",
   puGotKicker: "¡{name} remonta!",
   puLater: "Más tarde",
   puRadar: "Radar de comodín",
   puRadarDesc: "Muestra un comodín escondido.",
   puRadarOn: "¡Comodín encontrado!",
-  puRadarShort: "Radar",
   puRadarToTurbo: "No quedan comodines escondidos: {name} recibe Turbo ×2 en lugar del radar.",
   puSecond: "Segunda oportunidad",
   puSecondDesc: "¿Respuesta incorrecta? ¡Otro intento!",
   puSecondDescAll: "Podéis escribir dos respuestas, basta con una correcta. La cuenta atrás vuelve a empezar.",
-  puSecondShort: "Otro intento",
   puSecondShowAll: "¡Se permiten dos respuestas!",
   puSeen: "ya vista",
   puSwap: "Cambiar pregunta",
   puSwapDesc: "Nueva pregunta, mismos puntos.",
   puSwapJoker: "El comodín se queda en esta pregunta; la nueva vale {n}.",
   puSwapOn: "¡Nueva pregunta por {n} puntos!",
-  puSwapShort: "Cambio",
   puTakeBack: "Deshacer",
   puTurbo: "Turbo ×2",
   puTurboDesc: "La próxima pregunta vale el doble, también si responde otro equipo.",
@@ -7749,13 +7734,13 @@ function bookAnswer(st, id, alloc, o) {
 // Pure rules only; the big moment, badges and buttons are in 08b-powerups.js.
 /** @type {Record<PuKind, PuInfo>} */
 const PU = {
-  swap: { strong: false, name: 'puSwap', short: 'puSwapShort', desc: 'puSwapDesc', when: 'puWhenCard' },
-  second: { strong: false, name: 'puSecond', short: 'puSecondShort', desc: 'puSecondDesc', when: 'puWhenCard' },
-  turbo: { strong: true, name: 'puTurbo', short: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
-  extra: { strong: true, name: 'puExtra', short: 'puExtraShort', desc: 'puExtraDesc', when: 'puWhenBoard' },
+  swap: { strong: false, name: 'puSwap', desc: 'puSwapDesc', when: 'puWhenCard' },
+  second: { strong: false, name: 'puSecond', desc: 'puSecondDesc', when: 'puWhenCard' },
+  turbo: { strong: true, name: 'puTurbo', desc: 'puTurboDesc', when: 'puWhenBoard' },
+  extra: { strong: true, name: 'puExtra', desc: 'puExtraDesc', when: 'puWhenBoard' },
   // Joker radar (Tim, 16.12.2026): on the board in the team's own turn, it finds one of the hidden jokers and the team takes
   // that question at once. Only while a joker is open; one team on turn only (when all answer, everybody would get the double).
-  radar: { strong: true, name: 'puRadar', short: 'puRadarShort', desc: 'puRadarDesc', when: 'puWhenBoard' }
+  radar: { strong: true, name: 'puRadar', desc: 'puRadarDesc', when: 'puWhenBoard' }
 };
 const PU_KINDS = /** @type {PuKind[]} */ (Object.keys(PU)), TURBO_FACTOR = 2;
 const PU_LIGHT = 1, PU_STRONG = 2.5, PU_SECOND = 2; // deficit to the leader, in average question values (PU_SECOND: a 2nd one at the same round end)
@@ -8860,16 +8845,6 @@ function showStreak(card, n, animate) {
 function statusRoom() {
   const sb = $('scorebar');
   sb.classList.toggle('has-status', !!sb.querySelector('.pu-badge, .team-streak:not(.hidden)'));
-  fitPuBadges();
-}
-// The power-up shows its name whenever it fits the card (until 17.12.2026 never with 5 or 6 teams); otherwise only the symbol.
-function fitPuBadges() {
-  $('scorebar').querySelectorAll('.pu-badge').forEach(b => {
-    b.classList.remove('tight');
-    // the chip may shrink (min-width 0): a name cut short means it does not fit
-    const l = b.querySelector('.pu-label');
-    if (l && l.scrollWidth > l.clientWidth + 1) b.classList.add('tight');
-  });
 }
 // Overtaking (C1): the card shows its new place for a moment, together with the banner. Since 17.12.2026 (Tim chose a line
 // with arrows over the filled bar "Platz 2 ↑"): the name gives way to "Platz 2" in the team colour, small arrows on both sides
@@ -8891,7 +8866,6 @@ function shrinkToFit(el, min) {
   for (let k = 0.94; k >= (min || 0.72) && el.scrollWidth > el.clientWidth + 1; k -= 0.04) el.style.fontSize = (base * k) + 'px';
 }
 function fitTeamNames() {
-  fitPuBadges();
   $('scorebar').querySelectorAll('.team-name-text').forEach(el => {
     const key = el.textContent + '|' + el.closest('.team').clientWidth;
     if (el.dataset.fit !== key) { shrinkToFit(el); el.dataset.fit = key; }
@@ -9675,7 +9649,7 @@ function showFinale(n, next) {
     arrive: () => { renderBoard(); $('board').querySelectorAll('.tile:not(.used)').forEach((x, i) => { if (x.animate) x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'none' }], { duration: 650, delay: i * 40, easing: 'ease-out' }); }); },
     next });
 }
-// Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
+// Badge on the team card: the symbol on a colour button, without text (Tim, 17.12.2026), the name is in the window behind it.
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
 function renderPuBadge(card, tm) {
   let b = card.querySelector('.pu-badge');
@@ -9688,13 +9662,13 @@ function renderPuBadge(card, tm) {
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
     /** @type {HTMLElement} */ (card.querySelector('.team-status')).append(b);
   }
-  // The label is in the game language: a language switch mid-game must redraw it.
-  const key = gameLang() + ':' + p.kind + (p.armed ? ':on' : '');
+  const key = p.kind + (p.armed ? ':on' : '');
   if (b.dataset.key !== key) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
-    b.replaceChildren(puEmblem(p.kind), h('span', { class: 'pu-label' }, tg(PU[p.kind].short) + (p.armed ? ' · ' + tg('puArmedShort') : '')));
+    b.replaceChildren(puEmblem(p.kind));
   }
+  // the name only for screen readers, in the game language (a language switch mid-game redraws it)
   b.setAttribute('aria-label', tm.name + ': ' + puName(p.kind) + (p.armed ? ' (' + tg('puArmedShort') + ')' : ''));
 }
 // New power-ups: one after the other, the big moment first, then the symbol flies to the team card and becomes its badge.

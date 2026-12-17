@@ -10,8 +10,8 @@
 .qback{transform:rotateY(180deg);background:linear-gradient(180deg,#f0f4fe 0,#fff 46%)}
 .qhead{position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:18px clamp(20px,3vw,34px) 20px;min-height:70px;color:#fff;font-weight:850;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0)}
-.qcatlabel{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px);opacity:.72}
+.qcatlabel{text-transform:uppercase;letter-spacing:.08em;font-size:clamp(15px,1.65vw,22px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpts{margin-right:auto;flex:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(15px,1.65vw,22px);opacity:.72}
 .qpts::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
 .qmods{flex:none;display:flex;align-items:center;justify-content:center;gap:10px 26px;flex-wrap:wrap;padding:10px clamp(20px,3vw,34px);background:var(--surface2);border-bottom:1px solid var(--line)}
 .qpu{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--kp2);font-size:clamp(13px,1.15vw,16px);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
@@ -23,9 +23,9 @@
 .qstar svg{fill:currentColor;stroke:none}
 /* B16: whose turn it is, as a tab on the top edge of the card in the team's colour (like "Ist dran" on the team cards) */
 /* B16: whose turn as plain text in the header, like the category (Tim, 15.12.2026: no tab, no extra pills); the time line under it takes the team colour */
-.qturn{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.15vw,16px)}
+.qturn{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(15px,1.65vw,22px)}
 /* B9: countdown as a small control (pause / go on, +15 s); the last 5 s as a big number above the card */
-.qclock{flex:none;min-width:2ch;text-align:right;letter-spacing:.06em;font-size:clamp(12px,1.15vw,16px);font-variant-numeric:tabular-nums;transition:color .2s}
+.qclock{flex:none;min-width:2ch;text-align:right;letter-spacing:.06em;font-size:clamp(15px,1.65vw,22px);font-variant-numeric:tabular-nums;transition:color .2s}
 .qturn:not(.hidden) + .qclock::before{content:"·";margin:0 .7em 0 .1em;opacity:.8}
 .qclock.c-warn{color:#fde047}
 .qclock.c-over{color:#fca5a5}

@@ -125,7 +125,7 @@ function showFinale(n, next) {
     arrive: () => { renderBoard(); $('board').querySelectorAll('.tile:not(.used)').forEach((x, i) => { if (x.animate) x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'none' }], { duration: 650, delay: i * 40, easing: 'ease-out' }); }); },
     next });
 }
-// Badge on the team card: a pill on the top edge (icon only when the cards are narrow).
+// Badge on the team card: the symbol on a colour button, without text (Tim, 17.12.2026), the name is in the window behind it.
 let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
 function renderPuBadge(card, tm) {
   let b = card.querySelector('.pu-badge');
@@ -138,13 +138,13 @@ function renderPuBadge(card, tm) {
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
     /** @type {HTMLElement} */ (card.querySelector('.team-status')).append(b);
   }
-  // The label is in the game language: a language switch mid-game must redraw it.
-  const key = gameLang() + ':' + p.kind + (p.armed ? ':on' : '');
+  const key = p.kind + (p.armed ? ':on' : '');
   if (b.dataset.key !== key) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
-    b.replaceChildren(puEmblem(p.kind), h('span', { class: 'pu-label' }, tg(PU[p.kind].short) + (p.armed ? ' · ' + tg('puArmedShort') : '')));
+    b.replaceChildren(puEmblem(p.kind));
   }
+  // the name only for screen readers, in the game language (a language switch mid-game redraws it)
   b.setAttribute('aria-label', tm.name + ': ' + puName(p.kind) + (p.armed ? ' (' + tg('puArmedShort') + ')' : ''));
 }
 // New power-ups: one after the other, the big moment first, then the symbol flies to the team card and becomes its badge.

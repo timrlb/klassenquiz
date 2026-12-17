@@ -76,7 +76,7 @@ async def main():
         await idle(pg)
         jokers = await pg.evaluate('__cq.game.jokers')
         badge = pg.locator('.team[data-team="%s"] .pu-badge' % await pg.evaluate('__cq.game.teams[0].id'))
-        check(errors, 'radar badge on the team card', await badge.count() == 1 and 'RADAR' in (await badge.inner_text()).upper(), await badge.inner_text() if await badge.count() else '')
+        check(errors, 'radar badge on the team card', await badge.count() == 1 and 'radar' in (await badge.get_attribute('aria-label')).lower() and 'pk-radar' in (await badge.get_attribute('class')), await badge.get_attribute('aria-label') if await badge.count() else '')
         await badge.click(); await wait(400)
         await pg.screenshot(path=SH + '05_radar_modal.png')
         mt = await pg.inner_text('#modalBox')

@@ -100,16 +100,6 @@ function showStreak(card, n, animate) {
 function statusRoom() {
   const sb = $('scorebar');
   sb.classList.toggle('has-status', !!sb.querySelector('.pu-badge, .team-streak:not(.hidden)'));
-  fitPuBadges();
-}
-// The power-up shows its name whenever it fits the card (until 17.12.2026 never with 5 or 6 teams); otherwise only the symbol.
-function fitPuBadges() {
-  $('scorebar').querySelectorAll('.pu-badge').forEach(b => {
-    b.classList.remove('tight');
-    // the chip may shrink (min-width 0): a name cut short means it does not fit
-    const l = b.querySelector('.pu-label');
-    if (l && l.scrollWidth > l.clientWidth + 1) b.classList.add('tight');
-  });
 }
 // Overtaking (C1): the card shows its new place for a moment, together with the banner. Since 17.12.2026 (Tim chose a line
 // with arrows over the filled bar "Platz 2 ↑"): the name gives way to "Platz 2" in the team colour, small arrows on both sides
@@ -131,7 +121,6 @@ function shrinkToFit(el, min) {
   for (let k = 0.94; k >= (min || 0.72) && el.scrollWidth > el.clientWidth + 1; k -= 0.04) el.style.fontSize = (base * k) + 'px';
 }
 function fitTeamNames() {
-  fitPuBadges();
   $('scorebar').querySelectorAll('.team-name-text').forEach(el => {
     const key = el.textContent + '|' + el.closest('.team').clientWidth;
     if (el.dataset.fit !== key) { shrinkToFit(el); el.dataset.fit = key; }

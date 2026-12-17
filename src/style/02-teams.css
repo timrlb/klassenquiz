@@ -26,7 +26,7 @@
 .scorebar.many .team{padding:8px 8px 10px}
 /* Status line (Etappe 9): streak and power-up as flat chips inside the card, under the score. Every card gets the line as soon
    as one card shows something (has-status), so the cards keep one height. */
-.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:34px;max-width:100%;margin-top:3px}
+.team-status{display:none;align-items:center;justify-content:center;gap:8px;min-height:48px;max-width:100%;margin-top:3px}
 .scorebar.has-status .team-status{display:flex}
 .pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
@@ -42,21 +42,22 @@
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", it must say "use me"): a full colour field with white symbol and
-   name, a light sweeps over it every 4 s. Switched on (armed): no sweep, it pulses and says "aktiv". */
-.pu-badge{position:relative;display:inline-flex;align-items:center;gap:7px;min-width:0;height:34px;padding:0 12px 0 9px;border-radius:10px;color:#fff;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", then "immer ohne Text", it must say "use me, tap me"): a colour
+   button with the white symbol, a light sweeps over it every 4 s and a ring ripples out from it like a notification.
+   Switched on (armed): no ripple, it glows and pulses until it takes effect. */
+.pu-badge{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:14px;color:#fff;cursor:pointer;
   background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) no-repeat,linear-gradient(120deg,var(--kp1),var(--kp2));background-size:300% 100%,100% 100%;background-position:120% 0,0 0;
   box-shadow:0 6px 14px -6px var(--kg);animation:pu-shine 4s ease-in-out 1s infinite}
 @keyframes pu-shine{0%,72%{background-position:120% 0,0 0}100%{background-position:-20% 0,0 0}}
-.pu-badge .pu-emb{width:22px;height:22px;background:none;box-shadow:none}
+.pu-badge::before{content:'';position:absolute;inset:0;border-radius:inherit;border:3px solid var(--kp1);pointer-events:none;animation:pu-ripple 1.8s ease-out infinite}
+@keyframes pu-ripple{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(1.55);opacity:0}}
+.pu-badge .pu-emb{width:30px;height:30px;background:none;box-shadow:none}
 .pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
 .pu-badge .pu-emb .g-ring{stroke:currentColor}
-.pu-label{overflow:hidden;text-overflow:ellipsis}
-.pu-badge::after{content:'';position:absolute;inset:-8px -4px}
+.pu-badge::after{content:'';position:absolute;inset:-6px}
 .pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
 .pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));animation:pu-armed 1.2s ease-in-out infinite alternate}
-.pu-badge.tight{padding:0 9px}
-.pu-badge.tight .pu-label{display:none}   /* only when the name does not fit the card (fitPuBadges) */
+.pu-badge.armed::before{display:none}
 @keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
