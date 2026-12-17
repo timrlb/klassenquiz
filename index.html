@@ -145,8 +145,12 @@ body.ready .app{opacity:1}
 .pu-badge .pu-emb .g-ring{stroke:var(--pug,currentColor)}
 .pu-badge .pu-emb:not(.pu-wave) svg{fill:var(--pug,currentColor)}
 /* one white outline: a white copy of the symbol underneath, drawn thicker */
-.pu-badge .pu-out :is(path,circle,rect):not(.g-ring){fill:#fff;fill-opacity:1;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round}
-.pu-badge .pu-out .g-ring{stroke:#fff;stroke-width:5}
+.pu-badge .pu-out :is(path,circle,rect):not(.g-ring){fill:#fff;fill-opacity:1;stroke:#fff;stroke-width:var(--ow,2.2px);stroke-linejoin:round}
+.pu-badge .pu-out .g-ring{stroke:#fff;stroke-width:calc(2.8px + var(--ow,2.2px))}
+/* the same visible outline on every symbol: --ow evens out each symbol's scale below (Tim, 17.12.2026: thin on the radar,
+   a little thick on the circle arrow) */
+.pu-badge.pk-extra{--ow:1.85px}
+.pu-badge.pk-radar{--ow:3.2px}
 .pu-badge .pu-out g[fill=none]{display:none}
 /* all symbols about the same size (measured: the circle arrow is the smallest, the radar the largest) and the radar as
    coloured as the others (its screen is a light tint elsewhere) */
