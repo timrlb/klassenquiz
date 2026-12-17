@@ -125,8 +125,10 @@ function showFinale(n, next) {
     arrive: () => { renderBoard(); $('board').querySelectorAll('.tile:not(.used)').forEach((x, i) => { if (x.animate) x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'none' }], { duration: 650, delay: i * 40, easing: 'ease-out' }); }); },
     next });
 }
-// Badge on the team card: the symbol on a colour button, without text (Tim, 17.12.2026), the name is in the window behind it.
-let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
+// Badge on the team card: the power-up's own symbol as the button, without text, a soft wave in its outline (Tim, 17.12.2026);
+// the name is in the window behind it. The wave is a second copy of the symbol behind it (after it in the DOM, so
+// querySelector('.pu-emb') still finds the symbol itself).
+let puHidden = [], puGradN = 0; // teams whose power-up was just given: it shows only together with its announcement
 function renderPuBadge(card, tm) {
   let b = card.querySelector('.pu-badge');
   const p = puHidden.includes(tm.id) ? null : puOf(tm);
@@ -142,7 +144,12 @@ function renderPuBadge(card, tm) {
   if (b.dataset.key !== key) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
-    b.replaceChildren(puEmblem(p.kind));
+    // filled with a gradient in its colours (Tim: "minimal kräftiger"), one id per badge
+    const main = puEmblem(p.kind), id = 'pug' + (++puGradN);
+    /** @type {SVGElement} */ (main.querySelector('svg')).insertAdjacentHTML('afterbegin', '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" style="stop-color:var(--kp1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs>');
+    main.style.setProperty('--pug', 'url(#' + id + ')');
+    b.replaceChildren(main, puEmblem(p.kind, 'pu-wave'));
   }
   // the name only for screen readers, in the game language (a language switch mid-game redraws it)
   b.setAttribute('aria-label', tm.name + ': ' + puName(p.kind) + (p.armed ? ' (' + tg('puArmedShort') + ')' : ''));

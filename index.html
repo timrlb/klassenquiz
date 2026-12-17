@@ -135,23 +135,23 @@ body.ready .app{opacity:1}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", then "immer ohne Text", it must say "use me, tap me"): a colour
-   button with the white symbol, a light sweeps over it every 4 s and a ring ripples out from it like a notification.
-   Switched on (armed): no ripple, it glows and pulses until it takes effect. */
-.pu-badge{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:14px;color:#fff;cursor:pointer;
-  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) no-repeat,linear-gradient(120deg,var(--kp1),var(--kp2));background-size:300% 100%,100% 100%;background-position:120% 0,0 0;
-  box-shadow:0 6px 14px -6px var(--kg);animation:pu-shine 4s ease-in-out 1s infinite}
-@keyframes pu-shine{0%,72%{background-position:120% 0,0 0}100%{background-position:-20% 0,0 0}}
-.pu-badge::before{content:'';position:absolute;inset:0;border-radius:inherit;border:3px solid var(--kp1);pointer-events:none;animation:pu-ripple 1.8s ease-out infinite}
-@keyframes pu-ripple{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(1.55);opacity:0}}
-.pu-badge .pu-emb{width:30px;height:30px;background:none;box-shadow:none}
-.pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
-.pu-badge .pu-emb .g-ring{stroke:currentColor}
+/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", "immer ohne Text", "auffälliger, klickbar", then "Symbolform"):
+   the power-up's own symbol is the button, filled in its colour with a fine white outline and a coloured glow; a soft wave
+   in the symbol's own outline swells out of it (as soft as a pulse). Switched on (armed): no wave, the glow pulses. */
+.pu-badge{position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;width:48px;height:48px;cursor:pointer;color:var(--kp1);border-radius:12px}
+.pu-badge .pu-emb{grid-area:1/1;width:46px;height:46px;background:none;box-shadow:none;border-radius:0;color:inherit;
+  filter:drop-shadow(0 0 6px var(--kg)) drop-shadow(0 3px 3px rgba(0,0,0,.22))}
+.pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;overflow:visible}
+.pu-badge .pu-emb .g-ring{stroke:var(--pug,currentColor)}
+.pu-badge .pu-emb:not(.pu-wave) svg{fill:var(--pug,currentColor)}
+.pu-badge .pu-emb:not(.pu-wave) svg :is(path,circle,rect):not(.g-ring):not(g[fill=none] *){stroke:#fff;stroke-width:1.1px;paint-order:stroke;stroke-linejoin:round}
+.pu-badge .pu-wave{z-index:-1;color:var(--k1);filter:blur(1.5px);pointer-events:none;animation:pu-wave 2.2s ease-in-out infinite}
+@keyframes pu-wave{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(1.5);opacity:0}}
 .pu-badge::after{content:'';position:absolute;inset:-6px}
 .pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
-.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));animation:pu-armed 1.2s ease-in-out infinite alternate}
-.pu-badge.armed::before{display:none}
-@keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
+.pu-badge.armed .pu-wave{display:none}
+.pu-badge.armed .pu-emb{animation:pu-armed 1.2s ease-in-out infinite alternate}
+@keyframes pu-armed{from{filter:drop-shadow(0 0 4px var(--kg)) drop-shadow(0 3px 3px rgba(0,0,0,.22))}to{filter:drop-shadow(0 0 14px var(--k1)) drop-shadow(0 0 4px var(--k1))}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
 .team-streak{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 6px;border-radius:9px;background:var(--tc12);color:var(--tcd);pointer-events:none;transform-origin:30% 100%}
@@ -1019,7 +1019,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.team-status{min-height:30px;margin-top:2px}.team-streak{height:24px}.pu-badge{width:30px;height:30px;border-radius:10px}.pu-badge .pu-emb{width:20px;height:20px}}
+@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.team-status{min-height:30px;margin-top:2px}.team-streak{height:24px}.pu-badge{width:32px;height:32px}.pu-badge .pu-emb{width:30px;height:30px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 /* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
@@ -9649,8 +9649,10 @@ function showFinale(n, next) {
     arrive: () => { renderBoard(); $('board').querySelectorAll('.tile:not(.used)').forEach((x, i) => { if (x.animate) x.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'none' }], { duration: 650, delay: i * 40, easing: 'ease-out' }); }); },
     next });
 }
-// Badge on the team card: the symbol on a colour button, without text (Tim, 17.12.2026), the name is in the window behind it.
-let puHidden = []; // teams whose power-up was just given: it shows only together with its announcement
+// Badge on the team card: the power-up's own symbol as the button, without text, a soft wave in its outline (Tim, 17.12.2026);
+// the name is in the window behind it. The wave is a second copy of the symbol behind it (after it in the DOM, so
+// querySelector('.pu-emb') still finds the symbol itself).
+let puHidden = [], puGradN = 0; // teams whose power-up was just given: it shows only together with its announcement
 function renderPuBadge(card, tm) {
   let b = card.querySelector('.pu-badge');
   const p = puHidden.includes(tm.id) ? null : puOf(tm);
@@ -9666,7 +9668,12 @@ function renderPuBadge(card, tm) {
   if (b.dataset.key !== key) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
-    b.replaceChildren(puEmblem(p.kind));
+    // filled with a gradient in its colours (Tim: "minimal kräftiger"), one id per badge
+    const main = puEmblem(p.kind), id = 'pug' + (++puGradN);
+    /** @type {SVGElement} */ (main.querySelector('svg')).insertAdjacentHTML('afterbegin', '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" style="stop-color:var(--kp1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs>');
+    main.style.setProperty('--pug', 'url(#' + id + ')');
+    b.replaceChildren(main, puEmblem(p.kind, 'pu-wave'));
   }
   // the name only for screen readers, in the game language (a language switch mid-game redraws it)
   b.setAttribute('aria-label', tm.name + ': ' + puName(p.kind) + (p.armed ? ' (' + tg('puArmedShort') + ')' : ''));

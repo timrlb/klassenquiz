@@ -146,8 +146,8 @@ async def main():
             return ok
         await pg.evaluate('(t) => { __cq.game.pu[t] = "turbo"; __cq.render(); }', t1); await wait(500)
         badge = pg.locator('.team[data-team="%s"] .pu-badge' % t1)
-        # symbol only, no text (Tim, 17.12.2026); the name is in the aria-label
-        check(errors, 'badge on the team card: symbol only, name for screen readers', await badge.count() == 1 and (await badge.inner_text()).strip() == '' and 'Turbo' in (await badge.get_attribute('aria-label')) and await badge.locator('.pu-emb svg').count() == 1)
+        # the symbol itself plus its wave, no text (Tim, 17.12.2026); the name is in the aria-label
+        check(errors, 'badge on the team card: symbol only, name for screen readers', await badge.count() == 1 and (await badge.inner_text()).strip() == '' and 'Turbo' in (await badge.get_attribute('aria-label')) and await badge.locator('.pu-emb:not(.pu-wave) svg').count() == 1 and await badge.locator('.pu-wave').count() == 1)
         await pg.screenshot(path=SH + '01_badge.png')
         await badge.click(); await wait(500)
         await pg.screenshot(path=SH + '02_modal.png')
