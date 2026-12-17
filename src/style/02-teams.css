@@ -51,7 +51,18 @@
 .pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;overflow:visible}
 .pu-badge .pu-emb .g-ring{stroke:var(--pug,currentColor)}
 .pu-badge .pu-emb:not(.pu-wave) svg{fill:var(--pug,currentColor)}
-.pu-badge .pu-emb:not(.pu-wave) svg :is(path,circle,rect):not(.g-ring):not(g[fill=none] *){stroke:#fff;stroke-width:1.1px;paint-order:stroke;stroke-linejoin:round}
+/* one white outline: a white copy of the symbol underneath, drawn thicker */
+.pu-badge .pu-out :is(path,circle,rect):not(.g-ring){fill:#fff;fill-opacity:1;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round}
+.pu-badge .pu-out .g-ring{stroke:#fff;stroke-width:5}
+.pu-badge .pu-out g[fill=none]{display:none}
+/* all symbols about the same size (measured: the circle arrow is the smallest, the radar the largest) and the radar as
+   coloured as the others (its screen is a light tint elsewhere) */
+.pu-badge.pk-swap .pu-emb svg{transform:scale(1.15)}
+.pu-badge.pk-second .pu-emb svg{transform:scale(1.13)}
+.pu-badge.pk-extra .pu-emb svg{transform:scale(1.25)}
+.pu-badge.pk-radar .pu-emb svg{transform:scale(.92)}
+.pu-badge.pk-turbo .pu-emb svg{transform:scale(1.12)}
+.pu-badge.pk-radar .pu-in circle[fill-opacity]{fill-opacity:.75}
 .pu-badge .pu-wave{z-index:-1;color:var(--k1);filter:blur(1.5px);pointer-events:none;animation:pu-wave 2.2s ease-in-out infinite}
 @keyframes pu-wave{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(1.5);opacity:0}}
 .pu-badge::after{content:'';position:absolute;inset:-6px}

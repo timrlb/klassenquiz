@@ -144,7 +144,18 @@ body.ready .app{opacity:1}
 .pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;overflow:visible}
 .pu-badge .pu-emb .g-ring{stroke:var(--pug,currentColor)}
 .pu-badge .pu-emb:not(.pu-wave) svg{fill:var(--pug,currentColor)}
-.pu-badge .pu-emb:not(.pu-wave) svg :is(path,circle,rect):not(.g-ring):not(g[fill=none] *){stroke:#fff;stroke-width:1.1px;paint-order:stroke;stroke-linejoin:round}
+/* one white outline: a white copy of the symbol underneath, drawn thicker */
+.pu-badge .pu-out :is(path,circle,rect):not(.g-ring){fill:#fff;fill-opacity:1;stroke:#fff;stroke-width:2.2px;stroke-linejoin:round}
+.pu-badge .pu-out .g-ring{stroke:#fff;stroke-width:5}
+.pu-badge .pu-out g[fill=none]{display:none}
+/* all symbols about the same size (measured: the circle arrow is the smallest, the radar the largest) and the radar as
+   coloured as the others (its screen is a light tint elsewhere) */
+.pu-badge.pk-swap .pu-emb svg{transform:scale(1.15)}
+.pu-badge.pk-second .pu-emb svg{transform:scale(1.13)}
+.pu-badge.pk-extra .pu-emb svg{transform:scale(1.25)}
+.pu-badge.pk-radar .pu-emb svg{transform:scale(.92)}
+.pu-badge.pk-turbo .pu-emb svg{transform:scale(1.12)}
+.pu-badge.pk-radar .pu-in circle[fill-opacity]{fill-opacity:.75}
 .pu-badge .pu-wave{z-index:-1;color:var(--k1);filter:blur(1.5px);pointer-events:none;animation:pu-wave 2.2s ease-in-out infinite}
 @keyframes pu-wave{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(1.5);opacity:0}}
 .pu-badge::after{content:'';position:absolute;inset:-6px}
@@ -9669,9 +9680,12 @@ function renderPuBadge(card, tm) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
     // filled with a gradient in its colours (Tim: "minimal kräftiger"), one id per badge
+    // and one white outline around the whole symbol (a white copy underneath), so that parts touching each other (the
+    // circle arrow and its head) do not get outlines of their own (Tim, 17.12.2026: it looked like two triangles)
     const main = puEmblem(p.kind), id = 'pug' + (++puGradN);
-    /** @type {SVGElement} */ (main.querySelector('svg')).insertAdjacentHTML('afterbegin', '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" style="stop-color:var(--kp1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs>');
+    /** @type {SVGElement} */ (main.querySelector('svg')).innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" style="stop-color:var(--kp1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs>' +
+      '<g class="pu-out">' + PU_GLYPH[p.kind] + '</g><g class="pu-in">' + PU_GLYPH[p.kind] + '</g>';
     main.style.setProperty('--pug', 'url(#' + id + ')');
     b.replaceChildren(main, puEmblem(p.kind, 'pu-wave'));
   }

@@ -145,9 +145,12 @@ function renderPuBadge(card, tm) {
     b.dataset.key = key;
     b.className = 'pu-badge pk-' + p.kind + (p.armed ? ' armed' : '');
     // filled with a gradient in its colours (Tim: "minimal kräftiger"), one id per badge
+    // and one white outline around the whole symbol (a white copy underneath), so that parts touching each other (the
+    // circle arrow and its head) do not get outlines of their own (Tim, 17.12.2026: it looked like two triangles)
     const main = puEmblem(p.kind), id = 'pug' + (++puGradN);
-    /** @type {SVGElement} */ (main.querySelector('svg')).insertAdjacentHTML('afterbegin', '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" style="stop-color:var(--kp1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs>');
+    /** @type {SVGElement} */ (main.querySelector('svg')).innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" style="stop-color:var(--kp1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs>' +
+      '<g class="pu-out">' + PU_GLYPH[p.kind] + '</g><g class="pu-in">' + PU_GLYPH[p.kind] + '</g>';
     main.style.setProperty('--pug', 'url(#' + id + ')');
     b.replaceChildren(main, puEmblem(p.kind, 'pu-wave'));
   }
