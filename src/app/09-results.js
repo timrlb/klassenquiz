@@ -96,6 +96,7 @@ function showResults() {
   else heading = tg('tieTop', { names: top.map(e => e.team.name).join(' & ') });
   const kicker = complete ? tg('finalScore') : tg('standings');
   $('resultsKicker').textContent = kicker;
+  $('resultsPanel').classList.toggle('final', complete);   // the end: the heading says it all, no "Endstand" line (Tim, 17.12.2026)
   $('resultsHeading').textContent = heading;
   let podiumEntries = entries.filter(e => e.rank <= 3);
   if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
@@ -119,7 +120,7 @@ function showResults() {
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
   const podium = () => {
-    $('resultsPanel').classList.remove('racing');
+    $('resultsPanel').classList.remove('racing'); holdSnack(false);
     $('resultsKicker').textContent = kicker;
     requestAnimationFrame(() => $('podium').querySelectorAll('.pod-name span').forEach(el => shrinkToFit(el, 0.7)));
     const showStats = delay => statEls.forEach((el, i) => Flow.after('podium', delay + i * 320, () => el.classList.add('in')));
@@ -178,7 +179,7 @@ function raceCurve(steps, t, ramp) {
 function runRace(steps, then) {
   const panel = $('resultsPanel'), box = $('race'), n = steps.length - 1, dur = clamp(n * 450, 7000, 14000);
   const ids = game.teams.map(tm => tm.id);
-  panel.classList.add('racing');
+  panel.classList.add('racing'); holdSnack(true);
   $('resultsKicker').textContent = tg('raceTitle');
   const W = 720, H = 330, L = 50, R = 160, T = 18, B = 16, NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
@@ -279,5 +280,5 @@ function awardCard(a) {
   const v = AWARD_VIEW[a.kind];
   return h('div', { class: 'stat', style: teamVars(a.tm), 'data-kind': a.kind }, h('span', { class: 'sic' }, icon(v.ic)), h('div', null, h('b', null, v.t()), h('span', null, v.x(a))));
 }
-function hideResults() { cancelAnimationFrame(raceFrame); raceFrame = 0; Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+function hideResults() { holdSnack(false); cancelAnimationFrame(raceFrame); raceFrame = 0; Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 

@@ -40,12 +40,11 @@ function puStage(kind) {
   for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
 }
-// Across the whole screen: speed streaks (turbo, Endspurt), hearts floating up (second chance).
+// Across the whole screen: speed streaks (turbo, Endspurt). The little hearts floating up for the second chance are gone (Tim, 17.12.2026).
 function puRevealFx(kind) {
   const box = $('puRevealFx'); box.replaceChildren();
   const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
   if (kind === 'turbo' || kind === 'finale') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
-  else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
 }
 // The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
 function puRevealFly(quick) {

@@ -2,7 +2,7 @@
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:26px 0 0;text-align:left}
 .stats:empty{display:none}
 /* C3: one award per team, three in a row (two on narrow screens), the team colour on the icon and a thin edge */
-.stats.awards{grid-template-columns:repeat(var(--cols,3),1fr);margin-top:22px}
+.stats.awards{grid-template-columns:repeat(var(--cols,3),1fr);margin-top:18px}
 .stats.awards .stat{box-shadow:inset 0 0 0 1.5px var(--tc30)}
 @media(max-width:640px){.stats.awards{grid-template-columns:1fr 1fr}}
 .stat{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:#f4f7fd;box-shadow:inset 0 0 0 1px var(--line);opacity:0;transform:translateY(12px)}
@@ -20,6 +20,8 @@
 .snack button .ico{width:18px;height:18px}
 .snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
 .snack.show i{animation:snackbar 5s linear forwards}
+.snack.show.held{opacity:0;visibility:hidden;transition:none}   /* waits during the points race (holdSnack) */
+.snack.held i{animation:none}
 /* In the header (wide screens): light glass like the buttons beside it (Tim, 15.12.2026: the dark bar looked out of place) */
 .snack.in-head{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
 .snack.in-head button{background:var(--brand);color:#fff;border-radius:12px;padding:9px 15px}

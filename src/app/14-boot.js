@@ -46,7 +46,7 @@ function bindStatic() {
 function gameKey(e) {
   const el = /** @type {HTMLElement} */ (e.target);
   if (e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || drawer.isOpen()) return;
-  if ((e.key === 'z' || e.key === 'Z') && undoState && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if ((e.key === 'z' || e.key === 'Z') && undoState && !e.shiftKey && !$('snack').classList.contains('held')) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey || !activeItem) return;
   const top = topLayer(); if (!top || top.id !== 'question') return;
   const back = $('qcard').classList.contains('flipped');

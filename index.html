@@ -119,7 +119,7 @@ body.ready .app{opacity:1}
 .scorebar.many .team{padding:8px 8px 10px}
 /* Status line (Etappe 9): streak and power-up as flat chips inside the card, under the score. Every card gets the line as soon
    as one card shows something (has-status), so the cards keep one height. */
-.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:28px;max-width:100%;margin-top:3px}
+.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:34px;max-width:100%;margin-top:3px}
 .scorebar.has-status .team-status{display:flex}
 .pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
@@ -135,16 +135,21 @@ body.ready .app{opacity:1}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-.pu-badge{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0;height:28px;padding:0 10px 0 7px;border-radius:9px;background:var(--kgl);color:var(--kp2);font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-.pu-badge .pu-emb{width:20px;height:20px;background:none;box-shadow:none}
+/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", it must say "use me"): a full colour field with white symbol and
+   name, a light sweeps over it every 4 s. Switched on (armed): no sweep, it pulses and says "aktiv". */
+.pu-badge{position:relative;display:inline-flex;align-items:center;gap:7px;min-width:0;height:34px;padding:0 12px 0 9px;border-radius:10px;color:#fff;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) no-repeat,linear-gradient(120deg,var(--kp1),var(--kp2));background-size:300% 100%,100% 100%;background-position:120% 0,0 0;
+  box-shadow:0 6px 14px -6px var(--kg);animation:pu-shine 4s ease-in-out 1s infinite}
+@keyframes pu-shine{0%,72%{background-position:120% 0,0 0}100%{background-position:-20% 0,0 0}}
+.pu-badge .pu-emb{width:22px;height:22px;background:none;box-shadow:none}
 .pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
 .pu-badge .pu-emb .g-ring{stroke:currentColor}
 .pu-label{overflow:hidden;text-overflow:ellipsis}
 .pu-badge::after{content:'';position:absolute;inset:-8px -4px}
 .pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
-.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;animation:pu-armed 1.2s ease-in-out infinite alternate}
-.scorebar.many .pu-badge{padding:0 7px}
-.scorebar.many .pu-label{display:none}
+.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));animation:pu-armed 1.2s ease-in-out infinite alternate}
+.pu-badge.tight{padding:0 9px}
+.pu-badge.tight .pu-label{display:none}   /* only when the name does not fit the card (fitPuBadges) */
 @keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
@@ -160,11 +165,17 @@ body.ready .app{opacity:1}
 @keyframes streak-flare{0%{transform:scale(.3);opacity:0}45%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
 @keyframes streak-burst{0%{transform:scale(.6) translateY(4px)}40%{transform:scale(1.6,1.9) translateY(-3px);filter:drop-shadow(0 0 6px var(--tc))}100%{transform:none}}
 @keyframes streak-out{0%{transform:scale(1);opacity:1}35%{transform:scale(1.08);filter:grayscale(1)}100%{transform:scale(.4) translateY(6px);opacity:0;filter:grayscale(1)}}
-/* Overtaking (C1): the new place for a moment over the name ("Platz 2 ↑"), while the banner says who passed whom. */
-.team-place{position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;height:28px;border-radius:9px;background:var(--tcd);color:#fff;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
-  transform:scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
-.team-place .ico{width:15px;height:15px;stroke-width:3}
+/* Overtaking (C1; Tim 17.12.2026 chose a line over the filled bar): for 2.6 s the name line shows "Platz 2" in the team colour
+   with small arrows on both sides running upwards; the name fades out meanwhile (showPlace). */
+.team-place{position:absolute;left:8px;right:8px;top:var(--tp-top,10px);z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;height:28px;color:var(--tcd);font-size:16px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  transform:translateY(10px);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
 .team-place.show{transform:none;opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
+.team-place .tp-arrows{position:relative;display:inline-flex;flex-direction:column;width:16px;height:28px;overflow:hidden;color:var(--tc)}
+.team-place .tp-arrows .ico{position:absolute;left:0;width:16px;height:16px;stroke-width:3.4;animation:tp-run 1s linear infinite}
+.team-place .tp-arrows .ico+.ico{animation-delay:-.5s}
+@keyframes tp-run{0%{top:22px;opacity:0}25%{opacity:1}75%{opacity:1}100%{top:-10px;opacity:0}}
+.team .team-name{transition:opacity .25s}
+.team.placing .team-name{opacity:0}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
 
@@ -457,7 +468,7 @@ body.ready .app{opacity:1}
 .pu-emb.idle .g-spin{animation:g-spin 1.6s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes g-spin{0%{transform:rotate(0)}60%,100%{transform:rotate(-360deg)}}
 @keyframes pur-pop{0%{opacity:0;transform:scale(.2) rotate(-30deg)}70%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
-/* Second chance: a heart line runs across, the heart beats twice with it, then the coin forms and little hearts float up */
+/* Second chance: a heart line runs across, the heart beats twice with it, then the coin forms (no little hearts floating up since 17.12.2026) */
 .pk-second .p1{animation:hb-in 1.4s linear .05s both,pur-beat2 1s ease-in-out 2s infinite}
 @keyframes hb-in{0%,28%{opacity:0;transform:scale(0)}36%{opacity:1;transform:scale(1.35)}44%{opacity:1;transform:scale(.88)}50%{transform:scale(1.18)}58%{transform:scale(.8)}70%{transform:scale(1.45)}78%{transform:scale(.9)}85%{transform:scale(1.22)}100%{opacity:1;transform:none}}
 @keyframes pur-beat2{0%,40%,100%{transform:none}15%{transform:scale(1.12)}28%{transform:scale(1.04)}}
@@ -465,9 +476,6 @@ body.ready .app{opacity:1}
 .pur-ecg svg{width:100%;height:100%;overflow:visible}
 .pur-ecg path{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1;filter:drop-shadow(0 0 6px var(--k1));animation:ex-draw 1.3s linear .05s both}
 @keyframes ecg-fade{to{opacity:.22}}
-.fx-heart{position:absolute;left:var(--x);bottom:-40px;width:36px;height:36px;opacity:0;animation:fx-heart 1.9s ease-out var(--d) infinite}
-.fx-heart svg{width:100%;height:100%;fill:rgba(255,255,255,.7)}
-@keyframes fx-heart{0%{opacity:0;transform:translateY(0) scale(var(--s)) rotate(var(--r))}20%{opacity:1}100%{opacity:0;transform:translateY(-110%) translateY(-320px) scale(var(--s)) rotate(calc(var(--r) * -1))}}
 .pu-emb.idle .g-a1{animation:g-a1 1.6s ease-in-out infinite}
 .pu-emb.idle .g-a2{animation:g-a2 1.6s ease-in-out infinite}
 @keyframes g-a1{0%,100%{transform:none}50%{transform:translateX(2.5px)}}
@@ -532,28 +540,30 @@ body.ready .app{opacity:1}
 /* ---------- Results ---------- */
 .results-overlay{position:fixed;inset:0;z-index:var(--z-results);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:18px}
 .results-overlay.visible{display:flex;animation:fade-in .25s ease-out both}
-.results-panel{position:relative;z-index:2;width:min(820px,96vw);max-height:calc(var(--vh) - 36px);overflow:auto;padding:clamp(24px,3.6vw,44px);border-radius:34px;background:#fff;box-shadow:var(--sh3);text-align:center;animation:pop-in .6s var(--spring) both}
+/* The ceremony fits without scrolling also with the browser's bars and 6 teams (Tim, 17.12.2026): wider panel, no "Endstand"
+   line over the winner, places from 4 on side by side, a slightly lower podium. */
+.results-panel{position:relative;z-index:2;width:min(1000px,96vw);max-height:calc(var(--vh) - 36px);overflow:auto;padding:clamp(22px,3vw,38px);border-radius:34px;background:#fff;box-shadow:var(--sh3);text-align:center;animation:pop-in .6s var(--spring) both}
 @keyframes pop-in{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
 .results-kicker{font-size:13px;letter-spacing:.24em;font-weight:900;text-transform:uppercase;color:var(--muted)}
-.results-heading{margin:8px 0 26px;padding:0 .08em .14em;font-weight:900;font-size:clamp(28px,3.8vw,48px);line-height:1.15;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
-.podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,1.6vw,18px);min-height:clamp(200px,32vh,300px)}
+.results-panel.final:not(.racing) .results-kicker{display:none}
+.results-heading{margin:8px 0 18px;padding:0 .08em .14em;font-weight:900;font-size:clamp(28px,3.8vw,48px);line-height:1.15;background:var(--brand);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,1.6vw,18px);min-height:clamp(170px,26vh,280px)}
 .pod{flex:0 1 200px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(40px)}
 .pod.in{opacity:1;transform:none;transition:opacity .4s,transform .8s var(--spring)}
 .pod-name{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-weight:850;color:var(--ink2);font-size:clamp(14px,1.6vw,20px);padding:5px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px var(--tc30),0 6px 16px -8px var(--tc50)}
 .pod-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod-score{font-family:var(--fnum);font-weight:900;font-size:clamp(26px,3.4vw,44px);letter-spacing:-.01em;color:var(--tcd);line-height:1.15}
 .pod-block{width:100%;border-radius:20px 20px 10px 10px;display:grid;place-items:center;color:#fff;font-family:var(--fnum);font-weight:900;font-size:clamp(30px,4vw,54px);text-shadow:0 2px 8px rgba(0,0,0,.18);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
-.pod.r1 .pod-block{height:clamp(100px,18vh,170px);background:linear-gradient(170deg,var(--goldl),var(--gold))}
-.pod.r2 .pod-block{height:clamp(72px,13vh,120px);background:linear-gradient(170deg,#e2e8f0,#94a3b8)}
-.pod.r3 .pod-block{height:clamp(52px,9vh,86px);background:linear-gradient(170deg,#f3c7a5,#bf7a45)}
-.results-rest{list-style:none;padding:0;margin:22px auto 0;max-width:460px;text-align:left}
+.pod.r1 .pod-block{height:clamp(84px,15vh,160px);background:linear-gradient(170deg,var(--goldl),var(--gold))}
+.pod.r2 .pod-block{height:clamp(60px,10.5vh,112px);background:linear-gradient(170deg,#e2e8f0,#94a3b8)}
+.pod.r3 .pod-block{height:clamp(42px,7vh,80px);background:linear-gradient(170deg,#f3c7a5,#bf7a45)}
+.results-rest{list-style:none;padding:0;margin:16px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;text-align:left}
 .results-rest:empty{display:none}
-.results-rest li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;font-weight:800;color:var(--ink2);font-size:16px}
-.results-rest li:nth-child(odd){background:#f5f7fb}
+.results-rest li{display:flex;align-items:baseline;gap:12px;padding:7px 14px;border-radius:12px;font-weight:800;color:var(--ink2);font-size:16px;background:#f5f7fb}
 .results-rest li b{color:var(--ink);font-family:var(--fnum)}
 /* no colour dot before names (rule since Dec. 2026): the name itself in the team's text colour */
 .results-rest .rest-name{color:var(--tcd)}
-.results-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
+.results-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
 .results-actions .btn{border-radius:18px;padding:14px 26px;min-height:56px;font-size:clamp(17px,1.6vw,22px)}
 
 
@@ -584,6 +594,7 @@ body.ready .app{opacity:1}
 .results-panel.racing .results-heading{visibility:hidden;height:0;margin:4px 0 14px}
 .results-panel.racing .podium,.results-panel.racing .results-rest,.results-panel.racing .stats{display:none}
 .results-panel.racing{cursor:pointer}
+.results-panel.racing .results-actions{visibility:hidden}   /* buttons only after the race (Tim, 17.12.2026) */
 /* ---------- Teacher key ---------- */
 .dialog{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:28px;width:min(100%,1180px);max-height:calc(var(--vh) - 30px);padding:clamp(18px,3vw,38px);gap:14px;box-shadow:var(--sh3);overflow:auto}
 .dialoghead{display:flex;align-items:center;gap:14px;justify-content:space-between}
@@ -1048,7 +1059,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:26px 0 0;text-align:left}
 .stats:empty{display:none}
 /* C3: one award per team, three in a row (two on narrow screens), the team colour on the icon and a thin edge */
-.stats.awards{grid-template-columns:repeat(var(--cols,3),1fr);margin-top:22px}
+.stats.awards{grid-template-columns:repeat(var(--cols,3),1fr);margin-top:18px}
 .stats.awards .stat{box-shadow:inset 0 0 0 1.5px var(--tc30)}
 @media(max-width:640px){.stats.awards{grid-template-columns:1fr 1fr}}
 .stat{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;background:#f4f7fd;box-shadow:inset 0 0 0 1px var(--line);opacity:0;transform:translateY(12px)}
@@ -1066,6 +1077,8 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .snack button .ico{width:18px;height:18px}
 .snack i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.4);transform-origin:left}
 .snack.show i{animation:snackbar 5s linear forwards}
+.snack.show.held{opacity:0;visibility:hidden;transition:none}   /* waits during the points race (holdSnack) */
+.snack.held i{animation:none}
 /* In the header (wide screens): light glass like the buttons beside it (Tim, 15.12.2026: the dark bar looked out of place) */
 .snack.in-head{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
 .snack.in-head button{background:var(--brand);color:#fff;border-radius:12px;padding:9px 15px}
@@ -1713,6 +1726,7 @@ de: {
   sounds: "Töne",
   splitAll: "Aufteilen · je +{n}",
   standings: "Zwischenstand",
+  startEmpty: "Fragen eingeben",
   startGame: "Spiel starten",
   startNewGame: "Spiel zurücksetzen",
   startsFirst: "{name} beginnt!",
@@ -1905,6 +1919,7 @@ en: {
   solution: "Answer",
   splitAll: "Split · +{n} each",
   standings: "Current standings",
+  startEmpty: "Add questions",
   startGame: "Start game",
   startsFirst: "{name} goes first!",
   statAccurateT: "Sharpshooter",
@@ -2074,6 +2089,7 @@ fr: {
   solution: "Réponse",
   splitAll: "Partager · +{n} chacun",
   standings: "Classement provisoire",
+  startEmpty: "Ajouter des questions",
   startGame: "Lancer la partie",
   startsFirst: "{name} commence !",
   statAccurateT: "Dans le mille",
@@ -2243,6 +2259,7 @@ es: {
   solution: "Respuesta",
   splitAll: "Repartir · +{n} cada uno",
   standings: "Clasificación provisional",
+  startEmpty: "Añadir preguntas",
   startGame: "Empezar partida",
   startsFirst: "¡Empieza {name}!",
   statAccurateT: "Puntería",
@@ -6447,6 +6464,7 @@ const ICONS = {
   minus: '<path d="M5 12h14"/>',
   trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  chevup: '<path d="M6 15l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/>',
   sqrt: '<path d="M3 13h3l3 7 5-16h7"/>',
@@ -7447,7 +7465,7 @@ function answerReady(it) {
   if (it.type === 'tf') return it.tf !== null;
   return !!(it.a.trim() || it.aimg);
 }
-function isFilled(it) { return !!(it.q.trim() || it.img); }
+function isFilled(it) { return filledItem(it); }
 function filledCount(q) { let n = 0; q.categories.forEach(c => c.items.forEach(it => { if (isFilled(it)) n++; })); return n; }
 function quizName(q) { return (q.topic || '').trim() || t('untitledTopic'); }
 
@@ -7507,8 +7525,17 @@ const JOKER_FACTOR = 2;
 function indexQuiz(q) {
   const m = new Map(); q.categories.forEach((c, ci) => c.items.forEach((it, ri) => m.set(it.id, { item: it, c: ci, r: ri }))); return m;
 }
-/** @param {Quiz} q @returns {{ id: string, c: number, r: number }[]} */
-function cellsOf(q) { /** @type {{ id: string, c: number, r: number }[]} */ const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
+// Empty fields (no question text, no picture) cannot be opened in the game (Tim, 17.12.2026), so they are not part of the
+// game: no joker, no place in the Endspurt, not needed for the end of the game. A field played before (older versions let
+// empty fields be opened) stays in, its points count. Filling a field in the editor brings it in.
+/** @param {Item} it */
+function filledItem(it) { return !!(it.q.trim() || it.img); }
+/** @param {RuleState} st @param {string} id */
+function inPlayAt(st, id) { const p = st.index.get(id); return !!p && (!!st.game.played[id] || filledItem(p.item)); }
+/** Number of fields in the game (see filledItem). @param {RuleState} st */
+function boardSize(st) { let n = 0; st.index.forEach((p, id) => { if (inPlayAt(st, id)) n++; }); return n; }
+/** The fields in the game (filled or played before). @param {Quiz} q @param {Game} g @returns {{ id: string, c: number, r: number }[]} */
+function cellsOf(q, g) { /** @type {{ id: string, c: number, r: number }[]} */ const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => { if (filledItem(it) || g.played[it.id]) out.push({ id: it.id, c: ci, r: ri }); })); return out; }
 // About every sixth field hides a joker: 25 fields → 4, 30 → 5, 64 → 10.
 /** @param {number} cells */
 function jokerCount(cells) { return clamp(Math.round(cells / 6), 0, 10); }
@@ -7524,7 +7551,7 @@ function jokerCount(cells) { return clamp(Math.round(cells / 6), 0, 10); }
 // 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
 /** @param {Quiz} q @param {Game} g @param {boolean} on jokers switched on @param {boolean} [deal] */
 function dealJokers(q, g, on, deal) {
-  const cells = cellsOf(q); const byId = new Map(cells.map(x => [x.id, x]));
+  const cells = cellsOf(q, g); const byId = new Map(cells.map(x => [x.id, x]));
   let keep = g.jokers.filter((id, i, arr) => byId.has(id) && arr.indexOf(id) === i);
   // Switched off: open jokers disappear, played ones stay on record (their points are already booked).
   if (!on) { g.jokers = keep.filter(id => g.played[id]); return; }
@@ -7583,11 +7610,11 @@ function baseValueAt(st, id) {
 // correction, an undo or switching it off keep the points right. With a joker or a turbo at most ×4 (a turbo never doubles a joker).
 const FINALE_FACTOR = 2;
 /** How many questions the Endspurt has: a third of the board, none below 6 questions. @param {RuleState} st */
-function finaleSize(st) { const n = st.index.size; return n >= 6 ? Math.round(n / 3) : 0; }
+function finaleSize(st) { const n = boardSize(st); return n >= 6 ? Math.round(n / 3) : 0; }
 /** Is the game in its Endspurt now (the open questions count double)? @param {RuleState} st */
 function inFinale(st) {
   if (!st.settings.finale) return false;
-  const k = finaleSize(st), open = st.index.size - playedIn(st);
+  const k = finaleSize(st), open = boardSize(st) - playedIn(st);
   return k > 0 && open > 0 && open <= k;
 }
 /** Does this question count double for the Endspurt? Played: as recorded; open: while the game is in its Endspurt. @param {RuleState} st @param {string} id */
@@ -7620,7 +7647,7 @@ function leadersIn(g) {
 /** Played questions of the board (answers on removed questions do not count). @param {RuleState} st */
 function playedIn(st) { let n = 0; st.index.forEach((v, id) => { if (st.game.played[id]) n++; }); return n; }
 /** @param {RuleState} st */
-function completeIn(st) { return st.index.size > 0 && playedIn(st) === st.index.size; }
+function completeIn(st) { const n = boardSize(st); return n > 0 && playedIn(st) === n; }
 
 /** "Whose turn is it?" is always on as soon as there are two teams. @param {Game} g */
 function turnsOn(g) { return g.teams.length > 1; }
@@ -7647,15 +7674,15 @@ function turnsIn(st) {
 }
 
 /** Points still open on the board, jokers and an Endspurt under way included. @param {RuleState} st */
-function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id]) s += valueAt(st, id); }); return s; }
+function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id] && inPlayAt(st, id)) s += valueAt(st, id); }); return s; }
 /** Is an Endspurt still to come (switched on, not started yet)? @param {RuleState} st */
-function finaleAhead(st) { return !!st.settings.finale && finaleSize(st) > 0 && !inFinale(st) && playedIn(st) < st.index.size; }
+function finaleAhead(st) { return !!st.settings.finale && finaleSize(st) > 0 && !inFinale(st) && playedIn(st) < boardSize(st); }
 /** Most points the open questions can still bring: an Endspurt still to come doubles at best the dearest ones. @param {RuleState} st */
 function reachableAt(st) {
   let rest = remainingAt(st);
   if (finaleAhead(st)) {
     /** @type {number[]} */ const open = [];
-    st.index.forEach((v, id) => { if (!st.game.played[id]) open.push(valueAt(st, id)); });
+    st.index.forEach((v, id) => { if (!st.game.played[id] && inPlayAt(st, id)) open.push(valueAt(st, id)); });
     open.sort((a, b) => b - a).slice(0, finaleSize(st)).forEach(v => { rest += v * (FINALE_FACTOR - 1); });
   }
   return rest;
@@ -7669,7 +7696,7 @@ function decidedIn(st) {
   const g = st.game; if (g.teams.length < 2) return null;
   const rest = reachableAt(st); if (rest <= 0) return null;
   const ranked = g.teams.map(tm => ({ tm, s: scoreOf(g, tm) })).sort((a, b) => b.s - a.s);
-  let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
+  let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && inPlayAt(st, id) && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
   if (finaleAhead(st)) maxOpen *= FINALE_FACTOR;
   /** @param {Team} tm */
   const turboOf = tm => { const p = puHeld(st, tm); return !!p && p.kind === 'turbo'; };
@@ -7812,7 +7839,7 @@ function givePowerUps(st) {
   if (!at.ended || rounds <= g.puDone) return null;   // only right at the end of a round (not later, e.g. after a skipped one)
   g.puDone = rounds;
   // at least one more round of questions left, so the team can still use it
-  if (rounds < g.puLast + puGapFor(g) || st.index.size - playedIn(st) < g.teams.length) return null;
+  if (rounds < g.puLast + puGapFor(g) || boardSize(st) - playedIn(st) < g.teams.length) return null;
   const avg = st.quiz.points.reduce((s, p) => s + p, 0) / st.quiz.points.length;
   // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
   // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
@@ -7858,13 +7885,13 @@ function pickKind(st, pool, tm) {
   const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
   return c[Math.floor(Math.random() * c.length)];
 }
-// Open questions with a joker the radar may find: not found before (empty while jokers are off). Empty fields only when
-// nothing else is left. Empty: no radar is given out (Tim, 16.12.2026) and a held one becomes a turbo.
+// Open questions with a joker the radar may find: not found before (empty while jokers are off), never an empty field (cannot be
+// opened, Tim 17.12.2026). Empty: no radar is given out (Tim, 16.12.2026) and a held one becomes a turbo.
 /** @param {RuleState} st @returns {string[]} */
 function radarPool(st) {
-  /** @type {string[]} */ const all = [], filled = [];
-  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id) && !radarFoundAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
-  return filled.length ? filled : all;
+  /** @type {string[]} */ const out = [];
+  st.index.forEach((p, id) => { if (!st.game.played[id] && filledItem(p.item) && jokerAt(st, id) && !radarFoundAt(st, id)) out.push(id); });
+  return out;
 }
 // No joker open any more while jokers are on: a held radar becomes a turbo. Returns the teams whose radar changed.
 /** @param {RuleState} st @returns {Team[]} */
@@ -7876,7 +7903,8 @@ function radarToTurbo(st) {
   return out;
 }
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
-// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
+// Questions already seen (swapped away before) only when nothing else is left; never an empty field (cannot be opened, Tim
+// 17.12.2026; until then as a last choice). Never draws a joker (no double bonus).
 /** @param {RuleState} st @param {string} from @returns {string[]} */
 function swapPool(st, from) {
   const g = st.game, pos = st.index.get(from); if (!pos) return [];
@@ -7884,7 +7912,7 @@ function swapPool(st, from) {
   st.index.forEach((p, id) => { if (id !== from && !g.played[id] && !jokerAt(st, id)) open.push({ id, r: p.r, item: p.item }); });
   const rows = [pos.r]; for (let r = pos.r - 1; r >= 0; r--) rows.push(r); for (let r = pos.r + 1; r < st.quiz.points.length; r++) rows.push(r);
   /** @type {((x: { id: string, item: Item }) => boolean)[]} */
-  const tiers = [x => !g.seen.includes(x.id) && !!(x.item.q.trim() || x.item.img), x => !!(x.item.q.trim() || x.item.img), () => true];
+  const tiers = [x => !g.seen.includes(x.id) && filledItem(x.item), x => filledItem(x.item)];
   for (const ok of tiers) for (const r of rows) { const c = open.filter(x => x.r === r && ok(x)); if (c.length) return c.map(x => x.id); }
   return [];
 }
@@ -8048,7 +8076,7 @@ function settleAnswer(st, id, alloc, o) {
   if (keeper) events.push({ type: 'extra', tm: keeper });
   if (gifts) events.push({ type: 'powerUps', gifts });
   // The Endspurt starts with this answer: now only its questions are open (shown once, a correction does not repeat it).
-  if (!prev && !completed && !decided && !g.ended && inFinale(st) && st.index.size - playedIn(st) === finaleSize(st)) events.push({ type: 'finale', n: finaleSize(st) });
+  if (!prev && !completed && !decided && !g.ended && inFinale(st) && boardSize(st) - playedIn(st) === finaleSize(st)) events.push({ type: 'finale', n: finaleSize(st) });
   // A held joker radar without any open joker left becomes a turbo (same strength), so the team is not stuck with it.
   const radar = !prev ? radarToTurbo(st) : [];
   if (radar.length) events.push({ type: 'radarGone', teams: radar });
@@ -8832,14 +8860,28 @@ function showStreak(card, n, animate) {
 function statusRoom() {
   const sb = $('scorebar');
   sb.classList.toggle('has-status', !!sb.querySelector('.pu-badge, .team-streak:not(.hidden)'));
+  fitPuBadges();
 }
-// Overtaking (C1): the card shows its new place for a moment ("Platz 2 ↑"), together with the banner.
+// The power-up shows its name whenever it fits the card (until 17.12.2026 never with 5 or 6 teams); otherwise only the symbol.
+function fitPuBadges() {
+  $('scorebar').querySelectorAll('.pu-badge').forEach(b => {
+    b.classList.remove('tight');
+    // the chip may shrink (min-width 0): a name cut short means it does not fit
+    const l = b.querySelector('.pu-label');
+    if (l && l.scrollWidth > l.clientWidth + 1) b.classList.add('tight');
+  });
+}
+// Overtaking (C1): the card shows its new place for a moment, together with the banner. Since 17.12.2026 (Tim chose a line
+// with arrows over the filled bar "Platz 2 ↑"): the name gives way to "Platz 2" in the team colour, small arrows on both sides
+// run upwards. It stands on the name line: under the score a card without power-up or streak has no room.
 function showPlace(tm, place) {
   const card = $('scorebar').querySelector('[data-team="' + tm.id + '"]'); if (!card) return;
   const el = /** @type {HTMLElement} */ (card.querySelector('.team-place'));
-  el.replaceChildren(h('span', null, tg('placeLabel', { n: place })), icon('up'));
-  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(showPlace.tm.get(tm.id)); showPlace.tm.set(tm.id, setTimeout(() => el.classList.remove('show'), 2600));
+  const arrows = () => h('span', { class: 'tp-arrows' }, icon('chevup'), icon('chevup'));
+  el.replaceChildren(arrows(), h('span', { class: 'tp-text' }, tg('placeLabel', { n: place })), arrows());
+  el.classList.remove('show'); card.classList.remove('placing'); void el.offsetWidth; el.classList.add('show'); card.classList.add('placing');
+  clearTimeout(showPlace.tm.get(tm.id));
+  showPlace.tm.set(tm.id, setTimeout(() => { el.classList.remove('show'); card.classList.remove('placing'); }, 2600));
 }
 showPlace.tm = new Map();
 // Long team names shrink a little (down to 72 %) before they are cut off with "…".
@@ -8849,6 +8891,7 @@ function shrinkToFit(el, min) {
   for (let k = 0.94; k >= (min || 0.72) && el.scrollWidth > el.clientWidth + 1; k -= 0.04) el.style.fontSize = (base * k) + 'px';
 }
 function fitTeamNames() {
+  fitPuBadges();
   $('scorebar').querySelectorAll('.team-name-text').forEach(el => {
     const key = el.textContent + '|' + el.closest('.team').clientWidth;
     if (el.dataset.fit !== key) { shrinkToFit(el); el.dataset.fit = key; }
@@ -8951,7 +8994,7 @@ function renderBoard(intro) {
   const big = (fin ? FINALE_FACTOR : 1) * (game.radar.some(x => radarFoundAt(ruleState(), x.id)) ? JOKER_FACTOR : 1);
   if (big > 1) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * big).length)));
   quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
-    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
+    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !filledItem(it), p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
     const seen0 = !done && settings.powerUps && game.seen.includes(it.id);
     // Found with the joker radar: shows as a joker (gold, star, doubled value) until it is answered (Tim, 16.12.2026)
@@ -8963,7 +9006,8 @@ function renderBoard(intro) {
       class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : '') + (found ? ' found' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols),
       'aria-label': (c.name || '—') + ', ' + shown + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : '') + (found ? ', ' + tg('jokerX2') : ''),
-      disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
+      // Empty fields cannot be opened (Tim, 17.12.2026); they are not part of the game (filledItem in 04b-rules.js).
+      disabled: !game.started || (empty && !done), onclick: e => { if (game.started && (done || !empty)) openQuestion(it.id, e.currentTarget); }
     }, h('span', { class: 'tile-num' }, String(shown)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null,
       found ? h('span', { class: 'tile-joker', title: tg('jokerX2') }, icon('star')) : null);
     if (it.id === justPlayed) flipEl = btn;
@@ -8988,7 +9032,9 @@ function startCard() {
     [2, 3, 4, 5, 6].map(n => h('button', { class: 'tc-btn', role: 'radio', 'data-n': n, onclick: () => setTeamCount(n) }, String(n))));
   const issues = quizIssues(quiz);
   return h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
-    h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
+    // A quiz without any question cannot be started (Tim, 17.12.2026): the button opens the editor instead.
+    filledCount(quiz) ? h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame')))
+      : h('button', { class: 'startbtn startbtn-empty', onclick: () => drawer.open('edit') }, h('span', { class: 'startplay' }, icon('edit')), h('span', { class: 'startlabel' }, tg('startEmpty'))),
     h('div', { class: 'startfoot' },
       count,
       h('div', { class: 'startmeta' }),
@@ -9451,7 +9497,16 @@ function placeSnack() {
   const near = [$('quizTitle'), $('quizSubtitle')].some(x => !x.classList.contains('hidden') && x.textContent && x.getBoundingClientRect().left < right);
   document.body.classList.toggle('snack-on', near);
 }
-function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); document.body.classList.remove('snack-on'); undoState = null; snackLabel = null; }
+function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show', 'held'); document.body.classList.remove('snack-on'); undoState = null; snackLabel = null; }
+// While the points race runs, the undo bar waits unseen and its 5 seconds stand still (Tim, 17.12.2026: undo only after the
+// race); afterwards it comes back with its full 5 seconds, so the last answer can still be taken back.
+function holdSnack(on) {
+  const el = $('snack');
+  if (on) { if (el.classList.contains('show')) { clearTimeout(snackTimer); el.classList.add('held'); } return; }
+  if (!el.classList.contains('held')) return;
+  el.classList.remove('held', 'show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 5000);
+}
 function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
 // Undo (D2, Dec 2026): a copy of the whole game before the change, written back in place (other code keeps its reference to
 // `game`). New fields of the game are covered automatically. Team names typed in the meantime stay.
@@ -9734,12 +9789,11 @@ function puStage(kind) {
   for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
   return out;
 }
-// Across the whole screen: speed streaks (turbo, Endspurt), hearts floating up (second chance).
+// Across the whole screen: speed streaks (turbo, Endspurt). The little hearts floating up for the second chance are gone (Tim, 17.12.2026).
 function puRevealFx(kind) {
   const box = $('puRevealFx'); box.replaceChildren();
   const rnd = (a, b) => a + Math.random() * (b - a), add = (cls, vars, html) => { const e = h('span', { class: cls }); Object.keys(vars).forEach(k => e.style.setProperty(k, vars[k])); if (html) e.innerHTML = html; box.append(e); };
   if (kind === 'turbo' || kind === 'finale') for (let i = 0; i < 18; i++) add('fx-streak', { '--y': rnd(4, 96) + '%', '--d': rnd(0, 0.7).toFixed(2) + 's', '--w': rnd(18, 42) + '%' });
-  else if (kind === 'second') for (let i = 0; i < 14; i++) add('fx-heart', { '--x': rnd(6, 94) + '%', '--d': (PUR_FORM / 1000 + rnd(0, 1.6)).toFixed(2) + 's', '--s': rnd(0.6, 1.3).toFixed(2), '--r': rnd(-25, 25) + 'deg' }, '<svg viewBox="0 0 24 24">' + PU_GLYPH.second + '</svg>');
 }
 // The symbol leaves the scene: it flies to its target on a curve with a sparkling trail, or fades out when there is none.
 function puRevealFly(quick) {
@@ -10096,6 +10150,7 @@ function showResults() {
   else heading = tg('tieTop', { names: top.map(e => e.team.name).join(' & ') });
   const kicker = complete ? tg('finalScore') : tg('standings');
   $('resultsKicker').textContent = kicker;
+  $('resultsPanel').classList.toggle('final', complete);   // the end: the heading says it all, no "Endstand" line (Tim, 17.12.2026)
   $('resultsHeading').textContent = heading;
   let podiumEntries = entries.filter(e => e.rank <= 3);
   if (podiumEntries.length > 5) podiumEntries = podiumEntries.slice(0, 5);
@@ -10119,7 +10174,7 @@ function showResults() {
   $('resultsConfetti').replaceChildren();
   $('resultsOverlay').classList.add('visible');
   const podium = () => {
-    $('resultsPanel').classList.remove('racing');
+    $('resultsPanel').classList.remove('racing'); holdSnack(false);
     $('resultsKicker').textContent = kicker;
     requestAnimationFrame(() => $('podium').querySelectorAll('.pod-name span').forEach(el => shrinkToFit(el, 0.7)));
     const showStats = delay => statEls.forEach((el, i) => Flow.after('podium', delay + i * 320, () => el.classList.add('in')));
@@ -10178,7 +10233,7 @@ function raceCurve(steps, t, ramp) {
 function runRace(steps, then) {
   const panel = $('resultsPanel'), box = $('race'), n = steps.length - 1, dur = clamp(n * 450, 7000, 14000);
   const ids = game.teams.map(tm => tm.id);
-  panel.classList.add('racing');
+  panel.classList.add('racing'); holdSnack(true);
   $('resultsKicker').textContent = tg('raceTitle');
   const W = 720, H = 330, L = 50, R = 160, T = 18, B = 16, NS = 'http://www.w3.org/2000/svg';
   const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, String(attrs[k])); return e; };
@@ -10279,7 +10334,7 @@ function awardCard(a) {
   const v = AWARD_VIEW[a.kind];
   return h('div', { class: 'stat', style: teamVars(a.tm), 'data-kind': a.kind }, h('span', { class: 'sic' }, icon(v.ic)), h('div', null, h('b', null, v.t()), h('span', null, v.x(a))));
 }
-function hideResults() { cancelAnimationFrame(raceFrame); raceFrame = 0; Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
+function hideResults() { holdSnack(false); cancelAnimationFrame(raceFrame); raceFrame = 0; Flow.cancel('podium'); Flow.clear(raceTimer); raceTimer = null; if (raceSkip) $('resultsPanel').removeEventListener('click', raceSkip); raceSkip = null; $('resultsPanel').classList.remove('racing'); $('race').replaceChildren(); $('resultsOverlay').classList.remove('visible'); $('resultsConfetti').replaceChildren(); }
 
 // ------------------------------------------------------------ game flow
 // "Spiel zurücksetzen": back to the start screen, after the question. No undo bar afterwards (Tim, 15.12.2026: not needed).
@@ -10291,7 +10346,7 @@ async function newGameFlow() {
 }
 // "Spiel starten": the board comes to life and the starting team is drawn.
 function startGame() {
-  if (game.started) return;
+  if (game.started || !filledCount(quiz)) return;
   game.started = true;
   if (!game.turnSet) game.turn = randomTeam(game);
   game.turnSet = false; markGame(); flush();
@@ -12442,7 +12497,7 @@ function bindStatic() {
 function gameKey(e) {
   const el = /** @type {HTMLElement} */ (e.target);
   if (e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || drawer.isOpen()) return;
-  if ((e.key === 'z' || e.key === 'Z') && undoState && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if ((e.key === 'z' || e.key === 'Z') && undoState && !e.shiftKey && !$('snack').classList.contains('held')) { e.preventDefault(); undo(); return; }
   if (e.metaKey || e.ctrlKey || !activeItem) return;
   const top = topLayer(); if (!top || top.id !== 'question') return;
   const back = $('qcard').classList.contains('flipped');

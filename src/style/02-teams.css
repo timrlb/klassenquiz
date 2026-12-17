@@ -26,7 +26,7 @@
 .scorebar.many .team{padding:8px 8px 10px}
 /* Status line (Etappe 9): streak and power-up as flat chips inside the card, under the score. Every card gets the line as soon
    as one card shows something (has-status), so the cards keep one height. */
-.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:28px;max-width:100%;margin-top:3px}
+.team-status{display:none;align-items:center;justify-content:center;gap:6px;min-height:34px;max-width:100%;margin-top:3px}
 .scorebar.has-status .team-status{display:flex}
 .pk-swap{--k1:#c084fc;--k2:#6d28d9;--kp1:#7c3aed;--kp2:#5b21b6;--kg:rgba(124,58,237,.62);--kgl:rgba(124,58,237,.2)}
 .pk-second{--k1:#f472b6;--k2:#be185d;--kp1:#db2777;--kp2:#9d174d;--kg:rgba(219,39,119,.62);--kgl:rgba(219,39,119,.2)}
@@ -42,16 +42,21 @@
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
 .pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
 .pu-emb .g-flame{transform-origin:50% 0}
-.pu-badge{position:relative;display:inline-flex;align-items:center;gap:6px;min-width:0;height:28px;padding:0 10px 0 7px;border-radius:9px;background:var(--kgl);color:var(--kp2);font-size:13px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-.pu-badge .pu-emb{width:20px;height:20px;background:none;box-shadow:none}
+/* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", it must say "use me"): a full colour field with white symbol and
+   name, a light sweeps over it every 4 s. Switched on (armed): no sweep, it pulses and says "aktiv". */
+.pu-badge{position:relative;display:inline-flex;align-items:center;gap:7px;min-width:0;height:34px;padding:0 12px 0 9px;border-radius:10px;color:#fff;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%) no-repeat,linear-gradient(120deg,var(--kp1),var(--kp2));background-size:300% 100%,100% 100%;background-position:120% 0,0 0;
+  box-shadow:0 6px 14px -6px var(--kg);animation:pu-shine 4s ease-in-out 1s infinite}
+@keyframes pu-shine{0%,72%{background-position:120% 0,0 0}100%{background-position:-20% 0,0 0}}
+.pu-badge .pu-emb{width:22px;height:22px;background:none;box-shadow:none}
 .pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;filter:none}
 .pu-badge .pu-emb .g-ring{stroke:currentColor}
 .pu-label{overflow:hidden;text-overflow:ellipsis}
 .pu-badge::after{content:'';position:absolute;inset:-8px -4px}
 .pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}
-.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));color:#fff;animation:pu-armed 1.2s ease-in-out infinite alternate}
-.scorebar.many .pu-badge{padding:0 7px}
-.scorebar.many .pu-label{display:none}
+.pu-badge.armed{background:linear-gradient(120deg,var(--kp1),var(--kp2));animation:pu-armed 1.2s ease-in-out infinite alternate}
+.pu-badge.tight{padding:0 9px}
+.pu-badge.tight .pu-label{display:none}   /* only when the name does not fit the card (fitPuBadges) */
 @keyframes pu-armed{from{box-shadow:0 0 0 0 var(--kgl)}to{box-shadow:0 0 0 5px var(--kgl),0 4px 14px -4px var(--kg)}}
 /* Live streak (C1, Etappe 8): flame pill on the top left edge, white with the team colour (gold is the lead, orange-red the turbo).
    It flares up when it starts or grows, burns brighter from 5 and dies down when the streak breaks. */
@@ -67,11 +72,17 @@
 @keyframes streak-flare{0%{transform:scale(.3);opacity:0}45%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}
 @keyframes streak-burst{0%{transform:scale(.6) translateY(4px)}40%{transform:scale(1.6,1.9) translateY(-3px);filter:drop-shadow(0 0 6px var(--tc))}100%{transform:none}}
 @keyframes streak-out{0%{transform:scale(1);opacity:1}35%{transform:scale(1.08);filter:grayscale(1)}100%{transform:scale(.4) translateY(6px);opacity:0;filter:grayscale(1)}}
-/* Overtaking (C1): the new place for a moment over the name ("Platz 2 ↑"), while the banner says who passed whom. */
-.team-place{position:absolute;top:8px;left:8px;right:8px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;height:28px;border-radius:9px;background:var(--tcd);color:#fff;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
-  transform:scale(.6);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
-.team-place .ico{width:15px;height:15px;stroke-width:3}
+/* Overtaking (C1; Tim 17.12.2026 chose a line over the filled bar): for 2.6 s the name line shows "Platz 2" in the team colour
+   with small arrows on both sides running upwards; the name fades out meanwhile (showPlace). */
+.team-place{position:absolute;left:8px;right:8px;top:var(--tp-top,10px);z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;height:28px;color:var(--tcd);font-size:16px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  transform:translateY(10px);opacity:0;visibility:hidden;transition:transform .45s var(--spring),opacity .3s,visibility 0s linear .45s;pointer-events:none}
 .team-place.show{transform:none;opacity:1;visibility:visible;transition:transform .45s var(--spring),opacity .3s}
+.team-place .tp-arrows{position:relative;display:inline-flex;flex-direction:column;width:16px;height:28px;overflow:hidden;color:var(--tc)}
+.team-place .tp-arrows .ico{position:absolute;left:0;width:16px;height:16px;stroke-width:3.4;animation:tp-run 1s linear infinite}
+.team-place .tp-arrows .ico+.ico{animation-delay:-.5s}
+@keyframes tp-run{0%{top:22px;opacity:0}25%{opacity:1}75%{opacity:1}100%{top:-10px;opacity:0}}
+.team .team-name{transition:opacity .25s}
+.team.placing .team-name{opacity:0}
 .scorebar.many .team-score{font-size:clamp(22px,2.4vw,36px)}
 .scorebar.many .team-name{font-size:clamp(13px,1.25vw,18px)}
 

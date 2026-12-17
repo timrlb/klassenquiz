@@ -8,7 +8,7 @@ async function newGameFlow() {
 }
 // "Spiel starten": the board comes to life and the starting team is drawn.
 function startGame() {
-  if (game.started) return;
+  if (game.started || !filledCount(quiz)) return;
   game.started = true;
   if (!game.turnSet) game.turn = randomTeam(game);
   game.turnSet = false; markGame(); flush();

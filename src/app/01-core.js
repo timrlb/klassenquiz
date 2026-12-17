@@ -71,6 +71,7 @@ const ICONS = {
   minus: '<path d="M5 12h14"/>',
   trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  chevup: '<path d="M6 15l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8.5 8"/>',
   sqrt: '<path d="M3 13h3l3 7 5-16h7"/>',

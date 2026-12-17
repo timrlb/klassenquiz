@@ -135,7 +135,7 @@ function answerReady(it) {
   if (it.type === 'tf') return it.tf !== null;
   return !!(it.a.trim() || it.aimg);
 }
-function isFilled(it) { return !!(it.q.trim() || it.img); }
+function isFilled(it) { return filledItem(it); }
 function filledCount(q) { let n = 0; q.categories.forEach(c => c.items.forEach(it => { if (isFilled(it)) n++; })); return n; }
 function quizName(q) { return (q.topic || '').trim() || t('untitledTopic'); }
 

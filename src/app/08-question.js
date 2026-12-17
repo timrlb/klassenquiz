@@ -329,7 +329,16 @@ function placeSnack() {
   const near = [$('quizTitle'), $('quizSubtitle')].some(x => !x.classList.contains('hidden') && x.textContent && x.getBoundingClientRect().left < right);
   document.body.classList.toggle('snack-on', near);
 }
-function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show'); document.body.classList.remove('snack-on'); undoState = null; snackLabel = null; }
+function hideSnack() { clearTimeout(snackTimer); $('snack').classList.remove('show', 'held'); document.body.classList.remove('snack-on'); undoState = null; snackLabel = null; }
+// While the points race runs, the undo bar waits unseen and its 5 seconds stand still (Tim, 17.12.2026: undo only after the
+// race); afterwards it comes back with its full 5 seconds, so the last answer can still be taken back.
+function holdSnack(on) {
+  const el = $('snack');
+  if (on) { if (el.classList.contains('show')) { clearTimeout(snackTimer); el.classList.add('held'); } return; }
+  if (!el.classList.contains('held')) return;
+  el.classList.remove('held', 'show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(snackTimer); snackTimer = setTimeout(hideSnack, 5000);
+}
 function refreshSnack() { if (snackLabel) $('snackText').textContent = snackLabel(); }
 // Undo (D2, Dec 2026): a copy of the whole game before the change, written back in place (other code keeps its reference to
 // `game`). New fields of the game are covered automatically. Team names typed in the meantime stay.

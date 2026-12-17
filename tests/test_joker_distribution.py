@@ -22,7 +22,7 @@ async def main():
         check(errors, 'never all on 100-300', dist['gamesAllOn100to300'] == 0, dist['gamesAllOn100to300'])
         # Other board sizes: 4 jokers on 5 rows leave one random row without; 7 on 5 rows give 1-2 per row.
         other = await pg.evaluate('''(()=>{const out={};for(const [cols,rows] of [[5,5],[8,5],[6,6],[4,4]]){
-            const q={points:Array.from({length:rows},(_,i)=>(i+1)*100),categories:Array.from({length:cols},(_,c)=>({id:'c'+c,items:Array.from({length:rows},(_,r)=>({id:c+'_'+r}))}))};
+            const q={points:Array.from({length:rows},(_,i)=>(i+1)*100),categories:Array.from({length:cols},(_,c)=>({id:'c'+c,items:Array.from({length:rows},(_,r)=>({id:c+'_'+r,q:'x',img:''}))}))};
             const rc=new Array(rows).fill(0);let spread=0,top2=0,maxC=0,N=2000;
             for(let i=0;i<N;i++){const g={jokers:[],played:{}};__cq.ensureJokers(q,g);const r=new Array(rows).fill(0),c=new Array(cols).fill(0);
               g.jokers.forEach(id=>{const [ci,ri]=id.split('_').map(Number);r[ri]++;c[ci]++;rc[ri]++;});
@@ -47,7 +47,7 @@ async def main():
         await pg.locator('#drawerBody .mitem.pu', has_text='Joker').click(); await pg.wait_for_timeout(300)
         check(errors, 'on deals them again', await pg.evaluate('[__cq.settings.jokers,__cq.game.jokers.length]') == [True, 5])
         # Small quiz (10 fields, 2 jokers): switching on late only adds jokers in proportion to the open fields.
-        small = await pg.evaluate('''(()=>{const q={points:[100,200,300,400,500],categories:[0,1].map(c=>({id:'c'+c,items:[0,1,2,3,4].map(r=>({id:'s'+c+r}))}))};
+        small = await pg.evaluate('''(()=>{const q={points:[100,200,300,400,500],categories:[0,1].map(c=>({id:'c'+c,items:[0,1,2,3,4].map(r=>({id:'s'+c+r,q:'x',img:''}))}))};
           const ids=q.categories.flatMap(c=>c.items.map(i=>i.id));const out={};
           for(const played of [0,5,7,8,9,10]){const g={jokers:[],played:{}};ids.slice(0,played).forEach(id=>g.played[id]={alloc:{}});__cq.ensureJokers(q,g,true);out[played]=g.jokers.length;}
           return out;})()''')

@@ -104,7 +104,7 @@ function givePowerUps(st) {
   if (!at.ended || rounds <= g.puDone) return null;   // only right at the end of a round (not later, e.g. after a skipped one)
   g.puDone = rounds;
   // at least one more round of questions left, so the team can still use it
-  if (rounds < g.puLast + puGapFor(g) || st.index.size - playedIn(st) < g.teams.length) return null;
+  if (rounds < g.puLast + puGapFor(g) || boardSize(st) - playedIn(st) < g.teams.length) return null;
   const avg = st.quiz.points.reduce((s, p) => s + p, 0) / st.quiz.points.length;
   // Fair when one team answers: every turn a team has had less than the leader counts as one average question it may still
   // win, so a team that simply was on turn less often is not "behind" (Tim, Dec 2026).
@@ -150,13 +150,13 @@ function pickKind(st, pool, tm) {
   const key = k => own[k] * 1000 + all[k], best = Math.min(...pool.map(key)), c = pool.filter(k => key(k) === best);
   return c[Math.floor(Math.random() * c.length)];
 }
-// Open questions with a joker the radar may find: not found before (empty while jokers are off). Empty fields only when
-// nothing else is left. Empty: no radar is given out (Tim, 16.12.2026) and a held one becomes a turbo.
+// Open questions with a joker the radar may find: not found before (empty while jokers are off), never an empty field (cannot be
+// opened, Tim 17.12.2026). Empty: no radar is given out (Tim, 16.12.2026) and a held one becomes a turbo.
 /** @param {RuleState} st @returns {string[]} */
 function radarPool(st) {
-  /** @type {string[]} */ const all = [], filled = [];
-  st.index.forEach((p, id) => { if (!st.game.played[id] && jokerAt(st, id) && !radarFoundAt(st, id)) { all.push(id); if (p.item.q.trim() || p.item.img) filled.push(id); } });
-  return filled.length ? filled : all;
+  /** @type {string[]} */ const out = [];
+  st.index.forEach((p, id) => { if (!st.game.played[id] && filledItem(p.item) && jokerAt(st, id) && !radarFoundAt(st, id)) out.push(id); });
+  return out;
 }
 // No joker open any more while jokers are on: a held radar becomes a turbo. Returns the teams whose radar changed.
 /** @param {RuleState} st @returns {Team[]} */
@@ -168,7 +168,8 @@ function radarToTurbo(st) {
   return out;
 }
 // Open questions the swap may draw: same point row first, then the nearest cheaper row, then the nearest dearer one.
-// Questions already seen (swapped away before) and empty fields only when nothing else is left. Never draws a joker (no double bonus).
+// Questions already seen (swapped away before) only when nothing else is left; never an empty field (cannot be opened, Tim
+// 17.12.2026; until then as a last choice). Never draws a joker (no double bonus).
 /** @param {RuleState} st @param {string} from @returns {string[]} */
 function swapPool(st, from) {
   const g = st.game, pos = st.index.get(from); if (!pos) return [];
@@ -176,7 +177,7 @@ function swapPool(st, from) {
   st.index.forEach((p, id) => { if (id !== from && !g.played[id] && !jokerAt(st, id)) open.push({ id, r: p.r, item: p.item }); });
   const rows = [pos.r]; for (let r = pos.r - 1; r >= 0; r--) rows.push(r); for (let r = pos.r + 1; r < st.quiz.points.length; r++) rows.push(r);
   /** @type {((x: { id: string, item: Item }) => boolean)[]} */
-  const tiers = [x => !g.seen.includes(x.id) && !!(x.item.q.trim() || x.item.img), x => !!(x.item.q.trim() || x.item.img), () => true];
+  const tiers = [x => !g.seen.includes(x.id) && filledItem(x.item), x => filledItem(x.item)];
   for (const ok of tiers) for (const r of rows) { const c = open.filter(x => x.r === r && ok(x)); if (c.length) return c.map(x => x.id); }
   return [];
 }

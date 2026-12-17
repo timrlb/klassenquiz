@@ -7,7 +7,7 @@ const APP = path.join(__dirname, '..', '..', 'src', 'app');
 const FILES = ['01-core.js', '04a-modes.js', '04b-rules.js', '04c-rules-powerups.js', '04e-rules-answer.js', '04f-rules-pass.js', '04g-rules-live.js', '04h-rules-awards.js'];
 const NAMES = ['clone', 'shuffle', 'uid', 'MAX_TEAMS', 'JOKER_FACTOR', 'TURBO_FACTOR', 'PU', 'PU_KINDS', 'PU_LIGHT', 'PU_STRONG', 'PU_SECOND',
   'MODES', 'MODE_IDS', 'modeOf', 'entryMode', 'setModeIn',
-  'indexQuiz', 'cellsOf', 'jokerCount', 'dealJokers', 'jokerAt', 'baseValueAt', 'valueAt', 'allocOf', 'awardedIn', 'scoreOf', 'leadersIn',
+  'indexQuiz', 'filledItem', 'inPlayAt', 'boardSize', 'cellsOf', 'jokerCount', 'dealJokers', 'jokerAt', 'baseValueAt', 'valueAt', 'allocOf', 'awardedIn', 'scoreOf', 'leadersIn',
   'timerSecondsAt', 'playedIn', 'completeIn', 'FINALE_FACTOR', 'finaleSize', 'inFinale', 'finaleAt', 'finaleAhead', 'reachableAt', 'turnsOn', 'passTurn', 'roundsIn', 'turnsIn', 'remainingAt', 'decidedIn', 'bookAnswer',
   'clearPowerUps', 'readPowerUps', 'cleanPowerUps', 'puDescFor', 'puHeld', 'turboTeamsAt', 'turboDoublesFor', 'valueForTeam', 'cardValueAt',
   'puGapFor', 'givePowerUps', 'pickKind', 'swapPool', 'radarPool', 'radarToTurbo', 'radarFind', 'radarFoundAt', 'puUsableAt', 'swapIn', 'recordPowerUps', 'keepsTurn', 'fitPowerUps',

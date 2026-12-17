@@ -40,7 +40,7 @@ function settleAnswer(st, id, alloc, o) {
   if (keeper) events.push({ type: 'extra', tm: keeper });
   if (gifts) events.push({ type: 'powerUps', gifts });
   // The Endspurt starts with this answer: now only its questions are open (shown once, a correction does not repeat it).
-  if (!prev && !completed && !decided && !g.ended && inFinale(st) && st.index.size - playedIn(st) === finaleSize(st)) events.push({ type: 'finale', n: finaleSize(st) });
+  if (!prev && !completed && !decided && !g.ended && inFinale(st) && boardSize(st) - playedIn(st) === finaleSize(st)) events.push({ type: 'finale', n: finaleSize(st) });
   // A held joker radar without any open joker left becomes a turbo (same strength), so the team is not stuck with it.
   const radar = !prev ? radarToTurbo(st) : [];
   if (radar.length) events.push({ type: 'radarGone', teams: radar });

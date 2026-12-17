@@ -11,8 +11,17 @@ const JOKER_FACTOR = 2;
 function indexQuiz(q) {
   const m = new Map(); q.categories.forEach((c, ci) => c.items.forEach((it, ri) => m.set(it.id, { item: it, c: ci, r: ri }))); return m;
 }
-/** @param {Quiz} q @returns {{ id: string, c: number, r: number }[]} */
-function cellsOf(q) { /** @type {{ id: string, c: number, r: number }[]} */ const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => out.push({ id: it.id, c: ci, r: ri }))); return out; }
+// Empty fields (no question text, no picture) cannot be opened in the game (Tim, 17.12.2026), so they are not part of the
+// game: no joker, no place in the Endspurt, not needed for the end of the game. A field played before (older versions let
+// empty fields be opened) stays in, its points count. Filling a field in the editor brings it in.
+/** @param {Item} it */
+function filledItem(it) { return !!(it.q.trim() || it.img); }
+/** @param {RuleState} st @param {string} id */
+function inPlayAt(st, id) { const p = st.index.get(id); return !!p && (!!st.game.played[id] || filledItem(p.item)); }
+/** Number of fields in the game (see filledItem). @param {RuleState} st */
+function boardSize(st) { let n = 0; st.index.forEach((p, id) => { if (inPlayAt(st, id)) n++; }); return n; }
+/** The fields in the game (filled or played before). @param {Quiz} q @param {Game} g @returns {{ id: string, c: number, r: number }[]} */
+function cellsOf(q, g) { /** @type {{ id: string, c: number, r: number }[]} */ const out = []; q.categories.forEach((c, ci) => c.items.forEach((it, ri) => { if (filledItem(it) || g.played[it.id]) out.push({ id: it.id, c: ci, r: ri }); })); return out; }
 // About every sixth field hides a joker: 25 fields → 4, 30 → 5, 64 → 10.
 /** @param {number} cells */
 function jokerCount(cells) { return clamp(Math.round(cells / 6), 0, 10); }
@@ -28,7 +37,7 @@ function jokerCount(cells) { return clamp(Math.round(cells / 6), 0, 10); }
 // 5 of 30 fields left adds 1 joker, not 5. A plain reload never adds any.
 /** @param {Quiz} q @param {Game} g @param {boolean} on jokers switched on @param {boolean} [deal] */
 function dealJokers(q, g, on, deal) {
-  const cells = cellsOf(q); const byId = new Map(cells.map(x => [x.id, x]));
+  const cells = cellsOf(q, g); const byId = new Map(cells.map(x => [x.id, x]));
   let keep = g.jokers.filter((id, i, arr) => byId.has(id) && arr.indexOf(id) === i);
   // Switched off: open jokers disappear, played ones stay on record (their points are already booked).
   if (!on) { g.jokers = keep.filter(id => g.played[id]); return; }
@@ -87,11 +96,11 @@ function baseValueAt(st, id) {
 // correction, an undo or switching it off keep the points right. With a joker or a turbo at most ×4 (a turbo never doubles a joker).
 const FINALE_FACTOR = 2;
 /** How many questions the Endspurt has: a third of the board, none below 6 questions. @param {RuleState} st */
-function finaleSize(st) { const n = st.index.size; return n >= 6 ? Math.round(n / 3) : 0; }
+function finaleSize(st) { const n = boardSize(st); return n >= 6 ? Math.round(n / 3) : 0; }
 /** Is the game in its Endspurt now (the open questions count double)? @param {RuleState} st */
 function inFinale(st) {
   if (!st.settings.finale) return false;
-  const k = finaleSize(st), open = st.index.size - playedIn(st);
+  const k = finaleSize(st), open = boardSize(st) - playedIn(st);
   return k > 0 && open > 0 && open <= k;
 }
 /** Does this question count double for the Endspurt? Played: as recorded; open: while the game is in its Endspurt. @param {RuleState} st @param {string} id */
@@ -124,7 +133,7 @@ function leadersIn(g) {
 /** Played questions of the board (answers on removed questions do not count). @param {RuleState} st */
 function playedIn(st) { let n = 0; st.index.forEach((v, id) => { if (st.game.played[id]) n++; }); return n; }
 /** @param {RuleState} st */
-function completeIn(st) { return st.index.size > 0 && playedIn(st) === st.index.size; }
+function completeIn(st) { const n = boardSize(st); return n > 0 && playedIn(st) === n; }
 
 /** "Whose turn is it?" is always on as soon as there are two teams. @param {Game} g */
 function turnsOn(g) { return g.teams.length > 1; }
@@ -151,15 +160,15 @@ function turnsIn(st) {
 }
 
 /** Points still open on the board, jokers and an Endspurt under way included. @param {RuleState} st */
-function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id]) s += valueAt(st, id); }); return s; }
+function remainingAt(st) { let s = 0; st.index.forEach((v, id) => { if (!st.game.played[id] && inPlayAt(st, id)) s += valueAt(st, id); }); return s; }
 /** Is an Endspurt still to come (switched on, not started yet)? @param {RuleState} st */
-function finaleAhead(st) { return !!st.settings.finale && finaleSize(st) > 0 && !inFinale(st) && playedIn(st) < st.index.size; }
+function finaleAhead(st) { return !!st.settings.finale && finaleSize(st) > 0 && !inFinale(st) && playedIn(st) < boardSize(st); }
 /** Most points the open questions can still bring: an Endspurt still to come doubles at best the dearest ones. @param {RuleState} st */
 function reachableAt(st) {
   let rest = remainingAt(st);
   if (finaleAhead(st)) {
     /** @type {number[]} */ const open = [];
-    st.index.forEach((v, id) => { if (!st.game.played[id]) open.push(valueAt(st, id)); });
+    st.index.forEach((v, id) => { if (!st.game.played[id] && inPlayAt(st, id)) open.push(valueAt(st, id)); });
     open.sort((a, b) => b - a).slice(0, finaleSize(st)).forEach(v => { rest += v * (FINALE_FACTOR - 1); });
   }
   return rest;
@@ -173,7 +182,7 @@ function decidedIn(st) {
   const g = st.game; if (g.teams.length < 2) return null;
   const rest = reachableAt(st); if (rest <= 0) return null;
   const ranked = g.teams.map(tm => ({ tm, s: scoreOf(g, tm) })).sort((a, b) => b.s - a.s);
-  let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
+  let maxOpen = 0; st.index.forEach((v, id) => { if (!g.played[id] && inPlayAt(st, id) && !jokerAt(st, id)) maxOpen = Math.max(maxOpen, valueAt(st, id)); });
   if (finaleAhead(st)) maxOpen *= FINALE_FACTOR;
   /** @param {Team} tm */
   const turboOf = tm => { const p = puHeld(st, tm); return !!p && p.kind === 'turbo'; };

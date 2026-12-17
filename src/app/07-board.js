@@ -100,14 +100,28 @@ function showStreak(card, n, animate) {
 function statusRoom() {
   const sb = $('scorebar');
   sb.classList.toggle('has-status', !!sb.querySelector('.pu-badge, .team-streak:not(.hidden)'));
+  fitPuBadges();
 }
-// Overtaking (C1): the card shows its new place for a moment ("Platz 2 ↑"), together with the banner.
+// The power-up shows its name whenever it fits the card (until 17.12.2026 never with 5 or 6 teams); otherwise only the symbol.
+function fitPuBadges() {
+  $('scorebar').querySelectorAll('.pu-badge').forEach(b => {
+    b.classList.remove('tight');
+    // the chip may shrink (min-width 0): a name cut short means it does not fit
+    const l = b.querySelector('.pu-label');
+    if (l && l.scrollWidth > l.clientWidth + 1) b.classList.add('tight');
+  });
+}
+// Overtaking (C1): the card shows its new place for a moment, together with the banner. Since 17.12.2026 (Tim chose a line
+// with arrows over the filled bar "Platz 2 ↑"): the name gives way to "Platz 2" in the team colour, small arrows on both sides
+// run upwards. It stands on the name line: under the score a card without power-up or streak has no room.
 function showPlace(tm, place) {
   const card = $('scorebar').querySelector('[data-team="' + tm.id + '"]'); if (!card) return;
   const el = /** @type {HTMLElement} */ (card.querySelector('.team-place'));
-  el.replaceChildren(h('span', null, tg('placeLabel', { n: place })), icon('up'));
-  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(showPlace.tm.get(tm.id)); showPlace.tm.set(tm.id, setTimeout(() => el.classList.remove('show'), 2600));
+  const arrows = () => h('span', { class: 'tp-arrows' }, icon('chevup'), icon('chevup'));
+  el.replaceChildren(arrows(), h('span', { class: 'tp-text' }, tg('placeLabel', { n: place })), arrows());
+  el.classList.remove('show'); card.classList.remove('placing'); void el.offsetWidth; el.classList.add('show'); card.classList.add('placing');
+  clearTimeout(showPlace.tm.get(tm.id));
+  showPlace.tm.set(tm.id, setTimeout(() => { el.classList.remove('show'); card.classList.remove('placing'); }, 2600));
 }
 showPlace.tm = new Map();
 // Long team names shrink a little (down to 72 %) before they are cut off with "…".
@@ -117,6 +131,7 @@ function shrinkToFit(el, min) {
   for (let k = 0.94; k >= (min || 0.72) && el.scrollWidth > el.clientWidth + 1; k -= 0.04) el.style.fontSize = (base * k) + 'px';
 }
 function fitTeamNames() {
+  fitPuBadges();
   $('scorebar').querySelectorAll('.team-name-text').forEach(el => {
     const key = el.textContent + '|' + el.closest('.team').clientWidth;
     if (el.dataset.fit !== key) { shrinkToFit(el); el.dataset.fit = key; }
@@ -219,7 +234,7 @@ function renderBoard(intro) {
   const big = (fin ? FINALE_FACTOR : 1) * (game.radar.some(x => radarFoundAt(ruleState(), x.id)) ? JOKER_FACTOR : 1);
   if (big > 1) b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p * big).length)));
   quiz.points.forEach((p0, r) => quiz.categories.forEach((c, ci) => {
-    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !it.q.trim() && !it.img, p = done || !fin ? p0 : p0 * FINALE_FACTOR;
+    const it = c.items[r], entry = game.played[it.id], done = !!entry, empty = !filledItem(it), p = done || !fin ? p0 : p0 * FINALE_FACTOR;
     // Swapped away with "Frage tauschen": still open, but everybody has seen it already.
     const seen0 = !done && settings.powerUps && game.seen.includes(it.id);
     // Found with the joker radar: shows as a joker (gold, star, doubled value) until it is answered (Tim, 16.12.2026)
@@ -231,7 +246,8 @@ function renderBoard(intro) {
       class: 'tile' + (done ? ' used' : '') + (winners.length ? ' won' : '') + (empty && !done ? ' empty' : '') + (seen ? ' seen' : '') + (found ? ' found' : ''), 'data-id': it.id,
       style: '--i:' + (n++) + ';' + sliceVars(ci, cols),
       'aria-label': (c.name || '—') + ', ' + shown + ' ' + tg('pointsWord') + (done ? ', ' + tg('played') + (winners.length ? ': ' + winners.map(w => w.name).join(', ') : '') : '') + (seen ? ', ' + tg('puSeen') : '') + (found ? ', ' + tg('jokerX2') : ''),
-      disabled: !game.started, onclick: e => { if (game.started) openQuestion(it.id, e.currentTarget); }
+      // Empty fields cannot be opened (Tim, 17.12.2026); they are not part of the game (filledItem in 04b-rules.js).
+      disabled: !game.started || (empty && !done), onclick: e => { if (game.started && (done || !empty)) openQuestion(it.id, e.currentTarget); }
     }, h('span', { class: 'tile-num' }, String(shown)), seen ? h('span', { class: 'tile-seen pk-swap', title: tg('puSeen') }, icon('eye')) : null,
       found ? h('span', { class: 'tile-joker', title: tg('jokerX2') }, icon('star')) : null);
     if (it.id === justPlayed) flipEl = btn;
@@ -256,7 +272,9 @@ function startCard() {
     [2, 3, 4, 5, 6].map(n => h('button', { class: 'tc-btn', role: 'radio', 'data-n': n, onclick: () => setTeamCount(n) }, String(n))));
   const issues = quizIssues(quiz);
   return h('div', { class: 'startpanel' }, h('div', { class: 'startcard' },
-    h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame'))),
+    // A quiz without any question cannot be started (Tim, 17.12.2026): the button opens the editor instead.
+    filledCount(quiz) ? h('button', { class: 'startbtn', onclick: startGame }, h('span', { class: 'startplay' }, icon('play')), h('span', { class: 'startlabel' }, tg('startGame')))
+      : h('button', { class: 'startbtn startbtn-empty', onclick: () => drawer.open('edit') }, h('span', { class: 'startplay' }, icon('edit')), h('span', { class: 'startlabel' }, tg('startEmpty'))),
     h('div', { class: 'startfoot' },
       count,
       h('div', { class: 'startmeta' }),

@@ -48,6 +48,9 @@ async def main():
         await open_tile(pg, tile(ids[3][2])); await reveal(pg); await pg.wait_for_timeout(700); await pg.keyboard.press('3')
         await pg.wait_for_function("document.querySelector('#scorebar .team:nth-child(3) .team-place.show')", timeout=8000)
         place = await pg.inner_text('#scorebar .team:nth-child(3) .team-place')
+        look = await pg.evaluate('''() => { const c = document.querySelector('#scorebar .team:nth-child(3)'), p = c.querySelector('.team-place');
+          return [c.classList.contains('placing'), p.querySelectorAll('.tp-arrows').length, getComputedStyle(p).backgroundColor]; }''')
+        check(errors, 'place as a line on the name line: name gives way, arrows on both sides, no filled bar (17.12.2026)', look == [True, 2, 'rgba(0, 0, 0, 0)'], look)
         await pg.screenshot(path=SH + '02_overtake.png')
         await idle(pg)
         ban = await pg.evaluate('window.__ban')
@@ -69,6 +72,9 @@ async def main():
         await pg.wait_for_function("document.querySelectorAll('#race .rl-label').length === 3 && document.querySelectorAll('#race .rl-line').length === 3", timeout=5000)
         check(errors, 'points race first: one line and name tag per team, podium hidden', await pg.locator('#podium').is_hidden() and (await pg.inner_text('#resultsKicker')).upper() == 'PUNKTE-RENNEN')
         await pg.wait_for_timeout(1500); await pg.screenshot(path=SH + '03_race.png')
+        during = await pg.evaluate('''() => { const s = document.getElementById('snack'), a = document.querySelector('#resultsPanel .results-actions');
+          return [getComputedStyle(a).visibility, s.classList.contains('show'), s.classList.contains('held'), getComputedStyle(s).visibility]; }''')
+        check(errors, 'during the race: no buttons, the undo bar waits unseen (Tim, 17.12.2026)', during[0] == 'hidden' and (not during[1] or (during[2] and during[3] == 'hidden')), during)
         check(errors, 'race still running: not idle', not await pg.evaluate('__cq.idle()'))
         tops = await pg.evaluate("[...document.querySelectorAll('#race .rl-label')].map(l => parseFloat(l.style.top))")
         check(errors, 'name tags inside the chart, none on top of another', all(-3 < t < 103 for t in tops) and len(tops) == 3
@@ -80,6 +86,8 @@ async def main():
         tags = await pg.evaluate("[...document.querySelectorAll('#race .rl-label b')].map(b => +b.textContent)")
         check(errors, 'after the skip the name tags show the final scores', tags == await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))'), tags)
         await pg.wait_for_function("!document.getElementById('resultsPanel').classList.contains('racing')", timeout=5000)
+        after = await pg.evaluate('''() => { const s = document.getElementById('snack'); return [getComputedStyle(document.querySelector('#resultsPanel .results-actions')).visibility, s.classList.contains('held'), getComputedStyle(s).visibility]; }''')
+        check(errors, 'after the race: buttons there, the undo bar back if it was waiting', after[0] == 'visible' and not after[1] and (not during[1] or after[2] == 'visible'), during, after)
         await idle(pg, 20000)
         final = await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))')
         stats = [await x.inner_text() for x in await pg.locator('#resultsStats .stat').all()]

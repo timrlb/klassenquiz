@@ -145,6 +145,7 @@ async def deal_with_overlays(pg, gm):
 
 async def book_and_check(pg, gm, qid, before, expect_alloc, flags, action, correction=False, undo_ok=True):
     """Runs the action that books the answer, waits, compares the entry and the totals. Undo now and then."""
+    swap_before = gm.swap   # an undo brings the swapped-in question back, still counting the chosen value
     await action()
     try: await pg.wait_for_function('(id) => !!__cq.game.played[id]', arg=qid, timeout=10000)
     except Exception: gm.fail('answer was not booked', qid, gm.log[-1:]); return None
@@ -181,7 +182,7 @@ async def book_and_check(pg, gm, qid, before, expect_alloc, flags, action, corre
         if now != snap: gm.fail('undo gives back the game as it was', qid, diff(snap, now))
         for tid in gm.tally: gm.tally[tid] -= full.get(tid, 0) - old.get(tid, 0)
         gm.undos += 1; gm.say('undo', qid)
-        if not correction: gm.answers -= 1
+        if not correction: gm.answers -= 1; gm.swap = swap_before
         return 'undone'
     return e
 
@@ -273,7 +274,7 @@ async def play_card(pg, gm, qid):
                 if gm.rnd.random() < 0.1 and await pg.locator('#snack.show').count():
                     await pg.keyboard.press('z'); await pg.wait_for_timeout(250)
                     now = await pg.evaluate(GAME)
-                    if now != before: gm.fail('undo of a pass gives back the game', diff(before, now))
+                    if now != before: gm.fail('undo of a pass gives back the game', diff(before, now), 'pass before', before.get('pass'), 'after undo', now.get('pass'))
                     gm.say('undo pass'); gm.undos += 1
                 continue
             if no_ans and r < 0.95:
