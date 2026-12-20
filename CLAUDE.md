@@ -90,6 +90,7 @@ gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0
 - **Kontrast:** Text ≥ 4,5 : 1, Symbole ≥ 3 : 1, grauer Text immer `--muted`.
 - **Animationen sprechen für sich:** Power-Up-Auftritte zeigen unter dem Namen nur einen kurzen Satz ohne Sonderregeln; Erklärungen stehen im Badge-Fenster (Tim, 17.12.2026, siehe `docs/power-ups.md`).
 - **Keine Hintergrundmusik.** Einstellungen als Seiten in der Seitenleiste; Pop-ups nur für Rückfragen, Team-Aktionen und Power-Ups.
+- **Multiple Choice:** die richtige Option steht an wechselnden Stellen (A–D etwa gleich oft), Zahlen und Mengen nach Größe geordnet; so auch im KI-Auftrag und in Beispielquizzen (Tim, 20.12.2026).
 - **Lange Kategorienamen** werden automatisch nach Silben der Quizsprache getrennt, nur wenn nötig, je Teil mind. 4 Buchstaben; ein eigener Bindestrich ist die Trennstelle (Tim, 20.12.2026, Einzelheiten `docs/design.md`).
 - Die Lehrkräfte der Schule sollen die App **ohne Erklärung** bedienen können: nichts Verstecktes, nicht überladen.
 
