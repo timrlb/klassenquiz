@@ -335,22 +335,38 @@ async function openQuizSwitch() {
   if (v === 'lib') drawer.open('quizzes');
 }
 
-// Category labels: balanced lines, no hyphenation; shrink the font until the label fits its tile.
+// Category labels: balanced lines; shrink the font until the label fits its tile. A long word that would make the label much
+// smaller breaks once at its best syllable instead (Tim, 20.12.2026, hyphenateLabel in 07a-hyphen.js), at least 4 letters
+// on each side; it stays whole where it fits. A hyphen typed in the name is the break where one is needed, else the word
+// stays on one line (Tim: "KI-Tools" not on two lines).
 const catOverflow = new Set(); let onFit = null;
+function fitLabel(el, span) {
+  el.style.fontSize = ''; el.classList.remove('cramped');
+  const cs = getComputedStyle(el), base = parseFloat(cs.fontSize);
+  const availH = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const fits = () => span.scrollWidth <= span.clientWidth + 1 && span.offsetHeight <= availH + 1;
+  if (fits()) return { size: base, base, ok: true };
+  let lo = Math.max(9, base * 0.55), hi = base;
+  for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2; el.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; }
+  el.style.fontSize = lo + 'px';
+  const ok = fits(); if (!ok) el.classList.add('cramped');
+  return { size: lo, base, ok };
+}
 function fitBoard() {
   const cells = $('board').querySelectorAll('.category'); catOverflow.clear();
   cells.forEach((el, i) => {
-    const span = el.firstElementChild; if (!span) return;
-    el.style.fontSize = ''; el.classList.remove('cramped');
-    const cs = getComputedStyle(el), base = parseFloat(cs.fontSize);
-    const availH = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const fits = () => span.scrollWidth <= span.clientWidth + 1 && span.offsetHeight <= availH + 1;
-    if (fits()) return;
-    let lo = Math.max(9, base * 0.55), hi = base;
-    for (let k = 0; k < 7; k++) { const mid = (lo + hi) / 2; el.style.fontSize = mid + 'px'; if (fits()) lo = mid; else hi = mid; }
-    el.style.fontSize = lo + 'px';
-    if (!fits()) el.classList.add('cramped');
-    if ((!fits() || lo < base * 0.72) && quiz.categories[i]) catOverflow.add(quiz.categories[i].id);
+    const span = el.firstElementChild, c = quiz.categories[i]; if (!span) return;
+    const name = (c && c.name.trim()) || '—', hy = hyphenateLabel(name, gameLang());
+    // first whole: words with a hyphen of their own ("KI-Tools") stay on one line as well
+    const whole = () => span.replaceChildren(...name.split(/(\S*-\S*)/).map((x, k) => k % 2 ? h('span', { class: 'nowrap' }, x) : x));
+    whole();
+    let r = fitLabel(el, span);
+    if ((hy !== name || name.includes('-')) && (!r.ok || r.size < r.base * 0.9)) {
+      span.textContent = hy; const r2 = fitLabel(el, span);
+      // keep the break only where it makes the label clearly bigger
+      if (!r.ok || r2.size >= r.size * 1.08) r = r2; else { whole(); r = fitLabel(el, span); }
+    }
+    if ((!r.ok || r.size < r.base * 0.72) && c) catOverflow.add(c.id);
   });
   paintFrames();
   if (onFit) onFit();
