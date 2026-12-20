@@ -5,7 +5,7 @@
 // localStorage). No data leaves the device.
 // ======================================================================
 
-const MAX_CATS = 8, MAX_ROWS = 8, MAX_TEAMS = 6, MAX_POINTS = 99999;
+const MAX_CATS = 8, MAX_ROWS = 10, MAX_TEAMS = 6, MAX_POINTS = 99999;
 // Input limits shown as counters in the editor (stored data may be longer, e.g. from imports).
 const LIMITS = { topic: 60, cat: 40, q: 300, a: 500, ex: 500, team: 20, opt: 120 };
 // Vivid, clearly distinct team colours: glow on the scoreboard, pale tints on won tiles.

@@ -21,16 +21,16 @@ async def main():
         check(errors, 'always a joker on the highest value (teams often start there)', dist['gamesWithTopJoker'] == 1, dist['gamesWithTopJoker'])
         check(errors, 'never all on 100-300', dist['gamesAllOn100to300'] == 0, dist['gamesAllOn100to300'])
         # Other board sizes: 4 jokers on 5 rows leave one random row without; 7 on 5 rows give 1-2 per row.
-        other = await pg.evaluate('''(()=>{const out={};for(const [cols,rows] of [[5,5],[8,5],[6,6],[4,4]]){
+        other = await pg.evaluate('''(()=>{const out={};for(const [cols,rows] of [[5,5],[8,5],[6,6],[4,4],[6,10],[8,10]]){
             const q={points:Array.from({length:rows},(_,i)=>(i+1)*100),categories:Array.from({length:cols},(_,c)=>({id:'c'+c,items:Array.from({length:rows},(_,r)=>({id:c+'_'+r,q:'x',img:''}))}))};
-            const rc=new Array(rows).fill(0);let spread=0,top2=0,maxC=0,N=2000;
-            for(let i=0;i<N;i++){const g={jokers:[],played:{}};__cq.ensureJokers(q,g);const r=new Array(rows).fill(0),c=new Array(cols).fill(0);
+            const rc=new Array(rows).fill(0);let spread=0,top2=0,maxC=0,n=0,N=2000;
+            for(let i=0;i<N;i++){const g={jokers:[],played:{}};__cq.ensureJokers(q,g);n=g.jokers.length;const r=new Array(rows).fill(0),c=new Array(cols).fill(0);
               g.jokers.forEach(id=>{const [ci,ri]=id.split('_').map(Number);r[ri]++;c[ci]++;rc[ri]++;});
               if(Math.max(...r)-Math.min(...r)>1)spread++;if(r[rows-1]+r[rows-2])top2++;maxC=Math.max(maxC,...c);}
-            out[cols+'x'+rows]={perRow:rc.map(x=>+(x/N).toFixed(2)),uneven:spread,top2:+(top2/N).toFixed(2),maxC};}return out;})()''')
+            out[cols+'x'+rows]={perRow:rc.map(x=>+(x/N).toFixed(2)),uneven:spread,top2:+(top2/N).toFixed(2),maxC,n,cols};}return out;})()''')
         print('other boards', other)
         for k, v in other.items():
-            check(errors, f'{k}: rows differ by at most 1, about the same share per row, one per category', v['uneven'] == 0 and max(v['perRow']) - min(v['perRow']) < 0.12 and v['maxC'] == 1, v)
+            check(errors, f'{k}: rows differ by at most 1, about the same share per row, categories as even as possible', v['uneven'] == 0 and max(v['perRow']) - min(v['perRow']) < 0.12 and v['maxC'] == -(-v['n'] // v['cols']), v)
         check(errors, '5x5 (4 jokers) and 4x4 (3 jokers): always a joker on one of the two highest values', other['5x5']['top2'] == 1 and other['4x4']['top2'] == 1, other)
         mid = await pg.evaluate('''(()=>{const q=__cq.quiz;const ids=q.categories.flatMap(c=>c.items.map(i=>i.id));const out={};
           for(const played of [0,10,15,20,25,28]){const g={jokers:[],played:{}};ids.slice(0,played).forEach(id=>g.played[id]={alloc:{}});
