@@ -1,6 +1,9 @@
 /* ---------- Question card (flip) ---------- */
-.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,44px);background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
+.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,44px);background:rgba(15,23,42,.42)}
 .overlay.active{display:flex;animation:fade-in .25s ease-out both}
+/* The board behind open layers is blurred with a filter on .app, not with backdrop-filter on the full-screen layer:
+   same look, but Firefox needs ~200 MB less graphics memory (measured Dec. 2026, see docs/design.md). */
+body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.open) .app{filter:blur(10px)}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 .ov-actions{position:absolute;top:max(14px,env(safe-area-inset-top));right:clamp(14px,2vw,28px);display:flex;gap:10px;z-index:3}
 .qcard{position:relative;width:min(1080px,100%);perspective:2200px;display:flex}
@@ -136,7 +139,7 @@
 .qcard.framed .qface{box-shadow:0 0 0 8px var(--tc),0 0 56px -6px var(--tc50),var(--sh3)}
 /* Passing on: a slot-machine reel of team names over the card, fading out at the top and bottom */
 .qfront{position:relative}
-.qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.97)}
 .qreel.in{animation:fade-in .25s ease-out both}
 .qreel.out{animation:qreel-out .3s ease-in both}
 @keyframes qreel-out{to{opacity:0}}

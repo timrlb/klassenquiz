@@ -72,10 +72,10 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .aurora i:nth-child(3){background:#fef3c7;left:30%;bottom:-24%;opacity:.45}
 
 /* ---------- Layout ---------- */
-.app{height:var(--vh);display:flex;flex-direction:column;max-width:1720px;margin:auto;padding:max(12px,env(safe-area-inset-top)) clamp(14px,2vw,30px) max(env(safe-area-inset-bottom),14px);gap:clamp(10px,1.6vh,18px);opacity:0;transition:opacity .3s}
+.app{height:var(--vh);display:flex;flex-direction:column;max-width:1720px;margin:auto;padding:max(12px,env(safe-area-inset-top)) clamp(14px,2vw,30px) max(env(safe-area-inset-bottom),14px);gap:clamp(10px,1.6vh,18px);opacity:0;transition:opacity .3s,filter .25s}
 body.ready .app{opacity:1}
 .top{position:relative;flex:none;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center}
-.glassbtn{position:relative;width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;transition:transform .25s var(--spring),box-shadow .25s,color .2s}
+.glassbtn{position:relative;width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;transition:transform .25s var(--spring),box-shadow .25s,color .2s}
 @media(hover:hover){.glassbtn:hover{color:var(--g2);box-shadow:var(--sh2)}}
 .glassbtn:active{transform:scale(.94)}
 .glassbtn .ico{width:22px;height:22px}
@@ -238,8 +238,11 @@ body.ready .app{opacity:1}
 .tile.wiggle{animation:wiggle .5s ease-in-out;z-index:2;box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(245,179,1,.6)}
 
 /* ---------- Question card (flip) ---------- */
-.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,44px);background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(12px) saturate(1.15);backdrop-filter:blur(12px) saturate(1.15)}
+.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,44px);background:rgba(15,23,42,.42)}
 .overlay.active{display:flex;animation:fade-in .25s ease-out both}
+/* The board behind open layers is blurred with a filter on .app, not with backdrop-filter on the full-screen layer:
+   same look, but Firefox needs ~200 MB less graphics memory (measured Dec. 2026, see docs/design.md). */
+body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.open) .app{filter:blur(10px)}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 .ov-actions{position:absolute;top:max(14px,env(safe-area-inset-top));right:clamp(14px,2vw,28px);display:flex;gap:10px;z-index:3}
 .qcard{position:relative;width:min(1080px,100%);perspective:2200px;display:flex}
@@ -375,7 +378,7 @@ body.ready .app{opacity:1}
 .qcard.framed .qface{box-shadow:0 0 0 8px var(--tc),0 0 56px -6px var(--tc50),var(--sh3)}
 /* Passing on: a slot-machine reel of team names over the card, fading out at the top and bottom */
 .qfront{position:relative}
-.qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.97)}
 .qreel.in{animation:fade-in .25s ease-out both}
 .qreel.out{animation:qreel-out .3s ease-in both}
 @keyframes qreel-out{to{opacity:0}}
@@ -406,7 +409,7 @@ body.ready .app{opacity:1}
 .btn.danger{background:linear-gradient(120deg,#ef4444,#e11d48);color:#fff}
 
 /* ---------- Joker reveal ---------- */
-.joker-reveal{position:fixed;inset:0;z-index:var(--z-joker);display:none;align-items:center;justify-content:center;background:rgba(30,20,4,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;perspective:1000px}
+.joker-reveal{position:fixed;inset:0;z-index:var(--z-joker);display:none;align-items:center;justify-content:center;background:rgba(30,20,4,.5);cursor:pointer;perspective:1000px}
 .joker-reveal.visible{display:flex;animation:fade-in .2s ease-out both}
 .joker-card{position:relative;z-index:2;width:min(440px,80vw);aspect-ratio:4/3;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;
   background:linear-gradient(140deg,#fde68a 0%,#fbbf24 42%,#f5a300 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 40px 90px -20px rgba(183,121,4,.7);animation:joker-flip .85s var(--spring) both}
@@ -422,9 +425,9 @@ body.ready .app{opacity:1}
    does the show, each kind its own way, and settles at --form (PUR_FORM in 08b-powerups.js) with a flash; name and effect follow;
    then the symbol flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). Always animated, also with reduced motion. */
 .pu-reveal{--form:1.4s;--text:1.55s;--S:clamp(150px,28vmin,300px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
-  background:rgba(10,11,37,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+  background:rgba(10,11,37,.86);transition:background-color .45s ease}
 .pu-reveal.visible{display:flex;animation:fade-in .25s ease-out both}
-.pu-reveal.leaving{background-color:rgba(10,11,37,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+.pu-reveal.leaving{background-color:rgba(10,11,37,0)}
 /* the texts keep their entry animation's end state, so they leave with an animation of their own */
 .pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-parts){animation:pur-out .3s ease-in forwards}
 @keyframes pur-out{from{opacity:1}to{opacity:0}}
@@ -554,7 +557,7 @@ body.ready .app{opacity:1}
 @keyframes piece-flight{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.65)}15%{opacity:1}84%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rotation)) scale(.8)}}
 
 /* ---------- Results ---------- */
-.results-overlay{position:fixed;inset:0;z-index:var(--z-results);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:18px}
+.results-overlay{position:fixed;inset:0;z-index:var(--z-results);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);padding:18px}
 .results-overlay.visible{display:flex;animation:fade-in .25s ease-out both}
 /* The ceremony fits without scrolling also with the browser's bars and 6 teams (Tim, 17.12.2026): wider panel, no "Endstand"
    line over the winner, places from 4 on side by side, a slightly lower podium. */
@@ -780,7 +783,7 @@ textarea.fxe-code{font-size:17px;line-height:1.45;padding-top:17px;resize:none;w
 /* ---------- Drawer ---------- */
 .scrim{position:fixed;inset:0;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .3s;z-index:var(--z-scrim)}
 .scrim.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(560px,100vw);background:rgba(248,250,253,.95);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:20px 0 70px rgba(15,23,42,.2);transform:translateX(-105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,1.1,.3,1),width .25s ease,visibility 0s linear .45s;z-index:var(--z-drawer);display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);border-radius:0 28px 28px 0}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(560px,100vw);background:rgb(248,250,253);box-shadow:20px 0 70px rgba(15,23,42,.2);transform:translateX(-105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,1.1,.3,1),width .25s ease,visibility 0s linear .45s;z-index:var(--z-drawer);display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);border-radius:0 28px 28px 0}
 .drawer.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,1.1,.3,1),width .25s ease,visibility 0s}
 .drawer.wide{width:min(720px,100vw)}
 .drawer-head{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 12px;min-height:70px}
@@ -1004,7 +1007,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 .help-key kbd{font:800 14px/1.3 var(--f);color:var(--g2);white-space:nowrap}
 .help-key span{font-size:14.5px;color:var(--ink2);padding-left:4px}
 /* Modal & toast */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
+.modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);padding:16px}
 .modal.open{display:flex;animation:fade-in .2s ease-out both}
 .modal-box{background:#fff;border-radius:26px;box-shadow:var(--sh3);width:min(540px,100%);max-height:calc(var(--vh) - 32px);overflow:auto;padding:24px;color:var(--ink);animation:pop-in .45s var(--spring) both}
 .modal-box h3{margin:0 0 10px;font-size:21px;font-weight:900}
@@ -1096,7 +1099,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .snack.show.held{opacity:0;visibility:hidden;transition:none}   /* waits during the points race (holdSnack) */
 .snack.held i{animation:none}
 /* In the header (wide screens): light glass like the buttons beside it (Tim, 15.12.2026: the dark bar looked out of place) */
-.snack.in-head{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
+.snack.in-head{background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
 .snack.in-head button{background:var(--brand);color:#fff;border-radius:12px;padding:9px 15px}
 @media(hover:hover){.snack.in-head button:hover{background:var(--brand);filter:brightness(1.08)}}
 .snack.in-head i{background:var(--g3);opacity:.35}
@@ -1122,7 +1125,7 @@ html,body{background:#fff!important;color:#000!important;overflow:visible!import
 .board.prestart .tile{background:rgba(255,255,255,.5);pointer-events:none;box-shadow:0 0 0 1px var(--line)}
 .board.prestart .tile-num{background:none;color:#98a1b8;opacity:.45}
 .startpanel{position:absolute;left:0;right:0;bottom:0;top:clamp(54px,12%,100px);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
-.startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
+.startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
 .startbtn{position:relative;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:22px;padding:10px 40px 10px 30px;min-height:clamp(70px,8vh,84px);
   background:var(--brand);color:#fff;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 36px -14px rgba(20,57,164,.8);transition:transform .25s var(--spring)}
 .startbtn::before{content:"";position:absolute;inset:-7px;border-radius:28px;border:3px solid rgba(45,95,242,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}

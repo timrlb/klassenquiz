@@ -42,10 +42,10 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .aurora i:nth-child(3){background:#fef3c7;left:30%;bottom:-24%;opacity:.45}
 
 /* ---------- Layout ---------- */
-.app{height:var(--vh);display:flex;flex-direction:column;max-width:1720px;margin:auto;padding:max(12px,env(safe-area-inset-top)) clamp(14px,2vw,30px) max(env(safe-area-inset-bottom),14px);gap:clamp(10px,1.6vh,18px);opacity:0;transition:opacity .3s}
+.app{height:var(--vh);display:flex;flex-direction:column;max-width:1720px;margin:auto;padding:max(12px,env(safe-area-inset-top)) clamp(14px,2vw,30px) max(env(safe-area-inset-bottom),14px);gap:clamp(10px,1.6vh,18px);opacity:0;transition:opacity .3s,filter .25s}
 body.ready .app{opacity:1}
 .top{position:relative;flex:none;min-height:70px;display:flex;align-items:center;justify-content:center;text-align:center}
-.glassbtn{position:relative;width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;transition:transform .25s var(--spring),box-shadow .25s,color .2s}
+.glassbtn{position:relative;width:48px;height:48px;border-radius:16px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);box-shadow:var(--sh1);color:var(--ink2);display:grid;place-items:center;transition:transform .25s var(--spring),box-shadow .25s,color .2s}
 @media(hover:hover){.glassbtn:hover{color:var(--g2);box-shadow:var(--sh2)}}
 .glassbtn:active{transform:scale(.94)}
 .glassbtn .ico{width:22px;height:22px}

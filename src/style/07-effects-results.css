@@ -12,7 +12,7 @@
 @keyframes piece-flight{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.65)}15%{opacity:1}84%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rotation)) scale(.8)}}
 
 /* ---------- Results ---------- */
-.results-overlay{position:fixed;inset:0;z-index:var(--z-results);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:18px}
+.results-overlay{position:fixed;inset:0;z-index:var(--z-results);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);padding:18px}
 .results-overlay.visible{display:flex;animation:fade-in .25s ease-out both}
 /* The ceremony fits without scrolling also with the browser's bars and 6 teams (Tim, 17.12.2026): wider panel, no "Endstand"
    line over the winner, places from 4 on side by side, a slightly lower podium. */

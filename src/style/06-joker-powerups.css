@@ -1,5 +1,5 @@
 /* ---------- Joker reveal ---------- */
-.joker-reveal{position:fixed;inset:0;z-index:var(--z-joker);display:none;align-items:center;justify-content:center;background:rgba(30,20,4,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;perspective:1000px}
+.joker-reveal{position:fixed;inset:0;z-index:var(--z-joker);display:none;align-items:center;justify-content:center;background:rgba(30,20,4,.5);cursor:pointer;perspective:1000px}
 .joker-reveal.visible{display:flex;animation:fade-in .2s ease-out both}
 .joker-card{position:relative;z-index:2;width:min(440px,80vw);aspect-ratio:4/3;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;
   background:linear-gradient(140deg,#fde68a 0%,#fbbf24 42%,#f5a300 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 40px 90px -20px rgba(183,121,4,.7);animation:joker-flip .85s var(--spring) both}
@@ -15,9 +15,9 @@
    does the show, each kind its own way, and settles at --form (PUR_FORM in 08b-powerups.js) with a flash; name and effect follow;
    then the symbol flies to the team (.pur-flyer with .pur-trail, .pur-land where it lands). Always animated, also with reduced motion. */
 .pu-reveal{--form:1.4s;--text:1.55s;--S:clamp(150px,28vmin,300px);position:fixed;inset:0;z-index:var(--z-pu);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,18px);padding:24px;text-align:center;color:#fff;overflow:hidden;cursor:pointer;
-  background:rgba(10,11,37,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+  background:rgba(10,11,37,.86);transition:background-color .45s ease}
 .pu-reveal.visible{display:flex;animation:fade-in .25s ease-out both}
-.pu-reveal.leaving{background-color:rgba(10,11,37,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+.pu-reveal.leaving{background-color:rgba(10,11,37,0)}
 /* the texts keep their entry animation's end state, so they leave with an animation of their own */
 .pu-reveal.leaving>*:not(.pur-stage),.pu-reveal.leaving .pur-stage>:not(.pur-parts){animation:pur-out .3s ease-in forwards}
 @keyframes pur-out{from{opacity:1}to{opacity:0}}

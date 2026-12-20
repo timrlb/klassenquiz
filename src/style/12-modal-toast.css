@@ -1,5 +1,5 @@
 /* Modal & toast */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px}
+.modal{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.42);padding:16px}
 .modal.open{display:flex;animation:fade-in .2s ease-out both}
 .modal-box{background:#fff;border-radius:26px;box-shadow:var(--sh3);width:min(540px,100%);max-height:calc(var(--vh) - 32px);overflow:auto;padding:24px;color:var(--ink);animation:pop-in .45s var(--spring) both}
 .modal-box h3{margin:0 0 10px;font-size:21px;font-weight:900}

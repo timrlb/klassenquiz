@@ -23,7 +23,7 @@
 .snack.show.held{opacity:0;visibility:hidden;transition:none}   /* waits during the points race (holdSnack) */
 .snack.held i{animation:none}
 /* In the header (wide screens): light glass like the buttons beside it (Tim, 15.12.2026: the dark bar looked out of place) */
-.snack.in-head{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
+.snack.in-head{background:rgba(255,255,255,.96);color:var(--ink);border-radius:16px;padding:5px 5px 5px 18px;box-shadow:0 0 0 1px var(--line),var(--sh1)}
 .snack.in-head button{background:var(--brand);color:#fff;border-radius:12px;padding:9px 15px}
 @media(hover:hover){.snack.in-head button:hover{background:var(--brand);filter:brightness(1.08)}}
 .snack.in-head i{background:var(--g3);opacity:.35}
