@@ -28,11 +28,7 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Canberra",
-       "ok": true
-      },
-      {
-       "t": "Sydney",
+       "t": "Brisbane",
        "ok": false
       },
       {
@@ -40,8 +36,12 @@
        "ok": false
       },
       {
-       "t": "Brisbane",
+       "t": "Sydney",
        "ok": false
+      },
+      {
+       "t": "Canberra",
+       "ok": true
       }
      ]
     },
@@ -62,19 +62,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Amazonas",
-       "ok": true
-      },
-      {
-       "t": "Nil",
-       "ok": false
-      },
-      {
        "t": "Jangtse",
        "ok": false
       },
       {
+       "t": "Amazonas",
+       "ok": true
+      },
+      {
        "t": "Mississippi",
+       "ok": false
+      },
+      {
+       "t": "Nil",
        "ok": false
       }
      ]
@@ -95,15 +95,15 @@
        "ok": true
       },
       {
+       "t": "Peru",
+       "ok": false
+      },
+      {
        "t": "Ägypten",
        "ok": false
       },
       {
        "t": "Mexiko",
-       "ok": false
-      },
-      {
-       "t": "Peru",
        "ok": false
       }
      ]
@@ -119,11 +119,7 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Frankreich",
-       "ok": true
-      },
-      {
-       "t": "Russland",
+       "t": "China",
        "ok": false
       },
       {
@@ -131,8 +127,12 @@
        "ok": false
       },
       {
-       "t": "China",
+       "t": "Russland",
        "ok": false
+      },
+      {
+       "t": "Frankreich",
+       "ok": true
       }
      ]
     },
@@ -163,11 +163,7 @@
      "type": "mc",
      "opts": [
       {
-       "t": "3",
-       "ok": true
-      },
-      {
-       "t": "8",
+       "t": "1",
        "ok": false
       },
       {
@@ -175,7 +171,11 @@
        "ok": false
       },
       {
-       "t": "1",
+       "t": "3",
+       "ok": true
+      },
+      {
+       "t": "8",
        "ok": false
       }
      ]
@@ -201,15 +201,15 @@
        "ok": true
       },
       {
-       "t": "Blauwal",
-       "ok": false
-      },
-      {
        "t": "Giraffe",
        "ok": false
       },
       {
        "t": "Nashorn",
+       "ok": false
+      },
+      {
+       "t": "Blauwal",
        "ok": false
       }
      ]
@@ -229,24 +229,41 @@
        "ok": true
       },
       {
-       "t": "Blauwal",
-       "ok": false
-      },
-      {
        "t": "Strauß",
        "ok": false
       },
       {
        "t": "Koboldmaki",
        "ok": false
+      },
+      {
+       "t": "Blauwal",
+       "ok": false
       }
      ]
     },
     {
-     "q": "Koalas haben Fingerabdrücke, die selbst unter dem Mikroskop kaum von menschlichen zu unterscheiden sind.",
-     "a": "Koalas haben diese Hautleisten unabhängig von uns entwickelt, um besser greifen zu können.",
-     "type": "tf",
-     "tf": true
+     "q": "Welches Tier hat Fingerabdrücke, die man kaum von menschlichen unterscheiden kann?",
+     "a": "Die Hautleisten an Koala-Fingern sind selbst unter dem Mikroskop kaum von unseren zu unterscheiden. Koalas haben sie unabhängig von uns entwickelt, um besser greifen zu können.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Koala",
+       "ok": true
+      },
+      {
+       "t": "Faultier",
+       "ok": false
+      },
+      {
+       "t": "Känguru",
+       "ok": false
+      },
+      {
+       "t": "Waschbär",
+       "ok": false
+      }
+     ]
     },
     {
      "q": "Welches Tier gilt als „biologisch unsterblich“, weil es sich als erwachsenes Tier wieder in ein Jugendstadium zurückverwandeln kann?",
@@ -269,20 +286,20 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Gar nicht – Hähne legen keine Eier",
-       "ok": true
+       "t": "Nach rechts",
+       "ok": false
       },
       {
        "t": "Nach links",
        "ok": false
       },
       {
-       "t": "Nach rechts",
+       "t": "Es bleibt auf der Spitze liegen",
        "ok": false
       },
       {
-       "t": "Es bleibt auf der Spitze liegen",
-       "ok": false
+       "t": "Gar nicht – Hähne legen keine Eier",
+       "ok": true
       }
      ]
     },
@@ -298,20 +315,20 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Platz 2",
-       "ok": true
+       "t": "Platz 3",
+       "ok": false
       },
       {
        "t": "Platz 1",
        "ok": false
       },
       {
-       "t": "Platz 3",
+       "t": "geteilter Platz 1",
        "ok": false
       },
       {
-       "t": "geteilter Platz 1",
-       "ok": false
+       "t": "Platz 2",
+       "ok": true
       }
      ]
     },
@@ -332,11 +349,11 @@
      "type": "mc",
      "opts": [
       {
-       "t": "47",
-       "ok": true
+       "t": "24",
+       "ok": false
       },
       {
-       "t": "24",
+       "t": "36",
        "ok": false
       },
       {
@@ -344,8 +361,8 @@
        "ok": false
       },
       {
-       "t": "36",
-       "ok": false
+       "t": "47",
+       "ok": true
       }
      ]
     },
@@ -364,15 +381,15 @@
        "ok": true
       },
       {
-       "t": "Ihn selbst",
-       "ok": false
-      },
-      {
        "t": "Seinen Vater",
        "ok": false
       },
       {
        "t": "Seinen Neffen",
+       "ok": false
+      },
+      {
+       "t": "Ihn selbst",
        "ok": false
       }
      ]
@@ -404,19 +421,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Sojabohnen",
-       "ok": true
-      },
-      {
-       "t": "Reis",
-       "ok": false
-      },
-      {
        "t": "Kichererbsen",
        "ok": false
       },
       {
+       "t": "Sojabohnen",
+       "ok": true
+      },
+      {
        "t": "Weizen",
+       "ok": false
+      },
+      {
+       "t": "Reis",
        "ok": false
       }
      ]
@@ -438,15 +455,15 @@
      "type": "mc",
      "opts": [
       {
+       "t": "Himbeere",
+       "ok": false
+      },
+      {
        "t": "Banane",
        "ok": true
       },
       {
        "t": "Erdbeere",
-       "ok": false
-      },
-      {
-       "t": "Himbeere",
        "ok": false
       },
       {
@@ -466,19 +483,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Äthiopien",
-       "ok": true
-      },
-      {
        "t": "Brasilien",
        "ok": false
       },
       {
-       "t": "Kolumbien",
-       "ok": false
+       "t": "Äthiopien",
+       "ok": true
       },
       {
        "t": "Jemen",
+       "ok": false
+      },
+      {
+       "t": "Kolumbien",
        "ok": false
       }
      ]
@@ -507,9 +524,9 @@
      ]
     },
     {
-     "q": "Wie heißt die chemische Reaktion, die beim Braten und Backen für braune Kruste und Röstaromen sorgt?",
-     "a": "Maillard-Reaktion",
-     "ex": "Dabei reagieren Aminosäuren mit Zuckern. Karamellisierung betrifft dagegen nur Zucker allein."
+     "q": "Was bekommt man in den meisten Sushi-Restaurants außerhalb Japans, wenn man Wasabi bestellt?",
+     "a": "Meerrettich (mit Senf und grüner Lebensmittelfarbe)",
+     "ex": "Echter Wasabi ist selten und sehr teuer, deshalb wird meist gefärbter Meerrettich serviert."
     }
    ]
   },
@@ -527,16 +544,16 @@
      "type": "mc",
      "opts": [
       {
-       "t": "\\ce{CO2}",
-       "ok": true
+       "t": "\\ce{N2}",
+       "ok": false
       },
       {
        "t": "\\ce{O2}",
        "ok": false
       },
       {
-       "t": "\\ce{N2}",
-       "ok": false
+       "t": "\\ce{CO2}",
+       "ok": true
       },
       {
        "t": "\\ce{H2}",
@@ -561,19 +578,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Venus",
-       "ok": true
+       "t": "Jupiter",
+       "ok": false
       },
       {
        "t": "Merkur",
        "ok": false
       },
       {
-       "t": "Mars",
-       "ok": false
+       "t": "Venus",
+       "ok": true
       },
       {
-       "t": "Jupiter",
+       "t": "Mars",
        "ok": false
       }
      ]
@@ -622,11 +639,11 @@
        "ok": true
       },
       {
-       "t": "0",
+       "t": "−32",
        "ok": false
       },
       {
-       "t": "−32",
+       "t": "0",
        "ok": false
       },
       {
@@ -636,10 +653,9 @@
      ]
     },
     {
-     "q": "Es gilt \\(0{,}\\overline{9} = 1\\).",
-     "a": "\\(\\frac{1}{3} = 0{,}\\overline{3}\\), und mal 3 ergibt das \\(1 = 0{,}\\overline{9}\\).",
-     "type": "tf",
-     "tf": true
+     "q": "Welches Gas macht den größten Teil der Luft aus, die wir atmen?",
+     "a": "Stickstoff",
+     "ex": "Luft besteht zu etwa 78 % aus Stickstoff und nur zu 21 % aus Sauerstoff."
     }
    ]
   },
@@ -647,9 +663,9 @@
    "name": "Wer bin ich?",
    "items": [
     {
-     "q": "Ich habe Zeiger, aber keine Finger, und ich laufe, obwohl ich keine Beine habe. Wer bin ich?",
-     "a": "Eine Uhr",
-     "ex": "Uhren haben Zeiger, und man sagt, dass sie „laufen“."
+     "q": "Je mehr du von mir wegnimmst, desto größer werde ich. Wer bin ich?",
+     "a": "Ein Loch",
+     "ex": "Nimmt man Erde aus einem Loch, wird das Loch größer."
     },
     {
      "q": "Ich bin ein Physiker, bekannt für die Relativitätstheorie und die Formel \\(E = mc^2\\). Wer bin ich?",
@@ -657,19 +673,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Albert Einstein",
-       "ok": true
-      },
-      {
-       "t": "Isaac Newton",
-       "ok": false
-      },
-      {
        "t": "Stephen Hawking",
        "ok": false
       },
       {
        "t": "Max Planck",
+       "ok": false
+      },
+      {
+       "t": "Albert Einstein",
+       "ok": true
+      },
+      {
+       "t": "Isaac Newton",
        "ok": false
       }
      ]
@@ -691,20 +707,20 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Ludwig van Beethoven",
-       "ok": true
+       "t": "Johann Sebastian Bach",
+       "ok": false
       },
       {
        "t": "Wolfgang Amadeus Mozart",
        "ok": false
       },
       {
-       "t": "Johann Sebastian Bach",
+       "t": "Franz Schubert",
        "ok": false
       },
       {
-       "t": "Franz Schubert",
-       "ok": false
+       "t": "Ludwig van Beethoven",
+       "ok": true
       }
      ]
     },
@@ -725,16 +741,16 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Alexander Fleming",
-       "ok": true
-      },
-      {
        "t": "Louis Pasteur",
        "ok": false
       },
       {
        "t": "Robert Koch",
        "ok": false
+      },
+      {
+       "t": "Alexander Fleming",
+       "ok": true
       },
       {
        "t": "Edward Jenner",
@@ -748,27 +764,27 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Tim Berners-Lee",
-       "ok": true
+       "t": "Steve Jobs",
+       "ok": false
       },
       {
        "t": "Bill Gates",
        "ok": false
       },
       {
-       "t": "Steve Jobs",
+       "t": "Alan Turing",
        "ok": false
       },
       {
-       "t": "Alan Turing",
-       "ok": false
+       "t": "Tim Berners-Lee",
+       "ok": true
       }
      ]
     },
     {
-     "q": "Ich war eine britische Mathematikerin des 19. Jahrhunderts und gelte als erste Programmiererin der Welt. Wer bin ich?",
-     "a": "Ada Lovelace",
-     "ex": "1843 schrieb sie einen Algorithmus für Charles Babbages Rechenmaschine, die nie gebaut wurde."
+     "q": "Ich sah durch mein Fernrohr die Monde des Jupiter und musste vor der Kirche widerrufen, dass sich die Erde um die Sonne dreht. Wer bin ich?",
+     "a": "Galileo Galilei",
+     "ex": "Er entdeckte 1610 die vier großen Jupitermonde. 1633 musste er seine Lehre vor der Inquisition widerrufen."
     }
    ]
   },
@@ -786,53 +802,53 @@
      "type": "mc",
      "opts": [
       {
-       "t": "64",
-       "ok": true
-      },
-      {
        "t": "36",
        "ok": false
       },
       {
-       "t": "81",
+       "t": "49",
        "ok": false
       },
       {
-       "t": "100",
+       "t": "64",
+       "ok": true
+      },
+      {
+       "t": "81",
        "ok": false
       }
      ]
     },
     {
-     "q": "Ein Marathon ist genau 42,195 km lang.",
-     "a": "Diese krumme Strecke geht auf die Olympischen Spiele 1908 in London zurück.",
+     "q": "Ein Marathon ist genau 42 km lang.",
      "type": "tf",
-     "tf": true
+     "tf": false,
+     "a": "Er ist 42,195 km lang. Der Legende nach lief ein Bote rund 40 km von Marathon nach Athen. Die genaue Länge stammt von den Olympischen Spielen 1908 in London: Start am Schloss Windsor, Ziel vor der Königsloge im Stadion. Seit 1921 ist sie Vorschrift."
     },
     {
-     "q": "Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?",
-     "a": "6",
-     "ex": "Drei spielen vorne und drei hinten. Beim Beachvolleyball sind es nur zwei."
+     "q": "Wofür stehen die fünf Ringe im Symbol der Olympischen Spiele?",
+     "a": "Für die fünf Erdteile (Kontinente)",
+     "ex": "Die Ringe stehen für Afrika, Amerika, Asien, Australien/Ozeanien und Europa, die sich bei den Spielen treffen. Eine bestimmte Farbe gehört zu keinem Erdteil."
     },
     {
-     "q": "Wie viele Pins stehen beim Bowling zu Beginn?",
-     "a": "Beim Bowling stehen 10 Pins im Dreieck. Beim deutschen Kegeln sind es 9, daher kommt die Verwechslung.",
+     "q": "Wie viele Kegel stehen beim Kegeln zu Beginn?",
+     "a": "Beim Kegeln stehen 9 Kegel als Raute, beim Bowling 10 Pins im Dreieck.",
      "type": "mc",
      "opts": [
       {
-       "t": "10",
-       "ok": true
+       "t": "8",
+       "ok": false
       },
       {
        "t": "9",
+       "ok": true
+      },
+      {
+       "t": "10",
        "ok": false
       },
       {
        "t": "12",
-       "ok": false
-      },
-      {
-       "t": "8",
        "ok": false
       }
      ]
@@ -854,10 +870,6 @@
      "type": "mc",
      "opts": [
       {
-       "t": "Griechenland",
-       "ok": true
-      },
-      {
        "t": "Frankreich",
        "ok": false
       },
@@ -868,6 +880,10 @@
       {
        "t": "USA",
        "ok": false
+      },
+      {
+       "t": "Griechenland",
+       "ok": true
       }
      ]
     },
@@ -877,27 +893,9 @@
      "ex": "Jede Kombination gibt es genau einmal: 7 Pasch-Steine und 21 gemischte."
     },
     {
-     "q": "Wie heißt der Schach-Sonderzug, bei dem ein Bauer einen gegnerischen Bauern schlägt, der gerade mit einem Doppelschritt neben ihn gezogen ist?",
-     "a": "Beim En passant wird der Bauer so geschlagen, als wäre er nur ein Feld weit gezogen. Die Rochade ist ein Zug von König und Turm.",
-     "type": "mc",
-     "opts": [
-      {
-       "t": "En passant",
-       "ok": true
-      },
-      {
-       "t": "Rochade",
-       "ok": false
-      },
-      {
-       "t": "Gambit",
-       "ok": false
-      },
-      {
-       "t": "Fianchetto",
-       "ok": false
-      }
-     ]
+     "q": "Bei welchem Spiel und unter welcher Bedingung darf ein Spieler die Regel „en passant“ anwenden?",
+     "a": "Beim Schach: Zieht ein Bauer mit einem Doppelschritt direkt neben einen gegnerischen Bauern, darf dieser ihn im nächsten Zug schlagen, als wäre er nur ein Feld gezogen.",
+     "ex": "„En passant“ ist Französisch für „im Vorbeigehen“. Der Schlag ist nur sofort im nächsten Zug erlaubt."
     }
    ]
   },
@@ -915,19 +913,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "ca. 70 %",
-       "ok": true
+       "t": "ca. 30 %",
+       "ok": false
       },
       {
        "t": "ca. 50 %",
        "ok": false
       },
       {
-       "t": "ca. 90 %",
-       "ok": false
+       "t": "ca. 70 %",
+       "ok": true
       },
       {
-       "t": "ca. 30 %",
+       "t": "ca. 90 %",
        "ok": false
       }
      ]
@@ -944,19 +942,19 @@
      "type": "mc",
      "opts": [
       {
-       "t": "ca. 100.000-mal",
-       "ok": true
-      },
-      {
        "t": "ca. 10.000-mal",
        "ok": false
       },
       {
-       "t": "ca. 1 Million-mal",
+       "t": "ca. 50.000-mal",
        "ok": false
       },
       {
-       "t": "ca. 1.000-mal",
+       "t": "ca. 100.000-mal",
+       "ok": true
+      },
+      {
+       "t": "ca. 200.000-mal",
        "ok": false
       }
      ]
@@ -978,42 +976,42 @@
      "type": "mc",
      "opts": [
       {
+       "t": "ca. 150.000 km",
+       "ok": false
+      },
+      {
+       "t": "ca. 250.000 km",
+       "ok": false
+      },
+      {
        "t": "ca. 384.000 km",
        "ok": true
       },
       {
-       "t": "ca. 38.400 km",
-       "ok": false
-      },
-      {
-       "t": "ca. 3,8 Mio. km",
-       "ok": false
-      },
-      {
-       "t": "ca. 3.840 km",
+       "t": "ca. 600.000 km",
        "ok": false
       }
      ]
     },
     {
-     "q": "Wie lange dauert eine Milliarde Sekunden?",
-     "a": "Ein Jahr hat rund 31,5 Millionen Sekunden, eine Milliarde Sekunden sind also etwa 32 Jahre.",
+     "q": "Wie lang wären alle Blutgefäße eines Menschen aneinandergereiht?",
+     "a": "Das reicht etwa zweieinhalbmal um die Erde. Das meiste davon sind winzige Haargefäße (Kapillaren).",
      "type": "mc",
      "opts": [
       {
-       "t": "ca. 32 Jahre",
+       "t": "ca. 10.000 km",
+       "ok": false
+      },
+      {
+       "t": "ca. 40.000 km",
+       "ok": false
+      },
+      {
+       "t": "ca. 100.000 km",
        "ok": true
       },
       {
-       "t": "ca. 3 Jahre",
-       "ok": false
-      },
-      {
-       "t": "ca. 320 Jahre",
-       "ok": false
-      },
-      {
-       "t": "ca. 3 Monate",
+       "t": "ca. 250.000 km",
        "ok": false
       }
      ]
@@ -1028,7 +1026,7 @@
        "ok": true
       },
       {
-       "t": "183",
+       "t": "50",
        "ok": false
       },
       {
@@ -1036,16 +1034,33 @@
        "ok": false
       },
       {
-       "t": "50",
+       "t": "183",
        "ok": false
       }
      ]
     },
     {
-     "q": "Könnte man ein 0,1 mm dickes Blatt Papier 42-mal falten, wäre der Stapel höher als die Entfernung zum Mond.",
-     "a": "\\(0{,}1\\,\\text{mm} \\cdot 2^{42}\\) sind etwa 440.000 km. Exponentielles Wachstum unterschätzt man leicht.",
-     "type": "tf",
-     "tf": true
+     "q": "Wie schwer ist eine mittelgroße Schönwetterwolke ungefähr?",
+     "a": "Ein Kubikkilometer Wolke enthält rund 500 Tonnen Wassertröpfchen. Sie schweben nur, weil sie winzig sind.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ca. 20 Tonnen",
+       "ok": false
+      },
+      {
+       "t": "ca. 100 Tonnen",
+       "ok": false
+      },
+      {
+       "t": "ca. 500 Tonnen",
+       "ok": true
+      },
+      {
+       "t": "ca. 2.000 Tonnen",
+       "ok": false
+      }
+     ]
     }
    ]
   }
