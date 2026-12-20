@@ -20,6 +20,7 @@ Diese Datei ist der **Kern**: Arbeitsweise, Aufbau, Befehle, Daten, Sprachen und
 - Klare Aufträge direkt umsetzen. Nur bei echten Zielkonflikten oder unklarer Absicht kurz nachfragen (dann mit Empfehlung).
 - Design kommt in Feedback-Runden: Vorschläge begründen, Entscheidungen der Lehrkraft übernehmen und hier dokumentieren.
 - Nach jeder Änderung: bauen → prüfen → testen → Screenshots ansehen → committen → pushen → Deploy prüfen → die fertige `index.html` als **`Klassenquiz.html`** an die Lehrkraft schicken.
+- **Kleinigkeiten schlank** (Tim, 20.12.2026: „zig Tokens sparen“): Texte, Fragen in Beispielquizzen, KI-Auftrag u. Ä. direkt live, nur bauen, `check_i18n.js` und der passende Einzeltest; kein Testsystem, kein voller Testlauf, keine `Klassenquiz.html` schicken.
 - Neue Regeln, Designentscheidungen und verworfene Ideen in die passende Datei unter `docs/` eintragen (Kern nur bei Grundsätzlichem), damit diese Datei schlank bleibt.
 
 ## Aufbau
