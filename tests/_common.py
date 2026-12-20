@@ -1,10 +1,12 @@
 """Shared settings for the browser tests. Screenshots go to shots/ (not committed)."""
-import os, pathlib
+import os, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = os.environ.get('KQ_URL', 'http://localhost:8765/index.html')
 SHOTS = str(ROOT / 'shots') + '/'
 os.makedirs(SHOTS, exist_ok=True)
 # System Chrome if present, then the Chromium of a cloud container, otherwise Playwright's bundled Chromium.
+# The current version of the sample quizzes (meta.seed): a device with it gets no samples added on start.
+SEED_VERSION = int(re.search(r'const SEED_VERSION = (\d+);', (ROOT / 'src' / 'app' / '04-model.js').read_text(encoding='utf-8')).group(1))
 CHROME = os.environ.get('KQ_CHROME') or next((p for p in ('/usr/bin/google-chrome', '/opt/pw-browsers/chromium') if os.path.exists(p)), None)
 
 def check(errors, label, ok, *info):

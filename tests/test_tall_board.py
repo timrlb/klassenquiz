@@ -61,5 +61,9 @@ async def main():
         await pg.locator('#drawerBody .create-way', has_text='Selbst erstellen').click(); await pg.wait_for_timeout(600)
         st = await pg.evaluate('[__cq.quiz.points, __cq.quiz.categories.map(c => c.items.length), Object.keys(__cq.quizzes).length]')
         check(errors, 'new quiz ("Selbst erstellen"): 5 point values 100-500', st[2] == n_before + 1 and st[0] == [100, 200, 300, 400, 500] and all(n == 5 for n in st[1]), st, n_before)
+        # Sample quiz with 8 x 10 (Tim, 20.12.2026): complete on a new device, nothing cut off or empty.
+        xxl = await pg.evaluate('''(() => { const q = Object.values(__cq.quizzes).find(q => q.topic === 'XXL-Weihnachtsquiz'); if (!q) return null;
+          return [q.points, q.categories.length, q.categories.every(c => c.items.length === 10 && c.items.every(i => i.q.trim() && (i.type === 'tf' ? i.tf !== null : i.type === 'mc' ? i.opts.some(o => o.ok) : i.a.trim())))]; })()''')
+        check(errors, 'sample quiz XXL-Weihnachtsquiz: 8 categories x 10 questions (50-500), all with question and solution', xxl == [[50 * (r + 1) for r in range(10)], 8, True], xxl)
         print('errors', errors); await b.close()
 asyncio.run(main())

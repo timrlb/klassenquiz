@@ -18,7 +18,7 @@ nothing but the language. The ceremony must show the same totals.
 A failure prints the seed and the last moves, so the game can be played again."""
 import asyncio, json, math, os, random, sys, traceback
 from playwright.async_api import async_playwright
-from _common import URL, CHROME, check, idle
+from _common import URL, CHROME, check, idle, SEED_VERSION
 
 GAMES = int(os.environ.get('KQ_FUZZ_GAMES', '2'))
 # Everything runs 4 times as fast by default (animations by the browser, timers and clocks by a small script), so the check
@@ -440,7 +440,7 @@ async def play_one(b, gi):
     pg = await ctx.new_page(); gm.ctx = ctx
     pg.on('pageerror', lambda e: (errors.append(('pageerror', str(e))), print('pageerror', e)))
     await pg.goto(SAME_ORIGIN)
-    meta = {'order': ['fuzz'], 'activeId': 'fuzz', 'seed': 3, 'sound': False, 'timer': gm.timer, 'jokers': gm.jokers, 'allAnswer': gm.mode == 'all', 'powerUps': gm.pu, 'finale': gm.finale}
+    meta = {'order': ['fuzz'], 'activeId': 'fuzz', 'seed': SEED_VERSION, 'sound': False, 'timer': gm.timer, 'jokers': gm.jokers, 'allAnswer': gm.mode == 'all', 'powerUps': gm.pu, 'finale': gm.finale}
     await pg.evaluate(SEED_DB, [gm.quiz, meta])
     await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000); await speed_up(ctx, pg)
     if gm.teams != 2: await pg.locator('.tc-btn[data-n="%d"]' % gm.teams).click()

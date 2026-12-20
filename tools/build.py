@@ -9,7 +9,7 @@ vendor = src / 'vendor'  # libraries from tools/vendor.py (formulas, structures,
 # The design is split into src/style/NN-name.css; the order counts (later rules win), like one file.
 css = ''.join(f.read_text(encoding='utf-8') for f in [src / 'fonts.css', vendor / 'mono.css', vendor / 'katex.css'] + sorted((src / 'style').glob('*.css')))
 # Quizzes that every new installation starts with (src/quizzes, in this order).
-DEFAULTS = ['deutsch-6', 'englisch-7', 'franzoesisch-8', 'spanisch-9', 'englisch-k2']
+DEFAULTS = ['deutsch-6', 'englisch-7', 'franzoesisch-8', 'spanisch-9', 'englisch-k2', 'xxl-weihnachten']
 defaults = [json.loads((src / 'quizzes' / (n + '.json')).read_text(encoding='utf-8')) for n in DEFAULTS]
 sample = 'const DEFAULT_QUIZZES = ' + json.dumps(defaults, ensure_ascii=False, separators=(',', ':')) + ';'
 # The app logic is split into src/app/NN-name.js; all parts share one scope, like a single file.

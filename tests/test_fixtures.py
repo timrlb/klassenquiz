@@ -7,7 +7,7 @@ A fixture holds what was saved on a device ("quiz", "game") and what the app mak
 difference by hand, because a change there means saved data is read differently."""
 import asyncio, json, pathlib, sys
 from playwright.async_api import async_playwright
-from _common import URL, CHROME, check
+from _common import URL, CHROME, check, SEED_VERSION
 errors = []
 FIX = sorted((pathlib.Path(__file__).resolve().parent / 'fixtures').glob('*.json'))
 SAME_ORIGIN = URL.rsplit('/', 1)[0] + '/manifest.webmanifest'
@@ -79,7 +79,7 @@ async def main():
           r.onsuccess = () => { const db = r.result, tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv');
             st.clear(); st.put(meta, 'meta'); fx.forEach(f => { st.put(f.quiz, 'quiz:' + f.quiz.id); st.put(f.game, 'game:' + f.quiz.id); });
             tx.oncomplete = () => { db.close(); res(); }; tx.onerror = rej; }; r.onerror = rej; }); }''',
-                          [fixtures, {'order': ids, 'activeId': ids[-1], 'seed': 3}])
+                          [fixtures, {'order': ids, 'activeId': ids[-1], 'seed': SEED_VERSION}])
         await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(400)
         await pg.evaluate('__cq.flush()'); await pg.wait_for_timeout(400)
         raw = await pg.evaluate('''() => new Promise((res, rej) => { const r = indexedDB.open('classroom-quiz');

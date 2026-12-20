@@ -1,0 +1,1053 @@
+{
+ "topic": "XXL-Weihnachtsquiz",
+ "lang": "de",
+ "points": [
+  50,
+  100,
+  150,
+  200,
+  250,
+  300,
+  350,
+  400,
+  450,
+  500
+ ],
+ "categories": [
+  {
+   "name": "Rund um die Welt",
+   "items": [
+    {
+     "q": "Welches ist das flächenmäßig größte Land der Erde?",
+     "a": "Russland",
+     "ex": "Mit rund 17 Mio. km² ist Russland fast doppelt so groß wie Kanada auf Platz 2."
+    },
+    {
+     "q": "Wie heißt die Hauptstadt von Australien?",
+     "a": "Canberra wurde als Kompromiss zwischen den Rivalen Sydney und Melbourne gebaut. Sydney ist nur die größte Stadt.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Canberra",
+       "ok": true
+      },
+      {
+       "t": "Sydney",
+       "ok": false
+      },
+      {
+       "t": "Melbourne",
+       "ok": false
+      },
+      {
+       "t": "Brisbane",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Die Chinesische Mauer kann man vom Mond aus mit bloßem Auge sehen.",
+     "a": "Die Mauer ist nur wenige Meter breit und schon aus der Erdumlaufbahn kaum zu erkennen.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Welches Land hat als einziges eine Nationalflagge, die nicht rechteckig ist?",
+     "a": "Nepal",
+     "ex": "Nepals Flagge besteht aus zwei übereinandergesetzten Wimpeln."
+    },
+    {
+     "q": "Welcher Fluss der Erde führt das meiste Wasser?",
+     "a": "Der Amazonas bringt etwa ein Fünftel allen Flusswassers ins Meer. Der Nil ist zwar sehr lang, führt aber vergleichsweise wenig Wasser.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Amazonas",
+       "ok": true
+      },
+      {
+       "t": "Nil",
+       "ok": false
+      },
+      {
+       "t": "Jangtse",
+       "ok": false
+      },
+      {
+       "t": "Mississippi",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Grönland ist größer als Afrika.",
+     "a": "Afrika ist etwa 14-mal größer. Die übliche Mercator-Karte vergrößert Gebiete nahe den Polen stark.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "In welchem Land stehen die meisten Pyramiden?",
+     "a": "Im Sudan stehen über 200 nubische Pyramiden. Sie sind kleiner, aber deutlich zahlreicher als die rund 120 in Ägypten.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Sudan",
+       "ok": true
+      },
+      {
+       "t": "Ägypten",
+       "ok": false
+      },
+      {
+       "t": "Mexiko",
+       "ok": false
+      },
+      {
+       "t": "Peru",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welche Hauptstadt grenzt als einzige an zwei andere Staaten?",
+     "a": "Bratislava",
+     "ex": "Die slowakische Hauptstadt grenzt an Österreich und an Ungarn. Rom grenzt nur an einen Staat, den Vatikan."
+    },
+    {
+     "q": "Welches Land hat, einschließlich seiner Überseegebiete, die meisten Zeitzonen?",
+     "a": "Durch Gebiete wie Französisch-Polynesien und Réunion hat Frankreich 12 Zeitzonen. Russland kommt „nur“ auf 11.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Frankreich",
+       "ok": true
+      },
+      {
+       "t": "Russland",
+       "ok": false
+      },
+      {
+       "t": "USA",
+       "ok": false
+      },
+      {
+       "t": "China",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welches europäische Land ist ein „doppeltes Binnenland“, also nur von Ländern ohne Meerzugang umgeben?",
+     "a": "Liechtenstein",
+     "ex": "Die Schweiz und Österreich haben keine Küste. Weltweit gibt es nur ein weiteres doppeltes Binnenland: Usbekistan."
+    }
+   ]
+  },
+  {
+   "name": "Tierisch gut",
+   "items": [
+    {
+     "q": "Welches ist das schwerste heute lebende Tier?",
+     "a": "Blauwal",
+     "ex": "Blauwale werden bis zu 30 m lang und rund 150 t schwer."
+    },
+    {
+     "q": "Goldfische haben ein Gedächtnis von nur drei Sekunden.",
+     "a": "Versuche zeigen, dass sich Goldfische monatelang etwas merken und sogar Tricks lernen können.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Wie viele Herzen hat ein Oktopus?",
+     "a": "Zwei Herzen pumpen Blut durch die Kiemen, eines durch den Körper. Die 8 sind seine Arme.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "3",
+       "ok": true
+      },
+      {
+       "t": "8",
+       "ok": false
+      },
+      {
+       "t": "2",
+       "ok": false
+      },
+      {
+       "t": "1",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welche Farbe hat die Haut eines Eisbären unter dem Fell?",
+     "a": "Schwarz",
+     "ex": "Die schwarze Haut nimmt Wärme auf. Das Fell ist eigentlich durchsichtig und wirkt nur weiß."
+    },
+    {
+     "q": "Strauße stecken bei Gefahr den Kopf in den Sand.",
+     "a": "Strauße legen bei Gefahr Kopf und Hals flach auf den Boden oder rennen mit bis zu 70 km/h davon.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Welches Säugetier hat die längste Tragzeit?",
+     "a": "Elefanten tragen ihr Junges rund 22 Monate aus. Der riesige Blauwal braucht nur etwa 11 bis 12 Monate.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Elefant",
+       "ok": true
+      },
+      {
+       "t": "Blauwal",
+       "ok": false
+      },
+      {
+       "t": "Giraffe",
+       "ok": false
+      },
+      {
+       "t": "Nashorn",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welche ungewöhnliche Form hat der Kot von Wombats?",
+     "a": "Würfelform",
+     "ex": "Unterschiedlich dehnbare Darmwände formen Kanten. So rollen die Würfel nicht weg und markieren das Revier."
+    },
+    {
+     "q": "Welches Tier hat die größten Augen im gesamten Tierreich?",
+     "a": "Seine Augen erreichen etwa 27 cm Durchmesser. Der Strauß hat nur die größten Augen unter den Landtieren.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Riesenkalmar",
+       "ok": true
+      },
+      {
+       "t": "Blauwal",
+       "ok": false
+      },
+      {
+       "t": "Strauß",
+       "ok": false
+      },
+      {
+       "t": "Koboldmaki",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Koalas haben Fingerabdrücke, die selbst unter dem Mikroskop kaum von menschlichen zu unterscheiden sind.",
+     "a": "Koalas haben diese Hautleisten unabhängig von uns entwickelt, um besser greifen zu können.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Welches Tier gilt als „biologisch unsterblich“, weil es sich als erwachsenes Tier wieder in ein Jugendstadium zurückverwandeln kann?",
+     "a": "Die „Unsterbliche Qualle“ (Turritopsis dohrnii)",
+     "ex": "Sie kann sich von der Qualle zurück zum Polypen entwickeln, stirbt aber trotzdem durch Fressfeinde oder Krankheiten."
+    }
+   ]
+  },
+  {
+   "name": "Um die Ecke gedacht",
+   "items": [
+    {
+     "q": "Was wird nasser, je mehr es trocknet?",
+     "a": "Ein Handtuch",
+     "ex": "Beim Abtrocknen nimmt es das Wasser auf."
+    },
+    {
+     "q": "Ein Hahn legt ein Ei genau auf die Spitze eines Kirchendachs. Auf welche Seite rollt es?",
+     "a": "Eier legen nur Hennen.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Gar nicht – Hähne legen keine Eier",
+       "ok": true
+      },
+      {
+       "t": "Nach links",
+       "ok": false
+      },
+      {
+       "t": "Nach rechts",
+       "ok": false
+      },
+      {
+       "t": "Es bleibt auf der Spitze liegen",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Nur ein einziger Monat im Jahr hat 28 Tage.",
+     "a": "Alle 12 Monate haben mindestens 28 Tage, der Februar hat nur nicht mehr.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Du überholst bei einem Rennen den Zweitplatzierten. Auf welchem Platz bist du jetzt?",
+     "a": "Du übernimmst seinen Platz, der Erste liegt immer noch vor dir.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Platz 2",
+       "ok": true
+      },
+      {
+       "t": "Platz 1",
+       "ok": false
+      },
+      {
+       "t": "Platz 3",
+       "ok": false
+      },
+      {
+       "t": "geteilter Platz 1",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Marias Vater hat fünf Töchter: Nana, Nene, Nini und Nono. Wie heißt die fünfte Tochter?",
+     "a": "Maria",
+     "ex": "Die Antwort steht schon im ersten Wort. Wer „Nunu“ sagt, ist auf das Muster hereingefallen."
+    },
+    {
+     "q": "Schläger und Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Also kostet der Ball 10 Cent.",
+     "a": "Der Ball kostet 5 Cent und der Schläger 1,05 €. Bei 10 Cent wäre der Schläger nur 90 Cent teurer.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Die Seerosen auf einem Teich verdoppeln ihre Fläche jeden Tag. Nach 48 Tagen ist der Teich ganz bedeckt. Nach wie vielen Tagen war er zur Hälfte bedeckt?",
+     "a": "Einen Tag vor „voll“ war es genau halb so viel. 24 würde nur bei gleichmäßigem Wachstum stimmen.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "47",
+       "ok": true
+      },
+      {
+       "t": "24",
+       "ok": false
+      },
+      {
+       "t": "46",
+       "ok": false
+      },
+      {
+       "t": "36",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welcher Buchstabe kommt als Nächstes? E, Z, D, V, F, S, S, A, …",
+     "a": "N",
+     "ex": "Das sind die Anfangsbuchstaben von Eins bis Acht, als Nächstes kommt Neun."
+    },
+    {
+     "q": "Ein Mann ohne Geschwister zeigt auf ein Porträt und sagt: „Der Vater dieses Mannes ist der Sohn meines Vaters.“ Wen zeigt das Bild?",
+     "a": "Ohne Geschwister ist „der Sohn meines Vaters“ er selbst. Er ist also der Vater des Mannes auf dem Bild.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Seinen Sohn",
+       "ok": true
+      },
+      {
+       "t": "Ihn selbst",
+       "ok": false
+      },
+      {
+       "t": "Seinen Vater",
+       "ok": false
+      },
+      {
+       "t": "Seinen Neffen",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wie geht die Folge weiter? 1, 11, 21, 1211, 111221, …",
+     "a": "312211",
+     "ex": "Jede Zahl beschreibt die vorige, laut vorgelesen: „drei Einsen, zwei Zweien, eine Eins“."
+    }
+   ]
+  },
+  {
+   "name": "Essen & Trinken",
+   "items": [
+    {
+     "q": "Welche Frucht ist die Hauptzutat von Guacamole?",
+     "a": "Avocado",
+     "ex": "Die mexikanische Creme besteht vor allem aus zerdrückter Avocado mit Limette und Salz."
+    },
+    {
+     "q": "Erdnüsse sind botanisch gesehen gar keine Nüsse, sondern Hülsenfrüchte.",
+     "a": "Erdnüsse sind mit Erbsen und Bohnen verwandt und reifen unter der Erde.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Woraus wird Tofu hergestellt?",
+     "a": "Sojamilch wird gerinnen gelassen und gepresst, ähnlich wie bei Käse. Aus Kichererbsen macht man Hummus.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Sojabohnen",
+       "ok": true
+      },
+      {
+       "t": "Reis",
+       "ok": false
+      },
+      {
+       "t": "Kichererbsen",
+       "ok": false
+      },
+      {
+       "t": "Weizen",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welches Gewürz gilt als das teuerste der Welt?",
+     "a": "Safran",
+     "ex": "Für ein Kilogramm müssen die Fäden aus rund 150.000 Krokusblüten von Hand gezupft werden."
+    },
+    {
+     "q": "Weiße Schokolade enthält keinerlei Bestandteile der Kakaobohne.",
+     "a": "Weiße Schokolade enthält Kakaobutter, also das Fett der Bohne, nur keine braune Kakaomasse.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Welche dieser Früchte ist botanisch gesehen eine Beere?",
+     "a": "Die Banane erfüllt die botanische Definition. Erdbeere, Himbeere und Brombeere sind Sammelfrüchte, trotz ihres Namens.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Banane",
+       "ok": true
+      },
+      {
+       "t": "Erdbeere",
+       "ok": false
+      },
+      {
+       "t": "Himbeere",
+       "ok": false
+      },
+      {
+       "t": "Brombeere",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welches Lebensmittel verdirbt bei richtiger Lagerung praktisch nie? Man fand sogar in altägyptischen Gräbern noch genießbare Reste.",
+     "a": "Honig",
+     "ex": "Viel Zucker, wenig Wasser und Säure lassen keine Bakterien wachsen."
+    },
+    {
+     "q": "Aus welchem Land stammt die Kaffeepflanze (Arabica) ursprünglich?",
+     "a": "Kaffee wuchs zuerst wild im äthiopischen Hochland. Der Jemen war nur ein frühes Handelszentrum, Brasilien ist heute der größte Produzent.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Äthiopien",
+       "ok": true
+      },
+      {
+       "t": "Brasilien",
+       "ok": false
+      },
+      {
+       "t": "Kolumbien",
+       "ok": false
+      },
+      {
+       "t": "Jemen",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Welcher Stoff macht schwarzen Pfeffer scharf?",
+     "a": "Piperin kommt von lateinisch piper (Pfeffer). Capsaicin steckt in Chili, Allicin in Knoblauch, Gingerol in Ingwer.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Piperin",
+       "ok": true
+      },
+      {
+       "t": "Capsaicin",
+       "ok": false
+      },
+      {
+       "t": "Allicin",
+       "ok": false
+      },
+      {
+       "t": "Gingerol",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wie heißt die chemische Reaktion, die beim Braten und Backen für braune Kruste und Röstaromen sorgt?",
+     "a": "Maillard-Reaktion",
+     "ex": "Dabei reagieren Aminosäuren mit Zuckern. Karamellisierung betrifft dagegen nur Zucker allein."
+    }
+   ]
+  },
+  {
+   "name": "Naturwissenschaften",
+   "items": [
+    {
+     "q": "Welcher Stoff verbirgt sich hinter der Formel \\ce{H2O}?",
+     "a": "Wasser",
+     "ex": "Ein Wassermolekül besteht aus zwei Wasserstoffatomen und einem Sauerstoffatom."
+    },
+    {
+     "q": "Welches Gas nehmen Pflanzen bei der Fotosynthese aus der Luft auf?",
+     "a": "Aus \\ce{CO2} und Wasser bauen Pflanzen Zucker auf. Sauerstoff nehmen sie dabei nicht auf, sondern geben ihn ab.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "\\ce{CO2}",
+       "ok": true
+      },
+      {
+       "t": "\\ce{O2}",
+       "ok": false
+      },
+      {
+       "t": "\\ce{N2}",
+       "ok": false
+      },
+      {
+       "t": "\\ce{H2}",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Im luftleeren Raum fällt eine Bowlingkugel schneller als eine Feder.",
+     "a": "Ohne Luftwiderstand fallen alle Körper gleich schnell. Das wurde auf dem Mond mit Hammer und Feder gezeigt.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Welches chemische Element hat das Symbol Au?",
+     "a": "Gold",
+     "ex": "Au kommt von lateinisch aurum. Ag ist dagegen Silber."
+    },
+    {
+     "q": "Welcher Planet ist der heißeste in unserem Sonnensystem?",
+     "a": "Die dichte \\ce{CO2}-Atmosphäre heizt die Venus auf etwa 460 °C auf. Merkur ist zwar näher an der Sonne, hat aber kaum Atmosphäre.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Venus",
+       "ok": true
+      },
+      {
+       "t": "Merkur",
+       "ok": false
+      },
+      {
+       "t": "Mars",
+       "ok": false
+      },
+      {
+       "t": "Jupiter",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Diamant und Bleistiftmine (Graphit) bestehen aus demselben chemischen Element.",
+     "a": "Beide sind reiner Kohlenstoff, nur die Atome sind anders angeordnet.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Welcher Stoff hat diese Strukturformel? \\smiles{CCO}",
+     "a": "Ethanol (Alkohol)",
+     "ex": "Zwei C-Atome mit einer OH-Gruppe ergeben \\ce{C2H5OH}."
+    },
+    {
+     "q": "Welches Element kommt in der Erdkruste (nach Masse) am häufigsten vor?",
+     "a": "Fast die Hälfte der Erdkruste ist in Gesteinen gebundener Sauerstoff. Eisen überwiegt nur im Erdkern.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Sauerstoff",
+       "ok": true
+      },
+      {
+       "t": "Silicium",
+       "ok": false
+      },
+      {
+       "t": "Eisen",
+       "ok": false
+      },
+      {
+       "t": "Aluminium",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Bei welcher Temperatur zeigen die Celsius- und die Fahrenheit-Skala denselben Zahlenwert?",
+     "a": "Setzt man in \\(F = \\frac{9}{5}C + 32\\) \\(F = C\\) ein, folgt \\(C = -40\\). 0 °C sind dagegen 32 °F.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "−40",
+       "ok": true
+      },
+      {
+       "t": "0",
+       "ok": false
+      },
+      {
+       "t": "−32",
+       "ok": false
+      },
+      {
+       "t": "40",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Es gilt \\(0{,}\\overline{9} = 1\\).",
+     "a": "\\(\\frac{1}{3} = 0{,}\\overline{3}\\), und mal 3 ergibt das \\(1 = 0{,}\\overline{9}\\).",
+     "type": "tf",
+     "tf": true
+    }
+   ]
+  },
+  {
+   "name": "Wer bin ich?",
+   "items": [
+    {
+     "q": "Ich habe Zeiger, aber keine Finger, und ich laufe, obwohl ich keine Beine habe. Wer bin ich?",
+     "a": "Eine Uhr",
+     "ex": "Uhren haben Zeiger, und man sagt, dass sie „laufen“."
+    },
+    {
+     "q": "Ich bin ein Physiker, bekannt für die Relativitätstheorie und die Formel \\(E = mc^2\\). Wer bin ich?",
+     "a": "Einstein veröffentlichte die Formel 1905. Newton ist für die Gravitation bekannt.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Albert Einstein",
+       "ok": true
+      },
+      {
+       "t": "Isaac Newton",
+       "ok": false
+      },
+      {
+       "t": "Stephen Hawking",
+       "ok": false
+      },
+      {
+       "t": "Max Planck",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ich malte die Mona Lisa und entwarf Flugmaschinen. Wer bin ich?",
+     "a": "Leonardo da Vinci",
+     "ex": "Leonardo war Maler, Erfinder und Naturforscher zugleich."
+    },
+    {
+     "q": "Napoleon Bonaparte war für seine Zeit außergewöhnlich klein.",
+     "a": "Mit etwa 1,69 m war er damals normal groß. Der Mythos entstand durch einen Umrechnungsfehler bei der Längeneinheit Zoll und durch britische Spottbilder.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Ich komponierte meine 9. Sinfonie mit der „Ode an die Freude“, obwohl ich fast völlig taub war. Wer bin ich?",
+     "a": "Beethoven hörte die Musik nur noch in seinem Kopf. Die Sinfonie wurde 1824 uraufgeführt, Mozart war da schon über 30 Jahre tot.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Ludwig van Beethoven",
+       "ok": true
+      },
+      {
+       "t": "Wolfgang Amadeus Mozart",
+       "ok": false
+      },
+      {
+       "t": "Johann Sebastian Bach",
+       "ok": false
+      },
+      {
+       "t": "Franz Schubert",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ich bekam als erste Frau einen Nobelpreis und bin bis heute die einzige Person mit Nobelpreisen in zwei verschiedenen Naturwissenschaften. Wer bin ich?",
+     "a": "Marie Curie",
+     "ex": "Für ihre Forschung zur Radioaktivität erhielt sie 1903 den Nobelpreis für Physik und 1911 den für Chemie."
+    },
+    {
+     "q": "Christoph Kolumbus war der erste Europäer, der amerikanischen Boden betrat.",
+     "a": "Wikinger um Leif Eriksson landeten schon um das Jahr 1000 in Nordamerika.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Ich entdeckte 1928 das Penicillin, auch weil ich vor dem Urlaub meine Bakterienschalen nicht aufgeräumt hatte. Wer bin ich?",
+     "a": "In den Schalen hatte sich ein Schimmelpilz gebildet, der die Bakterien tötete. Jenner entwickelte dagegen die Pockenimpfung.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Alexander Fleming",
+       "ok": true
+      },
+      {
+       "t": "Louis Pasteur",
+       "ok": false
+      },
+      {
+       "t": "Robert Koch",
+       "ok": false
+      },
+      {
+       "t": "Edward Jenner",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ich erfand 1989 am CERN das World Wide Web. Wer bin ich?",
+     "a": "Berners-Lee erfand Webseiten mit Links. Das Internet selbst gab es schon vorher.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Tim Berners-Lee",
+       "ok": true
+      },
+      {
+       "t": "Bill Gates",
+       "ok": false
+      },
+      {
+       "t": "Steve Jobs",
+       "ok": false
+      },
+      {
+       "t": "Alan Turing",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ich war eine britische Mathematikerin des 19. Jahrhunderts und gelte als erste Programmiererin der Welt. Wer bin ich?",
+     "a": "Ada Lovelace",
+     "ex": "1843 schrieb sie einen Algorithmus für Charles Babbages Rechenmaschine, die nie gebaut wurde."
+    }
+   ]
+  },
+  {
+   "name": "Sport und Spiel",
+   "items": [
+    {
+     "q": "Wie viele Spieler einer Fußballmannschaft stehen gleichzeitig auf dem Platz?",
+     "a": "11",
+     "ex": "Eine Mannschaft besteht aus zehn Feldspielern und einem Torwart."
+    },
+    {
+     "q": "Wie viele Felder hat ein Schachbrett?",
+     "a": "Ein Schachbrett hat 8 mal 8 Felder.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "64",
+       "ok": true
+      },
+      {
+       "t": "36",
+       "ok": false
+      },
+      {
+       "t": "81",
+       "ok": false
+      },
+      {
+       "t": "100",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ein Marathon ist genau 42,195 km lang.",
+     "a": "Diese krumme Strecke geht auf die Olympischen Spiele 1908 in London zurück.",
+     "type": "tf",
+     "tf": true
+    },
+    {
+     "q": "Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?",
+     "a": "6",
+     "ex": "Drei spielen vorne und drei hinten. Beim Beachvolleyball sind es nur zwei."
+    },
+    {
+     "q": "Wie viele Pins stehen beim Bowling zu Beginn?",
+     "a": "Beim Bowling stehen 10 Pins im Dreieck. Beim deutschen Kegeln sind es 9, daher kommt die Verwechslung.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "10",
+       "ok": true
+      },
+      {
+       "t": "9",
+       "ok": false
+      },
+      {
+       "t": "12",
+       "ok": false
+      },
+      {
+       "t": "8",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Im Fußball darf der Torwart einen absichtlich mit dem Fuß gespielten Rückpass eines Mitspielers mit der Hand aufnehmen.",
+     "a": "Das ist seit 1992 verboten und wird mit einem indirekten Freistoß bestraft.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Wie viele Augen hat ein normaler Spielwürfel insgesamt?",
+     "a": "21",
+     "ex": "1 + 2 + 3 + 4 + 5 + 6 = 21. Gegenüberliegende Seiten ergeben immer 7."
+    },
+    {
+     "q": "In welchem Land fanden die ersten Olympischen Spiele der Neuzeit statt?",
+     "a": "Die Spiele fanden 1896 in Athen statt, als Anknüpfung an die Antike. Frankreich ist nur das Heimatland des Gründers Coubertin.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "Griechenland",
+       "ok": true
+      },
+      {
+       "t": "Frankreich",
+       "ok": false
+      },
+      {
+       "t": "Großbritannien",
+       "ok": false
+      },
+      {
+       "t": "USA",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wie viele Steine hat ein klassisches Dominospiel mit den Zahlen 0 bis 6?",
+     "a": "28",
+     "ex": "Jede Kombination gibt es genau einmal: 7 Pasch-Steine und 21 gemischte."
+    },
+    {
+     "q": "Wie heißt der Schach-Sonderzug, bei dem ein Bauer einen gegnerischen Bauern schlägt, der gerade mit einem Doppelschritt neben ihn gezogen ist?",
+     "a": "Beim En passant wird der Bauer so geschlagen, als wäre er nur ein Feld weit gezogen. Die Rochade ist ein Zug von König und Turm.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "En passant",
+       "ok": true
+      },
+      {
+       "t": "Rochade",
+       "ok": false
+      },
+      {
+       "t": "Gambit",
+       "ok": false
+      },
+      {
+       "t": "Fianchetto",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Voll verschätzt",
+   "items": [
+    {
+     "q": "Wie viele Zähne hat ein erwachsener Mensch einschließlich der Weisheitszähne?",
+     "a": "32",
+     "ex": "Das Milchgebiss hat nur 20 Zähne."
+    },
+    {
+     "q": "Wie viel Prozent der Erdoberfläche sind ungefähr mit Wasser bedeckt?",
+     "a": "Rund 71 % der Oberfläche sind Wasser, daher der Name „blauer Planet“.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ca. 70 %",
+       "ok": true
+      },
+      {
+       "t": "ca. 50 %",
+       "ok": false
+      },
+      {
+       "t": "ca. 90 %",
+       "ok": false
+      },
+      {
+       "t": "ca. 30 %",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Ein Erwachsener hat mehr Knochen als ein Neugeborenes.",
+     "a": "Babys haben rund 300 Knochen, die im Laufe der Zeit zu 206 zusammenwachsen.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Wie oft schlägt ein menschliches Herz ungefähr an einem Tag?",
+     "a": "Etwa 70 Schläge pro Minute mal 1.440 Minuten ergeben rund 100.000.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ca. 100.000-mal",
+       "ok": true
+      },
+      {
+       "t": "ca. 10.000-mal",
+       "ok": false
+      },
+      {
+       "t": "ca. 1 Million-mal",
+       "ok": false
+      },
+      {
+       "t": "ca. 1.000-mal",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Der Mount Everest ist höher als 9.000 Meter.",
+     "a": "Mit 8.849 m bleibt er knapp darunter.",
+     "type": "tf",
+     "tf": false
+    },
+    {
+     "q": "Wie viele Sekunden hat ein Tag?",
+     "a": "86.400",
+     "ex": "\\(24 \\cdot 60 \\cdot 60 = 86\\,400\\)"
+    },
+    {
+     "q": "Wie weit ist der Mond ungefähr von der Erde entfernt?",
+     "a": "Das entspricht fast zehnmal dem Erdumfang von 40.000 km.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ca. 384.000 km",
+       "ok": true
+      },
+      {
+       "t": "ca. 38.400 km",
+       "ok": false
+      },
+      {
+       "t": "ca. 3,8 Mio. km",
+       "ok": false
+      },
+      {
+       "t": "ca. 3.840 km",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wie lange dauert eine Milliarde Sekunden?",
+     "a": "Ein Jahr hat rund 31,5 Millionen Sekunden, eine Milliarde Sekunden sind also etwa 32 Jahre.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "ca. 32 Jahre",
+       "ok": true
+      },
+      {
+       "t": "ca. 3 Jahre",
+       "ok": false
+      },
+      {
+       "t": "ca. 320 Jahre",
+       "ok": false
+      },
+      {
+       "t": "ca. 3 Monate",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Wie viele Personen müssen mindestens in einem Raum sein, damit mit über 50 % Wahrscheinlichkeit zwei von ihnen am selben Tag Geburtstag haben?",
+     "a": "Gesucht ist irgendein Paar, und 23 Personen bilden schon 253 Paare. 183 wäre nur die Hälfte von 365, das ist der typische Denkfehler.",
+     "type": "mc",
+     "opts": [
+      {
+       "t": "23",
+       "ok": true
+      },
+      {
+       "t": "183",
+       "ok": false
+      },
+      {
+       "t": "100",
+       "ok": false
+      },
+      {
+       "t": "50",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "q": "Könnte man ein 0,1 mm dickes Blatt Papier 42-mal falten, wäre der Stapel höher als die Entfernung zum Mond.",
+     "a": "\\(0{,}1\\,\\text{mm} \\cdot 2^{42}\\) sind etwa 440.000 km. Exponentielles Wachstum unterschätzt man leicht.",
+     "type": "tf",
+     "tf": true
+    }
+   ]
+  }
+ ]
+}
