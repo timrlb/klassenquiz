@@ -1040,24 +1040,24 @@
      ]
     },
     {
-     "q": "Wie schwer ist eine mittelgroße Schönwetterwolke ungefähr?",
-     "a": "Ein Kubikkilometer Wolke enthält rund 500 Tonnen Wassertröpfchen. Sie schweben nur, weil sie winzig sind.",
+     "q": "Wie viel wiegt eine Wolke, die etwa so groß ist wie ein Fußballfeld?",
+     "a": "In jedem Kubikmeter Wolke schweben etwa 0,5 bis 1 Gramm Wassertröpfchen. Eine Wolke von der Fläche eines Fußballfelds und rund 100 m Höhe hat etwa 700.000 Kubikmeter, also wiegt sie rund eine halbe Tonne. Die Tröpfchen sind so winzig, dass sie in der Luft schweben.",
      "type": "mc",
      "opts": [
       {
-       "t": "ca. 20 Tonnen",
+       "t": "ca. 500 Gramm",
        "ok": false
       },
       {
-       "t": "ca. 100 Tonnen",
+       "t": "ca. 5 Kilogramm",
        "ok": false
       },
       {
-       "t": "ca. 500 Tonnen",
+       "t": "ca. 500 Kilogramm",
        "ok": true
       },
       {
-       "t": "ca. 2.000 Tonnen",
+       "t": "ca. 50 Tonnen",
        "ok": false
       }
      ]
