@@ -165,18 +165,38 @@ function rollStart() {
 function frameLayout(w, hgt, rad, shares) {
   const n = shares.length, P = 2 * (w + hgt), gap = Math.max(4, w * 0.022), minLen = 2 * gap + 12;
   const total = shares.reduce((x, y) => x + y, 0), free = Math.max(0, P - n * minLen);
-  const len = shares.map(x => minLen + free * x / total);
-  // Perimeter positions run clockwise from the top left corner; corners at 0, w, w + h, 2w + h.
-  const corners = [0, w, w + hgt, 2 * w + hgt, P], zone = rad + 2 * gap + 4;
-  const offCorner = s => { s = ((s % P) + P) % P; for (const c of corners) if (Math.abs(s - c) < zone) return s < c ? c - zone : c + zone; return s; };
-  const s0 = offCorner(n === 3 ? P - hgt / 2 : 1.5 * w + hgt), seams = [s0];
-  let acc = 0;
-  for (let i = 1; i < n; i++) {
-    acc += len[i - 1];
-    let x = offCorner(s0 + acc); x += P * Math.round((s0 + acc - x) / P); // back after s0, in the same lap
-    seams.push(Math.min(s0 + P - (n - i) * (2 * gap + 2), Math.max(seams[i - 1] + 2 * gap + 2, x)));
+  const s0 = n === 3 ? P - hgt / 2 : 1.5 * w + hgt, want = [];
+  shares.reduce((s, x) => { want.push(s); return s + minLen + free * x / total; }, s0);
+  // Perimeter positions run clockwise from the top left corner; corners at 0, w, w + h, 2w + h. A low field (9-10 questions
+  // per category) has room for one gap on its sides, in the middle: a second one moves to the top or bottom edge.
+  // First choice: well away from the corners, every section at least minLen; tiny fields (phone) get closer step by step.
+  for (const [zone, dist] of [[rad + 2 * gap + 4, minLen], [rad + gap, minLen], [rad + gap, 2 * gap + 2], [rad, 2 * gap + 2], [0, 2 * gap + 2]]) {
+    const seams = placeSeams(want, w, hgt, zone, dist); if (seams) return { P, gap, seams };
   }
-  return { P, gap, seams };
+  return { P, gap, seams: want };
+}
+// The places nearest to the wanted ones (least squares) that keep the zone at every corner and the distance to each other.
+// The first gap stays where it is (the middle of an edge). null = no room.
+function placeSeams(want, w, hgt, zone, dist) {
+  const P = 2 * (w + hgt), s0 = want[0], spots = [];
+  for (const lap of [0, P]) for (const [from, len] of [[0, w], [w, hgt], [w + hgt, w], [2 * w + hgt, hgt]]) {
+    const m = Math.min(zone, len / 2), steps = Math.floor(len - 2 * m);
+    for (let i = 0; i <= steps; i++) spots.push(lap + from + m + (steps ? i * (len - 2 * m) / steps : 0));
+  }
+  const free = spots.filter(x => x >= s0 + dist && x <= s0 + P - dist);
+  let best = [{ x: s0, cost: 0, prev: null }];   // cheapest way to put the gaps so far, by the place of the last one
+  for (let i = 1; i < want.length; i++) {
+    const next = []; let k = 0, low = null;
+    for (const x of free) {
+      while (k < best.length && best[k].x <= x - dist + 1e-6) { if (!low || best[k].cost < low.cost) low = best[k]; k++; }
+      if (low) next.push({ x, cost: low.cost + (x - want[i]) ** 2, prev: low });
+    }
+    best = next;
+  }
+  if (!best.length) return null;
+  const seams = [];
+  for (let e = best.reduce((x, y) => y.cost < x.cost ? y : x); e; e = e.prev) seams.unshift(e.x);
+  return seams;
 }
 function paintFrame(el) {
   const e = game.played[el.dataset.id]; if (!e) return;
@@ -211,7 +231,7 @@ function renderBoard(intro) {
   const cols = quiz.categories.length, rows = quiz.points.length;
   b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   // Category row: room for two lines of large labels (the teams choose by category).
-  b.style.gridTemplateRows = 'clamp(54px,' + (rows > 6 ? 13 : 16) + '%,132px) repeat(' + rows + ',minmax(0,1fr))';
+  b.style.gridTemplateRows = 'var(--head,clamp(54px,' + (rows > 6 ? 13 : 16) + '%,132px)) repeat(' + rows + ',minmax(0,1fr))';
   b.style.setProperty('--cols', cols); b.style.setProperty('--rows', rows);
   b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p).length)));
   quiz.categories.forEach((c, ci) => b.append(h('div', { class: 'category', style: sliceVars(ci, cols) }, h('span', { class: 'cat-text' }, c.name.trim() || '—'))));
@@ -352,7 +372,21 @@ function fitLabel(el, span) {
   const ok = fits(); if (!ok) el.classList.add('cramped');
   return { size: lo, base, ok };
 }
+// Rows on whole pixels, all fields equally high: with fractions the browser rounds every row differently, and the numbers sat up
+// to 1 px higher or lower from field to field (Tim, 26.12.2026). What is left over goes to the category row. Low fields get
+// smaller corners, so their sides keep a straight piece for a gap of the frame.
+function snapRows() {
+  const b = $('board'), head = b.querySelector('.category'), rows = quiz.points.length; if (!head) return;
+  for (const k of ['--head', 'row-gap', 'padding-top', 'padding-bottom', '--tile-r']) b.style.removeProperty(k);
+  const r = b.getBoundingClientRect(), cs = getComputedStyle(b), gap = Math.round(parseFloat(cs.rowGap)), pad = parseFloat(cs.paddingTop);
+  const top = Math.ceil(r.top + pad - 0.01), room = Math.floor(r.bottom - pad + 0.01) - top - rows * gap;
+  const tile = Math.floor((room - Math.round(head.getBoundingClientRect().height)) / rows); if (!(tile > 0)) return;
+  b.style.setProperty('--head', room - rows * tile + 'px'); b.style.rowGap = gap + 'px';
+  b.style.paddingTop = top - r.top + 'px'; b.style.paddingBottom = r.bottom - top - room - rows * gap + 'px';
+  b.style.setProperty('--tile-r', (tile * 0.32).toFixed(1) + 'px');
+}
 function fitBoard() {
+  snapRows();
   const cells = $('board').querySelectorAll('.category'); catOverflow.clear();
   cells.forEach((el, i) => {
     const span = el.firstElementChild, c = quiz.categories[i]; if (!span) return;

@@ -210,17 +210,17 @@ body.ready .app{opacity:1}
 .cat-text{display:block;max-width:100%;overflow-wrap:normal;word-break:normal;text-wrap:balance}
 .category.cramped .cat-text{overflow-wrap:anywhere}
 .cat-text .nowrap{white-space:nowrap}
-.tile{position:relative;min-width:0;min-height:0;padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);overflow:hidden;
-  box-shadow:var(--sh1),inset 0 -3px 0 rgba(20,33,61,.04);transition:transform .25s var(--spring),box-shadow .25s;
+.tile{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:min(20px,var(--tile-r,20px));background:#fff;color:var(--ink);overflow:hidden;
+  box-shadow:var(--sh1);transition:transform .25s var(--spring),box-shadow .25s;
   font-size:min(50px,calc((100vw - 60px) / var(--cols,6) / (var(--digits,3) * .66 + .55)),calc((var(--vh) - 300px) / var(--rows,5) * .44))}
 @media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:var(--sh2)}}
 .tile:active{transform:scale(.95)}
 .tile-num{display:inline-block;font-family:var(--fnum);font-weight:900;letter-spacing:-.02em;font-variant-numeric:normal;line-height:1;
   background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));background-size:var(--gs,100% 100%);background-position:var(--gp,0 0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tile.used{background:#eef1f7;box-shadow:inset 0 1px 3px rgba(20,33,61,.06)}
+.tile.used{background:#eef1f7;box-shadow:inset 0 0 3px rgba(20,33,61,.08)}   /* no lip or shadow on one side only: the number looked off centre */
 /* Endspurt: the open fields (doubled values) get an indigo ring */
 .board.finale .tile:not(.used){box-shadow:var(--sh1),inset 0 0 0 3px var(--g3)}
-@media(hover:hover){.tile.used:hover{transform:none;box-shadow:inset 0 1px 3px rgba(20,33,61,.06),0 0 0 2px rgba(20,33,61,.06)}}
+@media(hover:hover){.tile.used:hover{transform:none;box-shadow:inset 0 0 3px rgba(20,33,61,.08),0 0 0 2px rgba(20,33,61,.06)}}
 .tile.used .tile-num{background:none;color:rgba(24,28,64,.14)}
 .tile.won{border:clamp(3px,min(.5vw,calc((var(--vh) - 300px) / var(--rows,5) * .09)),7px) solid transparent;background:linear-gradient(#f0f3f9,#f0f3f9) padding-box,var(--back,linear-gradient(transparent,transparent));box-shadow:0 6px 16px -10px rgba(20,33,61,.25)}
 .tile.won .tile-num{color:rgba(24,28,64,.16)}
@@ -1066,7 +1066,7 @@ textarea.inp.mono.ai-paste{min-height:150px}
 
 /* ---------- Responsive ---------- */
 @media(max-width:930px){.wordmark{padding:0 112px}.top{min-height:60px}.scorebar{padding-top:10px}.team{padding:8px 10px 10px}}
-@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:11px}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.team-status{min-height:30px;margin-top:2px}.team-streak{height:24px}.pu-badge{width:32px;height:32px}.pu-badge .pu-emb{width:30px;height:30px}}
+@media(max-width:640px){.qhead{flex-wrap:wrap;row-gap:8px;padding-bottom:26px}.app{padding:10px 8px;gap:8px}.top{min-height:52px}.glassbtn{width:40px;height:40px;border-radius:13px}.menubtn{margin-top:-20px}.top-right{gap:6px}.wordmark{padding:0 92px;gap:3px}.wordmark h1{font-size:clamp(17px,5vw,25px)}.strap{font-size:12px}.team{flex:1 1 0;padding:6px 6px 8px;border-radius:16px}.team-name{font-size:13px}.team-score{font-size:24px}.board{gap:5px}.category{font-size:12px;padding:4px 3px;border-radius:10px}.tile{border-radius:min(11px,var(--tile-r,11px))}.qopts{grid-template-columns:1fr}.qhead{padding:12px 16px}.qturn{max-width:none}.qface{border-radius:22px}.qcard.framed .qface{box-shadow:0 0 0 5px var(--tc),0 0 36px -6px var(--tc50),var(--sh3)}.two-col{flex-direction:column;gap:0}.langbtn span{display:none}.btngrid{grid-template-columns:1fr}.tilebtn{flex-direction:row;min-height:54px;justify-content:flex-start;padding:10px 14px}.colheads{display:none}.rowedit .score-inp{flex-basis:76px;max-width:76px}.award-main.all{grid-template-columns:1fr}.team-status{min-height:30px;margin-top:2px}.team-streak{height:24px}.pu-badge{width:32px;height:32px}.pu-badge .pu-emb{width:30px;height:30px}}
 @media(max-height:600px){.top{min-height:44px}.wordmark h1{font-size:24px}.strap{font-size:12px}.scorebar{padding-top:8px}.team{padding:4px 8px 6px}.team-score{font-size:24px}.team-name{font-size:12px}.app{gap:6px}.qface{min-height:0}}
 /* No "reduce motion" rules on purpose: game, menu and dialogs always animate (Tim, Dec 2026: school PCs often have it on) */
 
@@ -8952,18 +8952,38 @@ function rollStart() {
 function frameLayout(w, hgt, rad, shares) {
   const n = shares.length, P = 2 * (w + hgt), gap = Math.max(4, w * 0.022), minLen = 2 * gap + 12;
   const total = shares.reduce((x, y) => x + y, 0), free = Math.max(0, P - n * minLen);
-  const len = shares.map(x => minLen + free * x / total);
-  // Perimeter positions run clockwise from the top left corner; corners at 0, w, w + h, 2w + h.
-  const corners = [0, w, w + hgt, 2 * w + hgt, P], zone = rad + 2 * gap + 4;
-  const offCorner = s => { s = ((s % P) + P) % P; for (const c of corners) if (Math.abs(s - c) < zone) return s < c ? c - zone : c + zone; return s; };
-  const s0 = offCorner(n === 3 ? P - hgt / 2 : 1.5 * w + hgt), seams = [s0];
-  let acc = 0;
-  for (let i = 1; i < n; i++) {
-    acc += len[i - 1];
-    let x = offCorner(s0 + acc); x += P * Math.round((s0 + acc - x) / P); // back after s0, in the same lap
-    seams.push(Math.min(s0 + P - (n - i) * (2 * gap + 2), Math.max(seams[i - 1] + 2 * gap + 2, x)));
+  const s0 = n === 3 ? P - hgt / 2 : 1.5 * w + hgt, want = [];
+  shares.reduce((s, x) => { want.push(s); return s + minLen + free * x / total; }, s0);
+  // Perimeter positions run clockwise from the top left corner; corners at 0, w, w + h, 2w + h. A low field (9-10 questions
+  // per category) has room for one gap on its sides, in the middle: a second one moves to the top or bottom edge.
+  // First choice: well away from the corners, every section at least minLen; tiny fields (phone) get closer step by step.
+  for (const [zone, dist] of [[rad + 2 * gap + 4, minLen], [rad + gap, minLen], [rad + gap, 2 * gap + 2], [rad, 2 * gap + 2], [0, 2 * gap + 2]]) {
+    const seams = placeSeams(want, w, hgt, zone, dist); if (seams) return { P, gap, seams };
   }
-  return { P, gap, seams };
+  return { P, gap, seams: want };
+}
+// The places nearest to the wanted ones (least squares) that keep the zone at every corner and the distance to each other.
+// The first gap stays where it is (the middle of an edge). null = no room.
+function placeSeams(want, w, hgt, zone, dist) {
+  const P = 2 * (w + hgt), s0 = want[0], spots = [];
+  for (const lap of [0, P]) for (const [from, len] of [[0, w], [w, hgt], [w + hgt, w], [2 * w + hgt, hgt]]) {
+    const m = Math.min(zone, len / 2), steps = Math.floor(len - 2 * m);
+    for (let i = 0; i <= steps; i++) spots.push(lap + from + m + (steps ? i * (len - 2 * m) / steps : 0));
+  }
+  const free = spots.filter(x => x >= s0 + dist && x <= s0 + P - dist);
+  let best = [{ x: s0, cost: 0, prev: null }];   // cheapest way to put the gaps so far, by the place of the last one
+  for (let i = 1; i < want.length; i++) {
+    const next = []; let k = 0, low = null;
+    for (const x of free) {
+      while (k < best.length && best[k].x <= x - dist + 1e-6) { if (!low || best[k].cost < low.cost) low = best[k]; k++; }
+      if (low) next.push({ x, cost: low.cost + (x - want[i]) ** 2, prev: low });
+    }
+    best = next;
+  }
+  if (!best.length) return null;
+  const seams = [];
+  for (let e = best.reduce((x, y) => y.cost < x.cost ? y : x); e; e = e.prev) seams.unshift(e.x);
+  return seams;
 }
 function paintFrame(el) {
   const e = game.played[el.dataset.id]; if (!e) return;
@@ -8998,7 +9018,7 @@ function renderBoard(intro) {
   const cols = quiz.categories.length, rows = quiz.points.length;
   b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
   // Category row: room for two lines of large labels (the teams choose by category).
-  b.style.gridTemplateRows = 'clamp(54px,' + (rows > 6 ? 13 : 16) + '%,132px) repeat(' + rows + ',minmax(0,1fr))';
+  b.style.gridTemplateRows = 'var(--head,clamp(54px,' + (rows > 6 ? 13 : 16) + '%,132px)) repeat(' + rows + ',minmax(0,1fr))';
   b.style.setProperty('--cols', cols); b.style.setProperty('--rows', rows);
   b.style.setProperty('--digits', Math.max(1, ...quiz.points.map(p => String(p).length)));
   quiz.categories.forEach((c, ci) => b.append(h('div', { class: 'category', style: sliceVars(ci, cols) }, h('span', { class: 'cat-text' }, c.name.trim() || '—'))));
@@ -9139,7 +9159,21 @@ function fitLabel(el, span) {
   const ok = fits(); if (!ok) el.classList.add('cramped');
   return { size: lo, base, ok };
 }
+// Rows on whole pixels, all fields equally high: with fractions the browser rounds every row differently, and the numbers sat up
+// to 1 px higher or lower from field to field (Tim, 26.12.2026). What is left over goes to the category row. Low fields get
+// smaller corners, so their sides keep a straight piece for a gap of the frame.
+function snapRows() {
+  const b = $('board'), head = b.querySelector('.category'), rows = quiz.points.length; if (!head) return;
+  for (const k of ['--head', 'row-gap', 'padding-top', 'padding-bottom', '--tile-r']) b.style.removeProperty(k);
+  const r = b.getBoundingClientRect(), cs = getComputedStyle(b), gap = Math.round(parseFloat(cs.rowGap)), pad = parseFloat(cs.paddingTop);
+  const top = Math.ceil(r.top + pad - 0.01), room = Math.floor(r.bottom - pad + 0.01) - top - rows * gap;
+  const tile = Math.floor((room - Math.round(head.getBoundingClientRect().height)) / rows); if (!(tile > 0)) return;
+  b.style.setProperty('--head', room - rows * tile + 'px'); b.style.rowGap = gap + 'px';
+  b.style.paddingTop = top - r.top + 'px'; b.style.paddingBottom = r.bottom - top - room - rows * gap + 'px';
+  b.style.setProperty('--tile-r', (tile * 0.32).toFixed(1) + 'px');
+}
 function fitBoard() {
+  snapRows();
   const cells = $('board').querySelectorAll('.category'); catOverflow.clear();
   cells.forEach((el, i) => {
     const span = el.firstElementChild, c = quiz.categories[i]; if (!span) return;

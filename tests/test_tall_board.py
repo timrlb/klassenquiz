@@ -3,7 +3,7 @@ values up to 10 and no more, and the board stays readable on the iPad and on a l
 browser): every field keeps its number inside, played fields keep a visible frame, nothing is cut off at the bottom."""
 import asyncio, json, os, tempfile
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, idle
+from _common import URL, SHOTS, CHROME, FRAME_JS, check, start_game, idle
 SH = SHOTS + 'tall_board_'
 errors = []
 
@@ -16,6 +16,24 @@ BOARD_JS = '''(() => { const t = [...document.querySelectorAll('#board .tile')],
   return { n: t.length, minH: Math.min(...t.map(x => x.getBoundingClientRect().height)), bottom: b.bottom, vh: innerHeight,
     out: t.filter(x => { const n = x.querySelector('.tile-num').getBoundingClientRect(), r = x.getBoundingClientRect(); return n.width > r.width || n.height > r.height || r.bottom > innerHeight; }).length,
     frame: won ? parseFloat(getComputedStyle(won).borderTopWidth) : 0 }; })()'''
+
+# Numbers in the middle and a visible gap between all teams (Tim, 26.12.2026: with 10 rows the numbers sat up to 1 px higher or
+# lower from field to field, and gaps on the short sides vanished in the round corners). Every field gets one of the cases below.
+SHARES = [None, [], [-100], [100], [50, 50], [10, 90], [34, 33, 33], [80, 10, 10], [10, 80, 10], [10, 10, 80], [60, 30, 10], [25] * 4, [70, 10, 10, 10], [20] * 5, [60, 10, 10, 10, 10], [1] * 6, [50, 10, 10, 10, 10, 10]]
+CASES_JS = '''(shares) => { const g = __cq.game, q = __cq.quiz; while (g.teams.length < 6) g.teams.push(Object.assign({}, g.teams[0], { id: 'six' + g.teams.length, name: 'Team ' + (g.teams.length + 1) }));
+  g.played = {}; let k = 0; q.categories.forEach(c => c.items.forEach(it => { const s = shares[k++ % shares.length]; if (!s) return;
+    g.played[it.id] = { alloc: Object.fromEntries(s.map((p, i) => [g.teams[i].id, p])), at: 1000 + k, turn: g.teams[0].id }; }));
+  __cq.render(); }'''
+FIELDS_JS = '''() => { const frame = ''' + FRAME_JS + '''; return [...document.querySelectorAll('#board .tile')].map(t => { const r = t.getBoundingClientRect(), n = t.querySelector('.tile-num').getBoundingClientRect(), e = __cq.game.played[t.dataset.id];
+  return { top: r.top, h: r.height, off: (n.top + n.bottom - r.top - r.bottom) / 2, teams: e ? Object.values(e.alloc).filter(p => p > 0).length : 0, f: frame(t) }; }); }'''
+
+def gaps(f):
+    """Gaps of a frame that can be seen: on a straight piece of an edge, not under the strip of the next edge in a corner."""
+    n = 0
+    for side, runs in f['edges'].items():
+        size, strip = (f['w'] if side in ('top', 'bottom') else f['h']), f['rad'] + 1
+        n += sum(1 for a, b in zip(runs, runs[1:]) if b[1] - a[2] >= 7.5 and a[2] >= strip - .5 and b[1] <= size - strip + .5)
+    return n
 
 async def main():
     path = os.path.join(tempfile.mkdtemp(), 'gross.json'); json.dump(quiz(8, 10), open(path, 'w'))
@@ -39,6 +57,13 @@ async def main():
             check(errors, label + ': 80 fields, all numbers inside their field, nothing below the screen', m['n'] == 80 and m['out'] == 0 and m['bottom'] <= m['vh'], m)
             check(errors, label + ': fields at least %d px high' % min_h, m['minH'] >= min_h, m['minH'])
             check(errors, label + ': played fields keep a frame of 3-7 px', 3 <= m['frame'] <= 7, m['frame'])
+            for hh in (h, h - 84) if label == 'iPad' else (h,):   # iPad: as an app on the home screen, and lower like in a Safari tab
+                await pg.set_viewport_size({'width': w, 'height': hh}); await pg.evaluate(CASES_JS, SHARES); await idle(pg); await pg.wait_for_timeout(400)
+                await pg.screenshot(path=SH + 'cases_%d.png' % hh); f = await pg.evaluate(FIELDS_JS)
+                check(errors, '%s %d: all fields equally high, on whole pixels' % (label, hh), len({round(x['h'], 2) for x in f}) == 1 and all(abs(x[k] - round(x[k])) < .02 for x in f for k in ('top', 'h')), f[0]['h'])
+                check(errors, '%s %d: numbers in the middle, open, wrong and scored alike' % (label, hh), all(abs(x['off']) < .1 for x in f), max(abs(x['off']) for x in f))
+                bad = [(x['teams'], gaps(x['f']), x['f']['edges']) for x in f if x['teams'] > 1 and gaps(x['f']) != x['teams']]
+                check(errors, '%s %d: a visible gap between all teams of a frame' % (label, hh), not bad and any(x['teams'] == 6 for x in f), bad[:2])
             await ctx.close()
         # Editor: "+" for point values up to 10, then gone; addRow stops at 10.
         ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE'); pg = await ctx.new_page()
