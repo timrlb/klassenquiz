@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Spieldurchlauf als Flamegraph</title>
+<meta name="claude:search" content="Leistungsmessung eines ganzen Quizspiels: ein antippbarer Flamegraph zeigt, welche Szene und welche Funktion Rechenzeit kostet, darüber der Verlauf von Grafik, Prozessor und Speicher, darunter die größten Spitzen mit Ursache. Auch: Performance-Profil, Icicle-Diagramm, Benchmark.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@450;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1430);--ink:light-dark(#181c40,#eef1fb);--mut:light-dark(#565d78,#aab3d0);--line:light-dark(#dfe4f0,#2b3560);--soft:light-dark(#f2f5fb,#182049);
+ --draw:#f47230;--paint:#eda200;--layout:#00b894;--js:#4a8fec;--rest:#cbd1df;--scene:#e3e8f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:26px max(16px,calc(50vw - 480px))}
+header{background:#152c73;color:#fff}
+h1{font-size:clamp(30px,7.4vw,46px);line-height:1.08;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:23px;line-height:1.2;margin:0 0 6px;font-weight:800}h3{font-size:18px;line-height:1.3;margin:0 0 4px}
+p{margin:0 0 12px;max-width:66ch}.mut{color:var(--mut)}header p{color:#dbe4ff}
+section+section{border-top:1px solid var(--line)}
+code{font:600 .88em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--soft);padding:12px;border-radius:10px;font:14px/1.6 ui-monospace,Menlo,monospace}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:10px 0}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.seg{display:flex;gap:8px;margin:12px 0}.seg button{flex:1;max-width:220px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:#1b53e7;color:#fff;border-color:#1b53e7}
+:focus-visible{outline:3px solid #1b53e7;outline-offset:2px}
+#flame{position:relative;margin:0 0 10px}
+#flame button{position:absolute;height:42px;min-height:0;border:0;border-radius:4px;padding:3px 6px;color:#14183a;font-size:13px;line-height:1.15;text-align:left;overflow:hidden;background:var(--c)}
+#flame button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#flame button small{font-weight:450;font-size:12px}
+#flame button.up{opacity:.72}
+.rows{display:grid;gap:4px}.rows button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;text-align:left;padding:7px 10px;background:none}
+.rows span{overflow-wrap:anywhere}.rows em{grid-column:1/3;height:6px;border-radius:0 3px 3px 0;background:var(--c)}
+.lane{margin:14px 0 0}.lane b{display:flex;justify-content:space-between;font-size:14px;gap:10px}.lane b span{font-weight:450;color:var(--mut);text-align:right}
+svg{display:block;width:100%;height:64px}#band{height:14px}#when{min-height:1.5em;font-size:14px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:bottom}td:first-child,th:first-child{text-align:left}td:nth-child(n+2){white-space:nowrap}th{font-weight:600;color:var(--mut);font-size:13px}
+.peak{padding:16px 0;border-top:1px solid var(--line)}.peak p{margin:0 0 8px}
+.cmp{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:5px 10px;align-items:center;font-size:14px;margin:8px 0 10px}.cmp div{display:flex;align-items:center;gap:7px;white-space:nowrap}.cmp div::before{content:"";height:16px;width:calc(var(--w)*.62);min-width:2px;border-radius:0 4px 4px 0;background:var(--c,var(--draw))}
+ul{padding-left:1.2em;margin:0 0 12px}li{margin:0 0 6px;max-width:66ch}
+</style></head><body>
+<header><h1 id="head"><!--HEAD--></h1><p id="lead"></p></header>
+<section><h2>Flamegraph</h2><p class="mut">Je breiter ein Kasten, desto mehr Rechenzeit. Tippe auf einen Kasten oder eine Zeile, um hineinzugehen; der oberste Kasten führt zurück.</p>
+<div class="seg"><button id="vAll" aria-pressed="true">Mit Grafik</button><button id="vCpu" aria-pressed="false">Ohne Grafik</button></div>
+<div id="flame"></div>
+<div class="key"><span><i style="background:var(--draw)"></i>Zeichnen</span><span><i style="background:var(--paint)"></i>Malen vorbereiten</span><span><i style="background:var(--layout)"></i>Stil und Layout</span><span><i style="background:var(--js)"></i>JavaScript</span><span><i style="background:var(--rest)"></i>Übriges</span></div>
+<h3 id="inTitle"></h3><div class="rows" id="rows"></div></section>
+<section><h2>Verlauf</h2><p class="mut">Tippe oder zieh über den Verlauf, um die Werte an einer Stelle zu lesen.</p><div id="lanes"></div><p id="when" aria-live="polite"></p></section>
+<!--FINDINGS-->
+<section><h2>Alle Szenen in Zahlen</h2><table><thead><tr><th>Szene</th><th>Dauer</th><th>Haupt&shy;faden</th><th>Zeich&shy;nen</th><th>Bilder/s</th></tr></thead><tbody id="tab"></tbody></table><p class="mut" style="margin-top:10px">Hauptfaden und Zeichnen: Anteil eines Prozessorkerns während der Szene.</p></section>
+<!--EFFECTS-->
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const nf=(x,d=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),sec=ms=>ms>=9950?nf(ms/1e3,0)+' s':ms>=100?nf(ms/1e3,1)+' s':nf(ms,ms<10?1:0)+' ms';
+const col=c=>'var(--'+(c==='main'?'scene':c)+')';
+const strip=t=>{const k=t[3].filter(x=>x[2]!=='draw').map(strip);return [t[0],t[2]==='scene'?k.reduce((s,x)=>s+x[1],0):t[1],t[2],k]};
+const T={all:D.tree,cpu:strip(D.tree)};let view='all',path=[];
+const node=()=>path.reduce((n,i)=>n[3][i],T[view]);
+function go(p){path=p;draw()}
+function draw(){
+ const box=$('flame'),W=box.clientWidth,H=45;box.replaceChildren();let deep=0;
+ const put=(n,x,w,y,p,up)=>{deep=Math.max(deep,y+1);const b=el('button',{className:up?'up':'',title:n[0]+' · '+sec(n[1]),onclick:()=>go(p)});b.setAttribute('aria-label',n[0]+', '+sec(n[1]));
+  b.style.cssText='left:'+x+'px;width:'+Math.max(1.5,w-2)+'px;top:'+y*H+'px;--c:'+col(n[2]);if(w<34){b.style.padding=0;b.tabIndex=-1}else b.append(el('span',{textContent:n[0].split('  ')[0]}),el('small',{textContent:w>58?sec(n[1]):''}));box.append(b)};
+ let n=T[view],y=0;path.forEach((i,k)=>{put(n,0,W,y++,path.slice(0,k),true);n=n[3][i]});
+ const rec=(n,x,w,y,p)=>{put(n,x,w,y,p);if(y>path.length+6)return;let at=x;n[3].forEach((c,i)=>{const cw=w*c[1]/n[1];if(cw>=2.5)rec(c,at,cw,y+1,[...p,i]);at+=cw})};
+ rec(n,0,W,y,path);box.style.height=deep*H+'px';
+ $('inTitle').textContent=n[0].split('  ')[0]+': '+sec(n[1]);
+ const top=n[3].map((c,i)=>[c,i]).filter(x=>x[0][1]>0).sort((a,b)=>b[0][1]-a[0][1]).slice(0,11),m=top.length?top[0][0][1]:1;
+ $('rows').replaceChildren(...top.map(([c,i])=>{const [nm,where]=c[0].split('  '),b=el('button',{onclick:()=>c[3].length?go([...path,i]):0},el('span',{},nm,where?el('span',{className:'mut',textContent:'  '+where}):''),el('b',{textContent:sec(c[1])+' · '+nf(100*c[1]/n[1],0)+' %'}),el('em'));b.lastChild.style.cssText='width:'+100*c[1]/m+'%;--c:'+(c[2]==='scene'||c[2]==='main'?'#1b53e7':col(c[2]));return b}));
+ if(!top.length)$('rows').append(el('p',{className:'mut',textContent:'Hier geht es nicht tiefer.'}));
+}
+$('vAll').onclick=()=>set('all');$('vCpu').onclick=()=>set('cpu');
+function set(v){view=v;path=[];$('vAll').setAttribute('aria-pressed',v==='all');$('vCpu').setAttribute('aria-pressed',v==='cpu');draw()}
+// course of the game: one lane per measure, each with its own scale
+const N=D.line.main.length,pc=a=>a.map(x=>Math.min(100,x/5)),S=Math.max(...D.spans.map(s=>s[1]));
+const mem=k=>{const o=Array(N).fill(0);let j=0,l=0;for(const m of D.mem){const i=Math.min(N-1,Math.floor(m[0]*2));o[i]=Math.max(o[i],m[k])}return o.map(x=>l=x||l)};
+const L=[['Grafik','draw',D.line.draw.map(x=>x/5),'%'],['Prozessor (Hauptfaden)','js',D.line.main.map(x=>x/5),'%'],['Speicher der Seite','layout',mem(1),'MB']];
+const SC={board:'#9cbcff',question:'#1b53e7',last5:'#e5484d',answer:'#74d6c0',powerup:'#b06be0',finale:'#7a3cc0',joker:'#f5b301',race:'#ff9a62',podium:'#f5b301',roulette:'#cbd1df',start:'#565d78'};
+const NS='http://www.w3.org/2000/svg',sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const lanes=$('lanes'),cur=[];
+const band=sv('svg',{id:'band',viewBox:'0 0 '+S+' 14',preserveAspectRatio:'none','aria-hidden':'true'});D.spans.forEach(([a,b,n])=>band.append(sv('rect',{x:a,y:0,width:b-a,height:14,fill:SC[n]||'#888'})));
+L.forEach(([n,c,v,u])=>{const mx=u==='%'?100:Math.max(...v)*1.05,g=sv('svg',{viewBox:'0 0 '+N+' 64',preserveAspectRatio:'none',role:'img','aria-label':n});
+ let d='M0 64';v.forEach((x,i)=>d+='L'+i+' '+(64-62*Math.min(1,x/mx)).toFixed(1));g.append(sv('path',{d:d+'L'+(N-1)+' 64Z',fill:'var(--'+c+')'}),sv('line',{x1:0,x2:N,y1:63.5,y2:63.5,stroke:'var(--line)'}));
+ const l=sv('line',{y1:0,y2:64,stroke:'currentColor','stroke-width':1.5,'vector-effect':'non-scaling-stroke',visibility:'hidden'});g.append(l);cur.push(l);
+ const p=Math.max(...v),i=v.indexOf(p);lanes.append(el('div',{className:'lane'},el('b',{},n,el('span',{textContent:'höchstens '+nf(p,0)+' '+(u==='%'?'% eines Kerns':u)+' bei '+clock(i/2)})),g))});
+lanes.append(el('div',{className:'lane'},el('b',{},'Szene'),band));
+const used=[...new Set(D.spans.map(s=>s[2]))],key=el('div',{className:'key'});used.forEach(n=>{const i=el('i');i.style.background=SC[n];key.append(el('span',{},i,D.names[n]))});lanes.append(key);
+function clock(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+const read=e=>{const r=lanes.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor((e.clientX-r.left)/r.width*N))),s=D.spans.find(x=>i/2<x[1])||D.spans.at(-1);cur.forEach(l=>{l.setAttribute('x1',i);l.setAttribute('x2',i);l.setAttribute('visibility','visible')});
+ $('when').textContent=clock(i/2)+' · '+D.names[s[2]]+' · '+L.map(x=>x[0].split(' ')[0]+' '+nf(x[2][i],0)+' '+x[3]).join(' · ')};
+lanes.style.touchAction='pan-y';lanes.addEventListener('pointermove',read);lanes.addEventListener('pointerdown',read);
+$('tab').replaceChildren(...D.table.map(r=>el('tr',{},...[r[0]+(r[1]>1?' ('+r[1]+'×)':''),nf(r[2],r[2]<10?1:0)+' s',nf(r[3],0)+' %',nf(r[4],0)+' %',nf(r[5],0)].map(x=>el('td',{textContent:x})))));
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$("flame").clientWidth;if(w!==lastW){lastW=w;draw()}});ro.observe($('flame').parentNode);
+}</script></body></html>

@@ -3,7 +3,7 @@ run at the same time): given after a real round end, the text stays to read, the
 badge; two at one round end, announced one after the other; all of it also with "reduce motion"."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal as reveal_answer
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, at_speed, reveal as reveal_answer
 SH = SHOTS + 'powerups_'
 errors = []
 
@@ -44,7 +44,9 @@ async def main():
           g.teams[0].adjust = 0; g.teams[1].adjust = 900; g.turn = g.teams[0].id; __cq.render(); }'''); await wait(300)
         free = [x for x in plain if x not in await pg.evaluate('__cq.game.jokers')]
         for i in range(4):
-            await open_q(free[i]); await award('Keine Punkte', 600 if i < 3 else 0)
+            await open_q(free[i])
+            if i == 3: await at_speed(pg, 1)   # the big moment comes now
+            await award('Keine Punkte', 600 if i < 3 else 0)
             if i == 2: check(errors, 'after 3 answers (round 2 not over): none yet', await pg.evaluate('__cq.game.pu') == {})
         hidden = await pg.locator('.team[data-team="%s"] .pu-badge' % t1).count() == 0
         got = await pg.evaluate('(t) => __cq.game.pu[t]', t1)
@@ -67,6 +69,7 @@ async def main():
         await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000); await wait(800)
         await pg.screenshot(path=SH + '14_badge_landed.png')
         check(errors, 'then the badge lands on the team card', await pg.locator('.team[data-team="%s"] .pu-badge.pk-%s:not(.incoming)' % (t1, got)).count() == 1)
+        await idle(pg); await at_speed(pg)
         check(errors, 'nothing of the flight is left over', await pg.locator('.pur-flyer, .pur-trail, .pur-land').count() == 0)
 
         # ------------------------------------------------------------ 4 teams, two far behind: two at one round end, announced one after the other
@@ -74,7 +77,9 @@ async def main():
           g.played = {}; g.pu = {}; g.puDone = 0; g.puLast = 0; g.turbo = []; g.extra = null; g.seen = []; g.decidedShown = false;
           g.teams[0].adjust = 0; g.teams[1].adjust = 300; g.turn = g.teams[0].id; __cq.render(); window.__rv = []; }'''); await wait(300)
         for i in range(4):
-            await open_q(free[i]); await award('Keine Punkte', 600 if i < 3 else 0)
+            await open_q(free[i])
+            if i == 3: await at_speed(pg, 1)   # the big moment comes now
+            await award('Keine Punkte', 600 if i < 3 else 0)
         got2 = await pg.evaluate('(ts) => ts.map(t => __cq.game.pu[t] || null)', [t1, t2])
         check(errors, '4 teams: the last two (900 and 600 behind) both get one after the first round', all(got2), got2)
         check(errors, 'both badges wait for their announcement', await pg.locator('.pu-badge').count() == 0)
@@ -90,14 +95,14 @@ async def main():
         check(errors, 'while Team 2 is announced, Team 1 has its badge and Team 2 not yet', [await pg.locator('.team[data-team="%s"] .pu-badge:not(.incoming)' % t).count() for t in (t1, t2)] == [1, 0])
         await pg.click('#puReveal'); await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000); await wait(800)
         check(errors, 'then both badges are on their team cards', [await pg.locator('.team[data-team="%s"] .pu-badge.pk-%s:not(.incoming)' % (t, k)).count() for t, k in zip((t1, t2), got2)] == [1, 1])
-        await pg.screenshot(path=SH + '16_two_badges.png')
+        await at_speed(pg); await pg.screenshot(path=SH + '16_two_badges.png')
         await ctx.close()
 
         # ------------------------------------------------------------ "reduce motion" (often on at school PCs): the game's show still plays
         ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE', reduced_motion='reduce')
         pg = await ctx.new_page(); wait = pg.wait_for_timeout
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
-        await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(500)
+        await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")'); await wait(500); await at_speed(pg, 1)
         check(errors, 'reduced motion is on in this browser', await pg.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches'))
         await pg.evaluate('''() => { const g = __cq.game; g.pu = { [g.teams[0].id]: 'turbo' }; __cq.render();
           __cq.showPuReveal('turbo', 'Team 1', 'Text zum Lesen', { read: 2000, fly: () => document.querySelector('.team .pu-badge .pu-emb') }); }''')

@@ -13,24 +13,14 @@ typed), whose turn it is next and what the entry records, and compares it with t
 numbers on the team cards. Undo must give back the game exactly as it was, a reload must change nothing, a language switch
 nothing but the language. The ceremony must show the same totals.
 
-   python3 tests/test_fuzz_games.py                  2 games, 4 times as fast (the check in tests/run.py and on GitHub)
+   python3 tests/test_fuzz_games.py                  2 games (the check in tests/run.py and on GitHub)
    KQ_FUZZ_GAMES=40 KQ_FUZZ_SEED=7 python3 tests/test_fuzz_games.py     more games, other seed
 A failure prints the seed and the last moves, so the game can be played again."""
 import asyncio, json, math, os, random, sys, traceback
 from playwright.async_api import async_playwright
-from _common import URL, CHROME, check, idle, SEED_VERSION
+from _common import URL, CHROME, check, idle, part, SEED_VERSION
 
 GAMES = int(os.environ.get('KQ_FUZZ_GAMES', '2'))
-# Everything runs 4 times as fast by default (animations by the browser, timers and clocks by a small script), so the check
-# stays well under the 400 s of tests/run.py; KQ_FUZZ_SPEED=1 plays at the real speed (2 games then take about 400 s).
-SPEED = float(os.environ.get('KQ_FUZZ_SPEED', '4'))
-FAST = '''(() => { const K = %s; if (K === 1) return; const rn = performance.now.bind(performance), p0 = rn(), rd = Date.now, d0 = rd();
-  performance.now = () => p0 + (rn() - p0) * K; Date.now = () => d0 + (rd() - d0) * K;
-  const st = window.setTimeout.bind(window); window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / K, ...a);
-  const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); })()''' % SPEED
-async def speed_up(ctx, pg):
-    if SPEED == 1: return
-    cdp = await ctx.new_cdp_session(pg); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', {'playbackRate': SPEED})
 SEED = int(os.environ.get('KQ_FUZZ_SEED', '1712'))
 SAME_ORIGIN = URL.rsplit('/', 1)[0] + '/manifest.webmanifest'
 errors = []
@@ -173,12 +163,15 @@ async def book_and_check(pg, gm, qid, before, expect_alloc, flags, action, corre
     for tid in gm.tally: gm.tally[tid] += full.get(tid, 0) - old.get(tid, 0)
     gm.say('booked', qid, full, 'correction' if correction else '')
     # Undo (5 s): the button or Z, then the game must be exactly as before; the card opens again and the loop books anew.
-    if undo_ok and gm.rnd.random() < 0.12 and await pg.locator('#snack.show').count():
+    if undo_ok and gm.rnd.random() < 0.12 and await pg.locator('#snack.show:not(.held)').count():
         snap = before
         if gm.rnd.random() < 0.5: await pg.locator('#snackUndo').click()
         else: await pg.keyboard.press('z')
         await pg.wait_for_timeout(250)
         now = await pg.evaluate(GAME)
+        if now != snap and now['played'].get(qid) == e and await pg.locator('#snack.held').count():
+            # the ceremony began in between: during its race the undo bar waits and Z does nothing (Tim, 17.12.2026)
+            gm.say('undo too late, the ceremony has begun', qid); return e
         if now != snap: gm.fail('undo gives back the game as it was', qid, diff(snap, now))
         for tid in gm.tally: gm.tally[tid] -= full.get(tid, 0) - old.get(tid, 0)
         gm.undos += 1; gm.say('undo', qid)
@@ -401,7 +394,7 @@ async def give_power_up(pg, gm):
 
 async def reload(pg, gm, where):
     before = await pg.evaluate(GAME); await pg.wait_for_timeout(300)
-    await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000); await speed_up(gm.ctx, pg); await calm(pg, gm)
+    await pg.reload(); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000); await calm(pg, gm)
     after = await pg.evaluate(GAME)
     if after != before: gm.fail('reload keeps the game (' + where + ')', diff(before, after))
     gm.reloads += 1; gm.say('reload', where)
@@ -436,13 +429,12 @@ LAST = {}
 async def play_one(b, gi):
     rnd = random.Random(SEED * 1000 + gi); gm = Game(gi, rnd); LAST['gm'] = gm
     ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
-    await ctx.add_init_script(FAST)
     pg = await ctx.new_page(); gm.ctx = ctx
     pg.on('pageerror', lambda e: (errors.append(('pageerror', str(e))), print('pageerror', e)))
     await pg.goto(SAME_ORIGIN)
     meta = {'order': ['fuzz'], 'activeId': 'fuzz', 'seed': SEED_VERSION, 'sound': False, 'timer': gm.timer, 'jokers': gm.jokers, 'allAnswer': gm.mode == 'all', 'powerUps': gm.pu, 'finale': gm.finale}
     await pg.evaluate(SEED_DB, [gm.quiz, meta])
-    await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000); await speed_up(ctx, pg)
+    await pg.goto(URL); await pg.wait_for_function('document.body.classList.contains("ready")', timeout=30000)
     if gm.teams != 2: await pg.locator('.tc-btn[data-n="%d"]' % gm.teams).click()
     await pg.locator('.startbtn').click()
     await pg.wait_for_function('__cq.game.started && !document.querySelector("#board .startcard")', timeout=30000); await calm(pg, gm)
@@ -497,13 +489,13 @@ async def play_one(b, gi):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
-        for gi in range(GAMES):
+        for gi in part(range(GAMES)):
             try: await play_one(b, gi)
             except Exception as ex:
                 traceback.print_exc()
                 if LAST.get('gm'): print('   last moves:\n     ' + '\n     '.join(LAST['gm'].log[-15:]))
                 check(errors, 'game %d (seed %d) ran to the end' % (gi, SEED), False, repr(ex)[:300])
         await b.close()
-    check(errors, '%d games played, every point recalculated' % GAMES, not errors)
+    check(errors, '%d games played, every point recalculated' % len(part(range(GAMES))), not errors)
     print('errors', errors)
 asyncio.run(main())

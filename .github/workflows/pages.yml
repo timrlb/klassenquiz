@@ -1,9 +1,10 @@
 # Prüflauf vor jeder Veröffentlichung (Etappe 1, Dez. 2026): Bei jedem Push auf main wird geprüft, ob
 # index.html/sw.js zu src/ passen, ob alle Spieltexte übersetzt sind, ob die Typprüfung und die schnellen
 # Regel-Tests ohne Browser (Etappe 3) durchlaufen und ob alle Browser-Tests grün sind.
-# Nur dann geht die Seite auf GitHub Pages online. Voraussetzung: Settings → Pages → Source „GitHub Actions“.
-# Solange dort noch „Deploy from a branch“ steht, veröffentlicht GitHub wie bisher direkt vom Branch;
-# der Prüflauf läuft trotzdem und der Veröffentlichungsschritt sagt nur Bescheid.
+# Alles läuft gleichzeitig (26.12.2026): die Browser-Tests auf vier Maschinen verteilt, daneben Bau und Regeln; die fertige
+# Seite wird schon dabei hochgeladen, aber erst veröffentlicht, wenn jeder Teil grün ist.
+# Voraussetzung: Settings → Pages → Source „GitHub Actions“. Solange dort noch „Deploy from a branch“ steht,
+# veröffentlicht GitHub wie bisher direkt vom Branch; der Prüflauf sagt dann nur Bescheid.
 name: Prüfen und veröffentlichen
 
 on:
@@ -21,9 +22,14 @@ concurrency:
 
 jobs:
   check:
-    name: Prüfen (Build, Texte, Typen, Tests)
+    name: Prüfen (Build, Texte, Typen, Regeln)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      go: ${{ steps.source.outputs.go }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -34,9 +40,6 @@ jobs:
           node-version: '22'
       - name: Werkzeuge installieren (TypeScript für die Typprüfung, feste Version aus package-lock.json)
         run: npm ci
-      - name: Playwright (Python) installieren
-        # Die Tests nehmen das Google Chrome des Runners (/usr/bin/google-chrome), kein Browser-Download nötig.
-        run: pip install playwright
       - name: index.html und sw.js passen zu src/
         run: |
           python3 tools/build.py
@@ -47,26 +50,9 @@ jobs:
         run: npm run typecheck
       - name: Regel-Tests ohne Browser (Punkte, Joker, Power-Ups, Zufallsspiele)
         run: npm run test:rules
-      - name: Browser-Tests
-        run: python3 tests/run.py --retry
-
-  deploy:
-    name: Veröffentlichen (GitHub Pages)
-    needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v7
       - name: Quelle in den Pages-Einstellungen prüfen
         id: source
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -80,23 +66,55 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js manifest.webmanifest *.png LICENSE _site/
+      # Hier nur hochladen, nicht veröffentlichen: Das macht erst der Schritt „deploy“, wenn auch alle Browser-Tests grün sind.
       - uses: actions/upload-pages-artifact@v5
         if: steps.source.outputs.go
         with:
           path: _site
+
+  browser:
+    name: Browser-Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ['1/4', '2/4', '3/4', '4/4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Playwright (Python) installieren
+        # Die Tests nehmen das Google Chrome des Runners (/usr/bin/google-chrome), kein Browser-Download nötig.
+        run: pip install playwright
+      - name: Browser-Tests, Teil ${{ matrix.teil }}
+        run: python3 tests/run.py --retry --shard ${{ matrix.teil }}
+
+  deploy:
+    name: Veröffentlichen (GitHub Pages)
+    needs: [check, browser]
+    if: needs.check.outputs.go
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       # Dez. 2026 fand deploy-pages das gerade hochgeladene Paket zweimal nicht („Found 0 artifact(s)“); ein erneuter Lauf
-      # scheitert dann an zwei Paketen. Deshalb warten, bis GitHub es auflistet.
+      # scheitert dann an zwei Paketen. Deshalb warten, bis GitHub es auflistet (jetzt meist sofort, es liegt schon eine Weile da).
       - name: Warten, bis das Paket gelistet ist
-        if: steps.source.outputs.go
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for i in $(seq 1 30); do
             n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq .total_count 2>/dev/null || echo 0)
-            if [ "$n" -ge 1 ]; then echo "gelistet nach $i Versuch(en)"; sleep 5; exit 0; fi
+            if [ "$n" -ge 1 ]; then echo "gelistet nach $i Versuch(en)"; exit 0; fi
             sleep 4
           done
           echo "::warning::Paket nach 2 Minuten noch nicht gelistet"
       - id: deployment
-        if: steps.source.outputs.go
         uses: actions/deploy-pages@v5

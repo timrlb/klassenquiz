@@ -103,6 +103,15 @@ async def main():
         check(errors, '"all answer" mark stored', raw['data']['game:qOld']['played']['i2'].get('all') is True)
         check(errors, 'power-up rounds stored', [raw['data']['game:qOld'].get('puDone'), raw['data']['game:qOld'].get('puLast')] == [3, 2], raw['data']['game:qOld'].get('puLast'))
 
+        # a change is saved by itself 0.3 s later, without closing the page (every other check here calls flush() itself)
+        for d in (7, -7):
+            t0 = await pg.evaluate('(d) => { __cq.game.teams[0].adjust += d; __cq.markGame(); return __cq.game.teams[0].adjust; }', d)
+            saved = None
+            for _ in range(20):
+                await asyncio.sleep(0.1); saved = (await pg.evaluate(READ_IDB))['data']['game:qOld']['teams'][0]['adjust']
+                if saved == t0: break
+            check(errors, 'a change is saved by itself', saved == t0, saved, t0)
+
         # an export file from an older version is imported as a new quiz
         await pg.evaluate('''(txt)=>{const f=new File([txt],"Klassenquiz - Englisch.json",{type:"application/json"});const dt=new DataTransfer();dt.items.add(f);
           const inp=document.getElementById("importInput");inp.files=dt.files;inp.dispatchEvent(new Event("change"));}''', json.dumps(OLD_EXPORT))
@@ -164,7 +173,7 @@ async def main():
         check(errors, 'failed write: not in the database yet', 'i3' not in raw['data']['game:qOld']['played'])
         await pg.evaluate('() => { window.__failing = false; }')
         # the next try comes after 2, 4, 8 … s: look until it is there (a fixed 4.5 s was too short on a busy machine)
-        for _ in range(40):
+        for _ in range(120):
             raw = await pg.evaluate(READ_IDB)
             if 'i3' in raw['data']['game:qOld']['played']: break
             await pg.wait_for_timeout(500)

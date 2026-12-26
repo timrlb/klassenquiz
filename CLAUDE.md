@@ -21,7 +21,8 @@ Hier steht nur der Kern. **Vor Arbeit an einem Thema die passenden Abschnitte in
 - Antworten auf **Deutsch, in Du-Form, knapp und handyfreundlich**: was geändert wurde und warum, plus offene Fragen. Kein Nacherzählen der Schritte.
 - Klare Aufträge direkt umsetzen. Nur bei echten Zielkonflikten kurz nachfragen, mit Empfehlung.
 - Design in Feedback-Runden: Vorschläge begründen, Entscheidungen übernehmen und dokumentieren.
-- **Nach jeder Änderung:** bauen → prüfen → testen → bei UI-Änderungen Screenshots ansehen → auf `main` committen und pushen → Deploy prüfen → fertige `index.html` als **`Klassenquiz.html`** schicken.
+- **Nach jeder Änderung:** bauen → prüfen → passende Einzeltests → bei UI-Änderungen Screenshots ansehen → auf `main` committen und pushen → Prüflauf (dort laufen alle Tests) und Deploy prüfen → fertige `index.html` als **`Klassenquiz.html`** schicken.
+- **Voller Testlauf nur einmal**, auf GitHub vor dem Veröffentlichen; lokal voll nur bei großen Umbauten (Tim, 26.12.2026).
 - **Kleinigkeiten schlank** (Texte, Fragen in Beispielquizzen, KI-Auftrag u. Ä.; Tim, 20.12.2026): direkt live, nur bauen, `check_i18n.js` und der passende Einzeltest; kein Testsystem, kein voller Testlauf, keine `Klassenquiz.html`.
 - **Mittleres bis hohes Risiko** (Fehler möglich oder schwer wiederherstellbar; Tim, 14.12.2026): erst in `klassentest` umsetzen und testen, nach Erfolg und ggf. Tims Freigabe nach `klassenquiz` übernehmen. Risiko selbst einschätzen.
 - Neue Regeln, Designentscheidungen und verworfene Ideen in die passende Datei unter `docs/`; hierher nur Grundsätzliches.
@@ -41,7 +42,7 @@ python3 tools/build.py                      # src/ -> index.html, sw.js
 node tools/check_i18n.js                    # Texte vollständig, Platzhalter gleich
 node tools/i18n.js set key "de" "en" "fr" "es"   # Spieltext (Plural: zweiter Schlüssel key_1); Menütext nur "de"
 node tools/i18n.js del key1 key2            # Texte löschen
-python3 tests/run.py ai_quiz joker_scoring  # einzelne Tests; ohne Namen alle, Server auf Port 8765
+python3 tests/run.py ai_quiz joker_scoring  # einzelne Tests (mit Bildern in shots/); ohne Namen alle, ca. 80 s
 npm ci && npm run typecheck                 # Typprüfung der Dateien mit // @ts-check
 npm run test:rules                          # Regel-Tests ohne Browser (ca. 5 s)
 git push origin main                        # GitHub prüft und veröffentlicht nur bei grünem Lauf

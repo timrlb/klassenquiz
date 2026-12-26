@@ -2,7 +2,7 @@
 dark theme or a viewer that inverts the page must not darken it. The same holds for the key file for the phone."""
 import asyncio, base64
 from playwright.async_api import async_playwright
-from _common import ROOT, URL, SHOTS, CHROME, check
+from _common import ROOT, URL, SHOTS, CHROME, check, idle
 SH = SHOTS + 'light_only_'
 errors = []
 # Mean luminance (0-255) of a screenshot, measured in a plain helper page so no extra Python package is needed.
@@ -17,7 +17,7 @@ INVERT = '''document.addEventListener('DOMContentLoaded', () => {
   const s = document.createElement('style'); s.textContent = 'html{filter:invert(1) hue-rotate(180deg)!important}'; document.head.appendChild(s);
 });'''
 async def ready(pg):
-    await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(700)
+    await pg.wait_for_function('document.body.classList.contains("ready")'); await pg.wait_for_timeout(700); await idle(pg)   # the start card has come in, so the brightness of two pages can be compared
 async def dark_context(b, **kw):
     """A device in dark mode with Chrome's automatic dark theme for websites switched on."""
     ctx = await b.new_context(viewport={'width':1366,'height':1024}, color_scheme='dark', locale='de-DE', **kw)
@@ -70,10 +70,10 @@ async def main():
         # A viewer that inverts the whole page with a filter: the app switches it off instead of showing a dark page.
         ctx, pg = await dark_context(b)
         await ctx.add_init_script(INVERT)
-        await pg.goto(URL); await ready(pg); await pg.wait_for_timeout(800)
+        await pg.goto(URL); await ready(pg); await pg.wait_for_timeout(1300); await idle(pg)
         inv = await lum(await pg.screenshot(path=SH + '5_inverting_viewer.png'))
         f = await pg.evaluate('getComputedStyle(document.documentElement).filter')
-        check(errors, 'foreign invert filter is switched off', f == 'none' and abs(inv - ref) < 4, f, round(inv, 1))
+        check(errors, 'foreign invert filter is switched off', f == 'none' and abs(inv - ref) < 4, f, round(inv, 1), round(ref, 1))
         await ctx.close()
         await b.close()
     print('errors', errors)

@@ -17,7 +17,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
         ctx = await b.new_context(viewport={'width':1366,'height':1024}, locale='de-DE', accept_downloads=True)
-        await ctx.grant_permissions(['clipboard-read','clipboard-write'], origin='http://localhost:8765')
+        await ctx.grant_permissions(['clipboard-read','clipboard-write'], origin=URL.rsplit('/', 1)[0])
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errors.append(('pageerror', str(e))))
         pg.on('console', lambda m: errors.append((m.type, m.text)) if m.type == 'error' and '404' not in m.text else None)

@@ -53,3 +53,13 @@ test('"decided" reckons with the Endspurt still to come', () => {
   st.settings.finale = false; assert.equal(R.decidedIn(st).id, 'T0');
   st.settings.finale = true; g.teams[0].adjust = 3801; assert.equal(R.decidedIn(st).id, 'T0');
 });
+
+test('"decided" before the Endspurt: a turbo there doubles the doubled value', () => {
+  const st = state(R, makeQuiz(2), makeGame(R, 2), settings({ finale: true, powerUps: true })), g = st.game;
+  // As above 3800 to come at best. T1's turbo on a 500 in the Endspurt (then worth 1000) adds another 1000, not 500.
+  ['q0_0', 'q1_0', 'q0_1', 'q1_1'].forEach(id => { g.played[id] = { alloc: {}, at: clock++ }; });
+  g.pu.T1 = 'turbo';
+  assert.equal(R.finaleAhead(st), true); assert.equal(R.reachableAt(st), 3800);
+  g.teams[0].adjust = 4800; assert.equal(R.decidedIn(st), null, 'T1 can still draw level');
+  g.teams[0].adjust = 4801; assert.equal(R.decidedIn(st).id, 'T0');
+});

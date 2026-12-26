@@ -4,7 +4,7 @@ finds a joker, its symbol flies there and the question opens; with all teams ans
 as "two answers" and starts the countdown again; the switch on the page "Spielregeln" is saved."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal, at_speed
 SH = SHOTS + 'finale_'
 errors = []
 
@@ -32,12 +32,12 @@ async def main():
         last = ids[19]
         await open_tile(pg, tile(last)); await reveal(pg); await wait(700)
         check(errors, 'the answer that starts it counts single', await pg.locator('#finNotice:not(.hidden)').count() == 0)
-        await pg.locator('#awardBar .award-btn').first.click()
+        await at_speed(pg, 1); await pg.locator('#awardBar .award-btn').first.click()
         await pg.wait_for_function("document.getElementById('puReveal').classList.contains('visible') && document.getElementById('puReveal').classList.contains('pk-finale')", timeout=8000)
         await wait(2400); await pg.screenshot(path=SH + '01_reveal.png')
         txt = await pg.inner_text('#puReveal')
         check(errors, 'big moment: "Endspurt!", 10 questions left, everything counts double', 'ENDSPURT' in txt.upper() and '10' in txt and 'doppelt' in txt, txt)
-        await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=12000); await idle(pg)
+        await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=12000); await at_speed(pg); await idle(pg)
         await pg.evaluate('window.__rv.splice(0)')
         nums = await pg.evaluate('''(ids) => ids.slice(20).map(id => document.querySelector('.tile[data-id="' + id + '"] .tile-num').textContent)''', ids)
         rows = await pg.evaluate('(ids) => ids.slice(20).map(id => { const c = __cq.quiz.categories.find(c => c.items.some(i => i.id === id)); return c.items.findIndex(i => i.id === id); })', ids)
@@ -81,10 +81,10 @@ async def main():
         await pg.screenshot(path=SH + '05_radar_modal.png')
         mt = await pg.inner_text('#modalBox')
         check(errors, 'the window explains it and offers "Jetzt einsetzen"', 'Joker' in mt and await pg.locator('#modalBox .btn.primary').count() == 1, mt)
-        await pg.locator('#modalBox .btn.primary').click()
+        await at_speed(pg, 1); await pg.locator('#modalBox .btn.primary').click()
         await pg.wait_for_function("document.getElementById('puReveal').classList.contains('pk-radar')", timeout=6000)
         await wait(1000); await pg.screenshot(path=SH + '06_radar_sweep.png')
-        await wait(1600); await pg.screenshot(path=SH + '07_radar_found.png')
+        await wait(1600); await pg.screenshot(path=SH + '07_radar_found.png'); await at_speed(pg)
         await idle(pg)
         found = await pg.evaluate('__cq.game.radar')
         fid = found[0]['id'] if found else None

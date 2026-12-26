@@ -5,7 +5,7 @@ closes; true/false ends after one wrong tap; open questions pass every other tea
 only before the first pass; nothing of it with "all teams answer"."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal, at_speed
 SH = SHOTS + 'pass_'
 errors = []
 
@@ -56,6 +56,7 @@ async def main():
         check(errors, 'undo takes the strike back', await pg.evaluate('__cq.game.pass === null || __cq.game.pass.struck.length === 0')
               and await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 4 and await pg.locator('#passBtn.hidden').count() == 1)
         await opts.nth(2).click()
+        await at_speed(pg, 1)
         await pg.click('#passBtn')
         await pg.wait_for_timeout(900)
         check(errors, 'the draw: team names run through a reel over the card, the frame is off', await pg.locator('#qreel:not(.hidden) .qreel-name').count() >= 4 and await frame() is None,
@@ -68,7 +69,7 @@ async def main():
         check(errors, 'frame in the colour of the team that got it', await frame() == await pg.evaluate('id => ["#f25c54","#3b9bf5","#4cb944"][__cq.game.teams.findIndex(t => t.id === id)]', target), await frame())
         check(errors, 'passed to another team, the card names it', target != teams[0] and tname.lower() in (await pg.inner_text('#turnNotice')).lower(), target, await pg.inner_text('#turnNotice'))
         half = await pg.evaluate('id => Math.max(10, Math.ceil(__cq.timerSeconds(id) / 2))', mc)
-        clock = int(await pg.inner_text('#qclock') or 0)
+        clock = int(await pg.inner_text('#qclock') or 0); await at_speed(pg)
         check(errors, 'countdown again with half the time (at least 10 s)', half - 3 <= clock <= half, clock, half)
         check(errors, 'struck stays struck, the others can be tapped', await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 3 and 'struck' in await opts.nth(2).get_attribute('class'))
         check(errors, '4 options: one more pass only after another wrong tap', await pg.locator('#passBtn.hidden').count() == 1)
@@ -89,8 +90,8 @@ async def main():
         check(errors, 'pass state gone with the answer', await pg.evaluate('__cq.game.pass') is None)
 
         # --- true/false: one wrong tap ends it with no points
-        await open_tile(pg, tile(tf))
-        check(errors, '"Keine Antwort" not before the time is up', await pg.locator('#noAnsBtn.hidden').count() == 1)
+        await at_speed(pg, 1); await open_tile(pg, tile(tf))
+        check(errors, '"Keine Antwort" not before the time is up', await pg.locator('#noAnsBtn.hidden').count() == 1); await at_speed(pg)
         await pg.wait_for_selector('#qclock.c-over', timeout=40000); await idle(pg)
         check(errors, 'time up: "Keine Antwort" appears, the options can still be tapped', await pg.locator('#noAnsBtn:not(.hidden)').count() == 1
               and await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 2)
@@ -106,12 +107,12 @@ async def main():
         before = await scores()
         await open_tile(pg, tile(op))
         await pg.click('#passBtn'); await idle(pg)
-        await pg.click('#passBtn'); await pg.wait_for_timeout(500)
+        await at_speed(pg, 1); await pg.click('#passBtn'); await pg.wait_for_timeout(500)
         one = await pg.evaluate('''() => ({ names: [...document.querySelectorAll('#qreel .qreel-name')].map(x => x.textContent),
           moving: document.querySelector('#qreel .qreel-strip').getAnimations().length })''')
         left = await pg.evaluate('__cq.game.teams.filter(t => t.id !== __cq.game.turn && !__cq.game.pass.teams.slice(0, 1).includes(t.id))[0].name')
         check(errors, 'only one team left: no draw, its name shows at once', one['moving'] == 0 and [n for n in one['names'] if n] == [left], one, left)
-        await pg.screenshot(path=SH + '05b_pass_one.png')
+        await pg.screenshot(path=SH + '05b_pass_one.png'); await at_speed(pg)
         await idle(pg)
         check(errors, 'open question: passed to both other teams, then no more', await pg.evaluate('__cq.game.pass.teams.length') == 2 and await pg.locator('#passBtn.hidden').count() == 1)
         last = await pg.evaluate('__cq.game.pass.teams[1]')

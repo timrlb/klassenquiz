@@ -4,7 +4,7 @@ and the new place on the card (never beside a new leader); after the game a poin
 exactly one award per team."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
+from _common import URL, SHOTS, CHROME, check, start_game, open_tile, idle, reveal, at_speed
 SH = SHOTS + 'live_'
 errors = []
 
@@ -45,13 +45,13 @@ async def main():
         check(errors, 'streak broken: the flame dies down', await flame(0).is_hidden())
         await answer(ids[3][1], 1)                           # T2 +200
         await pg.evaluate('window.__ban.splice(0)')
-        await open_tile(pg, tile(ids[3][2])); await reveal(pg); await pg.wait_for_timeout(700); await pg.keyboard.press('3')
+        await open_tile(pg, tile(ids[3][2])); await reveal(pg); await pg.wait_for_timeout(700); await at_speed(pg, 1); await pg.keyboard.press('3')
         await pg.wait_for_function("document.querySelector('#scorebar .team:nth-child(3) .team-place.show')", timeout=8000)
         place = await pg.inner_text('#scorebar .team:nth-child(3) .team-place')
         look = await pg.evaluate('''() => { const c = document.querySelector('#scorebar .team:nth-child(3)'), p = c.querySelector('.team-place');
           return [c.classList.contains('placing'), p.querySelectorAll('.tp-arrows').length, getComputedStyle(p).backgroundColor]; }''')
         check(errors, 'place as a line on the name line: name gives way, arrows on both sides, no filled bar (17.12.2026)', look == [True, 2, 'rgba(0, 0, 0, 0)'], look)
-        await pg.screenshot(path=SH + '02_overtake.png')
+        await pg.screenshot(path=SH + '02_overtake.png'); await at_speed(pg)
         await idle(pg)
         ban = await pg.evaluate('window.__ban')
         check(errors, 'banner: team 3 passes team 2', any('Team 3 zieht an Team 2 vorbei' in x for x in ban), ban)
@@ -68,7 +68,7 @@ async def main():
           g.played[it.id] = { alloc: (ci + r) % 3 ? { [g.teams[(ci + r) % 3].id]: __cq.quiz.points[r] } : {}, at: Date.now() + ci * 10 + r, turn: g.teams[(ci + r) % 3].id }; }));
           const e = Object.values(g.played).find(x => x.turn); e.tb = [e.turn];
           g.finishedShown = true; __cq.render(); }''')
-        await pg.click('#resultsBtn')
+        await at_speed(pg, 1); await pg.click('#resultsBtn')
         await pg.wait_for_function("document.querySelectorAll('#race .rl-label').length === 3 && document.querySelectorAll('#race .rl-line').length === 3", timeout=5000)
         check(errors, 'points race first: one line and name tag per team, podium hidden', await pg.locator('#podium').is_hidden() and (await pg.inner_text('#resultsKicker')).upper() == 'PUNKTE-RENNEN')
         await pg.wait_for_timeout(1500); await pg.screenshot(path=SH + '03_race.png')
@@ -88,7 +88,7 @@ async def main():
         await pg.wait_for_function("!document.getElementById('resultsPanel').classList.contains('racing')", timeout=5000)
         after = await pg.evaluate('''() => { const s = document.getElementById('snack'); return [getComputedStyle(document.querySelector('#resultsPanel .results-actions')).visibility, s.classList.contains('held'), getComputedStyle(s).visibility]; }''')
         check(errors, 'after the race: buttons there, the undo bar back if it was waiting', after[0] == 'visible' and not after[1] and (not during[1] or after[2] == 'visible'), during, after)
-        await idle(pg, 20000)
+        await at_speed(pg); await idle(pg, 20000)
         final = await pg.evaluate('__cq.game.teams.map(t => __cq.teamScore(t))')
         stats = [await x.inner_text() for x in await pg.locator('#resultsStats .stat').all()]
         names = ['Team 1', 'Team 2', 'Team 3']

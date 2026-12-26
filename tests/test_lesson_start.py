@@ -3,7 +3,7 @@ that can be paused and extended with a big number in the last 5 s (B9), keyboard
 things (B16: whose turn on the card, undo bar in the header, no full-screen button in the Home Screen app)."""
 import asyncio
 from playwright.async_api import async_playwright
-from _common import URL, SHOTS, CHROME, check, start_game, idle, reveal
+from _common import URL, SHOTS, CHROME, check, start_game, idle, reveal, at_speed
 SH = SHOTS + 'lesson_'
 errors = []
 
@@ -89,20 +89,20 @@ async def main():
 
         # ---------------------------------------------------------------- B16 + B9: on the question card
         await pg.evaluate('__cq.settings.timer = 15')
-        await start_game(pg)
+        await start_game(pg); await at_speed(pg, 1)   # the countdown runs from here
         f = await open_free(pg)
         turn = await pg.evaluate('__cq.game.teams.find(t => t.id === __cq.game.turn).name')
         check(errors, 'card says whose turn it is', await pg.text_content('#turnNotice') == turn + ' ist dran', await pg.text_content('#turnNotice'))
         check(errors, 'countdown shown as plain seconds after whose turn', await pg.locator('#qclock:not(.hidden)').count() == 1 and await pg.locator('#qclock button, #timerPlus').count() == 0)
         tc = await pg.evaluate("(() => { const i = __cq.game.teams.findIndex(t => t.id === __cq.game.turn); return [document.getElementById('qcard').classList.contains('framed') && document.getElementById('qcard').style.getPropertyValue('--tc'), document.querySelectorAll('#scorebar .team')[i].style.getPropertyValue('--tc')]; })()")
         check(errors, 'card frame and time line in the colour of the team whose turn it is', tc[0] and tc[0] == tc[1], tc)
-        n1 = int(await pg.inner_text('#qclock')); await wait(pg, 1300); n2 = int(await pg.inner_text('#qclock'))
+        n1 = int(await pg.inner_text('#qclock')); await wait(pg, 1300); n2 = int(await pg.inner_text('#qclock')); await at_speed(pg, 4)
         check(errors, 'the seconds count down', 0 < n2 < n1 <= 15, n1, n2)
-        await pg.wait_for_selector('#qcount.show', timeout=40000); await wait(pg, 300)
+        await pg.wait_for_selector('#qcount.show', timeout=40000); await at_speed(pg, 1); await wait(pg, 300)
         await pg.screenshot(path=SH + '03_last5.png')
         big = await pg.inner_text('#qcount')
         check(errors, 'last 5 s: big number', big in ['1', '2', '3', '4', '5'], big)
-        await pg.wait_for_selector('#qclock.c-over', timeout=10000); await wait(pg, 200)
+        await pg.wait_for_selector('#qclock.c-over', timeout=10000); await wait(pg, 200); await at_speed(pg)
         check(errors, 'time up: big number gone, line marked', await pg.locator('#qcount.show').count() == 0 and await pg.locator('#qtimer.t-over').count() == 1)
 
         # ---------------------------------------------------------------- B10: keyboard

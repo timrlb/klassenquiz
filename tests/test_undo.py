@@ -46,6 +46,13 @@ async def main():
         check(errors, '... and still removes the points', await pg.evaluate('(id) => !__cq.game.played[id]', f1['id']))
         await pg.locator('.award-btn').first.click(); await idle(pg)
         await pg.evaluate('__cq.flush()')
+        # the bar goes after 5 s, and with it the undo (the other tests keep it longer, see _common.py; here it runs in time; __snackMs is only there with the fast clock)
+        await open_free(pg); await reveal(pg); await idle(pg)
+        await pg.evaluate('window.__snackFast = true'); await pg.locator('.award-btn').first.click()
+        await pg.wait_for_function('!!document.querySelector("#snack.show")'); await pg.wait_for_function('!document.querySelector("#snack.show")')
+        await idle(pg); after = await pg.evaluate(GAME); await pg.keyboard.press('z'); await wait(pg, 900)
+        check(errors, 'undo bar gone after 5 s, then Z changes nothing', await pg.evaluate(GAME) == after and await pg.evaluate('window.__snackMs') in (5000, None), await pg.evaluate('window.__snackMs'))
+        await pg.evaluate('window.__snackFast = false')
 
         # ---------------------------------------------------------------- B2: teacher key covers the open solutions
         await pg.click('#menuBtn'); await wait(pg, 400)

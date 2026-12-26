@@ -1,11 +1,11 @@
-"""Offline start via sw.js, on a separate server (port 8766) that this test stops, changes and slows down:
+"""Offline start via sw.js, on a separate server that this test stops, changes and slows down:
 offline start with saved data, updates arriving as soon as the network is back, and a hanging network (school Wi-Fi)."""
 import asyncio, pathlib, shutil, socket, subprocess, sys, tempfile, threading, time
 from playwright.async_api import async_playwright
 from _common import ROOT, SHOTS, CHROME, check, start_game, open_tile, idle, reveal
 SH = SHOTS + 'offline_'
 errors = []
-PORT = 8766
+with socket.socket() as _s: _s.bind(('127.0.0.1', 0)); PORT = _s.getsockname()[1]   # a free one
 BASE = f'http://localhost:{PORT}/'
 
 def serve(folder):

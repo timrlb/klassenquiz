@@ -12,7 +12,7 @@ the app's own reading code:
 - what the app writes back reads the same after a reload, and the game goes on: one more answer adds the right points."""
 import asyncio, json, pathlib
 from playwright.async_api import async_playwright
-from _common import URL, CHROME, check, idle, start_game, open_tile, reveal
+from _common import URL, CHROME, check, idle, start_game, open_tile, reveal, part
 
 errors = []
 DIR = pathlib.Path(__file__).resolve().parent / 'fixtures' / 'devices'
@@ -91,7 +91,7 @@ async def main():
     dumps = sorted(DIR.glob('*.json'))
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox'])
-        for path in dumps:
+        for path in part(dumps):
             old = json.loads(path.read_text(encoding='utf-8')); name = '%s (%s)' % (old['version'], old['date'])
             ctx = await b.new_context(viewport={'width': 1366, 'height': 1024}, locale='de-DE')
             pg = await ctx.new_page(); errs = []
