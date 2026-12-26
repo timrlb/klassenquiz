@@ -139,13 +139,14 @@ function runClock(delay) {
   const c = clock; if (!c) return;
   const t0 = performance.now() + (delay || 0), from = c.left;
   c.paused = false; c.over = false; drawClock();
-  // The ticks and the end sound are scheduled on the audio clock about a second before the first tick (Sound.countdown).
-  let heard = false;
+  // The ticks and the end sound are one recording, started in its silent part 3 s before the first tick (Sound.countdown);
+  // started again at the right place if it was stopped meanwhile (app in the background).
+  let heard = null;
   const step = now => {
     if (clock !== c || c.paused) return;
     c.left = Math.max(0, from - Math.max(0, now - t0));
     drawClock();
-    if (!heard && c.left <= 6000 && c.left > 0) { heard = true; Sound.countdown(c.left, t0 - now); }
+    if (c.left <= 8000 && c.left > 0 && (!heard || heard.over)) heard = Sound.countdown(t0 + from);
     if (c.left <= 0) { c.over = true; drawClock(); const card = $('qcard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); timerRAF = null; renderCardState(); return; }
     timerRAF = requestAnimationFrame(step);
   };

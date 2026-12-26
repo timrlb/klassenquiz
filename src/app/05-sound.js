@@ -2,18 +2,17 @@
 // Synthesised in the browser (no audio files): punchy "neon level-up" style.
 const Sound = (() => {
   let ctx = null, master = null, clock = { t: -1, at: 0 };
+  let off = null;   // while the countdown track is drawn up (makeTrack): every sound goes there instead of to the speakers
   // iPad/iPhone: Web Audio is muted in silent mode by default. The app has its own sound switch,
   // so it asks for the "playback" audio session (Safari 16.4+), like a video would.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   function ac() {
+    if (off) return off;
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
       try {
         ctx = new C(); master = ctx.createGain();
-        // Limiter: sounds that overlap (a point award plus a new leader) are pulled back instead of clipping.
-        let dest = ctx.destination;
-        try { const l = ctx.createDynamicsCompressor(); l.threshold.value = -3; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.15; l.connect(dest); dest = l; } catch (e) {}
-        master.connect(dest);
+        master.connect(limiter(ctx));
         // Any interruption (screen lock, a call, another app taking the audio): the next tap starts it again from scratch.
         ctx.onstatechange = () => { if (ctx && ctx.state !== 'running') primed = false; };
       } catch (e) { ctx = null; return null; }
@@ -29,6 +28,10 @@ const Sound = (() => {
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
     return ctx;
   }
+  // Limiter: sounds that overlap (a point award plus a new leader) are pulled back instead of clipping.
+  function limiter(c) {
+    try { const l = c.createDynamicsCompressor(); l.threshold.value = -3; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.002; l.release.value = 0.15; l.connect(c.destination); return l; } catch (e) { return c.destination; }
+  }
   function restart() {
     try { ctx.onstatechange = null; ctx.close(); } catch (e) {}
     ctx = null; master = null; primed = false; clock = { t: -1, at: 0 };
@@ -39,6 +42,7 @@ const Sound = (() => {
   let primed = false;
   function unlock() {
     if (!settings.sound) return;
+    unlockTrack();
     if (ctx && ctx.state === 'running' && primed) return;
     const c = ac(); if (!c) return;
     if (!primed) {
@@ -71,6 +75,7 @@ const Sound = (() => {
     os.connect(v); const nodes = [os, v]; if (n !== v) nodes.push(n);
     if (o.echo) { const dl = c.createDelay(), fb = c.createGain(); dl.delayTime.value = o.echo; fb.gain.value = 0.3; n.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(out || master); nodes.push(dl, fb); }
     n.connect(out || master); os.start(t0); os.stop(t0 + d + 0.05);
+    if (off) return;
     // Release every node once the sound (and its echo tail) has died away, so long lessons don't pile up audio nodes.
     setTimeout(() => nodes.forEach(x => { try { x.disconnect(); } catch (e) {} }), (t + d + (o.echo ? 1.6 : 0.3)) * 1000 + 100);
   }
@@ -165,16 +170,83 @@ const Sound = (() => {
       kick(1.2, 0.2); noise(1.2, 1.3, 0.06, 'highpass', 5000);
     }
   };
+  const gainOf = (c, name, dest) => { const b = c.createGain(); b.gain.value = Math.pow(10, (LEVEL[name] || 0) / 20); b.connect(dest); return b; };
   // One gain per sound (made once), so the shape of every sound stays exactly as written.
-  function bus(c, name) {
-    if (!buses[name]) { const b = c.createGain(); b.gain.value = Math.pow(10, (LEVEL[name] || 0) / 20); b.connect(master); buses[name] = b; }
-    return buses[name];
+  function bus(c, name) { return buses[name] || (buses[name] = gainOf(c, name, master)); }
+
+  // The countdown (five ticks and the end sound) is one finished recording, played by the browser's media player like a video's
+  // sound. Tim, 16.12. and 26.12.2026, iPad mirrored wirelessly to the classroom board: the beeps came in bunches, also when they
+  // were scheduled exactly on the audio clock. Web Audio is made live, in portions of 3 ms on Apple devices, inside the page that is
+  // also drawing: every hitch tears the beat. The media player gets the recording as a whole and reads well ahead (docs/spielregeln.md).
+  // Web Audio plays the same recording only if the media player does not start.
+  const TRACK = { lead: 3, secs: 9.2 };   // seconds: silence first (room for a slow start), ticks at 3…7, end sound at 8
+  const track = { buffer: null, el: null, ready: null, unlocked: false };
+  function makeTrack() {
+    if (track.ready) return track.ready;
+    const C = window.OfflineAudioContext, rate = 44100; if (!C) return (track.ready = Promise.resolve(false));
+    try {
+      const c = off = new C(1, Math.round(rate * TRACK.secs), rate), l = limiter(c);
+      out = gainOf(c, 'tick', l); for (let k = 0; k < 5; k++) fx.tick(TRACK.lead + k);
+      out = gainOf(c, 'timeup', l); fx.timeup(TRACK.lead + 5);
+      track.ready = c.startRendering().then(b => { track.buffer = b; track.el = player(b); return true; }).catch(() => false);
+    } catch (e) { track.ready = Promise.resolve(false); }
+    off = null; out = null;
+    return track.ready;
   }
-  // The countdown is scheduled on the audio clock in one go, not tick by tick from the screen: at the projector (HDMI, AirPlay)
-  // iOS hands audio over in large blocks, and sounds started "now" were bunched ("Piep---PiepPiep---PiepPIEP", Tim, 16.12.2026).
-  // Its own gains, so stopping (turning the card, closing it) silences what is already scheduled.
-  let cd = null;
-  function stopCountdown() { if (cd) { cd.forEach(g => { try { g.disconnect(); } catch (e) {} }); cd = null; } }
+  function player(b) {
+    const d = b.getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2)), str = (at, x) => { for (let i = 0; i < x.length; i++) v.setUint8(at + i, x.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, d.length * 2, true);
+    for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, d[i])) * 32767), true);
+    const el = new Audio(); el.preload = 'auto';
+    // stays in the mirrored picture's sound; never handed to an AirPlay device as a stream of its own
+    el.disableRemotePlayback = true; el.setAttribute('x-webkit-airplay', 'deny');
+    el.src = URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }));
+    return el;
+  }
+  // iPad: a media player may only start by itself once it has been started inside a tap. The first second is silent, so nobody hears it.
+  function unlockTrack() {
+    const el = track.el; if (track.unlocked || !el || cd) return;
+    track.unlocked = true;
+    try { el.currentTime = 0; el.play().then(() => { if (!cd) el.pause(); }).catch(e => { if (e && e.name === 'NotAllowedError') track.unlocked = false; }); } catch (e) {}
+  }
+  let cd = null;   // the countdown that is playing: { over, how: 'media' | 'webaudio', src, timer }
+  function stopCountdown() {
+    const p = cd; cd = null; if (!p) return;
+    p.over = true; clearTimeout(p.timer);
+    if (p.src) { try { p.src.stop(); p.src.disconnect(); } catch (e) {} }
+    if (p.how === 'media') { try { track.el.pause(); } catch (e) {} }
+  }
+  // at(): where in the recording the countdown is now, in seconds (it moves with the clock on the screen)
+  function byMedia(p, at) {
+    const el = track.el, first = at(); let ahead = 0, tries = 0;
+    p.how = 'media';
+    const fall = () => { if (p.over || p.how !== 'media') return; try { el.pause(); } catch (e) {} byWebAudio(p, at); };
+    // Players start a little late: while it is still silent, move it to the right place; not running before the first tick: Web Audio.
+    let seen = -1;
+    const look = () => {
+      if (p.over || p.how !== 'media') return;
+      const want = at(), now = el.currentTime, runs = !el.paused && !el.seeking && seen >= 0 && now > seen; seen = now;
+      const quiet = TRACK.lead - want;   // seconds left until the first tick
+      if (runs && Math.abs(now - want) > 0.05 && quiet > 0.5 && tries < 4) { tries++; ahead += want - now; seen = -1; el.currentTime = Math.max(0, at() + ahead); }
+      else if (quiet < 0.35 && !runs) { if (quiet > 0 || at() - first > 0.6) return fall(); }
+      else if (runs && quiet < 0.5) return;
+      p.timer = setTimeout(look, 120);
+    };
+    try { el.currentTime = Math.max(0, first); const r = el.play(); if (r && r.catch) r.catch(fall); p.timer = setTimeout(look, 120); } catch (e) { fall(); }
+  }
+  function byWebAudio(p, at) {
+    p.how = 'webaudio'; const c = ac(); if (!c) return;
+    try {
+      const s = c.createBufferSource(), t = at(); s.buffer = track.buffer; s.connect(c.destination);
+      s.start(c.currentTime + Math.max(0, -t), Math.max(0, t)); p.src = s;
+      s.onended = () => { try { s.disconnect(); } catch (e) {} };
+    } catch (e) {}
+  }
+  // Drawn up in a quiet moment after the start, so it is ready before the first question.
+  setTimeout(makeTrack, 1000);
+  // iPad: the media player would go on ticking in the background, while the countdown on the screen stands still.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCountdown(); });
   return {
     play(name, arg) {
       if (!settings.sound || !fx[name]) return;
@@ -183,23 +255,19 @@ const Sound = (() => {
       try { fx[name](arg); } catch (e) {}
       out = null;
     },
-    /** The last five seconds of a countdown: a tick at each of 5…1 still to come and the end sound when it runs out.
-     *  left: ms on the countdown, lead: ms until it starts running (it waits while the card zooms in). */
-    countdown(left, lead) {
+    /** The last seconds of a countdown (called with up to 8 s left): a tick at 5…1 and the end sound when it runs out.
+     *  endsAt: when it runs out, on the clock of performance.now().
+     *  Returns the countdown ({ over: true } once it was stopped), null when the sound is off. */
+    countdown(endsAt) {
       stopCountdown();
-      if (!settings.sound || !(left > 0)) return;
-      const c = ac(); if (!c) return;
-      const g0 = lead > 0 ? lead / 1000 : 0, end = g0 + left / 1000, at = [];
-      if (left <= 5000) at.push(g0);                        // the second that is showing now (like the number on the card)
-      for (let k = 5; k >= 1; k--) if (k * 1000 < left) at.push(end - k);
-      try {
-        const gt = c.createGain(), gu = c.createGain(); gt.connect(bus(c, 'tick')); gu.connect(bus(c, 'timeup')); cd = [gt, gu];
-        out = gt; at.forEach(t => fx.tick(t)); out = gu; fx.timeup(end);
-      } catch (e) {}
-      out = null;
+      if (!settings.sound) return null;
+      const at = () => TRACK.lead + 5 - (endsAt - performance.now()) / 1000, p = cd = { over: false, how: '', src: null, timer: 0, at };
+      const go = () => { if (!p.over) byMedia(p, at); };
+      makeTrack().then(ok => { if (!ok || p.over) return; if (at() < 0) p.timer = setTimeout(go, -at() * 1000); else go(); });
+      return p;
     },
     stopCountdown,
-    context() { return ctx; }   // for tests
+    context() { return ctx; }, track() { return { el: track.el, buffer: track.buffer, lead: TRACK.lead, how: cd && cd.how, at: cd && cd.at() }; }, makeTrack   // for tests
   };
 })();
 

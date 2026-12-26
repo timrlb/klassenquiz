@@ -86,7 +86,7 @@ const PAGES = {
     body.append(section(t('secExtras'), null, [
       mitem('book', t('teacherKey'), null, () => { drawer.close(); openTeacherKey(); }),
       mitem('help', t('help'), null, () => drawer.push('help')),
-      mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); }, { trail: sw })
+      mitem('volume', t('sounds'), null, () => { settings.sound = !settings.sound; markMeta(); drawer.refresh(); if (settings.sound) Sound.play('soft'); else Sound.stopCountdown(); }, { trail: sw })
     ]));
     body.append(h('button', { class: 'reset-btn', onclick: newGameFlow }, icon('refresh'), t('startNewGame')));
     body.append(h('p', { class: 'foot-note' }, t('autosave')));
