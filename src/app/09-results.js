@@ -197,7 +197,11 @@ function runRace(steps, then) {
   // same spot stack upwards
   /** @type {Map<string, number>} */ const stack = new Map();
   const marks = raceMarksIn(ruleState()).map(m => { const key = m.i + '|' + m.t, j = stack.get(key) || 0; stack.set(key, j + 1); return Object.assign({ j, el: /** @type {Element | null} */ (null) }, m); });
-  const stage = h('div', { class: 'rl-stage' }, svg, ...[...teams.values()].map(o => o.el)), tagH = () => teams.values().next().value.el.offsetHeight;   // gap in chart units: narrow screens draw the chart smaller
+  const stage = h('div', { class: 'rl-stage' }, svg, ...[...teams.values()].map(o => o.el));
+  // a tag's height plus a gap in chart units (narrow screens draw the chart smaller), asked again only when the window changes:
+  // asking for every picture made the browser lay everything out anew each time
+  let tagFor = '', tagUnits = 0;
+  const tagH = () => { const k = innerWidth + 'x' + innerHeight; if (k !== tagFor) { tagFor = k; tagUnits = (teams.values().next().value.el.offsetHeight + 5) * H / (stage.clientHeight || H); } return tagUnits; };
   box.replaceChildren(stage, h('div', { class: 'race-skip' }, tg('raceSkip')));
   const lo = Math.min(0, ...steps.map(s => Math.min(...ids.map(t => s[t])))), top = Math.max(100, ...steps.map(s => Math.max(...ids.map(t => s[t]))));
   const gridStep = niceStep((top - lo) / 4);   // fixed for the whole race: the lines move, the numbers on the axis don't change
@@ -224,7 +228,7 @@ function runRace(steps, then) {
       o.num.textContent = String(Math.round(cur(t) / 10) * 10);
     });
     // name tags beside the tips: wanted heights pushed apart so they never cover each other, then glided there
-    const order = ids.map(t => ({ t, y: Y(cur(t)) })).sort((a, b) => a.y - b.y), gap = Math.max(27, (tagH() + 5) * H / (stage.clientHeight || H));
+    const order = ids.map(t => ({ t, y: Y(cur(t)) })).sort((a, b) => a.y - b.y), gap = Math.max(27, tagH());
     for (let k = 1; k < order.length; k++) if (order[k].y - order[k - 1].y < gap) order[k].y = order[k - 1].y + gap;
     const over = order.length ? order[order.length - 1].y - (H - 6) : 0; if (over > 0) order.forEach(o => { o.y -= over; });
     order.forEach((o, k) => {

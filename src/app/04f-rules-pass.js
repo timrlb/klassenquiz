@@ -7,8 +7,8 @@
 // options: never). The team that gets it answers for the full value with joker and turbo (the turbo of the team on turn
 // counts for every team that answers, as with stealing) and half the time (at least 10 s). Whose turn it is does not change:
 // afterwards the team after the one on turn is up, a pass counts as nobody's turn (power-up rounds, fair by turns).
-// Second chance: only before the first pass; with options it needs a wrong tap first and at least two options left, so the
-// struck option counts as a try. Swap: only before the first try.
+// Second chance: only before the first pass; with options it needs a wrong tap (or "Keine Antwort") first and at least two
+// options left, so the struck option counts as a try; never with true/false or two options. Swap: only before the first try.
 // Game state: pass { id, teams (passed to, in order), struck (option indexes), miss (the team holding it answered wrong) }
 // until the next answer; the answer records the teams as ps.
 
@@ -77,7 +77,7 @@ function tapOptionAt(st, id, i) {
 /** Can the team holding a question with options give up ("Keine Antwort")? The button shows once the time is up. @param {RuleState} st @param {string} id */
 function canNoAnswerAt(st, id) { const p = passOf(st, id); return tapsOptionsAt(st, id) && !(p && p.miss); }
 /** "Keine Antwort": the team holding a question with options gives no answer. Nothing is struck, but it may not tap any
- *  more; like a wrong tap it can be passed on (or a second chance used), otherwise it ends without points.
+ *  more; like a wrong tap it can be passed on (or, with three options or more, a second chance used), otherwise it ends without points.
  *  @param {RuleState} st @param {string} id @returns {{ end: boolean, team: string | null } | null} */
 function noAnswerAt(st, id) {
   if (!canNoAnswerAt(st, id)) return null;

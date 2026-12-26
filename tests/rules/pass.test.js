@@ -132,6 +132,22 @@ test('second chance: only before the first pass; with options after a wrong tap 
   assert.equal(R.puUsableAt(tf, F, 'second', ui('q0_0')).ok, false);
 });
 
+test('second chance after "Keine Antwort": never with true/false or two options (Tim, 26.12.2026), from three options on yes', () => {
+  const ui = { busy: false, board: false, question: 'q0_0' };
+  for (const kind of ['tf', 'mc2']) {
+    const st = fresh(3, kind), T0 = st.game.teams[0]; st.game.pu.T0 = 'second';
+    assert.deepEqual(R.puUsableAt(st, T0, 'second', ui), { ok: false, why: 'puWhyTf' }, kind + ': before');
+    assert.deepEqual(R.noAnswerAt(st, 'q0_0'), { end: false, team: 'T0' }, kind + ': it can still be passed on');
+    assert.deepEqual(R.puUsableAt(st, T0, 'second', ui), { ok: false, why: 'puWhyTf' }, kind + ': after');
+    assert.equal(R.secondLeftAt(st, 'q0_0'), false); assert.equal(R.canPassAt(st, 'q0_0'), true);
+    assert.equal(st.game.pu.T0, 'second', 'the team keeps it');
+    const one = fresh(1, kind); one.game.pu.T0 = 'second';
+    assert.deepEqual(R.noAnswerAt(one, 'q0_0'), { end: true, team: 'T0' }, kind + ', one team: over');
+  }
+  const m = fresh(1, 'mc3'); m.game.pu.T0 = 'second';
+  assert.deepEqual(R.noAnswerAt(m, 'q0_0'), { end: false, team: 'T0' }); assert.equal(R.secondLeftAt(m, 'q0_0'), true);
+});
+
 test('swap: only before the first try; with "all teams answer" as before', () => {
   const ui = id => ({ busy: false, board: false, question: id });
   const st = fresh(3, 'mc4'), T0 = st.game.teams[0]; st.game.pu.T0 = 'swap';

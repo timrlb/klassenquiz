@@ -34,7 +34,8 @@ function puStage(kind) {
   if (kind === 'radar') [['pur-ping', 0.3], ['pur-blink', 1.08], ['pur-ping at', 1.12]].forEach(([c, d]) => { const w = el(c); w.style.setProperty('--d', d + 's'); out.push(w); });
   if (kind === 'second') out.push(el('pur-ecg', '<svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path pathLength="1" d="M0 100H320l16 0 14-60 16 128 14-92 10 24H690l16 0 14-60 16 128 14-92 10 24H1000"/></svg>'));
   const parts = el('pur-parts');
-  PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
+  if (kind === 'turbo') parts.innerHTML = '<span class="pur-part p1">' + PU_ROCKET + '</span>';
+  else PU_PARTS[kind].forEach((g, i) => parts.insertAdjacentHTML('beforeend', '<svg class="pur-part p' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>'));
   if (kind === 'finale') flagWave(parts);
   out.push(parts);
   for (let i = 0; i < 12; i++) { const k = el('pur-spark'); k.style.setProperty('--a', (i * 30 + Math.random() * 14) + 'deg'); k.style.setProperty('--d', (Math.random() * 0.12).toFixed(2) + 's'); out.push(k); }
@@ -63,7 +64,7 @@ function puRevealFly(quick) {
   // the symbol itself flies (no coin) and shrinks to the symbol size of the badge (64 % of its coin) or of a question tile
   const t = tgt.getBoundingClientRect(), z = tgt.classList.contains('pu-emb') ? t.width * 0.64 : Math.min(t.width, t.height) * 0.5;
   const b = { left: t.left + (t.width - z) / 2, top: t.top + (t.height - z) / 2, width: z, height: z };
-  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>'; if (r.kind === 'finale') flagWave(fly);
+  const fly = h('span', { class: 'pur-flyer pk-' + r.kind, 'aria-hidden': 'true' }); fly.innerHTML = r.kind === 'turbo' ? PU_ROCKET : '<svg viewBox="0 0 24 24">' + PU_GLYPH[r.kind] + '</svg>'; if (r.kind === 'finale') flagWave(fly);
   Object.assign(fly.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   document.body.append(fly); st.style.visibility = 'hidden'; r.flyer = fly;
   // quadratic curve, bulging downwards, so the way to the team is easy to follow

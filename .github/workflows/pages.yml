@@ -46,6 +46,12 @@ jobs:
           git diff --exit-code --stat -- index.html sw.js || { echo "::error::index.html/sw.js sind nicht neu gebaut: python3 tools/build.py ausführen und mit committen"; exit 1; }
       - name: Texte in allen Sprachen
         run: node tools/check_i18n.js
+      - name: Keine neuen großen Unschärfen im Design
+        run: node tools/check_css.js
+      - name: CLAUDE.md bleibt kurz (jeder Thread liest sie ganz)
+        run: |
+          n=$(wc -c < CLAUDE.md); echo "$n Byte"
+          [ "$n" -le 8000 ] || { echo "::error::CLAUDE.md ist größer als 8.000 Byte. Einzelheiten nach docs/ verschieben, hier nur den Kern lassen."; exit 1; }
       - name: Typprüfung (Dateien mit // @ts-check gegen src/types.d.ts)
         run: npm run typecheck
       - name: Regel-Tests ohne Browser (Punkte, Joker, Power-Ups, Zufallsspiele)

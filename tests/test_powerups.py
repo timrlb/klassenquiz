@@ -152,6 +152,7 @@ async def main():
         await badge.click(); await wait(500)
         await pg.screenshot(path=SH + '02_modal.png')
         check(errors, 'tapping the badge explains it and offers "Jetzt einsetzen"', 'doppelt' in await pg.inner_text('#modalBox') and await pg.locator('#modalBox .btn.primary', has_text='Jetzt einsetzen').count() == 1)
+        check(errors, 'usable now: no extra line about when (Tim, 26.12.2026)', await pg.locator('#modalBox .pu-modal-when').count() == 0)
         await pg.locator('#modalBox .btn.primary').click(); await wait(900)
         await pg.screenshot(path=SH + '02b_turbo_reveal.png')
         check(errors, 'using it shows the turbo animation', await reveal('turbo', 'doppelt'))

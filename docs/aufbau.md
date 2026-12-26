@@ -17,7 +17,7 @@ Teil der Arbeitsanleitung (Kern: `CLAUDE.md`). Lesen, wenn unklar ist, wo etwas 
 | `src/sw.js` → `sw.js` | Service Worker für den Offline-Start, ebenfalls von `build.py` gebaut (Version = Hash der index.html, Dateiliste aus Template und Manifest). |
 | `manifest.webmanifest`, `*.png` | Home-Bildschirm-App und Icons |
 | `LICENSE` | MIT für den Code (Entscheidung Dez. 2026, damit Kolleginnen und Schulen die App weiterverwenden dürfen); Schriften unter OFL |
-| `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `fonts.py`, `icons.py` + `icon.svg`, `vendor.py` |
+| `tools/` | `build.py`, `i18n.js`, `check_i18n.js`, `check_css.js`, `fonts.py`, `icons.py` + `icon.svg`, `vendor.py` |
 | `docs/` | Einzelheiten der Arbeitsanleitung nach Thema (Liste in `CLAUDE.md`) |
 | `.github/workflows/pages.yml` | Prüflauf: bauen, Texte, Tests; nur bei Grün auf GitHub Pages (siehe `docs/entwicklung.md`) |
 | `tests/` | Browser-Tests (Playwright) mit echten Prüfungen (`check()` aus `_common.py`), Start mit `tests/run.py`; sie warten auf Zustände (`idle`, `open_tile`, `start_game` aus `_common.py`), nicht auf feste Zeiten; `tests/rules/*.test.js` schnelle Regel-Tests mit Node ohne Browser (auch Power-Up-Simulation und Tausende Zufallsspiele); Hilfsskript `style_snapshot.py` (CSS-Vergleich) |

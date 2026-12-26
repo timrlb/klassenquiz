@@ -2,7 +2,7 @@
 .board.prestart .tile{background:rgba(255,255,255,.5);pointer-events:none;box-shadow:0 0 0 1px var(--line)}
 .board.prestart .tile-num{background:none;color:#98a1b8;opacity:.45}
 .startpanel{position:absolute;left:0;right:0;bottom:0;top:clamp(54px,12%,100px);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
-.startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) both}
+.startcard{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:36px 44px 24px;border-radius:32px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px var(--line),var(--sh3);animation:pop-in .55s var(--spring) backwards}
 .startbtn{position:relative;display:inline-flex;align-items:center;gap:14px;border:0;border-radius:22px;padding:10px 40px 10px 30px;min-height:clamp(70px,8vh,84px);
   background:var(--brand);color:#fff;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 36px -14px rgba(20,57,164,.8);transition:transform .25s var(--spring)}
 .startbtn::before{content:"";position:absolute;inset:-7px;border-radius:28px;border:3px solid rgba(45,95,242,.4);animation:startpulse 2.2s ease-out infinite;pointer-events:none}

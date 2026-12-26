@@ -111,7 +111,7 @@ async def main():
           !document.querySelector('.pur-coin')]''')
         check(errors, 'reduced motion: the rocket still races in, with streaks, no coin', anim == [True, True, True], anim)
         await pg.wait_for_selector('.pur-flyer', state='attached', timeout=6000)
-        check(errors, 'reduced motion: the rocket still flies to the team', await pg.locator('.pur-flyer svg').count() == 1)
+        check(errors, 'reduced motion: the rocket still flies to the team', await pg.locator('.pur-flyer .rk-flame').count() == 1)
         await pg.wait_for_function("!document.getElementById('puReveal').classList.contains('visible')", timeout=5000)
         await pg.evaluate("() => document.getElementById('jokerReveal').classList.add('visible')"); await wait(100)
         check(errors, 'reduced motion: the joker card still flips in', await pg.evaluate("getComputedStyle(document.querySelector('.joker-card')).animationName") != 'none')

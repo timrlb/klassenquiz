@@ -38,17 +38,14 @@
 .pu-emb{position:relative;display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(150deg,var(--k1),var(--k2));
   box-shadow:0 0 0 2.5px #fff,0 6px 14px -4px var(--kg),inset 0 -3px 7px rgba(0,0,0,.2)}
 .pu-emb svg{width:64%;height:64%;fill:#fff;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3))}
-.pu-emb .g-a1,.pu-emb .g-a2,.pu-emb .g-flame{transform-box:fill-box;transform-origin:center}
 .pu-emb .g-ring{fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
-.pu-emb .g-spin{transform-box:view-box;transform-origin:12px 12px}
-.pu-emb .g-flame{transform-origin:50% 0}
 /* Held power-up (Tim, 17.12.2026: "kräftige Farbfelder", "immer ohne Text", "auffälliger, klickbar", then "Symbolform"):
    the power-up's own symbol is the button, filled in its colour with a fine white outline and a coloured glow; a soft wave
    in the symbol's own outline swells out of it (as soft as a pulse). Switched on (armed): no wave, the glow pulses. */
 .pu-badge{position:relative;isolation:isolate;display:inline-grid;place-items:center;flex:none;width:48px;height:48px;cursor:pointer;color:var(--kp1);border-radius:12px}
 .pu-badge .pu-emb{grid-area:1/1;width:46px;height:46px;background:none;box-shadow:none;border-radius:0;color:inherit;
   filter:drop-shadow(0 0 6px var(--kg)) drop-shadow(0 3px 3px rgba(0,0,0,.22))}
-.pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;overflow:visible}
+.pu-badge .pu-emb svg{width:100%;height:100%;fill:currentColor;overflow:visible;transform:scale(var(--z,1))}
 .pu-badge .pu-emb .g-ring{stroke:var(--pug,currentColor)}
 .pu-badge .pu-emb:not(.pu-wave) svg{fill:var(--pug,currentColor)}
 /* one white outline: a white copy of the symbol underneath, drawn thicker */
@@ -61,13 +58,15 @@
 .pu-badge .pu-out g[fill=none]{display:none}
 /* all symbols about the same size (measured: the circle arrow is the smallest, the radar the largest) and the radar as
    coloured as the others (its screen is a light tint elsewhere) */
-.pu-badge.pk-swap .pu-emb svg{transform:scale(1.15)}
-.pu-badge.pk-second .pu-emb svg{transform:scale(1.13)}
-.pu-badge.pk-extra .pu-emb svg{transform:scale(1.25)}
-.pu-badge.pk-radar .pu-emb svg{transform:scale(.92)}
-.pu-badge.pk-turbo .pu-emb svg{transform:scale(1.12)}
+.pu-badge.pk-swap{--z:1.15}
+.pu-badge.pk-second{--z:1.13}
+.pu-badge.pk-extra{--z:1.25}
+.pu-badge.pk-radar{--z:.92}
+.pu-badge.pk-turbo{--z:1.12}
 .pu-badge.pk-radar .pu-in circle[fill-opacity]{fill-opacity:.75}
-.pu-badge .pu-wave{z-index:-1;color:var(--k1);filter:blur(1.5px);pointer-events:none;animation:pu-wave 2.2s ease-in-out infinite}
+/* the wave's blur sits on the drawing inside, not on the moving element: drawn once, then only grown and faded */
+.pu-badge .pu-wave{z-index:-1;color:var(--k1);filter:none;pointer-events:none;animation:pu-wave 2.2s ease-in-out infinite}
+.pu-badge .pu-wave svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3)) blur(calc(1.5px / var(--z,1)))}
 @keyframes pu-wave{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(1.5);opacity:0}}
 .pu-badge::after{content:'';position:absolute;inset:-6px}
 .pu-badge:focus-visible{outline:3px solid var(--kg);outline-offset:2px}

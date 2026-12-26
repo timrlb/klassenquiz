@@ -169,6 +169,17 @@ async def main():
         await pg.keyboard.press('z'); await idle(pg)
         check(errors, 'undo: options tappable again', await pg.locator('#questionOpts button.qopt:not([disabled])').count() == 3 and await pg.locator('#noAnsBtn:not(.hidden)').count() == 1)
         await pg.keyboard.press('Escape'); await idle(pg)
+
+        # --- true/false after "Keine Antwort": it can be passed on, but a held second chance is not offered (Tim, 26.12.2026)
+        two = await pg.evaluate('(() => { const it = __cq.quiz.categories[4].items[1]; it.type = "tf"; it.tf = true; __cq.game.pu[__cq.game.turn] = "second"; __cq.render(); return it.id; })()')
+        await open_tile(pg, tile(two))
+        await pg.click('#noAnsBtn'); await idle(pg)
+        check(errors, 'true/false, "Keine Antwort": "Weitergeben", no second chance, the team keeps it', await pg.locator('#passBtn:not(.hidden)').count() == 1
+              and await pg.locator('#puAction .qpu-act').count() == 0 and await pg.evaluate('__cq.game.pu[__cq.game.turn]') == 'second')
+        await pg.screenshot(path=SH + '09_tf_no_answer.png')
+        await pg.keyboard.press('z'); await idle(pg)
+        await pg.evaluate('delete __cq.game.pu[__cq.game.turn]; __cq.render()')
+        await pg.keyboard.press('Escape'); await idle(pg)
         await pg.evaluate('__cq.settings.timer = 30')
 
         # --- "all teams answer": options stay plain, no passing

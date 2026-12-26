@@ -31,6 +31,8 @@ FAST_JS = '''(() => { let K = %s, p0 = performance.now(), n0 = p0, d0 = Date.now
     : ms >= 1000 && !location.search.includes('hang=') && String(f).includes("new Error('timeout')") ? ms : 0;
   window.setTimeout = (f, ms, ...a) => st(f, real(f, ms) || (ms || 0) / K, ...a);
   window.setInterval = (f, ms, ...a) => si(f, (ms || 0) / K, ...a);
+  window.__brakes = new Set(); document.addEventListener('animationstart', ev => { const t = ev.target;   // for CALM_JS: also moments that are over before the app is calm
+    if (t.ownerSVGElement && t.getAnimations().some(a => a.animationName === ev.animationName && a.effect.getComputedTiming().iterations === Infinity)) window.__brakes.add('endless inside a drawing: ' + ev.animationName + ' @' + (t.id || t.getAttribute('class') || t.tagName)); }, true);
   const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(() => f(performance.now())); })()''' % (SPEED, SNACK_MS)
 
 WAIT_JS = '''ms => new Promise(done => setTimeout(() => { const end = setTimeout(done, 8000);   // 8000: a page in the background draws nothing
@@ -102,9 +104,25 @@ FRAME_JS = '''(el) => { const bg = el.style.getPropertyValue('--back'), w = el.o
 # Calm for 100 ms and three pictures on end, so a callback that runs right after an animation (e.g. the next step) is not missed.
 IDLE_JS = '''(() => { const t = performance.now(); if (!(window.__cq && __cq.idle())) { window.__calm = 0; return false; }
   if (!window.__calm) { window.__calm = t; window.__calmN = 0; } return ++window.__calmN > 3 && t - window.__calm >= 100; })()'''
+# Every calm screen is also checked for animations that make the iPad draw for nothing (Dec 2026, docs/design.md "Flüssig und sparsam"):
+# ended ones that hold their element ("both"/"forwards"), endless ones behind an open layer, endless ones on parts inside an <svg>.
+# A find is a FAIL line, which makes run.py count the test as failed. Exceptions, by name of the animation, with the reason:
+CALM_OK = ['snackbar',       # the line of the undo bar: the bar stays longer in tests than its 5 s (SNACK_MS)
+           'piece-flight']   # confetti: each piece is removed right after its flight
+CALM_JS = '''ok => { const out = new Set(window.__brakes || []), covered = getComputedStyle(document.getElementById('app')).filter.includes('blur');
+  if (window.__brakes) window.__brakes.clear();
+  for (const a of document.getAnimations()) { const t = a.effect && a.effect.target; if (!t || !t.isConnected || ok.includes(a.animationName)) continue;
+    const n = (a.animationName || 'script') + ' @' + (t.id || t.getAttribute('class') || t.tagName) + (a.effect.pseudoElement || ''), endless = a.effect.getComputedTiming().iterations === Infinity;
+    if (a.playState === 'finished') out.add('ended but holds its element: ' + n);
+    if (endless && t.ownerSVGElement) out.add('endless inside a drawing: ' + n);
+    if (endless && covered && t.closest('#app')) out.add('endless behind an open layer: ' + n); }
+  return [...out]; }'''
+_brakes = set()
 async def idle(pg, timeout=30000):
     await pg.evaluate('window.__calm = 0')
     await pg.wait_for_function(IDLE_JS, timeout=timeout)
+    for x in await pg.evaluate(CALM_JS, CALM_OK):
+        if x not in _brakes: _brakes.add(x); print('FAIL  screen at rest: ' + x)
 
 async def start_game(pg):
     """Waits for the app, starts the game if it is not running and waits until "who starts?" is over."""

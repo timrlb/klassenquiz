@@ -46,7 +46,7 @@ python3 tests/run.py ai_quiz joker_scoring  # einzelne Tests (mit Bildern in sho
 npm ci && npm run typecheck                 # Typprüfung der Dateien mit // @ts-check
 npm run test:rules                          # Regel-Tests ohne Browser (ca. 5 s)
 git push origin main                        # GitHub prüft und veröffentlicht nur bei grünem Lauf
-gh api "repos/timrlb/klassenquiz/actions/runs?per_page=1" --jq '.workflow_runs[0] | [.head_sha[0:7], .status, .conclusion]'
+gh api repos/timrlb/klassenquiz/commits/main/check-runs --jq '.check_runs[] | [.name, .status, .conclusion, .output.annotations_count] | @tsv'   # letzte Zahl > 0 = Warnung: Ursache beheben, nicht nur neu starten
 ```
 
 - Neue Funktionen bekommen neue Prüfungen (`check()`), besonders bei Punkten und gespeicherten Daten. Tests warten auf Zustände (`idle`, `open_tile`, `start_game`), nicht auf feste Zeiten.

@@ -13,10 +13,10 @@
 
 /* ---------- Results ---------- */
 .results-overlay{position:fixed;inset:0;z-index:var(--z-results);display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);padding:18px}
-.results-overlay.visible{display:flex;animation:fade-in .25s ease-out both}
+.results-overlay.visible{display:flex;animation:fade-in .25s ease-out backwards}
 /* The ceremony fits without scrolling also with the browser's bars and 6 teams (Tim, 17.12.2026): wider panel, no "Endstand"
    line over the winner, places from 4 on side by side, a slightly lower podium. */
-.results-panel{position:relative;z-index:2;width:min(1000px,96vw);max-height:calc(var(--vh) - 36px);overflow:auto;padding:clamp(22px,3vw,38px);border-radius:34px;background:#fff;box-shadow:var(--sh3);text-align:center;animation:pop-in .6s var(--spring) both}
+.results-panel{position:relative;z-index:2;width:min(1000px,96vw);max-height:calc(var(--vh) - 36px);overflow:auto;padding:clamp(22px,3vw,38px);border-radius:34px;background:#fff;box-shadow:var(--sh3);text-align:center;animation:pop-in .6s var(--spring) backwards}
 @keyframes pop-in{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
 .results-kicker{font-size:13px;letter-spacing:.24em;font-weight:900;text-transform:uppercase;color:var(--muted)}
 .results-panel.final:not(.racing) .results-kicker{display:none}

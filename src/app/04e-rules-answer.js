@@ -28,8 +28,9 @@ function settleAnswer(st, id, alloc, o) {
   const deltas = g.teams.map(tm => ({ tm, d: (alloc[tm.id] || 0) - allocOf(prev, tm.id) })).filter(x => x.d !== 0);
   const e = g.played[id];
   const double = !prev && (jokerAt(st, id) || !!(e.tb && e.tb.length)) && deltas.some(x => x.d > 0);
-  // New leader: one team alone in front that was not announced before. On a tie nobody is the leader any more, so the
-  // next team alone in front is announced again; while nobody has points the last leader stays.
+  // New leader: one team alone in front that was not announced before. When several, but not all, teams share the lead, nobody
+  // is the leader any more, so the next team alone in front is announced again. While all teams are level (or nobody has
+  // points) the last leader stays: the same team in front again is no news.
   const lead = leadersIn(g), last = o.leader == null ? null : o.leader;
   const leader = lead.length ? (lead.length === 1 ? lead[0].id : null) : last;
   /** @type {AnswerEvent[]} */ const events = [{ type: 'points', deltas, double }];

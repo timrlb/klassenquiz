@@ -154,7 +154,9 @@ function runClock(delay) {
 function drawClock() {
   const c = clock, bar = $('qtimer'), big = $('qcount'); if (!c) return;
   const s = Math.ceil(c.left / 1000), warn = !c.over && c.left <= 5000;
-  $('qtimerBar').style.transform = 'scaleX(' + (c.left / c.total) + ')';
+  // only when the line gets shorter by a pixel of the screen (about 25 to 60 times a second): every change draws a new picture
+  const px = Math.ceil(Math.min(1080, innerWidth) * (devicePixelRatio || 1)), len = 'scaleX(' + Math.ceil(c.left / c.total * px) / px + ')', line = $('qtimerBar');
+  if (line.style.transform !== len) line.style.transform = len;
   bar.classList.toggle('t-warn', warn && !c.paused); bar.classList.toggle('t-over', c.over); bar.classList.toggle('t-paused', c.paused);
   $('qclock').classList.toggle('c-paused', c.paused); $('qclock').classList.toggle('c-over', c.over); $('qclock').classList.toggle('c-warn', warn);
   const num = $('qclock'); if (num.textContent !== String(s)) num.textContent = String(s);

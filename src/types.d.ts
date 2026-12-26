@@ -86,7 +86,7 @@ type AnswerEvent =
   | { type: 'decided'; tm: Team };
 interface AnswerResult { prev: Played | null; keepTurn: boolean; leader: string | null; events: AnswerEvent[] }
 /** One entry of the power-up table (04c-rules-powerups.js): strength and text keys. */
-interface PuInfo { strong: boolean; name: string; desc: string; when: string }
+interface PuInfo { strong: boolean; name: string; desc: string }
 
 // Joined in by tools/build.py, not part of src/app.
 declare const DEFAULT_QUIZZES: unknown[];

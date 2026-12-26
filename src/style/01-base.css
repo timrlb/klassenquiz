@@ -34,12 +34,17 @@ button:disabled{opacity:.38;cursor:not-allowed}
 .ico{display:inline-flex;width:1.25em;height:1.25em;flex:none}
 .ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Soft moving colour behind everything */
-.aurora{position:fixed;inset:-15%;z-index:-1;pointer-events:none;overflow:hidden}
-.aurora i{position:absolute;width:50vw;height:50vw;border-radius:50%;filter:blur(90px);opacity:.5}
-.aurora i:nth-child(1){background:#bed6fe;left:-8%;top:-12%}
-.aurora i:nth-child(2){background:#dde8ff;right:-10%;top:4%}
-.aurora i:nth-child(3){background:#fef3c7;left:30%;bottom:-24%;opacity:.45}
+/* Soft colour behind everything. The soft edge is painted as a gradient, not made with filter:blur(90px): Safari's engine
+   computed that blur anew for every picture of a question's countdown (docs/design.md, "Flüssig und sparsam"). The steps are
+   the profile of a circle of 50vw blurred by 90px, --c is its colour: at most 1 of 255 brightness levels off on the iPad. */
+.aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;width:calc(50vw + 540px);height:calc(50vw + 540px);margin:-270px;opacity:.5;
+  background:radial-gradient(circle,rgb(var(--c)/.986) calc(25vw - 216px),rgb(var(--c)/.957) calc(25vw - 171px),rgb(var(--c)/.908) calc(25vw - 135px),rgb(var(--c)/.827) calc(25vw - 99px),rgb(var(--c)/.71) calc(25vw - 62px),rgb(var(--c)/.564) calc(25vw - 27px),rgb(var(--c)/.408) calc(25vw + 9px),rgb(var(--c)/.266) calc(25vw + 45px),rgb(var(--c)/.154) calc(25vw + 81px),rgb(var(--c)/.079) calc(25vw + 117px),rgb(var(--c)/.028) calc(25vw + 162px),rgb(var(--c)/.006) calc(25vw + 216px),rgb(var(--c)/0) calc(25vw + 270px))}
+.aurora i:nth-child(1){--c:190 214 254;left:-25.4%;top:-30.6%}
+.aurora i:nth-child(2){--c:221 232 255;right:-28%;top:-9.8%}
+.aurora i:nth-child(3){--c:254 243 199;left:24%;bottom:-46.2%;opacity:.45}
+@media(max-width:999px){.aurora i{background:radial-gradient(circle,rgb(var(--c)/.915) calc(25vw - 198px),rgb(var(--c)/.897) calc(25vw - 162px),rgb(var(--c)/.842) calc(25vw - 125px),rgb(var(--c)/.751) calc(25vw - 90px),rgb(var(--c)/.627) calc(25vw - 54px),rgb(var(--c)/.482) calc(25vw - 18px),rgb(var(--c)/.336) calc(25vw + 18px),rgb(var(--c)/.21) calc(25vw + 54px),rgb(var(--c)/.117) calc(25vw + 90px),rgb(var(--c)/.057) calc(25vw + 125px),rgb(var(--c)/.019) calc(25vw + 171px),rgb(var(--c)/.005) calc(25vw + 216px),rgb(var(--c)/0) calc(25vw + 270px))}}
+@media(max-width:560px){.aurora i{background:radial-gradient(circle,rgb(var(--c)/.444) 0px,rgb(var(--c)/.413) 40px,rgb(var(--c)/.355) 70px,rgb(var(--c)/.281) 100px,rgb(var(--c)/.204) 130px,rgb(var(--c)/.136) 160px,rgb(var(--c)/.083) 190px,rgb(var(--c)/.046) 220px,rgb(var(--c)/.018) 260px,rgb(var(--c)/.004) 310px,rgb(var(--c)/0) 380px)}}
 
 /* ---------- Layout ---------- */
 .app{height:var(--vh);display:flex;flex-direction:column;max-width:1720px;margin:auto;padding:max(12px,env(safe-area-inset-top)) clamp(14px,2vw,30px) max(env(safe-area-inset-bottom),14px);gap:clamp(10px,1.6vh,18px);opacity:0;transition:opacity .3s,filter .25s}

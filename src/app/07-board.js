@@ -89,7 +89,7 @@ function showStreak(card, n, animate) {
   if (on) {
     /** @type {HTMLElement} */ (el.querySelector('b')).textContent = String(n);
     el.classList.remove('hidden', 'out'); el.classList.toggle('hot', n >= 5);
-    if (animate && n > was) { el.classList.remove('flare'); void el.offsetWidth; el.classList.add('flare'); }
+    if (animate && n > was) { el.classList.remove('flare'); void el.offsetWidth; el.classList.add('flare'); el.onanimationend = () => el.classList.remove('flare'); }
   } else if (!el.classList.contains('hidden') && !el.classList.contains('out')) {
     if (animate) { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.add('hidden'); }, 900); }
     else el.classList.add('hidden');

@@ -1,9 +1,16 @@
 /* ---------- Question card (flip) ---------- */
 .overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:none;align-items:center;justify-content:center;padding:clamp(14px,3vw,44px);background:rgba(15,23,42,.42)}
-.overlay.active{display:flex;animation:fade-in .25s ease-out both}
+.overlay.active{display:flex;animation:fade-in .25s ease-out backwards}
 /* The board behind open layers is blurred with a filter on .app, not with backdrop-filter on the full-screen layer:
    same look, but Firefox needs ~200 MB less graphics memory (measured Dec. 2026, see docs/design.md). */
 body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.open) .app{filter:blur(10px)}
+/* Nobody sees them behind the blur, but every step of an endless animation in there makes the whole board blur anew, and it
+   keeps the board from being one still picture (docs/design.md, "Flüssig und sparsam"). They start again when it is free. */
+body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.open) .app :is(.pu-wave,.pu-badge.armed .pu-emb,.team-streak .ico,.tp-arrows .ico),
+body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.open) .app .startbtn::before{animation:none}
+body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.open) .app .pu-wave{visibility:hidden}
+/* The open layer is a picture of its own, so a change in it never makes the browser paint the blurred board behind it again */
+.overlay.active,.joker-reveal.visible,.pu-reveal.visible,.results-overlay.visible,.modal.open{will-change:opacity}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 .ov-actions{position:absolute;top:max(14px,env(safe-area-inset-top));right:clamp(14px,2vw,28px);display:flex;gap:10px;z-index:3}
 .qcard{position:relative;width:min(1080px,100%);perspective:2200px;display:flex}
@@ -40,7 +47,7 @@ body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.o
 .qcount.paused{color:var(--ink2);box-shadow:0 0 0 6px #fff,0 0 0 14px rgba(255,255,255,.3),0 18px 36px -12px rgba(0,0,0,.55)}
 @keyframes qcount-pop{from{transform:scale(1.4)}to{transform:scale(1)}}
 .qtimer{position:absolute;left:28px;right:28px;bottom:7px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
-.qtimer i{display:block;height:100%;border-radius:4px;background:var(--tc,rgba(255,255,255,.9));transform-origin:left center;transform:scaleX(1)}
+.qtimer i{display:block;height:100%;border-radius:4px;background:var(--tc,rgba(255,255,255,.9));transform-origin:left center;transform:scaleX(1);will-change:transform}
 .qtimer.t-warn i{background:#fde047;animation:tpulse .5s ease-in-out infinite alternate}
 .qtimer.t-over i{background:#fca5a5}
 @keyframes tpulse{to{opacity:.45}}
@@ -140,7 +147,7 @@ body:has(.overlay.active,.joker-reveal.visible,.results-overlay.visible,.modal.o
 /* Passing on: a slot-machine reel of team names over the card, fading out at the top and bottom */
 .qfront{position:relative}
 .qreel{position:absolute;left:0;right:0;bottom:0;top:var(--qht,70px);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(255,255,255,.97)}
-.qreel.in{animation:fade-in .25s ease-out both}
+.qreel.in{animation:fade-in .25s ease-out backwards}
 .qreel.out{animation:qreel-out .3s ease-in both}
 @keyframes qreel-out{to{opacity:0}}
 .qreel-label{text-transform:uppercase;letter-spacing:.14em;font-weight:900;font-size:clamp(14px,1.3vw,18px);color:var(--muted)}

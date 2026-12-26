@@ -37,7 +37,7 @@
 .tile-joker svg{fill:currentColor;stroke:none;transform:translateY(5%)}   /* the star's box sits high in the 24 grid (2.8–19.7) */
 .tile.found-in{animation:found-in 1.2s var(--spring)}
 @keyframes found-in{0%{transform:scale(1);box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 0 rgba(245,179,1,.7)}35%{transform:scale(1.12)}100%{transform:none;box-shadow:var(--sh1),inset 0 0 0 4px var(--gold),0 0 0 26px rgba(245,179,1,0)}}
-.board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) both;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
+.board.intro .tile,.board.intro .category{animation:tile-in .6s var(--spring) backwards;animation-delay:calc(var(--i,0) * 16ms + 80ms)}
 .board.intro .category{animation-delay:0s}
 @keyframes tile-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg) scale(1.05)}40%{transform:rotate(5deg) scale(1.08)}60%{transform:rotate(-3deg) scale(1.06)}80%{transform:rotate(2deg)}}

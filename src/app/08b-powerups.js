@@ -21,21 +21,37 @@ const FLAG_WAVE = '<animate attributeName="d" dur="1.2s" repeatCount="indefinite
 /** Lets the Endspurt flag inside el flutter. @param {Element} el */
 function flagWave(el) { el.querySelectorAll('.g-flag path').forEach(p => p.insertAdjacentHTML('beforeend', FLAG_WAVE)); }
 const PU_PARTS = {
-  swap: ['<path class="g-a1" d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path class="g-a2" d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
+  swap: ['<path d="M3.5 6.9h10V4.2l6 4-6 4V9.5h-10z"/>', '<path d="M20.5 14.5h-10v-2.7l-6 4 6 4v-2.7h10z"/>'],
   second: ['<path fill-rule="evenodd" d="M12 20.6c-.5 0-8.6-5-8.6-11 0-3 2.2-5.1 4.9-5.1 1.6 0 3 .8 3.7 2.1.7-1.3 2.1-2.1 3.7-2.1 2.7 0 4.9 2.1 4.9 5.1 0 6-8.1 11-8.6 11zM11 8.4h2v2.3h2.3v2H13V15h-2v-2.3H8.7v-2H11z"/>'],
-  turbo: ['<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/><path class="g-flame" d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/></g>'],
-  extra: ['<g class="g-spin"><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>'],
+  turbo: ['<g transform="rotate(45 12 12)"><path fill-rule="evenodd" d="M12 2.2c3.3 2.4 4.5 6.4 4 12.8H8C7.5 8.6 8.7 4.6 12 2.2zM12 7.2a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"/><path d="M8.2 11.2 4.8 14.8v3.8l3.5-2.5zM15.8 11.2l3.4 3.6v3.8l-3.5-2.5z"/></g>'],
+  extra: ['<g><path class="g-ring" pathLength="1" d="M5.5 12A6.5 6.5 0 1 0 7.82 7.02"/><path class="g-head" d="M5.9 8.6 10 8.3 6.9 4.5z"/></g>', '<path d="M10.2 9.2v5.6l4.8-2.8z"/>'],
   // joker radar: a radar scope (rings, crosshair), its beam with a fading trail, the joker found as a blip off-centre
-  radar: ['<g class="g-scope"><circle cx="12" cy="12" r="9.6" fill-opacity=".1"/><path fill-rule="evenodd" d="M12 1.6a10.4 10.4 0 1 0 0 20.8a10.4 10.4 0 1 0 0-20.8zM12 2.4a9.6 9.6 0 1 1 0 19.2a9.6 9.6 0 1 1 0-19.2z"/><g fill="none" stroke="#fff" stroke-opacity=".5"><circle cx="12" cy="12" r="6.4" stroke-width=".7"/><circle cx="12" cy="12" r="3.2" stroke-width=".6"/><path d="M12 2.4v19.2M2.4 12h19.2" stroke-width=".5"/></g></g>', '<g class="g-sweep" transform="rotate(40 12 12)"><path d="M12 12L2.73 9.52A9.6 9.6 0 0 1 5.83 4.65Z" fill-opacity=".12"/><path d="M12 12L5.83 4.65A9.6 9.6 0 0 1 9.52 2.73Z" fill-opacity=".25"/><path d="M12 12L9.52 2.73A9.6 9.6 0 0 1 12.00 2.40Z" fill-opacity=".45"/><path d="M11.6 12V2.4h.8V12z"/></g>', '<g class="g-blip"><path d="M7.32 12.50L7.88 13.93L9.41 14.02L8.22 14.99L8.61 16.48L7.32 15.65L6.03 16.48L6.42 14.99L5.23 14.02L6.76 13.93Z"/></g>'],
+  radar: ['<g class="g-scope"><circle cx="12" cy="12" r="9.6" fill-opacity=".1"/><path fill-rule="evenodd" d="M12 1.6a10.4 10.4 0 1 0 0 20.8a10.4 10.4 0 1 0 0-20.8zM12 2.4a9.6 9.6 0 1 1 0 19.2a9.6 9.6 0 1 1 0-19.2z"/><g fill="none" stroke="#fff" stroke-opacity=".5"><circle cx="12" cy="12" r="6.4" stroke-width=".7"/><circle cx="12" cy="12" r="3.2" stroke-width=".6"/><path d="M12 2.4v19.2M2.4 12h19.2" stroke-width=".5"/></g></g>', '<g class="g-sweep" transform="rotate(40 12 12)"><path d="M12 12L2.73 9.52A9.6 9.6 0 0 1 5.83 4.65Z" fill-opacity=".12"/><path d="M12 12L5.83 4.65A9.6 9.6 0 0 1 9.52 2.73Z" fill-opacity=".25"/><path d="M12 12L9.52 2.73A9.6 9.6 0 0 1 12.00 2.40Z" fill-opacity=".45"/><path d="M11.6 12V2.4h.8V12z"/></g>', '<g><path d="M7.32 12.50L7.88 13.93L9.41 14.02L8.22 14.99L8.61 16.48L7.32 15.65L6.03 16.48L6.42 14.99L5.23 14.02L6.76 13.93Z"/></g>'],
   // Endspurt (not a power-up, the same kind of big moment): pole and chequered flag
   finale: ['<rect x="4" y="2.5" width="2.2" height="19" rx="1.1"/>', '<g class="g-flag"><path fill-rule="evenodd" d="' + flagPath(0, 0) + '"/></g>']
 };
 const PU_GLYPH = {};
 Object.keys(PU_PARTS).forEach(k => { PU_GLYPH[k] = PU_PARTS[k].join(''); });
+const PU_FLAME = '<path d="M9.5 16.3h5l-1.2 5.9-1.3-1.9-1.3 1.9z"/>';
+PU_GLYPH.turbo = PU_GLYPH.turbo.replace('</g>', PU_FLAME + '</g>');
 // The radar's emblem (badge, button, flight): the scope drawn bolder, so it reads small, and no beam (Tim, 16.12.2026: the
 // beam stuck out at the top right like a stray line); the beam only sweeps in the big scene.
 PU_GLYPH.radar = '<circle cx="12" cy="12" r="9.4" fill-opacity=".18"/><path fill-rule="evenodd" d="M12 1.2a10.8 10.8 0 1 0 0 21.6a10.8 10.8 0 1 0 0-21.6zM12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z"/>' +
   '<g fill="none" stroke="#fff" stroke-linecap="round"><circle cx="12" cy="12" r="3.6" stroke-width="1.4"/><path d="M12 4.6v14.8M4.6 12h14.8" stroke-width="1.2" stroke-opacity=".75"/></g>' + PU_PARTS.radar[2];
+// The rocket in the big scene, in flight and in the badge window: the flickering flame is a picture of its own. Inside the
+// rocket's drawing every flicker painted the whole rocket with its glow anew (docs/design.md, "Flüssig und sparsam"). The rocket
+// lies there twice: with its glow behind the flame, plain in front of it, so the flame's glow does not tint it; the ember under the flame is the glow that shines through it.
+const PU_ROCKET = (body => '<svg class="rk-body glow" viewBox="0 0 24 24">' + body + '</svg><span class="rk-tail"><svg class="rk-ember" viewBox="0 0 24 24">' + PU_FLAME + '</svg><svg class="rk-flame" viewBox="0 0 24 24">' + PU_FLAME + '</svg></span>' +
+  '<svg class="rk-body" viewBox="0 0 24 24">' + body + '</svg>')(PU_PARTS.turbo[0]);
+// The emblem in the badge window: every moving part is a picture of its own, for the same reason.
+/** @type {Partial<Record<PuKind, string[]>>} */ const PU_IDLE = { swap: PU_PARTS.swap, extra: PU_PARTS.extra, radar: [PU_GLYPH.radar.replace(PU_PARTS.radar[2], ''), PU_PARTS.radar[2]] };
+/** @param {PuKind} kind */
+function puIdleEmblem(kind) {
+  const s = puEmblem(kind, 'big idle');
+  if (kind === 'turbo') s.innerHTML = '<span class="pu-lay">' + PU_ROCKET + '</span>';
+  else if (PU_IDLE[kind]) s.innerHTML = PU_IDLE[kind].map((g, i) => '<svg class="pu-lay l' + (i + 1) + '" viewBox="0 0 24 24">' + g + '</svg>').join('');
+  return s;
+}
 function puEmblem(kind, cls) {
   const s = h('span', { class: 'pu-emb pk-' + kind + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
   s.innerHTML = '<svg viewBox="0 0 24 24">' + PU_GLYPH[kind] + '</svg>';
@@ -59,14 +75,15 @@ function puUsable(tm, kind) {
 async function openPowerUp(tm) {
   const p = puOf(tm); if (!p) return;
   const u = p.armed ? { ok: false, why: tg('puArmed') } : puUsable(tm, p.kind);
-  // Short and big: readable on the projector from the back of the room.
+  // Short and big: readable on the projector from the back of the room. A line below only if it does not work now (one reason)
+  // or if a joker would be given up (Tim, 26.12.2026: when it works, the button says enough).
+  const note = !u.ok ? u.why : p.kind === 'swap' && isJoker(activeItem) ? tg('puSwapJoker', { n: baseValue(activeItem) }) : '';
   const body = h('div', { class: 'pu-modal pk-' + p.kind },
-    puEmblem(p.kind, 'big idle'),
+    puIdleEmblem(p.kind),
     h('div', { class: 'pu-modal-team', style: teamVars(tm) }, tm.name),
     h('h3', null, puName(p.kind)),
     h('p', { class: 'pu-modal-desc' }, tg(puDescKey(p.kind))),
-    h('p', { class: 'pu-modal-when' + (u.ok ? '' : ' why') }, !u.ok ? u.why
-      : p.kind === 'swap' && isJoker(activeItem) ? tg('puSwapJoker', { n: baseValue(activeItem) }) : tg(PU[p.kind].when)));
+    note ? h('p', { class: 'pu-modal-when' + (u.ok ? '' : ' why') }, note) : null);
   const actions = u.ok ? [{ label: tg('puLater'), value: null }, { label: tg('puUseNow'), kind: 'primary', value: 'use' }]
     : p.armed ? [{ label: tg('puTakeBack'), value: 'back' }, { label: tg('close'), kind: 'primary', value: null }]
     : [{ label: tg('close'), kind: 'primary', value: null }];
